@@ -136,7 +136,7 @@ instance : IsFinite (twoPointsHom k) :=
 variable (hS) in
 /-- The scheme `Spec (k × k)`, as an algebraic space. -/
 def twoPoints : AlgebraicSpaces B S hS :=
-  Space.yonedaSpace B S hS (overFieldObject hS hk σ (twoPointsHom k))
+  yonedaSpace B S hS (overFieldObject hS hk σ (twoPointsHom k))
 
 /-- The exchange of the two factors of `k × k`, Mathlib's `RingEquiv.prodComm` as a ring
 homomorphism.  It is an abbreviation, so that its values at the elements of `k × k` are found by

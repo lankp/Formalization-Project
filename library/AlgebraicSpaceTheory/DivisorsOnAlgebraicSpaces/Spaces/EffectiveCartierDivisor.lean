@@ -142,7 +142,7 @@ noncomputable abbrev structureCommRings : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Comm
 /-- The underlying presheaf of an `𝒪_X`-module, indexed by the presheaf of commutative rings
 of the small étale site. -/
 noncomputable abbrev modulePresheaf (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) :
-    PresheafOfModules.{u} (Oforget (structureCommRings B S hS X)) :=
+    PresheafOfModules.{u} (DCAG.ringPresheaf (structureCommRings B S hS X)) :=
   valPresheaf (structureCommRings B S hS X) (structureRingSheaf B S hS X).property M
 
 /-- The defining ideal sheaf `𝓘_Z ⊆ 𝒪_X` of a closed subspace, as a sheaf of

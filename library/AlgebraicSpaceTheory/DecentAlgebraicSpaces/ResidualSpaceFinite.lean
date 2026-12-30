@@ -35,6 +35,7 @@ that is finite over `k`.
 public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.AlgebraicSpace
 
@@ -65,16 +66,16 @@ theorem exists_isClosedImmersion_isFinite_comp {k : Type u} [Field k]
   obtain ⟨p, hpx, hmono, -⟩ := hd x
   have hr := isResidualSpaceAt_fieldMorphism_of_mono B S hS x p hpx hmono
   have hi := (hr.isClosed_singleton_iff_isClosedImmersion B S hS Y.2 hN).1 hx
-  let i : Space.yonedaSpace B S hS (p.siteObject B S hS Y.1) ⟶ Y :=
+  let i : yonedaSpace B S hS (p.siteObject B S hS Y.1) ⟶ Y :=
     ObjectProperty.homMk (fieldMorphism B S hS Y.1 p)
   refine ⟨_, i, hi, range_pointsMap_of_isResidualSpaceAt B S hS _ hr, ?_⟩
   obtain ⟨g, hg⟩ := (yoneda (C := BigFppfOver B S hS)).map_surjective (i ≫ f).hom
   have hgf : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) :=
     (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
       isEtaleLocalOnSourceAndTarget_locallyOfFiniteType g).1 (hg ▸
-      isLocallyOfFiniteType_comp B S hS (Space.yonedaSpace B S hS _).2 Y.2 (fieldSpace hS hk σ).2
+      isLocallyOfFiniteType_comp B S hS (yonedaSpace B S hS _).2 Y.2 (fieldSpace hS hk σ).2
         _ _
-        (isProper_of_isClosedImmersion B S hS (Space.yonedaSpace B S hS _).2 Y.2 i.hom hi).2.1.1 hf)
+        (isProper_of_isClosedImmersion B S hS (yonedaSpace B S hS _).2 Y.2 i.hom hi).2.1.1 hf)
   rw [← hg]
   let := p.field
   have : Subsingleton ((BigFppfOver.toScheme B S hS).obj (p.siteObject B S hS Y.1)) :=

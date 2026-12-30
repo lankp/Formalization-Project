@@ -54,6 +54,7 @@ completion, local ring, flat base change, derived direct image, Verdier quotient
 public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing
 
 universe u
@@ -117,8 +118,8 @@ variable {R R' : Type u} [CommRing R] [CommRing R'] [Algebra R R']
   {e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R)}
   {e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of R')} {c : T' ⟶ T}
 
-variable {Y : AlgebraicSpaces B S hS} {f : Y ⟶ Space.yonedaSpace B S hS T}
-  {x : Pts (Space.yonedaSpace B S hS T)} {x' : Pts (Space.yonedaSpace B S hS T')}
+variable {Y : AlgebraicSpaces B S hS} {f : Y ⟶ yonedaSpace B S hS T}
+  {x : Pts (yonedaSpace B S hS T)} {x' : Pts (yonedaSpace B S hS T')}
 
 section LocalRing
 
@@ -172,9 +173,9 @@ private theorem range_ptsMap_residueField {V : BigFppfOver B S hS} {t' : V ⟶ T
     (ε : (BigFppfOver.toScheme B S hS).obj V ≅ Spec (.of (ResidueField R')))
     (ht : (BigFppfOver.toScheme B S hS).map t' ≫ e'.hom =
       ε.hom ≫ Spec.map (CommRingCat.ofHom (residue R')))
-    {x' : Pts (Space.yonedaSpace B S hS T')} (hx' : IsClosedPt x') :
+    {x' : Pts (yonedaSpace B S hS T')} (hx' : IsClosedPt x') :
     Set.range (ptsMap (representedSpaceMap B S hS t')) = {x'} := by
-  have key (s : Pts (Space.yonedaSpace B S hS V)) :
+  have key (s : Pts (yonedaSpace B S hS V)) :
       ptsMap (representedSpaceMap B S hS t') s = x' := by
     have h : e'.hom (pointsToScheme B S hS T' (ptsMap (representedSpaceMap B S hS t') s)) =
         PrimeSpectrum.comap (residue R') (ε.hom (pointsToScheme B S hS V s)) :=
@@ -183,7 +184,7 @@ private theorem range_ptsMap_residueField {V : BigFppfOver B S hS} {t' : V ⟶ T
     apply e'.schemeIsoToHomeo.injective
     refine h.trans (Eq.trans ?_ (pointsToScheme_eq_closedPoint_of_isClosedPt e' hx').symm)
     exact (congrArg _ (Subsingleton.elim _ (closedPoint _))).trans (comap_closedPoint (residue R'))
-  let s : Pts (Space.yonedaSpace B S hS V) :=
+  let s : Pts (yonedaSpace B S hS V) :=
     (pointsEquivScheme B S hS V).symm (ε.inv (closedPoint (ResidueField R')))
   exact Set.eq_singleton_iff_unique_mem.2 ⟨⟨s, key s⟩, by rintro _ ⟨s, rfl⟩; exact key s⟩
 
@@ -198,9 +199,9 @@ attribute [local instance] pointTopology
 /-- A pullback square of the site with an identity gives one of algebraic spaces. -/
 private theorem isPullback_id_representedSpaceMap {V T T' : BigFppfOver B S hS} {t' : V ⟶ T'}
     {c : T' ⟶ T} {t : V ⟶ T} (sq : IsPullback t' (𝟙 V) c t) :
-    IsPullback (representedSpaceMap B S hS t') (𝟙 (Space.yonedaSpace B S hS V))
+    IsPullback (representedSpaceMap B S hS t') (𝟙 (yonedaSpace B S hS V))
       (representedSpaceMap B S hS c) (representedSpaceMap B S hS t) := by
-  have h : representedSpaceMap B S hS (𝟙 V) = 𝟙 (Space.yonedaSpace B S hS V) :=
+  have h : representedSpaceMap B S hS (𝟙 V) = 𝟙 (yonedaSpace B S hS V) :=
     ObjectProperty.hom_ext _ (yoneda.map_id V)
   exact h ▸ isPullback_representedSpaceMap B S hS sq
 
@@ -223,21 +224,21 @@ private theorem isClosedImmersion_representedSpaceMap {R κ : CommRingCat.{u}}
 `i` with images `|p|⁻¹(x')` and `|f|⁻¹(x)`, such that the base change of `q` along `i` is the
 identity. -/
 private theorem exists_isPullback_fst {P Y : AlgebraicSpaces B S hS}
-    {f : Y ⟶ Space.yonedaSpace B S hS T} {q : P ⟶ Y} {p : P ⟶ Space.yonedaSpace B S hS T'}
+    {f : Y ⟶ yonedaSpace B S hS T} {q : P ⟶ Y} {p : P ⟶ yonedaSpace B S hS T'}
     (sqc : IsPullback q p f (representedSpaceMap B S hS c))
     (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
     (hR : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R')
     (hk : Function.Surjective ((residue R').comp (algebraMap R R')))
-    {x : Pts (Space.yonedaSpace B S hS T)} (hx : IsClosedPt x)
-    {x' : Pts (Space.yonedaSpace B S hS T')} (hx' : IsClosedPt x') :
+    {x : Pts (yonedaSpace B S hS T)} (hx : IsClosedPt x)
+    {x' : Pts (yonedaSpace B S hS T')} (hx' : IsClosedPt x') :
     ∃ (Z : AlgebraicSpaces B S hS) (i' : Z ⟶ P) (i : Z ⟶ Y), IsPullback i' (𝟙 Z) q i ∧
       IsClosedImmersion B S hS i'.hom ∧ IsClosedImmersion B S hS i.hom ∧
       Set.range (ptsMap i') = ptsMap p ⁻¹' {x'} ∧ Set.range (ptsMap i) = ptsMap f ⁻¹' {x} := by
   obtain ⟨V, t', ε, ht, sq⟩ := exists_isPullback_residueField hc hR hk
   have hr' := range_ptsMap_residueField ε ht hx'
   have hr : Set.range (ptsMap (representedSpaceMap B S hS (t' ≫ c))) = {x} := by
-    have h (s : Pts (Space.yonedaSpace B S hS V)) :
+    have h (s : Pts (yonedaSpace B S hS V)) :
         ptsMap (representedSpaceMap B S hS (t' ≫ c)) s = x := by
       have h₁ : ptsMap (representedSpaceMap B S hS t') s = x' := hr'.subset ⟨s, rfl⟩
       have h₂ := (ptsMap_representedSpaceMap_eq_iff hc hR hx hx' _).2 h₁
@@ -270,8 +271,8 @@ theorem isEquivalenceOn_pull_of_surjective_residue [IsNoetherianRing R] [IsNoeth
         (DbCohSupported (pullback f (representedSpaceMap B S hS c))
           (ptsMap (pullback.snd f (representedSpaceMap B S hS c)) ⁻¹' {x'}))
         (pull (pullback.fst f (representedSpaceMap B S hS c))) ∧
-      IsEquivalenceOn (DbCohSupported (Space.yonedaSpace B S hS T) {x})
-        (DbCohSupported (Space.yonedaSpace B S hS T') {x'})
+      IsEquivalenceOn (DbCohSupported (yonedaSpace B S hS T) {x})
+        (DbCohSupported (yonedaSpace B S hS T') {x'})
         (pull (representedSpaceMap B S hS c)) := by
   have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj T) := .of_iso e
   have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj T') := .of_iso e'
@@ -287,8 +288,8 @@ theorem isEquivalenceOn_pull_of_surjective_residue [IsNoetherianRing R] [IsNoeth
       IsPullback.of_id_snd hc hR hk hx hx'
     have h := isEquivalenceOn_pull_of_isPullback hT (isNoetherian_yoneda_of_isNoetherian T') sq
       (isFlatHom_representedSpaceMap hc) hi hi'
-    have h₁ : ptsMap (𝟙 (Space.yonedaSpace B S hS T)) = id := pointsMap_id B S hS _
-    have h₂ : ptsMap (𝟙 (Space.yonedaSpace B S hS T')) = id := pointsMap_id B S hS _
+    have h₁ : ptsMap (𝟙 (yonedaSpace B S hS T)) = id := pointsMap_id B S hS _
+    have h₂ : ptsMap (𝟙 (yonedaSpace B S hS T')) = id := pointsMap_id B S hS _
     rwa [hr, hr', h₁, h₂, Set.preimage_id, Set.preimage_id] at h
 
 end LocalRing
@@ -352,8 +353,8 @@ theorem full_and_faithful_quotientPush_iff_pullback_snd [IsLocalRing R] [IsLocal
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
     (hR : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R')
     (hk : Function.Surjective ((residue R').comp (algebraMap R R'))) (hf : IsProperHom f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x') :
     (quotientPush f hT hf hx).Full ∧ (quotientPush f hT hf hx).Faithful ↔
@@ -419,8 +420,8 @@ theorem isEquivalenceOn_pull_adicCompletion
         (DbCohSupported (pullback f (representedSpaceMap B S hS c))
           (ptsMap (pullback.snd f (representedSpaceMap B S hS c)) ⁻¹' {x'}))
         (pull (pullback.fst f (representedSpaceMap B S hS c))) ∧
-      IsEquivalenceOn (DbCohSupported (Space.yonedaSpace B S hS T) {x})
-        (DbCohSupported (Space.yonedaSpace B S hS T') {x'})
+      IsEquivalenceOn (DbCohSupported (yonedaSpace B S hS T) {x})
+        (DbCohSupported (yonedaSpace B S hS T') {x'})
         (pull (representedSpaceMap B S hS c)) ∧
       Nonempty ((DbCohSupported Y (ptsMap f ⁻¹' {x})).ι ⋙ push f ⋙
           pull (representedSpaceMap B S hS c) ≅
@@ -445,8 +446,8 @@ are of this kind is Lemma 5.2 (1), `isProperHom_snd_and_preimage_eq`. -/
 theorem full_and_faithful_quotientPush_iff_adicCompletion
     (h : IsStructureUnitIso f) (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
       eR.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R (AdicCompletion (maximalIdeal R) R))))
-    (hf : IsProperHom f) (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hf : IsProperHom f) (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x') :
     IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧

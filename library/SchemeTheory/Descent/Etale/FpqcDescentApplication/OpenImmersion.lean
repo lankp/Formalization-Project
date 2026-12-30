@@ -53,7 +53,8 @@ namespace AlgebraicGeometry
 @[stacks 02LC,
   ega "IV 17.9.1" "c) => a)",
   sga "1 IX 1.4" "étale+radicial ⇒ open",
-  sga "1 I 5.1" "sufficiency"]
+  sga "1 I 5.1" "sufficiency",
+  stacks 025G "(2) implies (1)"]
 public instance isOpenImmersion_of_etale_universallyInjective
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f] [UniversallyInjective f] :
     IsOpenImmersion f :=

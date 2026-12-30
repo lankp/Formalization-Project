@@ -468,7 +468,7 @@ end
 section
 
 variable {T : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS}
-  (f : Y ⟶ Space.yonedaSpace B S hS T) (p : (BigFppfOver.toScheme B S hS).obj T)
+  (f : Y ⟶ yonedaSpace B S hS T) (p : (BigFppfOver.toScheme B S hS).obj T)
 
 /-- **Lemma 8.4 (1), third claim** (`lem:birational-basic-restrict`).  The base change of a proper
 birational morphism to a Noetherian scheme along the spectrum of a local ring is proper and
@@ -479,8 +479,8 @@ Source statement: If $X$ is a scheme and $x \in X$, then the projection $\wideti
 proper and birational. -/
 theorem lem_birational_basic_restrict_local_rings {T : BigFppfOver B S hS}
     {Y : AlgebraicSpaces B S hS}
-    {f : Y ⟶ Space.yonedaSpace B S hS T} (h : IsBirationalHom f) (hf : IsProperHom f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
+    {f : Y ⟶ yonedaSpace B S hS T} (h : IsBirationalHom f) (hf : IsProperHom f)
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
     (p : (BigFppfOver.toScheme B S hS).obj T) :
     IsProperHom (pullback.snd f (stalkHom T p)) ∧
       IsBirationalHom (pullback.snd f (stalkHom T p)) := by
@@ -529,8 +529,8 @@ Source statement: [...] if $\widetilde{X}$ is a scheme, then every local ring of
 \times_X \operatorname{Spec}(\mathcal{O}_{X,x})$ is isomorphic to a local ring of
 $\widetilde{X}$. -/
 theorem lem_birational_basic_restrict_schemes {V : BigFppfOver B S hS}
-    (f : Space.yonedaSpace B S hS V ⟶ Space.yonedaSpace B S hS T) :
-    ∃ W : BigFppfOver B S hS, Nonempty (pullback f (stalkHom T p) ≅ Space.yonedaSpace B S hS W) ∧
+    (f : yonedaSpace B S hS V ⟶ yonedaSpace B S hS T) :
+    ∃ W : BigFppfOver B S hS, Nonempty (pullback f (stalkHom T p) ≅ yonedaSpace B S hS W) ∧
       ∀ w : (BigFppfOver.toScheme B S hS).obj W, ∃ v : (BigFppfOver.toScheme B S hS).obj V,
         Nonempty (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w ≅
           ((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) := by
@@ -1170,7 +1170,7 @@ Source statement: "There exists an isomorphism
 $\mathcal{O}_{X,\overline{x}} \cong \mathcal{O}_{U,u}^{\textrm{sh}}$. Here the strict Henselization
 is taken with respect to a separable closure $k$ of $\kappa(u)$." -/
 theorem lem_preliminaries_etale_local_ring_sh
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
@@ -1194,7 +1194,7 @@ and 06LK.
 Source statement: "In particular, $\mathcal{O}_{X,\overline{x}}$ is a Noetherian local ring of
 dimension $\dim \mathcal{O}_{U,u}$, and its residue field is isomorphic to $k$." -/
 theorem lem_preliminaries_etale_local_ring_sh_dimension
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
@@ -1220,7 +1220,7 @@ Source statement: "Moreover, $\mathcal{O}_{U,u} \to \mathcal{O}_{X,\overline{x}}
 flat local homomorphism which maps the maximal ideal to a set of generators of the maximal
 ideal." -/
 theorem lem_preliminaries_etale_local_ring_sh_homomorphism
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
@@ -1250,7 +1250,7 @@ theorem lem_preliminaries_etale_local_ring_sh_characteristic_zero
     [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
     [sepk : IsSepClosure
       (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
-    (hX : IsOverRat X) (a : Space.yonedaSpace B S hS U ⟶ X) :
+    (hX : IsOverRat X) (a : yonedaSpace B S hS U ⟶ X) :
     IsAlgClosed k := by
   sorry
 
@@ -1264,7 +1264,7 @@ field `k`.
 
 Source statement: "Finally, if $X$ is a scheme, this applies to $U = X$ and $\mathcal{O}_{X,x}$." -/
 theorem lem_preliminaries_etale_local_ring_sh_schemes
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
     (k : Type v) [Field k]
     [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
@@ -1303,7 +1303,7 @@ composite of the isomorphism of [(1)] with the morphisms
 $$\operatorname{Spec}(\mathcal{O}_{U,u}^{\textrm{sh}}) \to \operatorname{Spec}(\mathcal{O}_{U,u})
 \to U \xrightarrow{a} X.$$" -/
 theorem lem_preliminaries_etale_local_ring_flat_construction {U : BigFppfOver B S hS}
-    {a : Space.yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
+    {a : yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
     {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
     [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
@@ -1319,7 +1319,7 @@ theorem lem_preliminaries_etale_local_ring_flat_construction {U : BigFppfOver B 
       (BigFppfOver.toScheme B S hS).map j = Spec.map (CommRingCat.ofHom (e.toRingHom.comp φ)) ≫
         ((BigFppfOver.toScheme B S hS).obj U).fromSpecStalk u ∧
       strictHenselizationSpaceHom X x = (ObjectProperty.homMk (yoneda.map j) :
-        strictHenselizationSpace X x ⟶ Space.yonedaSpace B S hS U) ≫ a := by
+        strictHenselizationSpace X x ⟶ yonedaSpace B S hS U) ≫ a := by
   sorry
 
 /-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (2): the canonical morphism
@@ -1407,7 +1407,7 @@ completion of `𝒪_{U,u}` with respect to the same `κ(u) ⊆ k`. Then the comp
 Source statement: "There exists an isomorphism $\widehat{\mathcal{O}_{X,\overline{x}}} \cong
 \widehat{(\widehat{\mathcal{O}_{U,u}})^{\textrm{sh}}}$." -/
 theorem lem_preliminaries_etale_local_ring_completion
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)
@@ -1445,7 +1445,7 @@ Source statement: "This ring is a complete Noetherian local ring of dimension $\
 canonical homomorphism $\mathcal{O}_{U,u} \to \widehat{\mathcal{O}_{X,\overline{x}}}$ is a flat
 local homomorphism which maps the maximal ideal to a set of generators of the maximal ideal." -/
 theorem lem_preliminaries_etale_local_ring_completion_properties
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)
@@ -1802,8 +1802,8 @@ theorem lem_regular_completion
     (e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of R')) (i : T' ⟶ T)
     (hi : (BigFppfOver.toScheme B S hS).map i ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
-    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ Space.yonedaSpace B S hS T} {g : Y' ⟶ Y}
-    {f' : Y' ⟶ Space.yonedaSpace B S hS T'} (sq : IsPullback g f' f (representedSpaceMap B S hS i))
+    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ yonedaSpace B S hS T} {g : Y' ⟶ Y}
+    {f' : Y' ⟶ yonedaSpace B S hS T'} (sq : IsPullback g f' f (representedSpaceMap B S hS i))
     (hf : IsProperHom f) (hY : IsRegularSpace Y) :
     IsRegularSpace Y' ∧ IsNoetherianSpace Y' := by
   sorry
@@ -3931,8 +3931,8 @@ open IsLocalRing DCAG.CategoricalPreliminaries
 variable {Y' : AlgebraicSpaces B S hS} {R R' : Type u} [CommRing R] [CommRing R'] [Algebra R R']
   {T T' : BigFppfOver B S hS} {e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R)}
   {e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of R')} {c : T' ⟶ T}
-  {f : Y ⟶ Space.yonedaSpace B S hS T} {x : Pts (Space.yonedaSpace B S hS T)}
-  {x' : Pts (Space.yonedaSpace B S hS T')}
+  {f : Y ⟶ yonedaSpace B S hS T} {x : Pts (yonedaSpace B S hS T)}
+  {x' : Pts (yonedaSpace B S hS T')}
 
 /-- **Lemma 5.1** (`lem:completion-unit-tensor`), the first assertion; `η_{𝒪_Y}` is
 `structureUnit g` and `η_E` is the unit of the adjunction of `Lg^*` and `Rg_*`.
@@ -4111,8 +4111,8 @@ theorem prop_completion_equivalence [IsLocalRing R] [IsNoetherianRing R]
         (DbCohSupported (pullback f (representedSpaceMap B S hS c))
           (ptsMap (pullback.snd f (representedSpaceMap B S hS c)) ⁻¹' {x'}))
         (pull (pullback.fst f (representedSpaceMap B S hS c))) ∧
-      IsEquivalenceOn (DbCohSupported (Space.yonedaSpace B S hS T) {x})
-        (DbCohSupported (Space.yonedaSpace B S hS T') {x'})
+      IsEquivalenceOn (DbCohSupported (yonedaSpace B S hS T) {x})
+        (DbCohSupported (yonedaSpace B S hS T') {x'})
         (pull (representedSpaceMap B S hS c)) ∧
       Nonempty ((DbCohSupported Y (ptsMap f ⁻¹' {x})).ι ⋙ push f ⋙
           pull (representedSpaceMap B S hS c) ≅
@@ -4132,8 +4132,8 @@ theorem prop_completion_ff [IsLocalRing R] [IsNoetherianRing R]
     (h : IsStructureUnitIso f)
     (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
       eR.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R (AdicCompletion (maximalIdeal R) R))))
-    (hf : IsProperHom f) (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hf : IsProperHom f) (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x') :
     IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧
@@ -4158,8 +4158,8 @@ theorem lem_completion_henselian {A H : Type u} [CommRing A] [HenselianLocalRing
     (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap A H)))
     (hf : IsProperHom f) (h : IsStructureUnitIso f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     (hΦ : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :
@@ -4192,7 +4192,7 @@ theorem thm_residue_proper [IsLocalRing R] [IsNoetherianRing R] {A : Type u} [Co
           ((algebraMap (AdicCompletion (maximalIdeal R) R) A).comp
             (algebraMap R (AdicCompletion (maximalIdeal R) R))))))
     (hf : IsProperHom f) (h : IsStructureUnitIso f) :
-    IsNoetherianSpace (Space.yonedaSpace B S hS T') ∧
+    IsNoetherianSpace (yonedaSpace B S hS T') ∧
       IsNoetherianSpace (pullback f (representedSpaceMap B S hS c)) ∧
       IsProperHom (pullback.snd f (representedSpaceMap B S hS c)) ∧
       IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧
@@ -4215,8 +4215,8 @@ theorem thm_residue_ff [IsLocalRing R] [IsNoetherianRing R] {A : Type u} [CommRi
           ((algebraMap (AdicCompletion (maximalIdeal R) R) A).comp
             (algebraMap R (AdicCompletion (maximalIdeal R) R))))))
     (hf : IsProperHom f) (h : IsStructureUnitIso f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     (hΦ : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :
@@ -4674,7 +4674,7 @@ henselization, which is weaker than asking for all. -/
 theorem thm_global_from_complete (hX : IsNoetherianSpace X) (hf : IsProperHom f)
     (hY : IsRegularSpace Y) (h : IsStructureUnitIso f) (hZ : IsClosed Z)
     (H : ∀ z ∈ Z, ¬ IsRegularAt B S hS X.1 z →
-      ∃ (U : BigFppfOver B S hS) (b : Space.yonedaSpace B S hS U ⟶ X)
+      ∃ (U : BigFppfOver B S hS) (b : yonedaSpace B S hS U ⟶ X)
         (_ : Space.IsEtale B S hS b.hom) (u : (BigFppfOver.toScheme B S hS).obj U),
         ptsMap b ((pointsEquivScheme B S hS U).symm u) = z ∧
           HasFullyFaithfulDirectImagesAfterCompletion B S hS
@@ -4707,8 +4707,8 @@ that $Y$ is a regular Noetherian algebraic space and $g$ satisfies
 $\mathcal{O}_{\operatorname{Spec}(A)} \cong \mathbf{R}g_\ast\mathcal{O}_Y$. Then
 $d(Y \times_{\operatorname{Spec}(A)} \operatorname{Spec}(k)) = 1$." -/
 theorem lem_index_eq {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A]
-    {T : BigFppfOver B S hS} {g : Y ⟶ Space.yonedaSpace B S hS T}
-    {s : Pts (Space.yonedaSpace B S hS T)}
+    {T : BigFppfOver B S hS} {g : Y ⟶ yonedaSpace B S hS T}
+    {s : Pts (yonedaSpace B S hS T)}
     (H : HasEquivalenceDirectImages B S hS (AdicCompletion (maximalIdeal A) A))
     (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of A)) (hg : IsProperHom g)
     (hY : IsRegularSpace Y) (h : IsStructureUnitIso g) (hs : IsClosedPt s) :
@@ -4832,7 +4832,7 @@ isomorphism."
 
 It is not needed that `X` and `Y` are Noetherian. -/
 theorem lem_unit_permanence_points {T : BigFppfOver B S hS}
-    (f : Y ⟶ Space.yonedaSpace B S hS T) (hf : IsProperHom f) :
+    (f : Y ⟶ yonedaSpace B S hS T) (hf : IsProperHom f) :
     IsStructureUnitIso f ↔ ∀ p : (BigFppfOver.toScheme B S hS).obj T,
       IsStructureUnitIso (pullback.snd f (stalkHom T p)) := by
   sorry
@@ -6349,6 +6349,49 @@ theorem lem_vanishing_kummer_ramification_unramified {x : Spec (.of (KummerAlgeb
   sorry
 
 end KummerCovers
+
+/-! ### Section 9: charts of cyclic covers -/
+
+section CyclicChart
+
+open CategoryTheory Limits TopologicalSpace Order AlgebraicGeometry AlgebraicGeometry.Scheme
+
+variable {Y : Scheme.{u}} [IsIntegral Y] {w : ℕ} [NeZero w]
+
+/-- **Lemma 9.37 (1)** (`lem:vanishing-quotient-rational-chart`).
+
+Source statement: "For every $y \in Y$, there exist an integral affine open neighborhood
+$Y_1 = \operatorname{Spec}(B_1)$ of $y$, elements $z_1,\dots,z_c \in B_1$, and a unit $u$ of $B_1$
+with the following properties: the elements $z_1,\dots,z_c$ are as in Lemma 9.20, and the zero loci
+of these elements are the intersections with $Y_1$ of the components of $D$ meeting $Y_1$; the
+morphism $g\colon U \to Y_1$ of Lemma 9.20 defined by $z_1,\dots,z_c$, $u$, and $w$ is the composite
+of a finite surjective morphism $\upsilon\colon U \to \overline{V} \times_Y Y_1$ with the projection
+$\overline{V} \times_Y Y_1 \to Y_1$."
+
+The components of `D` are the closures of the points of `T`, and `Z` is the support of `D`.  The
+condition on $\operatorname{div}(z)$ is that `Z` contains the points of codimension one at which `z`
+has nonzero order.  The family of the $z_j$ is indexed by the generic points of the components which
+meet $Y_1$.  Instead of a scheme over $\mathbb{Q}$ it suffices that `w` is a unit on `Y`, and `Y`
+need not be excellent. -/
+theorem lem_vanishing_quotient_rational_chart [AlgebraicGeometry.IsNoetherian Y] (hY : IsRegular Y)
+    (hw : IsUnit (w : Γ(Y, ⊤))) {ζ : Γ(Y, ⊤)} (hζ : IsPrimitiveRoot ζ w) {T : Set Y}
+    (hT : ∀ t ∈ T, coheight t = 1) {Z : Closeds Y} (hZ : (Z : Set Y) = ⋃ t ∈ T, closure {t})
+    (hD : HasStrictNormalCrossingsSupport Z) {z : Γ(Y, ⊤)} (hz : z ≠ 0)
+    (hzZ : ∀ x, coheight x = 1 → Y.ord (Y.germToFunctionField ⊤ z) x ≠ 0 → x ∈ Z) (y : Y) :
+    ∃ Y₁ : Y.affineOpens, y ∈ Y₁.1 ∧ ∃ (a : {t : Y // t ∈ T ∧ t ∈ Y₁.1} → Γ(Y, Y₁))
+      (u : Γ(Y, Y₁)ˣ),
+      (∀ (p : Ideal Γ(Y, Y₁)) [p.IsPrime],
+        IsPartOfRegularParametersAt (Option.elim · (u : Γ(Y, Y₁)) a) p) ∧
+      (∀ t, (Y₁.1 : Set Y) \ Y.basicOpen (a t) = closure {t.1} ∩ Y₁.1) ∧
+      ∃ υ : Spec (.of (KummerAlgebra (Option.elim · (u : Γ(Y, Y₁)) a) w)) ⟶
+          pullback (fromNormalizationIn (CommRingCat.ofHom
+            (AdjoinRoot.of (Polynomial.X ^ w -
+              Polynomial.C (Y.germToFunctionField ⊤ z))))) Y₁.1.ι,
+        IsFinite υ ∧ Surjective υ ∧ υ ≫ pullback.snd _ _ =
+          kummerCover (Option.elim · (u : Γ(Y, Y₁)) a) w ≫ Y₁.2.isoSpec.inv := by
+  sorry
+
+end CyclicChart
 
 /-! ### Section 9: regular morphisms and divisors -/
 

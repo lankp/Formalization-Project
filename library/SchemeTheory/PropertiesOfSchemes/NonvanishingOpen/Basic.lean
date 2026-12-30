@@ -82,7 +82,7 @@ tensor product is never compared with the tensor product of the stalks.
 
 **1. `map_smul` must be applied through `toLinearMap`.** A `DCAG.SheafDescent.Trivialization`
 carries `θ W h` as a `LinearEquiv` whose scalars are spelled
-`(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf).obj (op W)`, whereas
+`(DCAG.ringPresheaf X.presheaf).obj (op W)`, whereas
   the sections of `M` and of
 `𝒪_X` are spelled `Γ(M, W)` and `Γ(X, W)`. The three spellings of the ring are definitionally
 equal, but instance search is syntactic: `SMul ↑Γ(X, W) ↑(M.val.obj (op W))` is *not* found, and

@@ -45,7 +45,7 @@ that a definition needs; they assume nothing and claim nothing.
 
 | Lean | meaning |
 |---|---|
-| `B : BigFppfSite` | a big fppf site: all schemes below a size bound, closed under the usual constructions and with $\operatorname{Spec}(\mathbb{Z})$ among them, with their fppf coverings (021R) |
+| `B : BigFppfSite` | a big fppf site: all schemes below a size bound, closed under the usual constructions and with $\mathrm{Spec}(\mathbb{Z})$ among them, with their fppf coverings (021R) |
 | `S : Scheme`, `hS : B.Contains S` | a base scheme that belongs to the site.  Every algebraic space and every morphism is over `S` |
 | `u` | the universe: a set, a ring or a scheme "of `u`" is what the papers call a set, a ring or a scheme, and direct sums are indexed by sets of `u` |
 
@@ -84,7 +84,7 @@ is about those over fields of the site.
 | `Dqc X` | $D_{\mathrm{qc}}(X)$: all cohomology sheaves are quasi-coherent.  It is a full subcategory of $D(X)$, not the derived category of quasi-coherent sheaves | same |
 | `Dbqc X` | $D^b_{\mathrm{qc}}(X)$: moreover, only finitely many cohomology sheaves are nonzero | same |
 | `DbCoh X` | $D^b_{\mathrm{coh}}(X)$: the pseudo-coherent objects of $D^b_{\mathrm{qc}}(X)$.  For `X` Noetherian these are the bounded objects with coherent cohomology (`dbCoh_iff_of_isNoetherian`) | same |
-| `Perf X` | $\operatorname{Perf}(X)$: étale locally isomorphic to a bounded complex of direct summands of finite free modules (08G5) | same |
+| `Perf X` | $\mathrm{Perf}(X)$: étale locally isomorphic to a bounded complex of direct summands of finite free modules (08G5) | same |
 | `pull f`, `push f` | $\mathbf{L}f^*$ and $\mathbf{R}f_*$, on all of $D(-)$ | same |
 | `((tensor X).obj E).obj F`, `tensorObj E F` | $E \otimes^{\mathbf{L}} F$ | same |
 | `structureObj X` | $\mathcal{O}_X$, in degree zero | `DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/StructureSheaf/Defs.lean` |
@@ -99,7 +99,7 @@ $\mathcal{O}_X$-modules for the Zariski topology:
 |---|---|
 | `BoundedCoherentDerived X` | $D^b_{\mathrm{coh}}(X)$ of a scheme `X`: the objects of the derived category of all $\mathcal{O}_X$-modules with bounded, coherent cohomology (01BV) |
 | `[Φ.CommShift ℤ] [Φ.IsTriangulated]` | the functor `Φ` is exact: it comes with isomorphisms $\Phi(E[n]) \cong \Phi(E)[n]$, compatible with sums of shifts, and takes distinguished triangles to distinguished triangles |
-| `modulesLinearOverField k f`, `Φ.Linear k` | the $k$-linear structure on the $\mathcal{O}_X$-modules, and so on the derived category, of $f \colon X \to \operatorname{Spec}(k)$: a scalar acts through its image in the functions; and that `Φ` is $k$-linear for these structures |
+| `modulesLinearOverField k f`, `Φ.Linear k` | the $k$-linear structure on the $\mathcal{O}_X$-modules, and so on the derived category, of $f \colon X \to \mathrm{Spec}(k)$: a scalar acts through its image in the functions; and that `Φ` is $k$-linear for these structures |
 
 ## Integral transforms and partners
 

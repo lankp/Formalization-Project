@@ -65,6 +65,7 @@ public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
 public import Std.Tactic.BVDecide.Normalize.Prop
 import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.Basic
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 
 /-!
 # The stalk of the tensor product of `O_X`-modules, and stalk maps (Tags 01CB, 05NE)
@@ -99,11 +100,13 @@ attribute [local instance] sectionModule sectionPresheafModule stalkModule
 `W ∋ x`, as an `AddMonoidHom` `P(W) →+ P_x`. -/
 noncomputable def ptsInv_germP (M N : OXModule X) (x : X.carrier)
     (W : TopologicalSpace.Opens X.carrier) (hxW : x ∈ W) :
-    ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         N).presheaf.obj (Opposite.op W)
       →+ presheafTensorStalkCarrier M N x :=
   ConcreteCategory.hom (TopCat.Presheaf.germ
-    ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         N).presheaf W x hxW)
 
 /-- The inner cocone leg `N(V) →+ P_x` for fixed `U, m`:
@@ -474,7 +477,8 @@ theorem presheafTensorStalkInv_tmul_germ (M N : OXModule X) (x : X.carrier)
           ⊗ₜ[X.presheaf.stalk x]
           (ConcreteCategory.hom (TopCat.Presheaf.germ N.val.presheaf V x hxV)) n)
       = (ConcreteCategory.hom (TopCat.Presheaf.germ
-            ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+            ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                (SheafOfModules.forget (structureSheafRing
                 X)).obj N).presheaf
             (U ⊓ V) x ⟨hxU, hxV⟩))
           (((ConcreteCategory.hom (M.val.presheaf.map (CategoryTheory.homOfLE inf_le_left).op)) m)
@@ -571,7 +575,7 @@ theorem mono_of_stalkMapAdd_injective (M N : OXModule X) (f : M ⟶ N)
     obtain ⟨U⟩ := U
     exact (ConcreteCategory.mono_iff_injective_of_preservesPullback (g.app (Opposite.op U))).2
       (hcomp U)
-  have : (SheafOfModules.forget (ringSheaf X) ⋙ PresheafOfModules.toPresheaf _ :
+  have : (SheafOfModules.forget (structureSheafRing X) ⋙ PresheafOfModules.toPresheaf _ :
       type_of% M ⥤ _).Faithful :=
     CategoryTheory.Functor.Faithful.comp _ _
   have hmono : Mono ((SheafOfModules.forget _ ⋙ PresheafOfModules.toPresheaf _).map f) := by
@@ -582,7 +586,7 @@ theorem mono_of_stalkMapAdd_injective (M N : OXModule X) (f : M ⟶ N)
 is again a monomorphism (the forgetful functors preserve monos). -/
 theorem mono_val_of_mono (M N : OXModule X) (f : M ⟶ N) [Mono f] :
     Mono ((PresheafOfModules.toPresheaf _).map f.val) := by
-  have hf : Mono ((SheafOfModules.forget (ringSheaf X)).map f) := Functor.map_mono _ f
+  have hf : Mono ((SheafOfModules.forget (structureSheafRing X)).map f) := Functor.map_mono _ f
   exact Functor.map_mono (PresheafOfModules.toPresheaf _) ((SheafOfModules.forget _).map f)
 
 /-- If the underlying presheaf morphism of `f` is a monomorphism, then every stalk map
@@ -642,7 +646,7 @@ theorem stalkMapAdd_germ (M N : OXModule X) (f : M ⟶ N) (x : X.carrier)
 `PresheafOfModules`, the `AddCommGrp` stalk map of `sheafify.map g` intertwines the
 forward stalk maps of the sheafification unit. -/
 theorem sheafifyStalkFwd_naturality (x : X.carrier)
-    {P Q : PresheafOfModules.{u} ((ringSheaf X).obj)} (g : P ⟶ Q)
+    {P Q : PresheafOfModules.{u} ((structureSheafRing X).obj)} (g : P ⟶ Q)
     (U : TopologicalSpace.Opens X.carrier) (hxU : x ∈ U) (s : P.obj (Opposite.op U)) :
     stalkMapAdd (sheafify.obj P) (sheafify.obj Q) (sheafify.map g) x
         (sheafifyStalkFwd x P
@@ -653,9 +657,9 @@ theorem sheafifyStalkFwd_naturality (x : X.carrier)
             ((ConcreteCategory.hom (TopCat.Presheaf.germ P.presheaf U x hxU)) s)) := by
   exact ConcreteCategory.congr_hom
     ((Functor.whiskerRight
-      (PresheafOfModules.sheafificationAdjunction (R := ringSheaf X)
-        (𝟙 (ringSheaf X).obj)).unit
-      (PresheafOfModules.toPresheaf (ringSheaf X).obj ⋙
+      (PresheafOfModules.sheafificationAdjunction (R := structureSheafRing X)
+        (𝟙 (structureSheafRing X).obj)).unit
+      (PresheafOfModules.toPresheaf (structureSheafRing X).obj ⋙
         TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x)).naturality g).symm
     ((TopCat.Presheaf.germ P.presheaf U x hxU).hom s)
 
@@ -664,8 +668,8 @@ theorem tensorBy_map_app_tmul (F M N : OXModule X) (f : M ⟶ N)
     (U : TopologicalSpace.Opens X.carrier)
     (m : M.val.obj (Opposite.op U)) (n : F.val.obj (Opposite.op U)) :
     (ConcreteCategory.hom
-      ((((MonoidalCategory.tensorRight ((SheafOfModules.forget (ringSheaf X)).obj F)).map
-        ((SheafOfModules.forget (ringSheaf X)).map f)).app (Opposite.op U)))
+      ((((MonoidalCategory.tensorRight ((SheafOfModules.forget (structureSheafRing X)).obj F)).map
+        ((SheafOfModules.forget (structureSheafRing X)).map f)).app (Opposite.op U)))
         (m ⊗ₜ[X.presheaf.obj (Opposite.op U)] n))
       = (ConcreteCategory.hom (f.val.app (Opposite.op U)) m)
         ⊗ₜ[X.presheaf.obj (Opposite.op U)] n := by
@@ -697,7 +701,8 @@ theorem presheafTensorStalkFwd_germ_tmul (M F : OXModule X) (x : X.carrier)
     (m : M.val.obj (Opposite.op U)) (n : F.val.obj (Opposite.op U)) :
     presheafTensorStalkFwd M F x
         ((ConcreteCategory.hom (TopCat.Presheaf.germ
-          ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+          ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+              (SheafOfModules.forget (structureSheafRing X)).obj
               F).presheaf U x hxU)
           (m ⊗ₜ[X.presheaf.obj (Opposite.op U)] n)))
       = (ConcreteCategory.hom (TopCat.Presheaf.germ M.val.presheaf U x hxU)) m
@@ -713,8 +718,9 @@ theorem presheafTensorStalkFwd_naturality (F M N : OXModule X) (f : M ⟶ N) (x 
     presheafTensorStalkFwd N F x
         ((ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor _ x).map
           ((PresheafOfModules.toPresheaf _).map
-            ((MonoidalCategory.tensorRight ((SheafOfModules.forget (ringSheaf X)).obj F)).map
-              ((SheafOfModules.forget (ringSheaf X)).map f))))) z)
+            ((MonoidalCategory.tensorRight ((SheafOfModules.forget (structureSheafRing X)).obj
+                F)).map
+              ((SheafOfModules.forget (structureSheafRing X)).map f))))) z)
       = LinearMap.rTensor (F.stalk x) (stalkLinearMap M N f x)
           (presheafTensorStalkFwd M F x z) := by
   obtain ⟨U, hxU, value, rfl⟩ := TopCat.Presheaf.exists_germ_eq (x := x)
@@ -774,12 +780,14 @@ theorem tensorBy_stalk_injective_of_flat (F M N : OXModule X) (f : M ⟶ N)
     Function.Injective
       (stalkMapAdd ((tensorBy F).obj M) ((tensorBy F).obj N) ((tensorBy F).map f) x) := by
   -- Abbreviations: the presheaf-module map `g = f.val ▷ F.val` and its presheaf stalk map.
-  set g : ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+  set g : ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+      (SheafOfModules.forget (structureSheafRing X)).obj
       F)
-      ⟶ ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget (ringSheaf X)).obj F)
+      ⟶ ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗
+          (SheafOfModules.forget (structureSheafRing X)).obj F)
           :=
-    (MonoidalCategory.tensorRight ((SheafOfModules.forget (ringSheaf X)).obj F)).map
-      ((SheafOfModules.forget (ringSheaf X)).map f) with hg
+    (MonoidalCategory.tensorRight ((SheafOfModules.forget (structureSheafRing X)).obj F)).map
+      ((SheafOfModules.forget (structureSheafRing X)).map f) with hg
   set gMap := (ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor _ x).map
     ((PresheafOfModules.toPresheaf _).map g))) with hgMap
   -- `F.stalk x` is flat, so `rTensor (F.stalk x) (stalkLinearMap M N f x)` is injective.
@@ -804,18 +812,20 @@ theorem tensorBy_stalk_injective_of_flat (F M N : OXModule X) (f : M ⟶ N)
     exact fun a b hab => hcomp (by simp only []; rw [hab])
   -- `sheafifyStalkFwd` is bijective at both ends.
   have hbijM := (sheafifyStalkLinearEquiv x
-    ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         F)).bijective
   have hbijN := (sheafifyStalkLinearEquiv x
-    ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         F)).bijective
   -- The target stalk map is, by construction, the sheafify stalk map of `g`.
   change Function.Injective
     (ConcreteCategory.hom (stalkMapAdd
-      (sheafify.obj ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget
-          (ringSheaf X)).obj F))
-      (sheafify.obj ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget
-          (ringSheaf X)).obj F))
+      (sheafify.obj ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗ (SheafOfModules.forget
+          (structureSheafRing X)).obj F))
+      (sheafify.obj ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗ (SheafOfModules.forget
+          (structureSheafRing X)).obj F))
       (sheafify.map g) x))
   -- Conclude injectivity of the sheaf stalk map `S` via the sheafify naturality square (A).
   intro s t hst
@@ -823,29 +833,37 @@ theorem tensorBy_stalk_injective_of_flat (F M N : OXModule X) (f : M ⟶ N)
   obtain ⟨s', hs'⟩ := hbijM.2 s
   obtain ⟨t', ht'⟩ := hbijM.2 t
   obtain ⟨U, hxU, a, rfl⟩ := TopCat.Presheaf.exists_germ_eq (x := x)
-    ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         F).presheaf s'
   obtain ⟨V, hxV, b, rfl⟩ := TopCat.Presheaf.exists_germ_eq (x := x)
-    ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         F).presheaf t'
   -- `sheafifyStalkLinearEquiv` applied is `sheafifyStalkFwd`
   have hsF : (sheafifyStalkLinearEquiv x
-        ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj F))
+        ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+            (SheafOfModules.forget (structureSheafRing X)).obj F))
         ((ConcreteCategory.hom (TopCat.Presheaf.germ
-          ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+          ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+              (SheafOfModules.forget (structureSheafRing X)).obj
               F).presheaf U x hxU)) a)
       = sheafifyStalkFwd x _
           ((ConcreteCategory.hom (TopCat.Presheaf.germ
-            ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+            ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                (SheafOfModules.forget (structureSheafRing
                 X)).obj F).presheaf U x hxU)) a) := rfl
   have htF : (sheafifyStalkLinearEquiv x
-        ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj F))
+        ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+            (SheafOfModules.forget (structureSheafRing X)).obj F))
         ((ConcreteCategory.hom (TopCat.Presheaf.germ
-          ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+          ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+              (SheafOfModules.forget (structureSheafRing X)).obj
               F).presheaf V x hxV)) b)
       = sheafifyStalkFwd x _
           ((ConcreteCategory.hom (TopCat.Presheaf.germ
-            ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+            ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                (SheafOfModules.forget (structureSheafRing
                 X)).obj F).presheaf V x hxV)) b) := rfl
   rw [← hs', ← ht', hsF, htF] at hst
   rw [sheafifyStalkFwd_naturality x g U hxU a, sheafifyStalkFwd_naturality x g V hxV b] at hst
@@ -867,12 +885,14 @@ theorem rTensor_stalkLinearMap_injective_of_tensorBy_stalk_injective
       (stalkMapAdd ((tensorBy F).obj M) ((tensorBy F).obj N) ((tensorBy F).map f) x)) :
     Function.Injective (LinearMap.rTensor (F.stalk x) (stalkLinearMap M N f x)) := by
   -- The presheaf-module map `g = f.val ▷ F.val` and its presheaf stalk map.
-  set g : ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+  set g : ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+      (SheafOfModules.forget (structureSheafRing X)).obj
       F)
-      ⟶ ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget (ringSheaf X)).obj F)
+      ⟶ ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗
+          (SheafOfModules.forget (structureSheafRing X)).obj F)
           :=
-    (MonoidalCategory.tensorRight ((SheafOfModules.forget (ringSheaf X)).obj F)).map
-      ((SheafOfModules.forget (ringSheaf X)).map f) with hg
+    (MonoidalCategory.tensorRight ((SheafOfModules.forget (structureSheafRing X)).obj F)).map
+      ((SheafOfModules.forget (structureSheafRing X)).map f) with hg
   set gMap := (ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor _ x).map
     ((PresheafOfModules.toPresheaf _).map g))) with hgMap
   -- `presheafTensorStalkFwd` is bijective at both ends.
@@ -885,56 +905,67 @@ theorem rTensor_stalkLinearMap_injective_of_tensorBy_stalk_injective
     simpa using this
   -- `sheafifyStalkFwd` is bijective at both ends.
   have hbijM := (sheafifyStalkLinearEquiv x
-    ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         F)).bijective
   have hbijN := (sheafifyStalkLinearEquiv x
-    ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         F)).bijective
   -- Reframe `hS` as injectivity of the sheafify stalk map of `g`.
   have hS' : Function.Injective
       (ConcreteCategory.hom (stalkMapAdd
-        (sheafify.obj ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget
-            (ringSheaf X)).obj F))
-        (sheafify.obj ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget
-            (ringSheaf X)).obj F))
+        (sheafify.obj ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗ (SheafOfModules.forget
+            (structureSheafRing X)).obj F))
+        (sheafify.obj ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗ (SheafOfModules.forget
+            (structureSheafRing X)).obj F))
         (sheafify.map g) x)) := hS
   -- Step 1: `gMap` is injective (strip square A).
   have hgMap_inj : Function.Injective gMap := by
     intro u v huv
     -- write `u`, `v` as germs of the presheaf stalk
     obtain ⟨U, hxU, a, rfl⟩ := TopCat.Presheaf.exists_germ_eq (x := x)
-      ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+      ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+          (SheafOfModules.forget (structureSheafRing X)).obj
           F).presheaf u
     obtain ⟨V, hxV, b, rfl⟩ := TopCat.Presheaf.exists_germ_eq (x := x)
-      ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+      ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+          (SheafOfModules.forget (structureSheafRing X)).obj
           F).presheaf v
     -- apply the bijective `sheafifyStalkFwd x (N⊗F)` to both sides of `huv`
     have huv2 := congrArg (sheafifyStalkFwd x
-      ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget (ringSheaf X)).obj F))
+      ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗
+          (SheafOfModules.forget (structureSheafRing X)).obj F))
           huv
     -- rewrite via square A
     rw [show sheafifyStalkFwd x
-            ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget (ringSheaf
+            ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗
+                (SheafOfModules.forget (structureSheafRing
                 X)).obj F)
             (gMap ((ConcreteCategory.hom (TopCat.Presheaf.germ
-              ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+              ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                  (SheafOfModules.forget (structureSheafRing
                   X)).obj F).presheaf U x hxU)) a))
           = stalkMapAdd (sheafify.obj _) (sheafify.obj _) (sheafify.map g) x
               (sheafifyStalkFwd x _
                 ((ConcreteCategory.hom (TopCat.Presheaf.germ
-                  ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+                  ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                      (SheafOfModules.forget (structureSheafRing
                       X)).obj F).presheaf U x hxU)) a))
         from (sheafifyStalkFwd_naturality x g U hxU a).symm,
       show sheafifyStalkFwd x
-            ((SheafOfModules.forget (ringSheaf X)).obj N ⊗ (SheafOfModules.forget (ringSheaf
+            ((SheafOfModules.forget (structureSheafRing X)).obj N ⊗
+                (SheafOfModules.forget (structureSheafRing
                 X)).obj F)
             (gMap ((ConcreteCategory.hom (TopCat.Presheaf.germ
-              ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+              ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                  (SheafOfModules.forget (structureSheafRing
                   X)).obj F).presheaf V x hxV)) b))
           = stalkMapAdd (sheafify.obj _) (sheafify.obj _) (sheafify.map g) x
               (sheafifyStalkFwd x _
                 ((ConcreteCategory.hom (TopCat.Presheaf.germ
-                  ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+                  ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                      (SheafOfModules.forget (structureSheafRing
                       X)).obj F).presheaf V x hxV)) b))
         from (sheafifyStalkFwd_naturality x g V hxV b).symm] at huv2
     -- strip `S` (injective) then strip `sheafifyStalkFwd x (M⊗F)` (injective)

@@ -18,6 +18,8 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 public import Preliminaries.DerivedCategories.BaseChangePathComparison
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangeUnderived
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
+public import Preliminaries.SitesAndSheaves.Sheaf.HasSheafComposeForgetRing
 
 /-!
 # Affine base change for the derived associated-module functor of a representable space
@@ -188,7 +190,7 @@ variable {D C : Type*} [Category* C] [Category* D] {Φ : ModuleCat.{u} A ⥤ C}
 /-- The automorphism of `A'` by which `ρ` at `A` differs from the trivialization `θ`. -/
 def normalizationIso : ModuleCat.of A' A' ≅ ModuleCat.of A' A' :=
   hΦ'.preimageIso (θ.symm ≪≫ ρ.app (ModuleCat.of A A) ≪≫
-    Φ'.mapIso (ModuleCat.ExtendScalars.objSelfIso φ))
+    Φ'.mapIso (RingHom.extendScalarsRingIso φ))
 
 theorem normalizationIso_hom_apply (x : A') :
     (normalizationIso φ hΦ' ρ θ).hom x = x * (normalizationIso φ hΦ' ρ θ).hom 1 :=

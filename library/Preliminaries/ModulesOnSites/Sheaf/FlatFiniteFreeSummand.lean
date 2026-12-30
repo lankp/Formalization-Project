@@ -14,6 +14,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
 public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 public import Preliminaries.ModulesOnSites.Colimits
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # A flat, finitely presented sheaf of modules is locally a finite free summand
@@ -698,7 +699,7 @@ theorem exists_coveringSieve_retract_free
     [∀ T : C, (J.over T).WEqualsLocallyBijective AddCommGrpCat.{max v w}]
     (O : Sheaf J CommRingCat.{max v w})
     (F : _root_.SheafOfModules.{max v w} (commRingSheafToRingSheaf O))
-    [F.IsFinitePresentation] (hF : IsFlat F) (U : C) :
+    [F.IsFinitePresentation] (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) (U : C) :
     ∃ S : Sieve U, S ∈ J U ∧ ∀ {V : C} (f : V ⟶ U), S f →
       ∃ I : Type (max v w), Finite I ∧
         ∃ (i : F.over V ⟶ _root_.SheafOfModules.free

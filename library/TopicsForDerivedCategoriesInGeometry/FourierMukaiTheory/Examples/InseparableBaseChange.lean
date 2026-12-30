@@ -44,6 +44,7 @@ singularity category, inseparable extension, plane cubic, base change
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.SingularityCategory
 open DCAG.AlgebraicSpace
 open DCAG.Curves.InseparableGenus DCAG.AlgebraicGeometry.ProjPolyChart
@@ -115,8 +116,8 @@ theorem forall_isZero_dsg_negPlaneCubic_and_not (ht : ∀ b : k, b ^ 3 ≠ t) {b
     (hb : b ^ 3 = algebraMap k L t) :
     let f := overFieldHom hS hk σ (negPlaneCubicHom t)
     let g := overFieldHom hS hk σ (Spec.map (CommRingCat.ofHom (algebraMap k L)))
-    (IsRegularSpace (Space.yonedaSpace B S hS (overFieldObject hS hk σ (negPlaneCubicHom t))) ∧
-      ∀ A : Dsg (Space.yonedaSpace B S hS (overFieldObject hS hk σ (negPlaneCubicHom t))),
+    (IsRegularSpace (yonedaSpace B S hS (overFieldObject hS hk σ (negPlaneCubicHom t))) ∧
+      ∀ A : Dsg (yonedaSpace B S hS (overFieldObject hS hk σ (negPlaneCubicHom t))),
         IsZero A) ∧
       ¬ IsRegularSpace (pullback f g) ∧ ¬ ∀ A : Dsg (pullback f g), IsZero A := by
   intro f g
@@ -172,7 +173,7 @@ change is not." -/
 theorem exists_not_isRegularSpace_pullback_negPlaneCubic
     (σ : Spec (.of RatFuncThree.{u}) ⟶ S) :
     haveI hk := Space.contains_spec_of_countable B RatFuncThree.{u}
-    let C := Space.yonedaSpace B S hS
+    let C := yonedaSpace B S hS
       (overFieldObject hS hk σ (negPlaneCubicHom RatFuncThree.t))
     let f := overFieldHom hS hk σ (negPlaneCubicHom RatFuncThree.t)
     (IsClosedImmersion (negPlaneCubicEmbedding _ RatFuncThree.t.{u}) ∧

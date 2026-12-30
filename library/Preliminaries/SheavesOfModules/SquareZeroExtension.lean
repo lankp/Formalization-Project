@@ -70,6 +70,7 @@ forms of the component lemma for restriction are therefore provided.
 @[expose] public section
 
 open CategoryTheory PresheafOfModules TopologicalSpace
+attribute [local instance] DCAG.Smooth.isCentralScalarMulOpposite
 open CategoryTheory.Functor
 open DCAG.Smooth
 

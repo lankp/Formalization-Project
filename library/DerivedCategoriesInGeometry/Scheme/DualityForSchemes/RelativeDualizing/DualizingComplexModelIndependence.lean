@@ -17,7 +17,7 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonExactFu
 different models: the twisted inverse image of [Stacks, Tag 0A9E] exists only at the locally
 small model `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, while much of the rest is
 stated at `CategoryTheory.HasDerivedCategory.standard`. This file proves that the predicate is
-invariant under the comparison equivalence `DCAG.DerivedModel.modelEquiv` of two models.
+invariant under the comparison equivalence `DCAG.Perfect.derivedEquivalence` of two models.
 
 The predicate reads `K` only through its restrictions to the affine opens, that is through the
 exact functor `(Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory` into the (sealed,
@@ -39,6 +39,7 @@ standard) model of `D(𝒪_U)`, and that functor commutes with the comparison by
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits DCAG.DerivedModel
+open DCAG.Perfect (derivedEquivalence)
 
 universe u w z
 
@@ -51,7 +52,7 @@ chosen derived categories of `𝒪_X`-modules. -/
 theorem hasDualizingModelOn_modelEquiv_iff (h₁ : HasDerivedCategory.{w} X.Modules)
     (h₂ : HasDerivedCategory.{z} X.Modules) (K : @DerivedCategory X.Modules _ _ h₁)
     (U : X.Opens) (hU : IsAffineOpen U) :
-    @HasDualizingModelOn X _ h₂ ((modelEquiv h₁ h₂).functor.obj K) U hU ↔
+    @HasDualizingModelOn X _ h₂ ((derivedEquivalence h₁ h₂).functor.obj K) U hU ↔
       @HasDualizingModelOn X _ h₁ K U hU := by
   let : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   let hU' := HasDerivedCategory.standard U.toScheme.Modules
@@ -69,7 +70,7 @@ derived category of `𝒪_X`-modules and `K` in the first, the comparison equiva
 to a dualizing complex ([Stacks, Tag 0A87]) iff `K` is one. -/
 theorem isDualizingComplex_modelEquiv_iff (h₁ : HasDerivedCategory.{w} X.Modules)
     (h₂ : HasDerivedCategory.{z} X.Modules) (K : @DerivedCategory X.Modules _ _ h₁) :
-    @IsDualizingComplex X _ h₂ ((modelEquiv h₁ h₂).functor.obj K) ↔
+    @IsDualizingComplex X _ h₂ ((derivedEquivalence h₁ h₂).functor.obj K) ↔
       @IsDualizingComplex X _ h₁ K :=
   forall_congr' fun U => forall_congr' fun hU => hasDualizingModelOn_modelEquiv_iff h₁ h₂ K U hU
 
@@ -80,11 +81,11 @@ theorem isDualizingComplex_singleFunctor_model_iff (h₁ : HasDerivedCategory.{w
     (h₂ : HasDerivedCategory.{z} X.Modules) (n : ℤ) (M : X.Modules) :
     @IsDualizingComplex X _ h₂ ((@DerivedCategory.singleFunctor X.Modules _ _ h₂ n).obj M) ↔
       @IsDualizingComplex X _ h₁ ((@DerivedCategory.singleFunctor X.Modules _ _ h₁ n).obj M) := by
-  have e : (modelEquiv h₁ h₂).functor.obj
+  have e : (derivedEquivalence h₁ h₂).functor.obj
       ((@DerivedCategory.singleFunctor X.Modules _ _ h₁ n).obj M) ≅
         (@DerivedCategory.singleFunctor X.Modules _ _ h₂ n).obj M :=
     (Functor.associator (CochainComplex.singleFunctor X.Modules n)
-      (@DerivedCategory.Q X.Modules _ _ h₁) (modelEquiv h₁ h₂).functor).app M ≪≫
+      (@DerivedCategory.Q X.Modules _ _ h₁) (derivedEquivalence h₁ h₂).functor).app M ≪≫
     (Functor.isoWhiskerLeft (CochainComplex.singleFunctor X.Modules n)
       (modelCompQIso h₁ h₂)).app M
   rw [← isDualizingComplex_modelEquiv_iff h₁ h₂]

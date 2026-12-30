@@ -57,7 +57,8 @@ variable {C : Type v} [Category.{w} C]
 
 /-- The canonical comparison `X ×[Z] Y ⟶ X ×[T] Y` induced by a morphism `Z ⟶ T` is a
 monomorphism. -/
-@[stacks 03KN "part (1): monomorphism"]
+@[stacks 03KN "part (1): monomorphism",
+  stacks 0ARQ "part (1): monomorphism"]
 instance pullback.mono_mapDesc {X Y Z T : C} (f : X ⟶ Z) (g : Y ⟶ Z) (i : Z ⟶ T)
     [HasPullback f g] [HasPullback (f ≫ i) (g ≫ i)] :
     Mono (pullback.mapDesc f g i) where

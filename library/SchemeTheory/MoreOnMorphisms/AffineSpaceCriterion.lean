@@ -363,19 +363,18 @@ private theorem maxCM_fiberChart_iff_CohenMacaulayLocalRing
   · simpa [f, q', specPointPrime] using hCMfinal.trans hcmTransport
   · let : IsIso eleft.hom := by infer_instance
     have hdimRel : Algebra.relativeDimensionAt R q'.asIdeal =
-        TopologicalSpace.localKrullDim (PrimeSpectrum (p.asIdeal.Fiber A)) Q' := by
+        topologicalKrullDimAt (PrimeSpectrum (p.asIdeal.Fiber A)) Q' := by
       have hp : q'.asIdeal.under R = p.asIdeal := by
         change (q'.comap (algebraMap R A)).asIdeal = p.asIdeal
         rfl
-      exact Algebra.relativeDimensionAt_eq_localKrullDim q'.asIdeal p.asIdeal hp Q hQ
+      exact Algebra.relativeDimensionAt_eq_topologicalKrullDimAt q'.asIdeal p.asIdeal hp Q hQ
     have hdimHome := topologicalKrullDimAt_eq_of_homeomorph
       eleft.hom.homeomorph qF
     have hdimSpace : topologicalKrullDimAt (f.fiber p) qF =
-        TopologicalSpace.localKrullDim (PrimeSpectrum (p.asIdeal.Fiber A)) Q' := by
+        topologicalKrullDimAt (PrimeSpectrum (p.asIdeal.Fiber A)) Q' := by
       calc
         _ = topologicalKrullDimAt (Spec (.of (p.asIdeal.Fiber A))) Qspec := hdimHome
-        _ = TopologicalSpace.localKrullDim (PrimeSpectrum (p.asIdeal.Fiber A)) Q' := by
-          rw [TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
+        _ = topologicalKrullDimAt (PrimeSpectrum (p.asIdeal.Fiber A)) Q' := by
           rfl
     have hdimTransport : topologicalKrullDimAt (f.fiber p) qF =
         topologicalKrullDimAt (f.fiber (f q)) (f.asFiber q) := by

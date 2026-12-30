@@ -139,20 +139,6 @@ open CategoryTheory Opposite CategoryTheory.Limits
 
 universe u
 
-/-- Pullbacks of presheaves on a big fppf site, given directly: instance search for them times
-out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_properSmallerBase
-    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : AlgebraicGeometry.Scheme.{u}}
-    {hS : B.Contains S} :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_properSmallerBase
-    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : AlgebraicGeometry.Scheme.{u}}
-    {hS : B.Contains S} {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_properSmallerBase.has_limit _
-
 local instance (priority := high) hasLimitsOfShape_discrete_presheaf_properSmallerBase
     {B : AlgebraicGeometry.BigFppfSite.{u}} {S : AlgebraicGeometry.Scheme.{u}}
     {hS : B.Contains S} {J : Type} :

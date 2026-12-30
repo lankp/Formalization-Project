@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SpectralPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
@@ -39,6 +39,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopo
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
 public import Preliminaries.Topology.Spectral.PrespectralOpenSurjection
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CompactRange
 
 /-!
 # The point space of a quasi-compact quasi-separated algebraic space is spectral
@@ -137,22 +138,6 @@ theorem isDecentSpace_of_isAbsolutelyQuasiSeparated (X : (BigFppfOver B S hS)ᵒ
           B.contains_terminal X hX
           (isAbsolutelyZariskiLocallyQuasiSeparated_of_isAbsolutelyQuasiSeparated B S hS X
             B.contains_terminal hX hqs))))
-
-/-- An open subspace of an algebraic space over `S` whose set of points is a compact subset of
-the ambient point space is quasi-compact: the inclusion is an open embedding on points by Tags
-06RV and 03IR, so the point space of the subspace is compact, which is Tag 03E4. -/
-theorem isQuasiCompactSpace_of_isCompact_range
-    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
-    {G : Subfunctor X} (hG : IsOpenSubspace B S hS G)
-    (hcompact : IsCompact (Set.range (pointsMap B S hS G.toFunctor G.ι))) :
-    IsQuasiCompactSpace B S hS G.toFunctor := by
-  have hembed : IsOpenEmbedding (pointsMap B S hS G.toFunctor G.ι) :=
-    isOpenEmbedding_iff_continuous_injective_isOpenMap.2
-      ⟨continuous_pointsMap B S hS G.ι, pointsMap_injective_of_mono B S hS G.ι,
-        isOpenMap_pointsMap_of_isEtale B S hS G.ι hG.1 hX (isEtale_ι_of_isOpenSubspace hG)⟩
-  refine (isQuasiCompactSpace_iff_compactSpace_points B S hS G.toFunctor hG.1).mpr
-    (isCompact_univ_iff.mp (hembed.isEmbedding.isCompact_iff.mpr ?_))
-  simpa only [Set.image_univ] using hcompact
 
 /-- The point space of a quasi-separated algebraic space over `S` is quasi-separated.
 

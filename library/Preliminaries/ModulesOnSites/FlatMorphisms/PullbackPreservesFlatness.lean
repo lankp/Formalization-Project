@@ -172,8 +172,8 @@ and preservation of colimits and of epimorphisms come from its being a left adjo
 theorem isFlat_inverseImageModules
     (φ : MorphismOfTopoi (Sheaf X.J (Type u)) (Sheaf Y.J (Type u)))
     (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-    (hM : DCAG.SheafOfModules.IsFlat (O := Y.O) M) :
-    DCAG.SheafOfModules.IsFlat
+    (hM : SheafOfModules.IsFlat (O := Y.O) M) :
+    SheafOfModules.IsFlat
       (O := pullbackCommRingSheaf X.J φ.inverseImage Y.O)
       ((inverseImageModules φ (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj M) := by
   have : φ.inverseImage.IsLeftAdjoint := ⟨_, ⟨φ.adj⟩⟩

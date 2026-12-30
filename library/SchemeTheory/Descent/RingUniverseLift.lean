@@ -58,6 +58,7 @@ change of the coefficient universe.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open DCAG (ringPresheaf)
 
 universe u v r z W
 
@@ -130,7 +131,6 @@ namespace DCAG.Modules
 attribute [local implicit_reducible] ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.presheaf
 
-open DCAG.SheafOfModules.TensorSheafification (structureRingPresheaf)
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
@@ -149,11 +149,11 @@ modules over the original presheaf of rings by restriction of scalars along
 `ULift.ringEquiv`. -/
 noncomputable def presheafRingULiftDownObj
     (M : PresheafOfModules.{W}
-      (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪))) :
-    PresheafOfModules.{W} (structureRingPresheaf 𝒪) :=
+      (ringPresheaf (ringULift.{u, v, r, z} 𝒪))) :
+    PresheafOfModules.{W} (ringPresheaf 𝒪) :=
   letI : ∀ X, Module (ULift.{max u v z} (𝒪.obj X)) (M.presheaf.obj X) := fun X ↦
     inferInstanceAs (Module ((ringULift.{u, v, r, z} 𝒪).obj X) (M.obj X))
-  letI : ∀ X, Module ((structureRingPresheaf 𝒪).obj X) (M.presheaf.obj X) := fun X ↦
+  letI : ∀ X, Module ((ringPresheaf 𝒪).obj X) (M.presheaf.obj X) := fun X ↦
     Module.compHom (R := ULift.{max u v z} (𝒪.obj X)) _
       (ULift.ringEquiv.symm.toRingHom : 𝒪.obj X →+* ULift.{max u v z} (𝒪.obj X))
   PresheafOfModules.ofPresheaf M.presheaf fun {_ _} f s x ↦ by
@@ -162,11 +162,11 @@ noncomputable def presheafRingULiftDownObj
 /-- A presheaf of modules over a presheaf of rings, read as a presheaf of modules over the
 universe lift of that presheaf of rings by restriction of scalars along `ULift.ringEquiv`. -/
 noncomputable def presheafRingULiftUpObj
-    (N : PresheafOfModules.{W} (structureRingPresheaf 𝒪)) :
-    PresheafOfModules.{W} (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪)) :=
+    (N : PresheafOfModules.{W} (ringPresheaf 𝒪)) :
+    PresheafOfModules.{W} (ringPresheaf (ringULift.{u, v, r, z} 𝒪)) :=
   letI : ∀ X, Module (𝒪.obj X) (N.presheaf.obj X) := fun X ↦
-    inferInstanceAs (Module ((structureRingPresheaf 𝒪).obj X) (N.obj X))
-  letI : ∀ X, Module ((structureRingPresheaf (ringULift.{u, v, r, z} 𝒪)).obj X)
+    inferInstanceAs (Module ((ringPresheaf 𝒪).obj X) (N.obj X))
+  letI : ∀ X, Module ((ringPresheaf (ringULift.{u, v, r, z} 𝒪)).obj X)
       (N.presheaf.obj X) := fun X ↦
     Module.compHom (R := 𝒪.obj X) _
       (ULift.ringEquiv.toRingHom : ULift.{max u v z} (𝒪.obj X) →+* 𝒪.obj X)
@@ -176,37 +176,37 @@ noncomputable def presheafRingULiftUpObj
 /-- Restriction of scalars along the universe lift of the coefficient rings, as a functor on
 presheaves of modules. -/
 noncomputable def presheafRingULiftDown :
-    PresheafOfModules.{W} (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪)) ⥤
-      PresheafOfModules.{W} (structureRingPresheaf 𝒪) where
+    PresheafOfModules.{W} (ringPresheaf (ringULift.{u, v, r, z} 𝒪)) ⥤
+      PresheafOfModules.{W} (ringPresheaf 𝒪) where
   obj M := presheafRingULiftDownObj.{u, v, r, z} 𝒪 M
   map f := PresheafOfModules.homMk
     ((PresheafOfModules.toPresheaf
-      (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪))).map f)
+      (ringPresheaf (ringULift.{u, v, r, z} 𝒪))).map f)
     fun X s m ↦ by apply (f.app X).hom.map_smul (ULift.up s) m
 
 /-- Extension of scalars along the universe lift of the coefficient rings, as a functor on
 presheaves of modules; it is inverse to `DCAG.Modules.presheafRingULiftDown`. -/
 noncomputable def presheafRingULiftUp :
-    PresheafOfModules.{W} (structureRingPresheaf 𝒪) ⥤
+    PresheafOfModules.{W} (ringPresheaf 𝒪) ⥤
       PresheafOfModules.{W}
-        (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪)) where
+        (ringPresheaf (ringULift.{u, v, r, z} 𝒪)) where
   obj N := presheafRingULiftUpObj.{u, v, r, z} 𝒪 N
   map f := PresheafOfModules.homMk
-    ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f)
+    ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)
     fun X s m ↦ by apply (f.app X).hom.map_smul s.down m
 
 /-- If the presheaf of sets of sections of a presheaf of commutative rings is a sheaf, then the
 universe lift of the presheaf of rings is a sheaf of rings. -/
 theorem isSheaf_structureRingPresheaf_ringULift
-    (hset : Presheaf.IsSheaf J (structureRingPresheaf 𝒪 ⋙ forget RingCat.{r})) :
-    Presheaf.IsSheaf J (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪)) := by
+    (hset : Presheaf.IsSheaf J (ringPresheaf 𝒪 ⋙ forget RingCat.{r})) :
+    Presheaf.IsSheaf J (ringPresheaf (ringULift.{u, v, r, z} 𝒪)) := by
   have : HasLimitsOfSize.{v, max v u} CommRingCat.{max u v r z} :=
     hasLimitsOfSizeShrink.{v, max v u, max u v r z, max u v r z} _
   exact Presheaf.isSheaf_comp_of_isSheaf J (ringULift.{u, v, r, z} 𝒪)
     (forget₂ CommRingCat.{max u v r z} RingCat.{max u v r z})
     ((Presheaf.isSheaf_iff_isSheaf_comp J (ringULift.{u, v, r, z} 𝒪)
       (forget CommRingCat.{max u v r z})).mpr <|
-        Presheaf.isSheaf_comp_of_isSheaf J (structureRingPresheaf 𝒪 ⋙ forget RingCat.{r})
+        Presheaf.isSheaf_comp_of_isSheaf J (ringPresheaf 𝒪 ⋙ forget RingCat.{r})
           CategoryTheory.uliftFunctor.{max u v z, r} hset)
 
 end Presheaf
@@ -214,8 +214,8 @@ end Presheaf
 section Sheaf
 
 variable {𝒪 : Cᵒᵖ ⥤ CommRingCat.{r}}
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
-  (hset : Presheaf.IsSheaf J (structureRingPresheaf 𝒪 ⋙ forget RingCat.{r}))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
+  (hset : Presheaf.IsSheaf J (ringPresheaf 𝒪 ⋙ forget RingCat.{r}))
 
 /-- The structure sheaf of a ringed site with the universe of its rings raised. -/
 abbrev structureSheafRingULift : Sheaf J RingCat.{max u v r z} :=

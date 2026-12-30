@@ -42,7 +42,7 @@ theorem mem_range_ptsMap_of_isClosedPt {R : Type u} [CommRing R] [IsLocalRing R]
     (e₀ : (BigFppfOver.toScheme B S hS).obj T₀ ≅ Spec (.of (IsLocalRing.ResidueField R)))
     (i : T₀ ⟶ T) (hi : (BigFppfOver.toScheme B S hS).map i ≫ e.hom =
       e₀.hom ≫ Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))
-    (s : Pts (Space.yonedaSpace B S hS T)) (hs : IsClosedPt s) :
+    (s : Pts (yonedaSpace B S hS T)) (hs : IsClosedPt s) :
     s ∈ Set.range (ptsMap (representedSpaceMap B S hS i)) := by
   -- the image of `s` in `Spec R` is the closed point
   have hc := (AlgebraicSpace.pointsToScheme_eq_closedPoint_of_isClosedPt e hs).symm
@@ -71,7 +71,7 @@ variable {S' Y : AlgebraicSpaces B S hS}
 
 /-- Let `(U, u)` be an étale germ of `(S', p)`.  Every point of `Spec κ(u)` lies over `p`. -/
 theorem ptsMap_residueFieldObjectHom_comp_localHom {p : Pts S'} (s : EtaleGerm S' p)
-    (q : Pts (Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject s.U s.point))) :
+    (q : Pts (yonedaSpace B S hS (AlgebraicSpace.residueFieldObject s.U s.point))) :
     ptsMap (representedSpaceMap B S hS (residueFieldObjectHom s.U s.point) ≫ s.localHom) q = p := by
   let c : AlgebraicSpace.residueFieldObject s.U s.point ⟶ s.U :=
     residueFieldObjectHom s.U s.point ≫ stalkObjectHom s.U s.point

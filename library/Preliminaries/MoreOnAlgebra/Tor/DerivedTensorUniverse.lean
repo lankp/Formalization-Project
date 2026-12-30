@@ -15,6 +15,7 @@ public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
 public import Preliminaries.MoreOnAlgebra.KFlat.ScalarBaseChange
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # The canonical derived tensor product in an independent module universe
@@ -225,8 +226,8 @@ public def restrictScalarsTensorNatIso
     (e : R ≃+* S) :
     (ModuleCat.restrictScalars.{max u v, u, v} e.toRingHom).prod
         (ModuleCat.restrictScalars.{max u v, u, v} e.toRingHom) ⋙
-      CategoryTheory.Functor.uncurry.obj (moduleTensor.{u, v} R) ≅
-    CategoryTheory.Functor.uncurry.obj (moduleTensor.{v, u} S) ⋙
+      CategoryTheory.Functor.uncurry.obj (Tor.moduleTensorBifunctor.{u, v} R) ≅
+    CategoryTheory.Functor.uncurry.obj (Tor.moduleTensorBifunctor.{v, u} S) ⋙
       ModuleCat.restrictScalars.{max u v, u, v} e.toRingHom :=
   NatIso.ofComponents (fun X => restrictScalarsTensorIso e X.1 X.2) (by
     intro X Y f
@@ -241,7 +242,8 @@ is `CochainComplex.DerivedTensor.tensorComplex`. -/
 public abbrev tensorBicomplex
     (R : Type u) [CommRing R]
     (K L : CochainComplex (ModuleCat.{max u v} R) ℤ) :=
-  (((moduleTensor.{u, v} R).mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)).obj K).obj L
+  (((Tor.moduleTensorBifunctor.{u, v} R).mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)).obj K).obj
+      L
 
 /-- Restriction of scalars along a ring isomorphism commutes with the tensor bicomplex. -/
 public def restrictScalarsTensorBicomplexIso
@@ -291,8 +293,10 @@ public abbrev tensorBicomplexMap
     {K K' L L' : CochainComplex (ModuleCat.{max u v} R) ℤ}
     (f : K ⟶ K') (g : L ⟶ L') :
     tensorBicomplex R K L ⟶ tensorBicomplex R K' L' :=
-  (((moduleTensor.{u, v} R).mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)).map f).app L ≫
-  (((moduleTensor.{u, v} R).mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)).obj K').map g
+  (((Tor.moduleTensorBifunctor.{u, v} R).mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)).map f).app
+      L ≫
+  (((Tor.moduleTensorBifunctor.{u, v} R).mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)).obj K').map
+      g
 
 /-- The bicomplex comparison is natural in both complexes. -/
 public theorem restrictScalarsTensorBicomplexIso_naturality
@@ -322,10 +326,10 @@ public theorem restrictScalarsTensorComplexIso_naturality
     (f : K ⟶ K') (g : L ⟶ L') :
     let E := ModuleCat.restrictScalars.{max u v, u, v} e.toRingHom
     let EC := E.mapHomologicalComplex (.up ℤ)
-    HomologicalComplex.mapBifunctorMap (EC.map f) (EC.map g) (moduleTensor R) (.up ℤ) ≫
+    HomologicalComplex.mapBifunctorMap (EC.map f) (EC.map g) (Tor.moduleTensorBifunctor R) (.up ℤ) ≫
       (restrictScalarsTensorComplexIso e K' L').hom =
     (restrictScalarsTensorComplexIso e K L).hom ≫
-      EC.map (HomologicalComplex.mapBifunctorMap f g (moduleTensor S) (.up ℤ)) := by
+      EC.map (HomologicalComplex.mapBifunctorMap f g (Tor.moduleTensorBifunctor S) (.up ℤ)) := by
   dsimp only
   let E := ModuleCat.restrictScalars.{max u v, u, v} e.toRingHom
   let EC := E.mapHomologicalComplex (.up ℤ)
@@ -359,7 +363,7 @@ public theorem isKFlat_restrictScalars_of_ringEquiv
   have h' := CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{v, u, max u v}
     e.symm.toRingHom K hK
   intro M hM
-  let B := (moduleTensor.{u, v} R).mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)
+  let B := (Tor.moduleTensorBifunctor.{u, v} R).mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)
   let t := HomologicalComplex₂.total.mapIso ((B.obj M).mapIso j) (.up ℤ)
   exact HomologicalComplex.Acyclic.of_iso t (h' M hM)
 
@@ -452,8 +456,8 @@ public theorem scalarEquivalenceTensorComplexIso_naturality
     let s := HomologicalComplex.mapBifunctorMap
       ((E₀.inverse.mapHomologicalComplex (.up ℤ)).map f)
       ((E₀.inverse.mapHomologicalComplex (.up ℤ)).map g)
-      (moduleTensor (ULift.{v} A)) (.up ℤ)
-    let t := HomologicalComplex.mapBifunctorMap f g (moduleTensor A) (.up ℤ)
+      (Tor.moduleTensorBifunctor (ULift.{v} A)) (.up ℤ)
+    let t := HomologicalComplex.mapBifunctorMap f g (Tor.moduleTensorBifunctor A) (.up ℤ)
     E.functor.map (DerivedCategory.Q.map s) ≫
         (scalarEquivalenceTensorComplexIso A K' L').hom =
       (scalarEquivalenceTensorComplexIso A K L).hom ≫ DerivedCategory.Q.map t := by
@@ -642,7 +646,7 @@ public theorem tensorHom_eq_mapBifunctorMap
     {K K' L L' : CochainComplex (ModuleCat.{u} R) ℤ}
     (f : K ⟶ K') (g : L ⟶ L') :
     HomologicalComplex.tensorHom f g =
-      HomologicalComplex.mapBifunctorMap f g (moduleTensor R) (.up ℤ) := rfl
+      HomologicalComplex.mapBifunctorMap f g (Tor.moduleTensorBifunctor R) (.up ℤ) := rfl
 
 /-- The comparison of `CochainComplex.DerivedTensor.tensorFunctorComparison` is natural in both
 representatives. -/
@@ -658,7 +662,7 @@ public theorem tensorFunctorComparison_naturality
         (tensorFunctorComparison A K' L' hK' hL').hom =
       (tensorFunctorComparison A K L hK hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap f g (moduleTensor A) (.up ℤ)) := by
+          (HomologicalComplex.mapBifunctorMap f g (Tor.moduleTensorBifunctor A) (.up ℤ)) := by
   -- `tensorFunctorComparison` is the composite of three comparisons, each natural: the model
   -- isomorphism, the K-flat comparison over `ULift A` transported along `E`, and the comparison
   -- of total tensor products. The proof pastes their three naturality squares as terms.
@@ -682,8 +686,8 @@ public theorem tensorFunctorComparison_naturality
   let p := CategoryTheory.Prod.mkHom (DerivedCategory.Q.map f) (DerivedCategory.Q.map g)
   let w := CategoryTheory.Prod.mkHom (DerivedCategory.Q.map f₀) (DerivedCategory.Q.map g₀)
   let s := HomologicalComplex.mapBifunctorMap f₀ g₀
-    (moduleTensor (ULift.{v} A)) (ComplexShape.up ℤ)
-  let t := HomologicalComplex.mapBifunctorMap f g (moduleTensor A) (ComplexShape.up ℤ)
+    (Tor.moduleTensorBifunctor (ULift.{v} A)) (ComplexShape.up ℤ)
+  let t := HomologicalComplex.mapBifunctorMap f g (Tor.moduleTensorBifunctor A) (ComplexShape.up ℤ)
   let M := (tensorFunctorModelIso A K L).hom
   let M' := (tensorFunctorModelIso A K' L').hom
   let Ec := E.functor.map (T.comparison K₀ L₀ hk₀ hl₀).hom
@@ -704,7 +708,7 @@ public theorem tensorFunctorComparison_naturality
           (T.comparison K₀' L₀' hk₀' hl₀').hom) =
       (T.comparison K₀ L₀ hk₀ hl₀).hom ≫
         DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap f₀ g₀
-          (moduleTensor (ULift.{v} A)) (ComplexShape.up ℤ)) := by
+          (Tor.moduleTensorBifunctor (ULift.{v} A)) (ComplexShape.up ℤ)) := by
     have h := T.comparison_naturality f₀ g₀ hk₀ hk₀' hl₀ hl₀'
     simp only [tensorHom_eq_mapBifunctorMap] at h
     exact h

@@ -4,12 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import DerivedCategoriesAndAlgebraicGeometryFull
-import Preliminaries.CohomologyOnSites.DerivedTensor.CanonicalDerivedTensorGeneral.Existence
-import Preliminaries.CohomologyOnSites.DerivedTensor.DatumUniquenessCommShift
-import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceToTensorCommShift
-import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorComparisonCommShift
-import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorDatumUniquenessAssociator
-import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorDatumUniquenessCommShift
 
 /-!
 # Axiom audit of the modules of `DerivedCategoriesAndAlgebraicGeometryFull`
@@ -760,7 +754,7 @@ open DCAG.BaseChange in
 #print axioms DCAG.WeakApproximability.exists_fg_eq_zeroLocusPoints
 #print axioms DCAG.WeakApproximability.satisfiesWA_of_qcqs
 #print axioms DCAG.WeakApproximability.isWeaklyApproximable_dqc_of_qcqs
-#print axioms DCAG.WeakApproximability.exists_site_intObject_isAffine_nonempty
+#print axioms DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj
 #print axioms DCAG.WeakApproximability.exists_weakApproximationData_eq_of_forall_isZero
 #print axioms DCAG.WeakApproximability.satisfiesStandardWA_of_isEmpty
 #print axioms
@@ -1196,21 +1190,6 @@ open DCAG.AlgebraicSpace in
 #print axioms DCAG.AlgebraicSpace.isEquivalence_cohDerivedMinus
 #print axioms DCAG.AlgebraicSpace.isEquivalence_cohDerivedBounded
 #print axioms DCAG.AlgebraicSpace.isEquivalence_cohDerivedBoundedToDbCoh
--- AxiomMath, the derived tensor product of Stacks 06YU over ringed sites and of complexes:
--- the compatibility of the canonical map with the shifts, the uniqueness of the datum
--- (with shifts and associator)
-#print axioms DCAG.DerivedTensor.RingedSite.derivedTensorProductConstruction_toTensorCommShift₂
-#print axioms DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct_toTensorCommShift₂
-#print axioms DCAG.SheafOfModules.FreeSections.existsKFlatLeftRes
-#print axioms DCAG.SheafOfModules.FreeSections.derivedTensorProduct_toTensorCommShift₂
-#print axioms DCAG.SheafOfModules.toTensorCurriedGeneral_commShift₂Int
-#print axioms CategoryTheory.NatTrans.commShift₂Int_of_comp_eq
-#print axioms DCAG.SheafOfModules.DerivedTensorProduct.tensorIso_hom_commShift₂Int
-#print axioms DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.tensorIso_hom_commShift₂Int
-#print axioms CochainComplex.DerivedTensor.comparisonCommShift_canonicalDerivedTensorProduct
-#print axioms
-    CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_app_app_comp_derivedAssociatorIso
-#print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_commShift₂Int
 #print axioms AlgebraicGeometry.Space.isZero_pullback_representedAffineDerivedAssociated_quotSMulTop
 #print axioms
     AlgebraicGeometry.Space.nonempty_pullback_representedAffineDerivedAssociated_quotSMulTop_iso

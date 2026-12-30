@@ -43,6 +43,7 @@ public import Preliminaries.SheavesOnSpaces.Basis.ModuleRestriction
 public import Preliminaries.SheavesOnSpaces.Basis.ModuleHomOnBasis
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The canonical morphism to `Proj Γ_*(X, L)` over `Spec Γ(X, 𝒪_X)`
@@ -83,7 +84,6 @@ open DCAG.GradedSections (powSections sectionRing)
 open DCAG.AmpleFiniteAvoidance (nvOpen nvLocus grading)
 open DCAG.SectionProduct (globalSection)
 open DCAG.TensorPowerTrivialize (trivEquiv resTop)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.SectionExtension (powSec)
 
 universe u
@@ -137,7 +137,7 @@ noncomputable def unitSec (L : X.Modules) : powSections L 0 := 𝟙 (𝟙_ X.Mod
 theorem nvOpen_unitSec : nvOpen L (unitSec L) = ⊤ := by
   refine TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun x => ?_)
   rw [DCAG.AmpleFiniteAvoidance.coe_nvOpen]
-  change x ∈ DCAG.Ample.nonvanishingLocus (natTensorPow L 0) _
+  change x ∈ DCAG.Ample.nonvanishingLocus (MonoidalCategory.tensorPow L 0) _
   rw [DCAG.Ample.mem_nonvanishingLocus_iff]
   exact DCAG.NonvanishingOpen.notMem_maximalSmul_germ_basis (unitTrivialization X) trivial
 

@@ -39,6 +39,7 @@ Zariski restriction of `f^*ℳ` to `P`, which is the pullback along `P ⟶ U` of
 restriction `ℳ|_U` of `ℳ` (the chart restriction commutes with base change). Over the
 components `Uᵢ` the sections of `ℳ|_U` are quotients of its global sections, the `Uᵢ` being
 open and closed, and the global sections are the sections of `ℳ` over the étale chart `U` itself,
+open AlgebraicGeometry (yonedaSpace)
 which the size field bounds: this is where one cardinal for all the opens at once comes from, the
 chart `U` seeing all its components together. Finally the sections of a pullback of a
 quasi-coherent module over any open of `P` are bounded in terms of the size of `P` and that one

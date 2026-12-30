@@ -89,7 +89,7 @@ theorem exists_finite_iso_restrictFunctor_of_isCoherent {X : Scheme.{u}} [IsLoca
       ((DerivedCategory.homologyFunctor (Spec Γ(X, V)).Modules i).mapIso e.symm) (hL₂ i)), ⟨?_⟩⟩
   let F := Scheme.Modules.restrictFunctor hV.isoSpec.inv
   let G := Scheme.Modules.restrictFunctor hV.isoSpec.hom
-  exact ((DCAG.DerivedGlueing.mapDerivedCategoryCongr
+  exact ((Functor.mapDerivedCategoryCongr
         ((Scheme.Modules.restrictFunctorComp hV.isoSpec.hom hV.isoSpec.inv).symm ≪≫
           Scheme.Modules.restrictFunctorCongr hV.isoSpec.hom_inv_id ≪≫
           Scheme.Modules.restrictFunctorId)).app L₁ ≪≫

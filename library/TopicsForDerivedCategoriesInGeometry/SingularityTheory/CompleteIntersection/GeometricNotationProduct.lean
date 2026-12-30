@@ -8,6 +8,7 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedIntegralTransform
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.GeometricNotation
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.RelativeTorAmplitudeAffine
 
 /-!
 # The tensor product over the right action as an integral transform on `X ×_k X`
@@ -51,6 +52,7 @@ R\Delta_*\mathcal O_X[2]$ corresponding to $\xi$ ([Lan26l, Notation 4.1]).
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry.AffineRelativeTorAmplitude (specMap)
 
 open AlgebraicGeometry.Scheme.Modules
 
@@ -69,12 +71,8 @@ variable (k R : Type u) [CommRing k] [CommRing R] [Algebra k R]
 
 /-! ### The fibre product -/
 
-/-- The structure morphism `Spec R ⟶ Spec k`. -/
-def structureMorphism : Spec (CommRingCat.of R) ⟶ Spec (CommRingCat.of k) :=
-  Spec.map (CommRingCat.ofHom (algebraMap k R))
-
 /-- The isomorphism of the fibre product `X ×_k X` with `Spec (R ⊗[k] R)`, for `X = Spec R`. -/
-def productIsoSpec : pullback (structureMorphism k R) (structureMorphism k R) ≅
+def productIsoSpec : pullback (specMap k R) (specMap k R) ≅
     Spec (CommRingCat.of (R ⊗[k] R)) :=
   pullbackSpecIso k R R
 
@@ -94,33 +92,33 @@ local notation "μ" => (Algebra.TensorProduct.lmul' k (S := R)).toRingHom
 /-- For `X = Spec R`, the isomorphism from `X ×_k X` to `Spec (R ⊗[k] R)`, followed by the morphism
 to `X` given by the first inclusion `R → R ⊗[k] R`, is the first projection. -/
 lemma productIsoSpec_hom_fst : (productIsoSpec k R).hom ≫ Spec.map (CommRingCat.ofHom ι₁) =
-    pullback.fst (structureMorphism k R) (structureMorphism k R) :=
+    pullback.fst (specMap k R) (specMap k R) :=
   pullbackSpecIso_hom_fst k R R
 
 /-- For `X = Spec R`, the isomorphism from `X ×_k X` to `Spec (R ⊗[k] R)`, followed by the morphism
 to `X` given by the second inclusion `R → R ⊗[k] R`, is the second projection. -/
 lemma productIsoSpec_hom_snd : (productIsoSpec k R).hom ≫ Spec.map (CommRingCat.ofHom ι₂) =
-    pullback.snd (structureMorphism k R) (structureMorphism k R) :=
+    pullback.snd (specMap k R) (specMap k R) :=
   pullbackSpecIso_hom_snd k R R
 
 /-- For `X = Spec R`, the isomorphism from `Spec (R ⊗[k] R)` to `X ×_k X`, followed by the first
 projection, is the morphism given by the first inclusion `R → R ⊗[k] R`. -/
 lemma productIsoSpec_inv_fst : (productIsoSpec k R).inv ≫
-    pullback.fst (structureMorphism k R) (structureMorphism k R) =
+    pullback.fst (specMap k R) (specMap k R) =
       Spec.map (CommRingCat.ofHom ι₁) := by
   rw [Iso.inv_comp_eq, productIsoSpec_hom_fst]
 
 /-- For `X = Spec R`, the isomorphism from `Spec (R ⊗[k] R)` to `X ×_k X`, followed by the second
 projection, is the morphism given by the second inclusion `R → R ⊗[k] R`. -/
 lemma productIsoSpec_inv_snd : (productIsoSpec k R).inv ≫
-    pullback.snd (structureMorphism k R) (structureMorphism k R) =
+    pullback.snd (specMap k R) (specMap k R) =
       Spec.map (CommRingCat.ofHom ι₂) := by
   rw [Iso.inv_comp_eq, productIsoSpec_hom_snd]
 
 /-- For `X = Spec R`, the diagonal of `X ×_k X`, followed by the isomorphism to `Spec (R ⊗[k] R)`,
 is the morphism given by the multiplication `R ⊗[k] R → R`. -/
 lemma diagonal_productIsoSpec_hom :
-    pullback.diagonal (structureMorphism k R) ≫ (productIsoSpec k R).hom =
+    pullback.diagonal (specMap k R) ≫ (productIsoSpec k R).hom =
       Spec.map (CommRingCat.ofHom μ) := by
   rw [← Iso.eq_comp_inv]
   refine pullback.hom_ext ?_ ?_
@@ -137,7 +135,7 @@ lemma diagonal_productIsoSpec_hom :
 
 /-- The derived pullback along the isomorphism `X ×_k X ≅ Spec (R ⊗[k] R)`. -/
 def productPullback : DerivedCategory (SpecModules (CommRingCat.of (R ⊗[k] R))) ⥤
-    DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R))) :=
+    DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R))) :=
   derivedPullback (productIsoSpec k R).hom
 
 instance : (productPullback k R).CommShift ℤ :=
@@ -146,7 +144,7 @@ instance : (productPullback k R).CommShift ℤ :=
 /-- The functor $\Gamma$ from `D(R ⊗[k] R)` to the derived category of modules on `X ×_k X`: the
 pullback of $\widetilde P$ along the isomorphism `X ×_k X ≅ Spec (R ⊗[k] R)`. -/
 def productSheaf : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) ⥤
-    DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R))) :=
+    DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R))) :=
   bimoduleSheaf k R ⋙ productPullback k R
 
 instance : (productSheaf k R).CommShift ℤ :=
@@ -156,10 +154,10 @@ instance : (productSheaf k R).CommShift ℤ :=
 \mathbf L(\pi_2)^* N)$ for the projections of the fibre product `X ×_k X`, `X = Spec R`. -/
 def productIntegralTransform :
     DerivedCategory (SpecModules (CommRingCat.of R)) ⥤
-      DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R))) ⥤
+      DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R))) ⥤
         DerivedCategory (SpecModules (CommRingCat.of R)) :=
-  derivedIntegralTransform (pullback.fst (structureMorphism k R) (structureMorphism k R))
-    (pullback.snd (structureMorphism k R) (structureMorphism k R))
+  derivedIntegralTransform (pullback.fst (specMap k R) (specMap k R))
+    (pullback.snd (specMap k R) (specMap k R))
 
 instance (N : DerivedCategory (SpecModules (CommRingCat.of R))) :
     ((productIntegralTransform k R).obj N).CommShift ℤ :=
@@ -259,15 +257,15 @@ lemma tildeBimoduleTensorProductIso_naturality {M M' : DerivedCategory (ModuleCa
 /-- The object $\mathbf R\Delta_*\mathcal O_X$ of the derived category of modules on `X ×_k X`, for
 the diagonal $\Delta$ of `X = Spec R` over `k`. -/
 def diagonalStructureSheaf :
-    DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R))) :=
-  (derivedPushforward (pullback.diagonal (structureMorphism k R))).obj (structureSheafComplex R)
+    DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R))) :=
+  (derivedPushforward (pullback.diagonal (specMap k R))).obj (structureSheafComplex R)
 
 /-- The pullback of the direct image along `Spec R ⟶ Spec (R ⊗[k] R)` is the direct image along the
 diagonal `X ⟶ X ×_k X`. -/
 def productPullbackPushforwardIso : specDerivedPushforward (CommRingCat.ofHom μ) ⋙
-    productPullback k R ≅ derivedPushforward (pullback.diagonal (structureMorphism k R)) :=
+    productPullback k R ≅ derivedPushforward (pullback.diagonal (specMap k R)) :=
   Functor.isoWhiskerRight (derivedPushforwardFactorIso
-      (pullback.diagonal (structureMorphism k R)) (productIsoSpec k R).hom
+      (pullback.diagonal (specMap k R)) (productIsoSpec k R).hom
         (Spec.map (CommRingCat.ofHom μ)) (diagonal_productIsoSpec_hom k R)).symm
       (derivedPullback (productIsoSpec k R).hom) ≪≫
     Functor.associator _ _ _ ≪≫

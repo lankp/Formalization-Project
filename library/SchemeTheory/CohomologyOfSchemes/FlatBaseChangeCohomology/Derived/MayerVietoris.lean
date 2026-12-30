@@ -54,8 +54,7 @@ namespace DCAG.AlgebraicGeometry.FlatBaseChangeDerived
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local instance] DCAG.DerivedIndexing.commShiftRightDerivedFunctorPlus
-  DCAG.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
+attribute [local instance] DCAG.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
 
 attribute [local instance] abelianModules enoughInjectivesModules
 

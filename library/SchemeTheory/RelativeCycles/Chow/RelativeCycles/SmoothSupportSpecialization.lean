@@ -344,10 +344,9 @@ dimension `n`: its dimension at every point is `n`. -/
 theorem topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field
     {k : Type u} [Field k] {Y : Scheme.{u}} [Nonempty Y] (n : ℕ) (p : Y ⟶ Spec (.of k))
     [SmoothOfRelativeDimension n p] : topologicalKrullDim Y = (n : WithBot ℕ∞) := by
-  have hloc (y : Y) : localKrullDim Y y = (n : WithBot ℕ∞) := by
-    rw [← topologicalKrullDimAt_eq_localKrullDim]
+  have hloc (y : Y) : topologicalKrullDimAt Y y = (n : WithBot ℕ∞) := by
     exact topologicalKrullDimAt_eq_of_smoothOfRelativeDimension_over_field n p y
-  rw [topologicalKrullDim_eq_iSup_localKrullDim, iSup_congr hloc, iSup_const]
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt, iSup_congr hloc, iSup_const]
 
 end AlgebraicGeometry
 

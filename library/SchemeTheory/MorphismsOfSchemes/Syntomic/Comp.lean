@@ -65,7 +65,8 @@ private theorem syntomic_comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
     Algebra.Syntomic.comp Γ(Z, W) Γ(Y, V) Γ(X, U)⟩⟩
 
 /-- **Stacks Project, Tag 01UH.** Syntomic morphisms of schemes are stable under composition. -/
-@[stacks 01UH]
+@[stacks 01UH,
+  stacks 02WG "syntomic"]
 instance syntomic_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition (@Syntomic.{u}) where
   comp_mem _f _g hf hg := syntomic_comp hf hg

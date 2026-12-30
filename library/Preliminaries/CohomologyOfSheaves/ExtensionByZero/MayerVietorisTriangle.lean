@@ -358,7 +358,7 @@ private lemma isIso_stalk_extensionRestrictionCounit_of_mem {X : TopCat.{u}}
     rw [← toAb_jStar_map U O φ]
     exact hab
   have hw := Functor.map_isIso
-    (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (⟨x, hx⟩ : Usp U))
+    (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (⟨x, hx⟩ : Topology.openSubspace U))
     (Functor.whiskerLeft (TopCat.Presheaf.imF U).op ((toAb O).map φ))
   have hpoint := (TopCat.Presheaf.isIso_stalkFunctor_map_whiskerLeft_iff U _ _
     ((toAb O).map φ) ⟨x, hx⟩).mp hw

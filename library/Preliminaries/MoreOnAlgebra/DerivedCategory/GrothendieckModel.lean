@@ -21,7 +21,7 @@ with morphisms in `max u v`, and `DCAG.Injectives.hasDerivedCategory_of_isGrothe
 pinning `HasDerivedCategory.standard` and a declaration stated in a file activating that model are
 about *different* category structures, even when their objects are the same.
 
-`DCAG.DerivedModel.modelEquiv` already compares two arbitrary models. That comparison is
+`DCAG.Perfect.derivedEquivalence` already compares two arbitrary models. That comparison is
 built from `CategoryTheory.Localization.uniq` on the homotopy category, so it is choice-laden and
 in particular **not** the identity on objects: it cannot identify a term written at one model with
 the *same* term read at the other.

@@ -422,6 +422,9 @@ private lemma isJ2_of_essFiniteType
   obtain ⟨T₀, _, M, _, _, T₁, _, _, _, ⟨e⟩⟩ := exists_isLocalization_of_finiteType R S T
   exact isJ1_of_isLocalization T₀ M T (isJ1_of_ringEquiv e (hR T₁))
 
+@[ega "0 16.1.4",
+  ega "IV 5.1.5" "special case",
+  ega "IV 5.6.3"]
 private lemma isCatenary_of_isLocalization
     (A : Type*) [CommRing A] (M : Submonoid A)
     (B : Type*) [CommRing B] [Algebra A B] [IsLocalization M B]

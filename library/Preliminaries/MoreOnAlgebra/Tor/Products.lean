@@ -11,6 +11,7 @@ public import Mathlib.CategoryTheory.Monoidal.Limits.Cokernels
 public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 @[expose] public noncomputable section
 
@@ -45,6 +46,7 @@ directly. The statement makes one such choice and does not assert coherence acro
 -/
 
 open CategoryTheory MonoidalCategory Category CochainComplex.DerivedTensor
+open DCAG.TorAmplitudeTriangle (DerivedCat)
 
 universe u
 
@@ -58,7 +60,7 @@ variable {R : Type u} [CommRing R]
 representatives on which it sends the tensor of two cocycle classes to the class of their
 tensor. -/
 public structure CohomologyTensorProduct
-    (K L : DObj R) (i j : ℤ) where
+    (K L : DerivedCat R) (i j : ℤ) where
   /-- The product map on cohomology. -/
   map :
     (DerivedCategory.homologyFunctor (ModuleCat R) i).obj K ⊗
@@ -293,7 +295,7 @@ The representative witness in the result specifies the source's formula
 `[p] ⊗ [q] ↦ [p ⊗ q]`. -/
 @[stacks 068H, no_expose]
 public noncomputable def cohomologyTensorProduct
-    (K L : DObj R) (i j : ℤ) : CohomologyTensorProduct K L i j := by
+    (K L : DerivedCat R) (i j : ℤ) : CohomologyTensorProduct K L i j := by
   let P := Classical.choose (CochainComplex.KFlat.exists_kFlat_representative K)
   have hP := (Classical.choose_spec (CochainComplex.KFlat.exists_kFlat_representative K)).1
   let eP := Classical.choice
@@ -362,7 +364,7 @@ public noncomputable def cohomologyTensorProduct
 /-- On the chosen K-flat representatives, the canonical cohomology product sends the tensor of
 two cocycle classes to the class of their tensor. -/
 public lemma cohomologyTensorProduct_map_cocycles
-    (K L : DObj R) (i j : ℤ) :
+    (K L : DerivedCat R) (i j : ℤ) :
     ∃ (P Q : CochainComplex (ModuleCat R) ℤ)
       (hP : P.KFlat) (hQ : Q.KFlat)
       (eP : DerivedCategory.Q.obj P ≅ K) (eQ : DerivedCategory.Q.obj Q ≅ L)

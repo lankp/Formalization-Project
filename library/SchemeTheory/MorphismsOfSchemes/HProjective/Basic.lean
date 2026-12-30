@@ -130,6 +130,7 @@ theorem over_projectiveSpaceOver (n : ℕ) (S : Scheme.{u}) :
 
 /-- **`ℙⁿ_S` is separated over `S`.** Stacks Tag 01MC, transported along the base change from the
 integers that defines `AlgebraicGeometry.projectiveSpaceOver`. -/
+@[stacks 01NH "separated"]
 instance isSeparated_over (n : ℕ) (S : Scheme.{u}) :
     IsSeparated (projectiveSpaceOver n S ↘ S) := by
   change IsSeparated (pullback.fst (terminal.from S)

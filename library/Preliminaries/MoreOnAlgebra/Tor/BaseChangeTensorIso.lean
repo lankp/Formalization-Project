@@ -22,6 +22,8 @@ public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.KFlat.ScalarBaseChange
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 @[expose] public noncomputable section
 
@@ -121,13 +123,13 @@ public def IsTensorBaseChangeIso (f : R →+* A)
   ∀ (p q n : ℤ) (h : p + q = n),
     HomologicalComplex.ιMapBifunctor
           ((extensionOfScalarsCochain f).obj K) ((extensionOfScalarsCochain f).obj L)
-          (moduleTensor.{uA, max uR v} A) (ComplexShape.up ℤ) p q n h ≫
+          (Tor.moduleTensorBifunctor.{uA, max uR v} A) (ComplexShape.up ℤ) p q n h ≫
         e.hom.f n =
       (TensorProduct.AlgebraTensorModule.distribBaseChange
         R A (K.X p) (L.X q)).symm.toModuleIso.hom ≫
         (ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map
           (HomologicalComplex.ιMapBifunctor K L
-            (moduleTensor.{uR, max uA v} R)
+            (Tor.moduleTensorBifunctor.{uR, max uA v} R)
             (ComplexShape.up ℤ) p q n h)
 
 /-- The canonical derived tensor base-change isomorphism, together with the diagram identifying
@@ -178,7 +180,7 @@ private noncomputable def tensorComplexExtendScalarsXIso (f : R →+* A)
   letI : (ModuleCat.extendScalars.{uR, uA, max uR uA v} f).IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max uR uA v, uR, uA} f).isLeftAdjoint
   let F := ModuleCat.extendScalars.{uR, uA, max uR uA v} f
-  let X := (((moduleTensor.{uR, max uA v} R).mapBifunctorHomologicalComplex
+  let X := (((Tor.moduleTensorBifunctor.{uR, max uA v} R).mapBifunctorHomologicalComplex
     (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L
   have hc := isColimitCofanMkObjOfIsColimit (G := F) (P := X.toGradedObject.mapObj
     (ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) n)
@@ -191,11 +193,11 @@ private noncomputable def tensorComplexExtendScalarsXIso (f : R →+* A)
       (TensorProduct.AlgebraTensorModule.distribBaseChange
         R A (K.X p) (L.X q)).symm.toModuleIso.hom ≫
         F.map (HomologicalComplex.ιMapBifunctor K L
-            (moduleTensor.{uR, max uA v} R) (ComplexShape.up ℤ) p q n h))
+            (Tor.moduleTensorBifunctor.{uR, max uA v} R) (ComplexShape.up ℤ) p q n h))
     inv := Cofan.IsColimit.desc hc (fun x => (TensorProduct.AlgebraTensorModule.distribBaseChange
         R A (K.X x.1.1) (L.X x.1.2)).toModuleIso.hom ≫ HomologicalComplex.ιMapBifunctor
           ((extensionOfScalarsCochain f).obj K) ((extensionOfScalarsCochain f).obj L)
-          (moduleTensor.{uA, max uR v} A) (ComplexShape.up ℤ) x.1.1 x.1.2 n x.2)
+          (Tor.moduleTensorBifunctor.{uA, max uR v} A) (ComplexShape.up ℤ) x.1.1 x.1.2 n x.2)
     hom_inv_id := by
       apply HomologicalComplex.mapBifunctor.hom_ext
       intro p q h
@@ -226,29 +228,29 @@ private lemma ι_tensorComplexExtendScalarsXIso_hom (f : R →+* A)
     HomologicalComplex.ιMapBifunctor
         ((extensionOfScalarsCochain.{uR, uA, v} f).obj K)
         ((extensionOfScalarsCochain.{uR, uA, v} f).obj L)
-        (moduleTensor.{uA, max uR v} A) (.up ℤ) p q n h ≫
+        (Tor.moduleTensorBifunctor.{uA, max uR v} A) (.up ℤ) p q n h ≫
       (tensorComplexExtendScalarsXIso f K L n).hom =
     (TensorProduct.AlgebraTensorModule.distribBaseChange R A (K.X p) (L.X q)).symm.toModuleIso.hom ≫
       (ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map
         (HomologicalComplex.ιMapBifunctor K L
-          (moduleTensor.{uR, max uA v} R) (.up ℤ) p q n h) := by
+          (Tor.moduleTensorBifunctor.{uR, max uA v} R) (.up ℤ) p q n h) := by
   simp only [tensorComplexExtendScalarsXIso, HomologicalComplex.ι_mapBifunctorDesc]
 
 /-- The inverse of `distribBaseChange` is natural in both module variables. -/
 private lemma distribBaseChange_symm_naturality (f : R →+* A)
     {M M' N N' : ModuleCat.{max uR uA v} R} (a : M ⟶ M') (b : N ⟶ N') :
     letI := f.toAlgebra
-    ((moduleTensor.{uA, max uR v} A).map
+    ((Tor.moduleTensorBifunctor.{uA, max uR v} A).map
         ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map a)).app
         ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj N) ≫
-      ((moduleTensor.{uA, max uR v} A).obj
+      ((Tor.moduleTensorBifunctor.{uA, max uR v} A).obj
         ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj M')).map
         ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map b) ≫
       (TensorProduct.AlgebraTensorModule.distribBaseChange R A M' N').symm.toModuleIso.hom =
     (TensorProduct.AlgebraTensorModule.distribBaseChange R A M N).symm.toModuleIso.hom ≫
       (ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map
-        (((moduleTensor.{uR, max uA v} R).map a).app N ≫
-          ((moduleTensor.{uR, max uA v} R).obj M').map b) := by
+        (((Tor.moduleTensorBifunctor.{uR, max uA v} R).map a).app N ≫
+          ((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj M').map b) := by
   let := f.toAlgebra
   let F := ModuleCat.extendScalars.{uR, uA, max uR uA v} f
   apply ModuleCat.hom_ext
@@ -258,8 +260,8 @@ private lemma distribBaseChange_symm_naturality (f : R →+* A)
   change TensorProduct R A N at y
   change (TensorProduct.AlgebraTensorModule.distribBaseChange R A M' N').symm
       ((F.map a).hom x ⊗ₜ[A] (F.map b).hom y) =
-    (F.map (((moduleTensor.{uR, max uA v} R).map a).app N ≫
-      ((moduleTensor.{uR, max uA v} R).obj M').map b)).hom
+    (F.map (((Tor.moduleTensorBifunctor.{uR, max uA v} R).map a).app N ≫
+      ((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj M').map b)).hom
       ((TensorProduct.AlgebraTensorModule.distribBaseChange R A M N).symm (x ⊗ₜ[A] y))
   induction x using TensorProduct.inductionOn with
   | add x x' hx hx' => simp only [map_add, TensorProduct.add_tmul, hx, hx']
@@ -277,13 +279,13 @@ private lemma distribBaseChange_symm_naturality (f : R →+* A)
 private lemma distribBaseChange_symm_naturality_left (f : R →+* A)
     {M M' : ModuleCat.{max uR uA v} R} (a : M ⟶ M') (N : ModuleCat.{max uR uA v} R) :
     letI := f.toAlgebra
-    ((moduleTensor.{uA, max uR v} A).map
+    ((Tor.moduleTensorBifunctor.{uA, max uR v} A).map
       ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map a)).app
       ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj N) ≫
       (TensorProduct.AlgebraTensorModule.distribBaseChange R A M' N).symm.toModuleIso.hom =
     (TensorProduct.AlgebraTensorModule.distribBaseChange R A M N).symm.toModuleIso.hom ≫
       (ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map
-        (((moduleTensor.{uR, max uA v} R).map a).app N) := by
+        (((Tor.moduleTensorBifunctor.{uR, max uA v} R).map a).app N) := by
   let := f.toAlgebra
   have hn := distribBaseChange_symm_naturality f a (𝟙 N)
   rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp,
@@ -294,13 +296,13 @@ private lemma distribBaseChange_symm_naturality_left (f : R →+* A)
 private lemma distribBaseChange_symm_naturality_right (f : R →+* A)
     (M : ModuleCat.{max uR uA v} R) {N N' : ModuleCat.{max uR uA v} R} (b : N ⟶ N') :
     letI := f.toAlgebra
-    ((moduleTensor.{uA, max uR v} A).obj
+    ((Tor.moduleTensorBifunctor.{uA, max uR v} A).obj
       ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj M)).map
       ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map b) ≫
       (TensorProduct.AlgebraTensorModule.distribBaseChange R A M N').symm.toModuleIso.hom =
     (TensorProduct.AlgebraTensorModule.distribBaseChange R A M N).symm.toModuleIso.hom ≫
       (ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map
-        (((moduleTensor.{uR, max uA v} R).obj M).map b) := by
+        (((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj M).map b) := by
   let := f.toAlgebra
   have hn := distribBaseChange_symm_naturality f (𝟙 M) b
   rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, NatTrans.id_app,
@@ -380,12 +382,12 @@ private lemma tensorComplexExtendScalarsIso_naturality (f : R →+* A)
     HomologicalComplex.mapBifunctorMap
         ((extensionOfScalarsCochain.{uR, uA, v} f).map a)
         ((extensionOfScalarsCochain.{uR, uA, v} f).map b)
-        (moduleTensor.{uA, max uR v} A) (.up ℤ) ≫
+        (Tor.moduleTensorBifunctor.{uA, max uR v} A) (.up ℤ) ≫
         (tensorComplexExtendScalarsIso f K' L').hom =
       (tensorComplexExtendScalarsIso f K L).hom ≫
         (extensionOfScalarsCochain.{uR, uA, v} f).map
           (HomologicalComplex.mapBifunctorMap a b
-            (moduleTensor.{uR, max uA v} R) (.up ℤ)) := by
+            (Tor.moduleTensorBifunctor.{uR, max uA v} R) (.up ℤ)) := by
   let := f.toAlgebra
   let F := ModuleCat.extendScalars.{uR, uA, max uR uA v} f
   apply HomologicalComplex.Hom.ext
@@ -394,26 +396,26 @@ private lemma tensorComplexExtendScalarsIso_naturality (f : R →+* A)
   intro p q h
   change HomologicalComplex.ιMapBifunctor
       ((extensionOfScalarsCochain f).obj K) ((extensionOfScalarsCochain f).obj L)
-      (moduleTensor.{uA, max uR v} A) (.up ℤ) p q n h ≫
+      (Tor.moduleTensorBifunctor.{uA, max uR v} A) (.up ℤ) p q n h ≫
       (HomologicalComplex.mapBifunctorMap
         ((extensionOfScalarsCochain f).map a) ((extensionOfScalarsCochain f).map b)
-        (moduleTensor.{uA, max uR v} A) (.up ℤ)).f n ≫
+        (Tor.moduleTensorBifunctor.{uA, max uR v} A) (.up ℤ)).f n ≫
       (tensorComplexExtendScalarsXIso f K' L' n).hom =
     HomologicalComplex.ιMapBifunctor
       ((extensionOfScalarsCochain f).obj K) ((extensionOfScalarsCochain f).obj L)
-      (moduleTensor.{uA, max uR v} A) (.up ℤ) p q n h ≫
+      (Tor.moduleTensorBifunctor.{uA, max uR v} A) (.up ℤ) p q n h ≫
       (tensorComplexExtendScalarsXIso f K L n).hom ≫
       F.map ((HomologicalComplex.mapBifunctorMap a b
-        (moduleTensor.{uR, max uA v} R) (.up ℤ)).f n)
+        (Tor.moduleTensorBifunctor.{uR, max uA v} R) (.up ℤ)).f n)
   rw [HomologicalComplex.ι_mapBifunctorMap_assoc,
     ι_tensorComplexExtendScalarsXIso_hom,
     reassoc_of% ι_tensorComplexExtendScalarsXIso_hom]
   simp (failIfUnchanged := false) only [Category.assoc]
   rw [← F.map_comp, HomologicalComplex.ι_mapBifunctorMap]
-  let c₁ := ((moduleTensor.{uR, max uA v} R).map (a.f p)).app (L.X q)
-  let c₂ := ((moduleTensor.{uR, max uA v} R).obj (K'.X p)).map (b.f q)
+  let c₁ := ((Tor.moduleTensorBifunctor.{uR, max uA v} R).map (a.f p)).app (L.X q)
+  let c₂ := ((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj (K'.X p)).map (b.f q)
   let ι := HomologicalComplex.ιMapBifunctor K' L'
-    (moduleTensor.{uR, max uA v} R) (.up ℤ) p q n h
+    (Tor.moduleTensorBifunctor.{uR, max uA v} R) (.up ℤ) p q n h
   rw [← Category.assoc c₁ c₂ ι, F.map_comp (c₁ ≫ c₂) ι]
   exact (reassoc_of% distribBaseChange_symm_naturality f (a.f p) (b.f q)) _
 
@@ -478,7 +480,8 @@ private lemma kFlatQ_isLocalization (R : Type uR) [CommRing R] :
     (kFlatQ.{uR, v} R).IsLocalization (kFlatW.{uR, v} R) := by
   let W := HomotopyCategory.quasiIso (ModuleCat.{max uR v} R) (.up ℤ)
   let P := kFlatModels.{uR, v} R
-  have : (inclusionLocalizerMorphism W P).HasLeftResolutions := fun X => by
+  have : (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism W P).HasLeftResolutions := fun X
+      => by
     obtain ⟨K, s, hK, _, hs, _⟩ := CochainComplex.KFlat.exists_kFlat_resolution X.as
     exact ⟨{
       X₁ := ⟨(HomotopyCategory.quotient _ _).obj K, hK⟩
@@ -486,7 +489,7 @@ private lemma kFlatQ_isLocalization (R : Type uR) [CommRing R] :
       hw := (HomotopyCategory.quotient_map_mem_quasiIso_iff s).2 hs }⟩
   have := isLocalizedEquivalence_inclusionLocalizerMorphism W P
   exact LocalizerMorphism.IsLocalizedEquivalence.isLocalization
-    (inclusionLocalizerMorphism W P) DerivedCategory.Qh
+    (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism W P) DerivedCategory.Qh
 
 /-- Base change both arguments, then tensor over `A`, as a functor of pairs of complexes. -/
 private abbrev baseChangedTensorFunctor (f : R →+* A)
@@ -562,9 +565,9 @@ private lemma tensorBaseChangeModelRightIso_naturality (f : R →+* A)
       (tensorBaseChangeModelRightIso f T_R D K L hK hL).hom ≫
         DerivedCategory.Q.map ((extensionOfScalarsCochain.{uR, uA, v} f).map
           (HomologicalComplex.mapBifunctorMap a b
-            (moduleTensor.{uR, max uA v} R) (.up ℤ))) := by
+            (Tor.moduleTensorBifunctor.{uR, max uA v} R) (.up ℤ))) := by
   let t := HomologicalComplex.mapBifunctorMap a b
-    (moduleTensor.{uR, max uA v} R) (.up ℤ)
+    (Tor.moduleTensorBifunctor.{uR, max uA v} R) (.up ℤ)
   have ht : (CategoryTheory.Functor.uncurry.obj T_R.tensor).map
       (CategoryTheory.Prod.mkHom (DerivedCategory.Q.map a) (DerivedCategory.Q.map b)) ≫
       (T_R.comparison K' L' hK' hL').hom =
@@ -599,11 +602,11 @@ private lemma tensorBaseChangeModelLeftIso_naturality (f : R →+* A)
       (tensorBaseChangeModelLeftIso f T_A D K L hK hL).hom ≫
         DerivedCategory.Q.map ((extensionOfScalarsCochain.{uR, uA, v} f).map
           (HomologicalComplex.mapBifunctorMap a b
-            (moduleTensor.{uR, max uA v} R) (.up ℤ))) := by
+            (Tor.moduleTensorBifunctor.{uR, max uA v} R) (.up ℤ))) := by
   let E := extensionOfScalarsCochain.{uR, uA, v} f
   let U := CategoryTheory.Functor.uncurry.obj T_A.tensor
   let t := HomologicalComplex.mapBifunctorMap a b
-    (moduleTensor.{uR, max uA v} R) (.up ℤ)
+    (Tor.moduleTensorBifunctor.{uR, max uA v} R) (.up ℤ)
   let α := CategoryTheory.Prod.mkHom (D.functor.map (DerivedCategory.Q.map a))
     (D.functor.map (DerivedCategory.Q.map b))
   let β := CategoryTheory.Prod.mkHom (DerivedCategory.Q.map (E.map a))
@@ -617,7 +620,7 @@ private lemma tensorBaseChangeModelLeftIso_naturality (f : R →+* A)
   let c' := T_A.comparison (E.obj K') (E.obj L')
     (isKFlat_extendScalars f K' hK') (isKFlat_extendScalars f L' hL')
   let t' := HomologicalComplex.mapBifunctorMap (E.map a) (E.map b)
-    (moduleTensor.{uA, max uR v} A) (.up ℤ)
+    (Tor.moduleTensorBifunctor.{uA, max uR v} A) (.up ℤ)
   have ht : U.map β ≫ c'.hom = c.hom ≫ DerivedCategory.Q.map t' := by
     simpa only [U, β, c, c', t', CategoryTheory.Functor.uncurry_obj_map,
       CategoryTheory.Prod.mkHom, Category.assoc] using

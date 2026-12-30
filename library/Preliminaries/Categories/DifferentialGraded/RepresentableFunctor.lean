@@ -59,23 +59,23 @@ def repPostcompComponent {y z : A.Obj} {m : ℤ} (f : A.Hom y z m) (n : ℤ) :
 /-- Postcomposition with a fixed homogeneous morphism `f : y ⟶ z`, on all of `Hom(x, -)`. -/
 def repPostcomp {y z : A.Obj} {m : ℤ} (f : A.Hom y z m) : repTotal A x y →ₗ[R] repTotal A x z :=
   DirectSum.toModule R ℤ (repTotal A x z) fun n =>
-    (DirectSum.lof R ℤ (repFamily A x z) (m + n)).comp (repPostcompComponent A x f n)
+    (DirectSum.lof R ℤ (Hom A x z) (m + n)).comp (repPostcompComponent A x f n)
 
 /-- Postcomposition with `f` sends the summand of `g` to the summand of `f ∘ g`. -/
 @[simp]
 theorem repPostcomp_of {y z : A.Obj} {m n : ℤ} (f : A.Hom y z m) (g : A.Hom x y n) :
-    repPostcomp A x f (DirectSum.of (repFamily A x y) n g) =
-      DirectSum.of (repFamily A x z) (m + n) (A.comp rfl f g) := by
-  rw [← DirectSum.lof_eq_of R ℤ (repFamily A x y) n g]
+    repPostcomp A x f (DirectSum.of (Hom A x y) n g) =
+      DirectSum.of (Hom A x z) (m + n) (A.comp rfl f g) := by
+  rw [← DirectSum.lof_eq_of R ℤ (Hom A x y) n g]
   simp only [repPostcomp, DirectSum.toModule_lof, LinearMap.comp_apply, repPostcompComponent]
-  exact DirectSum.lof_eq_of R ℤ (repFamily A x z) (m + n) (A.comp rfl f g)
+  exact DirectSum.lof_eq_of R ℤ (Hom A x z) (m + n) (A.comp rfl f g)
 
 /-- Associativity of composition `f ∘ (g ∘ a) = (f ∘ g) ∘ a`, as an equality of elements of the
 direct sum `Hom(x, z)`. -/
 theorem repOf_comp_assoc {y z : A.Obj} {m n i : ℤ}
     (f : A.Hom y z m) (g : A.Hom x y n) (a : A.Hom x x i) :
-    DirectSum.of (repFamily A x z) (m + (n + i)) (A.comp rfl f (A.comp rfl g a)) =
-      DirectSum.of (repFamily A x z) ((m + n) + i) (A.comp rfl (A.comp rfl f g) a) := by
+    DirectSum.of (Hom A x z) (m + (n + i)) (A.comp rfl f (A.comp rfl g a)) =
+      DirectSum.of (Hom A x z) ((m + n) + i) (A.comp rfl (A.comp rfl f g) a) := by
   have hdeg : m + (n + i) = (m + n) + i := by omega
   have hleft : A.comp rfl f (A.comp rfl g a) ≍ A.comp hdeg f (A.comp rfl g a) :=
     comp_heq hdeg f (A.comp rfl g a)
@@ -113,7 +113,7 @@ noncomputable def repPostcompHomogeneousMap {y z : A.Obj} {m : ℤ} (f : A.Hom y
   classical
   refine ⟨repPostcomp A x f, ?_, fun a b => repPostcomp_repActionLinear A x f a b⟩
   rintro n b ⟨b, rfl⟩
-  rw [DirectSum.lof_eq_of R ℤ (repFamily A x y) n b, repPostcomp_of]
+  rw [DirectSum.lof_eq_of R ℤ (Hom A x y) n b, repPostcomp_of]
   refine ⟨(show m + n = n + m by omega) ▸ A.comp rfl f b, ?_⟩
   rw [DirectSum.lof_eq_of]
   exact DirectSum.of_eq_of_heq (show n + m = m + n by omega)
@@ -168,7 +168,7 @@ noncomputable def representableDGFunctor :
       have h₂ : n + (i + 1) = (n + i) + 1 := by omega
       rw [repOf_comp_degree A x rfl h₂ h₂ f (A.d b),
         repOf_comp_degree A x rfl h₁ h₁ (A.d f) b, ← DirectSum.of_sub_smul,
-        (DirectSum.of_injective (β := repFamily A x z) ((n + i) + 1)).eq_iff,
+        (DirectSum.of_injective (β := Hom A x z) ((n + i) + 1)).eq_iff,
         DifferentialGraded.gradedSign, A.leibniz rfl f b]
       abel
   · intro y z t m n k h f g

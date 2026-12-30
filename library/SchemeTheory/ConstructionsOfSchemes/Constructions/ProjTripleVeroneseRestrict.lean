@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjUniversal
 public import SchemeTheory.PropertiesOfSchemes.GradedSectionRing.NatPowerSystem
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The Veronese restriction of a graded map `ψ : A^{(d)} ⟶ Γ_*(Y, L)`
@@ -70,6 +71,7 @@ exponent: the product of a section of `L ^⊗ (kp)` with one of `L ^⊗ (kq)` ha
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open TopologicalSpace
 open DCAG.AlgebraicGeometry.MorphismToProjUniversal (psiSection unitorPow)
@@ -77,7 +79,6 @@ open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.GradedSections (natPowerSystem powCongr)
 open DCAG.Monoidal (PowerSystem)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 
@@ -99,14 +100,14 @@ variable {Y : Scheme.{u}}
 the Veronese presentation `m ↦ L ^⊗ (km)` are two power systems on the generator `L ^⊗ k`, and
 this is the generic comparison of two power systems along the identity of their generators. -/
 def powVeroneseIso (L : Y.Modules) (k m : ℕ) :
-    natTensorPow (natTensorPow L k) m ≅ natTensorPow L (k * m) :=
-  PowerSystem.compare (natPowerSystem (natTensorPow L k))
+    tensorPow (tensorPow L k) m ≅ tensorPow L (k * m) :=
+  PowerSystem.compare (natPowerSystem (tensorPow L k))
     ((natPowerSystem L).veronese k) (Iso.refl _) m
 
 /-- The product of two global sections of a Veronese system is their product in the underlying
 system, transported along `k p + k q = k (p + q)`. -/
 theorem veronese_sectionMul (L : Y.Modules) (k p q : ℕ)
-    (u : 𝟙_ Y.Modules ⟶ natTensorPow L (k * p)) (v : 𝟙_ Y.Modules ⟶ natTensorPow L (k * q)) :
+    (u : 𝟙_ Y.Modules ⟶ tensorPow L (k * p)) (v : 𝟙_ Y.Modules ⟶ tensorPow L (k * q)) :
     ((natPowerSystem L).veronese k).sectionMul (a := p) (b := q) u v
       = (natPowerSystem L).sectionMul (a := k * p) (b := k * q) u v ≫
           powCongr L (Nat.mul_add k p q).symm := by
@@ -116,8 +117,8 @@ theorem veronese_sectionMul (L : Y.Modules) (k p q : ℕ)
 
 /-- The product of two global sections of tensor powers, read as a morphism out of the monoidal
 unit. -/
-theorem mulSections_eq_globalSection (M : Y.Modules) {n m : ℕ} (x : Γ(natTensorPow M n, ⊤))
-    (y : Γ(natTensorPow M m, ⊤)) :
+theorem mulSections_eq_globalSection (M : Y.Modules) {n m : ℕ} (x : Γ(tensorPow M n, ⊤))
+    (y : Γ(tensorPow M m, ⊤)) :
     mulSections M x y
       = DCAG.SectionProduct.globalSection Y _
           (DCAG.GradedSections.mul (secOf M x) (secOf M y)) := by
@@ -126,8 +127,8 @@ theorem mulSections_eq_globalSection (M : Y.Modules) {n m : ℕ} (x : Γ(natTens
 
 /-- Reading the image of a global section under a morphism as a morphism out of the monoidal
 unit postcomposes with that morphism. -/
-theorem secOf_app (M N : Y.Modules) {n m : ℕ} (g : natTensorPow M n ⟶ natTensorPow N m)
-    (x : Γ(natTensorPow M n, ⊤)) :
+theorem secOf_app (M N : Y.Modules) {n m : ℕ} (g : tensorPow M n ⟶ tensorPow N m)
+    (x : Γ(tensorPow M n, ⊤)) :
     secOf N (g.app ⊤ x) = secOf M x ≫ g := by
   have h : g.app ⊤ x = DCAG.SectionProduct.globalSection Y _ (secOf M x ≫ g) := by
     rw [DCAG.SectionProduct.globalSection_comp, globalSection_secOf]
@@ -140,19 +141,19 @@ sections of tensor powers: it carries the product of a section of `(L^{⊗ k}) ^
 This is `DCAG.Monoidal.PowerSystem.compare_sectionMul` for the two power systems of
 `powVeroneseIso`, read on honest sections. -/
 theorem mulSections_powVeroneseIso (L : Y.Modules) (k p q : ℕ)
-    (s : Γ(natTensorPow (natTensorPow L k) p, ⊤))
-    (t : Γ(natTensorPow (natTensorPow L k) q, ⊤)) :
-    (powVeroneseIso L k (p + q)).hom.app ⊤ (mulSections (natTensorPow L k) s t)
+    (s : Γ(tensorPow (tensorPow L k) p, ⊤))
+    (t : Γ(tensorPow (tensorPow L k) q, ⊤)) :
+    (powVeroneseIso L k (p + q)).hom.app ⊤ (mulSections (tensorPow L k) s t)
       = (powCongr L (Nat.mul_add k p q).symm).app ⊤
           (mulSections L ((powVeroneseIso L k p).hom.app ⊤ s)
             ((powVeroneseIso L k q).hom.app ⊤ t)) := by
-  have key := PowerSystem.compare_sectionMul (natPowerSystem (natTensorPow L k))
-    ((natPowerSystem L).veronese k) (Iso.refl _) (secOf (natTensorPow L k) s)
-    (secOf (natTensorPow L k) t)
+  have key := PowerSystem.compare_sectionMul (natPowerSystem (tensorPow L k))
+    ((natPowerSystem L).veronese k) (Iso.refl _) (secOf (tensorPow L k) s)
+    (secOf (tensorPow L k) t)
   rw [veronese_sectionMul L k p q, ← DCAG.GradedSections.mul_eq_sectionMul,
     ← DCAG.GradedSections.mul_eq_sectionMul] at key
   rw [mulSections_eq_globalSection, mulSections_eq_globalSection L, secOf_app, secOf_app]
-  exact congrArg (DCAG.SectionProduct.globalSection Y (natTensorPow L (k * (p + q))))
+  exact congrArg (DCAG.SectionProduct.globalSection Y (tensorPow L (k * (p + q))))
     key.symm
 
 /-! ### The restricted graded map -/
@@ -205,7 +206,7 @@ theorem powCongr_app_toFun (ψ : VeroneseSections 𝒜 d L) {n₁ n₂ : ℕ} (e
 degree-`km` component of `ψ`, read backwards through the comparison
 `(L^{⊗ k}) ^⊗ m ≅ L ^⊗ (km)`. -/
 def veroneseComp (ψ : VeroneseSections 𝒜 d L) (k m : ℕ) :
-    𝒜 (m * (k * d)) →+ Γ(natTensorPow (natTensorPow L k) m, ⊤) :=
+    𝒜 (m * (k * d)) →+ Γ(tensorPow (tensorPow L k) m, ⊤) :=
   (appTopHom (powVeroneseIso L k m).inv).comp
     ((ψ.toFun (k * m)).comp (gradedCast 𝒜 (by ring)))
 
@@ -221,7 +222,7 @@ theorem veroneseComp_apply (ψ : VeroneseSections 𝒜 d L) (k m : ℕ) (x : �
 `A^{(kd)} ⟶ Γ_*(Y, L^{⊗ k})` whose degree-`m` component is the degree-`km` component of `ψ`,
 read through the comparison `(L^{⊗ k}) ^⊗ m ≅ L ^⊗ (km)`. -/
 def veroneseRestrict (ψ : VeroneseSections 𝒜 d L) (k : ℕ) :
-    VeroneseSections 𝒜 (k * d) (natTensorPow L k) where
+    VeroneseSections 𝒜 (k * d) (tensorPow L k) where
   toFun m := veroneseComp 𝒜 ψ k m
   map_mul n m a b ab hab := by
     have ha' : ((a : A)) ∈ 𝒜 (k * n * d) := mem_graded_of_eq 𝒜 (by ring) a.2
@@ -263,21 +264,21 @@ of the Veronese restriction cover `Y` as soon as those of the degree-`d` values 
 value at `f ^ k` is `ψ(f)^k`, which is nonvanishing wherever `ψ(f)` is. -/
 theorem iSup_nonvanishingOpen_veroneseRestrict (ψ : VeroneseSections 𝒜 d L) (k : ℕ)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) :
-    ⨆ g : 𝒜 (k * d), nonvanishingOpen Y (natTensorPow L k)
+    ⨆ g : 𝒜 (k * d), nonvanishingOpen Y (tensorPow L k)
         (psiSection 𝒜 (veroneseRestrict 𝒜 ψ k) g) = ⊤ := by
   refine top_le_iff.mp (le_trans (le_of_eq hgen.symm) (iSup_le fun f => ?_))
   have hfk : (f : A) ^ k ∈ 𝒜 (k * d) :=
     DCAG.MorphismToProj.HomogeneousRatios.pow_mem f.2 k
   refine le_trans ?_ (le_iSup _ (⟨(f : A) ^ k, hfk⟩ : 𝒜 (k * d)))
-  have e1 : nonvanishingOpen Y (natTensorPow L k)
+  have e1 : nonvanishingOpen Y (tensorPow L k)
         (psiSection 𝒜 (veroneseRestrict 𝒜 ψ k) ⟨(f : A) ^ k, hfk⟩)
-      = nonvanishingOpen Y (natTensorPow L k) (ψ.pow f.2 k) := by
+      = nonvanishingOpen Y (tensorPow L k) (ψ.pow f.2 k) := by
     rw [psiSection, veroneseRestrict_pow_pow 𝒜 ψ k f.2 hfk]
     refine Opens.ext ?_
-    refine (DCAG.Ample.nonvanishingLocus_congr (unitorPow (natTensorPow L k)) _).trans ?_
+    refine (DCAG.Ample.nonvanishingLocus_congr (unitorPow (tensorPow L k)) _).trans ?_
     refine (DCAG.Ample.nonvanishingLocus_congr (powVeroneseIso L k 1).symm _).trans ?_
     exact DCAG.Ample.nonvanishingLocus_congr
-      (eqToIso (congrArg (natTensorPow L) (Nat.mul_one k).symm)) _
+      (eqToIso (congrArg (tensorPow L) (Nat.mul_one k).symm)) _
   rw [e1, DCAG.AlgebraicGeometry.MorphismToProjUniversal.nonvanishingOpen_psiSection]
   exact ψ.le_nonvanishingOpen_pow f.2 k
 

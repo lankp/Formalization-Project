@@ -6,11 +6,11 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.EssentiallySmallSite
 public import Mathlib.CategoryTheory.Localization.Bifunctor
 public import Mathlib.CategoryTheory.Localization.Opposite
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
 public import Preliminaries.CohomologyOnSites.InternalHom.EssentiallySmallHomComplex
+public import Preliminaries.Injectives.KInjective.FunctorialResolution
 
 /-! # The derived internal Hom on an essentially small ringed site
 

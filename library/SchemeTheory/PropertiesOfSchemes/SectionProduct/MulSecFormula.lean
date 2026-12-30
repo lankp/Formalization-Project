@@ -10,6 +10,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
 public import Preliminaries.SheavesOfModules.SectionTensorFormula.Scheme
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.MonoidalUnitBridge
 public import Preliminaries.SheavesOfModules.TensorSheafSpellingIso.Basic
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
 # A section-level formula for multiplication by a global section
@@ -17,6 +18,7 @@ public import Preliminaries.SheavesOfModules.TensorSheafSpellingIso.Basic
 For `F` and `G` two `𝒪_X`-modules on a scheme and `f : 𝟙_ X.Modules ⟶ G` a global section of `G`,
 `DCAG.TensorSectionNonvanishing.mulSec F f m` is the product of a section `m` of `F` over an
 open `U` with that global section, built by whiskering `f` by `F` and reading the right unitor; and
+open AlgebraicGeometry.Scheme (ringCatIsSheaf)
 `DCAG.SectionTensorFormula.tensorSection F G m n` is the image of the elementary tensor
 `m ⊗ₜ n` under `DCAG.SectionTensorFormula.toTensorSection`. **The two were not related.** This
 file relates them:
@@ -138,7 +140,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 /-! ### The counit of sheafification -/
@@ -433,9 +435,9 @@ variable {X : Scheme.{u}}
 is the sheafification of the presheaf unit, whose sections over `U` are `Γ(X, U)`; this is the
 image of `1` under the sheafification unit. -/
 def monoidalUnitSection (X : Scheme.{u}) (U : X.Opens) : Γ(𝟙_ X.Modules, U) :=
-  (toSheafify X.presheaf (schemeSheafCondition X)
+  (toSheafify X.presheaf (Scheme.ringCatIsSheaf X)
     (𝟙_ (PresheafOfModules.{u}
-      (structureSheaf X.presheaf (schemeSheafCondition X)).obj))).app (op U) (1 : Γ(X, U))
+      (structureSheaf X.presheaf (Scheme.ringCatIsSheaf X)).obj))).app (op U) (1 : Γ(X, U))
 
 /-- **The product of a section with a global section is the sectionwise tensor product.**
 `DCAG.TensorSectionNonvanishing.mulSec F f m` — the section of `F ⊗ G` obtained by multiplying
@@ -451,23 +453,23 @@ theorem mulSec_eq_tensorSection (F G : X.Modules) (f : 𝟙_ X.Modules ⟶ G) {U
     DCAG.TensorSectionNonvanishing.mulSec F f m =
       tensorSection F G m (f.app U (monoidalUnitSection X U)) :=
   have hval : DCAG.TensorSectionNonvanishing.mulSec F f m =
-      (toTensorSection X.presheaf (schemeSheafCondition X) F G).app (op U)
-        (((forgetFun X).obj F ◁ (toSheafify X.presheaf (schemeSheafCondition X)
+      (toTensorSection X.presheaf (Scheme.ringCatIsSheaf X) F G).app (op U)
+        (((forgetFun X).obj F ◁ (toSheafify X.presheaf (Scheme.ringCatIsSheaf X)
           (𝟙_ (PresheafOfModules.{u}
-            (structureSheaf X.presheaf (schemeSheafCondition X)).obj)) ≫ f.val)).app (op U)
+            (structureSheaf X.presheaf (Scheme.ringCatIsSheaf X)).obj)) ≫ f.val)).app (op U)
           ((ρ_ ((forgetFun X).obj F)).inv.app (op U) m)) :=
     congrArg
       (fun α : (forgetFun X).obj F ⟶ (forgetFun X).obj (F ⊗ G) => α.app (op U) m)
-      (mulRight_val_eq X.presheaf (schemeSheafCondition X) F f)
+      (mulRight_val_eq X.presheaf (Scheme.ringCatIsSheaf X) F f)
   have hrho : (ρ_ ((forgetFun X).obj F)).inv.app (op U) m =
       (m ⊗ₜ[Γ(X, U)] (1 : Γ(X, U)) : TensorProduct Γ(X, U) Γ(F, U) Γ(X, U)) :=
     ModuleCat.MonoidalCategory.rightUnitor_inv_apply (R := Γ(X, U)) m
   hval.trans (congrArg
     (fun t : TensorProduct Γ(X, U) Γ(F, U) Γ(X, U) =>
-      (toTensorSection X.presheaf (schemeSheafCondition X) F G).app (op U)
-        (((forgetFun X).obj F ◁ (toSheafify X.presheaf (schemeSheafCondition X)
+      (toTensorSection X.presheaf (Scheme.ringCatIsSheaf X) F G).app (op U)
+        (((forgetFun X).obj F ◁ (toSheafify X.presheaf (Scheme.ringCatIsSheaf X)
           (𝟙_ (PresheafOfModules.{u}
-            (structureSheaf X.presheaf (schemeSheafCondition X)).obj)) ≫ f.val)).app (op U) t))
+            (structureSheaf X.presheaf (Scheme.ringCatIsSheaf X)).obj)) ≫ f.val)).app (op U) t))
     hrho)
 
 end DCAG.SectionProduct

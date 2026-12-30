@@ -84,7 +84,7 @@ theorem isExcellent_adicCompletion_etaleLocalRing_of_isOverRat (hX : IsNoetheria
       ∃ (_ : IsNoetherianRing A) (ω : quasiCoherentDerivedCategory (Spec (.of A))),
         IsDualizingComplex ω.obj := by
   obtain ⟨U, b, -, hb, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x.image
-  let a : Space.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
+  let a : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
   have ha : Space.IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 hb
   let u := pointsEquivScheme B S hS U w
   have hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image :=

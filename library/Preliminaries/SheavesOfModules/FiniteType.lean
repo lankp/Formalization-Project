@@ -15,6 +15,7 @@ public import Mathlib.Topology.Sheaves.Module
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
 
 /-!
 # Pullback of a finite type module
@@ -25,7 +26,7 @@ morphism of ringed spaces.
 
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.siteRestrict`, `siteRestrictAdjunction`,
+* `DCAG.Cohomology.openInclusionSiteRestriction`, `siteRestrictAdjunction`,
   `overFunctorIsoSiteRestrict`, `overFunctorIsoPullback`: restriction of a sheaf of modules to
   an open subspace, and its identification with pullback along the open immersion.
 * `DCAG.SheafOfModules.modulePullbackGeneratingSections`: pullback of global generating
@@ -71,26 +72,12 @@ open RingedSpaceModuleAdjunction
 
 namespace AlgebraicGeometry.SheafOfModules
 
-/-- Restriction of sheaves of modules to an open subspace, realised as pushforward along the
-continuous functor induced by the open embedding of the restricted space. -/
-noncomputable def siteRestrict (X : RingedSpace.{u, u})
-    (U : Opens (X : TopCat)) :
-    _root_.SheafOfModules.{u} (structureSheafRing X) ⥤
-      _root_.SheafOfModules.{u} (structureSheafRing (X.restrict U.isOpenEmbedding)) := by
-  let j := X.ofRestrict U.isOpenEmbedding
-  let h : Topology.IsOpenEmbedding j.hom.base :=
-    (SheafedSpace.IsOpenImmersion.ofRestrict X U.isOpenEmbedding).base_open
-  let F := h.functor
-  letI : F.IsContinuous
-      (Opens.grothendieckTopology (X.restrict U.isOpenEmbedding : TopCat))
-      (Opens.grothendieckTopology (X : TopCat)) := h.functor_isContinuous
-  exact _root_.SheafOfModules.pushforward (F := F) (𝟙 _)
-
 /-- Restriction to an open subspace is left adjoint to pushforward along the open
 immersion. -/
 noncomputable def siteRestrictAdjunction (X : RingedSpace.{u, u})
     (U : Opens (X : TopCat)) :
-    siteRestrict X U ⊣ modulePushforward (X.ofRestrict U.isOpenEmbedding) := by
+    DCAG.Cohomology.openInclusionSiteRestriction X U ⊣ modulePushforward
+        (X.ofRestrict U.isOpenEmbedding) := by
   let j := X.ofRestrict U.isOpenEmbedding
   let h : Topology.IsOpenEmbedding j.hom.base :=
     (SheafedSpace.IsOpenImmersion.ofRestrict X U.isOpenEmbedding).base_open
@@ -129,7 +116,8 @@ is the same as restricting to that open subspace. -/
 noncomputable def overFunctorIsoSiteRestrict
     (X : RingedSpace.{u, u}) (U : Opens (X : TopCat)) :
     _root_.SheafOfModules.overFunctor (structureSheafRing X) U ⋙
-      (U.sheafOfModulesEquivOver (structureSheafRing X)).functor ≅ siteRestrict X U := by
+      (U.sheafOfModulesEquivOver (structureSheafRing X)).functor ≅
+          DCAG.Cohomology.openInclusionSiteRestriction X U := by
   haveI : ((Opens.overEquivalence U).symm.functor).IsContinuous
       (Opens.grothendieckTopology U)
       ((Opens.grothendieckTopology X).over U) := inferInstance

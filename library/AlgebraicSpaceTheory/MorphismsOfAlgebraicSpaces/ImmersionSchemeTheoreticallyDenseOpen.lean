@@ -63,17 +63,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-/- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_ImmersionSchemeTheoreticallyDenseOpen :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_ImmersionSchemeTheoreticallyDenseOpen
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_ImmersionSchemeTheoreticallyDenseOpen B S hS).has_limit _
-
 /- Lean v4.35.0: instance search for these limits on presheaves of the big fppf site times out;
 supply them directly. -/
 local instance (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=

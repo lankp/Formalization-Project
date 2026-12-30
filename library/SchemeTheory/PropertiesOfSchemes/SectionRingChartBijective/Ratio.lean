@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.PropertiesOfSchemes.TensorPowerTrivialize.Power
 public import SchemeTheory.PropertiesOfSchemes.SectionRingProjOverlap.Basic
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # A function on `X_a` is a global section divided by a power of `a` itself
@@ -48,7 +49,6 @@ than `DCAG.TensorPowerTrivialize.sectionPow`.
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite MonoidalCategory
 open DCAG.Ample DCAG.NonvanishingOpen
 open DCAG.AmpleFiniteAvoidance
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.GradedSections (powSections mul sectionRing)
 open DCAG.SectionProduct (globalSection)
 open DCAG.SectionExtension (powSec resTop res_resTop resTop_eq_smul_of_le exists_resTop_eq_smul
@@ -94,10 +94,11 @@ theorem exists_ratio_powSec_of_affine_cover {N : ℕ} (a : powSections L N)
       resTop U (globalSection X _ t)
         = g • resTop U (globalSection X _ (powSec L a m)) := by
   classical
-  have hVle : ∀ i, V i ≤ nonvanishingOpen X (natTensorPow L N) (globalSection X _ (c i)) :=
+  have hVle : ∀ i, V i ≤ nonvanishingOpen X (MonoidalCategory.tensorPow L N)
+      (globalSection X _ (c i)) :=
     fun i ↦ le_of_eq (hV i).symm
   -- the ratio `f i = a / c i` over `V i = X_{c i}`
-  choose f hf using fun i : ι ↦ exists_resTop_eq_smul (natTensorPow L N)
+  choose f hf using fun i : ι ↦ exists_resTop_eq_smul (MonoidalCategory.tensorPow L N)
     (globalSection X _ (c i)) (globalSection X _ a) (hVle i)
   have hD : ∀ i, U ⊓ V i = X.basicOpen (f i) := fun i ↦ by
     rw [← hU]
@@ -123,7 +124,7 @@ theorem exists_ratio_powSec_of_affine_cover {N : ℕ} (a : powSections L N)
     simp only [map_mul, map_pow, h0, map_res_res]
     exact (pow_mul_eq_pow_sub_mul_of_le rfl (hk i)).symm
   -- the ratio `w i j = c j / c i` on the overlap `V i ⊓ V j`
-  choose w hw using fun (i j : ι) ↦ exists_resTop_eq_smul (natTensorPow L N)
+  choose w hw using fun (i j : ι) ↦ exists_resTop_eq_smul (MonoidalCategory.tensorPow L N)
     (globalSection X _ (c i)) (globalSection X _ (c j))
     ((inf_le_left : V i ⊓ V j ≤ V i).trans (hVle i))
   obtain ⟨fA, hfA⟩ : ∃ fA : (i j : ι) → Γ(X, V i ⊓ V j), ∀ i j,
@@ -133,16 +134,18 @@ theorem exists_ratio_powSec_of_affine_cover {N : ℕ} (a : powSections L N)
       = X.presheaf.map (homOfLE (inf_le_right : V i ⊓ V j ≤ V j)).op (f j) * w i j := by
     intro i j
     rw [hfA]
-    refine smul_resTop_injective (natTensorPow L N) (globalSection X _ (c i))
+    refine smul_resTop_injective (MonoidalCategory.tensorPow L N) (globalSection X _ (c i))
       ((inf_le_left : V i ⊓ V j ≤ V i).trans (hVle i)) ?_
-    rw [← resTop_eq_smul_of_le (natTensorPow L N) (inf_le_left : V i ⊓ V j ≤ V i) (f i) (hf i),
+    rw [← resTop_eq_smul_of_le (MonoidalCategory.tensorPow L N) (inf_le_left : V i ⊓ V j ≤ V i)
+        (f i) (hf i),
       mul_smul, ← hw i j,
-      ← resTop_eq_smul_of_le (natTensorPow L N) (inf_le_right : V i ⊓ V j ≤ V j) (f j) (hf j)]
+      ← resTop_eq_smul_of_le (MonoidalCategory.tensorPow L N) (inf_le_right : V i ⊓ V j ≤ V j) (f j)
+          (hf j)]
   -- the overlaps are affine, by Stacks Tag 01PV
   have hAaff : ∀ i j : ι, IsAffineOpen (V i ⊓ V j) := fun i j ↦ by
     rw [← hV j]
     exact DCAG.NonvanishingAffineIntersection.isAffineOpen_inf_nonvanishingOpen
-      (natTensorPow L N) (globalSection X _ (c j)) (hcaff i)
+      (MonoidalCategory.tensorPow L N) (globalSection X _ (c j)) (hcaff i)
   have hBA : ∀ i j : ι, X.basicOpen (fA i j) ≤ V i ⊓ V j := fun i j ↦ X.basicOpen_le _
   have hBD : ∀ i j : ι, X.basicOpen (fA i j) ≤ X.basicOpen (f i) := fun i j ↦ by
     rw [hfA, X.basicOpen_res]; exact inf_le_right
@@ -204,33 +207,35 @@ theorem exists_ratio_powSec_of_affine_cover {N : ℕ} (a : powSections L N)
     rw [map_mul, map_pow, hcn i le_rfl (hDV i) (hDU i), hK, pow_add]
     ring
   have hcompat0 : ∀ i j : ι,
-      (natTensorPow L (N * (K + 1))).presheaf.map
+      (MonoidalCategory.tensorPow L (N * (K + 1))).presheaf.map
           (homOfLE (inf_le_left : V i ⊓ V j ≤ V i)).op
           ((f i ^ (q + 1) * cn i) • resTop (V i) (globalSection X _ (powSec L (c i) (K + 1))))
-        = (natTensorPow L (N * (K + 1))).presheaf.map
+        = (MonoidalCategory.tensorPow L (N * (K + 1))).presheaf.map
           (homOfLE (inf_le_right : V i ⊓ V j ≤ V j)).op
           ((f j ^ (q + 1) * cn j) • resTop (V j)
             (globalSection X _ (powSec L (c j) (K + 1)))) := by
     intro i j
     rw [Scheme.Modules.map_smul, res_resTop, Scheme.Modules.map_smul, res_resTop, hβ i j,
       smul_smul, hγA i j]
-  have hcompat : TopCat.Presheaf.IsCompatible (natTensorPow L (N * (K + 1))).presheaf V
+  have hcompat : TopCat.Presheaf.IsCompatible (MonoidalCategory.tensorPow L (N * (K + 1))).presheaf
+      V
       (fun i ↦ (f i ^ (q + 1) * cn i) •
         resTop (V i) (globalSection X _ (powSec L (c i) (K + 1)))) := hcompat0
   obtain ⟨t, ht, -⟩ := TopCat.Sheaf.existsUnique_gluing'
-    (⟨(natTensorPow L (N * (K + 1))).presheaf, (natTensorPow L (N * (K + 1))).isSheaf⟩ :
+    (⟨(MonoidalCategory.tensorPow L (N * (K + 1))).presheaf,
+        (MonoidalCategory.tensorPow L (N * (K + 1))).isSheaf⟩ :
       TopCat.Sheaf Ab X) V ⊤ (fun _ ↦ homOfLE le_top) hcover _ hcompat
   refine ⟨K + 1, Nat.le_add_left 1 K,
     (DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv X
-      (natTensorPow L (N * (K + 1)))).symm t, ?_⟩
-  have htg : globalSection X (natTensorPow L (N * (K + 1)))
+      (MonoidalCategory.tensorPow L (N * (K + 1)))).symm t, ?_⟩
+  have htg : globalSection X (MonoidalCategory.tensorPow L (N * (K + 1)))
       ((DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv X
-        (natTensorPow L (N * (K + 1)))).symm t) = t :=
+        (MonoidalCategory.tensorPow L (N * (K + 1)))).symm t) = t :=
     (DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv X
-      (natTensorPow L (N * (K + 1)))).apply_symm_apply t
+      (MonoidalCategory.tensorPow L (N * (K + 1)))).apply_symm_apply t
   rw [htg]
   refine TopCat.Presheaf.IsSheaf.section_ext
-    (natTensorPow L (N * (K + 1))).isSheaf (U := op U) fun x hx ↦ ?_
+    (MonoidalCategory.tensorPow L (N * (K + 1))).isSheaf (U := op U) fun x hx ↦ ?_
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp
     (hcover (TopologicalSpace.Opens.mem_top x))
   refine ⟨X.basicOpen (f i), hDU i, ?_, ?_⟩
@@ -239,7 +244,8 @@ theorem exists_ratio_powSec_of_affine_cover {N : ℕ} (a : powSections L N)
         resTop (V i) (globalSection X _ (powSec L (c i) (K + 1))) := ht i
     rw [res_resTop, ← res_resTop t (hDV i), hti, Scheme.Modules.map_smul, res_resTop,
       Scheme.Modules.map_smul, res_resTop,
-      resTop_eq_smul_of_le (natTensorPow L (N * (K + 1))) (hDV i) (f i ^ (K + 1)) (hσ i),
+      resTop_eq_smul_of_le (MonoidalCategory.tensorPow L (N * (K + 1))) (hDV i) (f i ^ (K + 1))
+          (hσ i),
       map_pow, smul_smul, hγD i]
 
 /-- **A function on `X_a` is a global section divided by a power of `a`, for `L` ample.** For `a`

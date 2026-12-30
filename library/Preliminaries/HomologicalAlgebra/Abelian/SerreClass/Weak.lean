@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Algebra.Homology.ExactSequence
 public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Basic
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-! # Weak Serre subcategories
 
@@ -38,7 +39,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C] (P : ObjectProperty C)
 which contains `0` and is closed under kernels, cokernels and extensions.
 
 `prop_obj₂_of_exact` shows this satisfies the definition in 02MO (2). -/
-@[stacks 0754 "conditions (1)-(4), as the definition"]
+@[stacks 0754 "conditions (1)-(4), as the definition",
+  sga "6 IV 1.6"]
 class IsWeakSerreClass : Prop extends P.ContainsZero, P.IsClosedUnderIsomorphisms,
     P.IsClosedUnderKernels, P.IsClosedUnderCokernels, P.IsClosedUnderExtensions where
 

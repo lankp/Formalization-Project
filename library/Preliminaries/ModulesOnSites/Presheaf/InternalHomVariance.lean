@@ -15,6 +15,7 @@ public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
 public import Preliminaries.ModulesOnSites.Presheaf.SliceAdjunctions
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Variance of the internal Hom of presheaves of modules
@@ -80,6 +81,7 @@ The two presheaf halves of Stacks 03EN are proved here; the two sheaf halves are
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open DCAG (ringPresheaf)
 
 namespace DCAG.PresheafOfModules.InternalHom
 
@@ -92,8 +94,8 @@ variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat)
 /-- The action of `O(U)` on the slice-level endomorphisms of `G|_{C/U}`, as a ring
 homomorphism into the endomorphism ring. -/
 private noncomputable def scalarToEnd
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) (U : C) :
-    (Oforget O).obj (op U) →+* End ((restrFun O U).obj G) where
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (U : C) :
+    (ringPresheaf O).obj (op U) →+* End ((restrFun O U).obj G) where
   toFun r := .of (multEndoHom O G U r)
   map_one' := by
     ext1
@@ -116,9 +118,9 @@ private noncomputable def scalarToEnd
 /-- The internal Hom against `G`, evaluated at `U`, as a functor into the opposite category
 of modules over `O(U)`. -/
 private noncomputable def evaluatedInternalHomFunctor
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) (U : C) :
-    _root_.PresheafOfModules.{max u v} (Oforget O) ⥤
-      (ModuleCat.{max u v} ((Oforget O).obj (op U)))ᵒᵖ :=
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (U : C) :
+    _root_.PresheafOfModules.{max u v} (ringPresheaf O) ⥤
+      (ModuleCat.{max u v} ((ringPresheaf O).obj (op U)))ᵒᵖ :=
   ((restrFun O U).op ⋙
     CategoryTheory.preadditiveYonedaObj.{max u v} ((restrFun O U).obj G) ⋙
     ModuleCat.restrictScalars (scalarToEnd O G U)).rightOp
@@ -132,7 +134,7 @@ private noncomputable def presheafRestrictScalarsId
 /-- Tag 03EM's restriction to a slice is the pushforward along `Over.forget U`. -/
 private noncomputable def restrFunIsoPushforward (U : C) :
     restrFun.{v, u, _, max u v} O U ≅
-      _root_.PresheafOfModules.pushforward₀.{max u v} (Over.forget U) (Oforget O) := by
+      _root_.PresheafOfModules.pushforward₀.{max u v} (Over.forget U) (ringPresheaf O) := by
   unfold restrFun _root_.PresheafOfModules.pushforward
   exact Functor.isoWhiskerLeft _ (presheafRestrictScalarsId (ORestr O U)) ≪≫
     Functor.rightUnitor _
@@ -141,21 +143,21 @@ private noncomputable def restrFunIsoPushforward (U : C) :
 private theorem restrFunPreservesColimitsOfShape
     (U : C) (J : Type w) [Category.{w} J] :
     PreservesColimitsOfShape J (restrFun.{v, u, _, max u v} O U) := by
-  let A := DCAG.Sites.OverModules.presheafModuleAdjunctionsOver.{v, u, _, 0} (Oforget O) U
+  let A := DCAG.Sites.OverModules.presheafModuleAdjunctionsOver.{v, u, _, 0} (ringPresheaf O) U
   refine ⟨?_⟩
   intro K
   refine ⟨?_⟩
   intro c hc
   let : PreservesColimitsOfSize.{w, w}
-      (_root_.PresheafOfModules.pushforward₀.{max u v} (Over.forget U) (Oforget O)) :=
+      (_root_.PresheafOfModules.pushforward₀.{max u v} (Over.forget U) (ringPresheaf O)) :=
     A.restrictionDirectImage.leftAdjoint_preservesColimits.{w, w}
   exact ⟨IsColimit.mapCoconeEquiv (restrFunIsoPushforward O U).symm
     (isColimitOfPreserves
-      (_root_.PresheafOfModules.pushforward₀.{max u v} (Over.forget U) (Oforget O)) hc)⟩
+      (_root_.PresheafOfModules.pushforward₀.{max u v} (Over.forget U) (ringPresheaf O)) hc)⟩
 
 /-- Precomposition in the first variable of the internal Hom presheaf. -/
 noncomputable def internalHomMapLeft
-    {F F' G : _root_.PresheafOfModules.{m} (Oforget O)} (f : F ⟶ F') :
+    {F F' G : _root_.PresheafOfModules.{m} (ringPresheaf O)} (f : F ⟶ F') :
     internalHom O F' G ⟶ internalHom O F G :=
   _root_.PresheafOfModules.Hom.mk
     (fun X ↦
@@ -179,16 +181,16 @@ noncomputable def internalHomMapLeft
 /-- Internal Hom is contravariantly functorial in its first variable: precomposing with `g` and
 then with `f` is precomposing with `f ≫ g`. -/
 theorem internalHomMapLeft_comp
-    {F F' F'' G : _root_.PresheafOfModules.{m} (Oforget O)} (f : F ⟶ F') (g : F' ⟶ F'') :
+    {F F' F'' G : _root_.PresheafOfModules.{m} (ringPresheaf O)} (f : F ⟶ F') (g : F' ⟶ F'') :
     internalHomMapLeft O g ≫ internalHomMapLeft O f (G := G) =
       internalHomMapLeft O (f ≫ g) := rfl
 
 /-- Internal Hom against `G`, regarded as a covariant functor to the opposite category of
 presheaves of modules. -/
 noncomputable def internalHomFunctor
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) :
-    _root_.PresheafOfModules.{max u v} (Oforget O) ⥤
-      (_root_.PresheafOfModules.{max u v} (Oforget O))ᵒᵖ where
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) :
+    _root_.PresheafOfModules.{max u v} (ringPresheaf O) ⥤
+      (_root_.PresheafOfModules.{max u v} (ringPresheaf O))ᵒᵖ where
   obj F := op (internalHom O F G)
   map f := (internalHomMapLeft O f).op
   map_id _ := rfl
@@ -215,7 +217,7 @@ private theorem preadditiveYonedaObj_restrictScalars_preservesLimitsOfShape
   exact (preservesLimits_of_reflects_of_preserves.{w, w} T L).preservesLimitsOfShape
 
 private noncomputable instance evaluatedInternalHomFunctor_preservesColimitsOfShape
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) (U : C)
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (U : C)
     (I : Type w) [Category.{w} I] :
     PreservesColimitsOfShape I (evaluatedInternalHomFunctor O G U) := by
   let : PreservesColimitsOfShape.{w, w} (Iᵒᵖ)ᵒᵖ
@@ -233,9 +235,9 @@ private noncomputable instance evaluatedInternalHomFunctor_preservesColimitsOfSh
   apply preservesColimitsOfShape_rightOp.{w, w}
 
 private noncomputable def evaluatedInternalHomLeftOpIso
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) (U : C) :
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (U : C) :
     ((internalHomFunctor O G).leftOp ⋙
-      _root_.PresheafOfModules.evaluation (Oforget O) (op U)) ≅
+      _root_.PresheafOfModules.evaluation (ringPresheaf O) (op U)) ≅
       (evaluatedInternalHomFunctor O G U).leftOp := by
   refine NatIso.ofComponents ?_ ?_
   · intro X
@@ -246,13 +248,13 @@ private noncomputable def evaluatedInternalHomLeftOpIso
 /-- A compatible family of slice-level morphisms out of the terms of a colimit, read as a
 cocone on the restricted diagram. -/
 private noncomputable def internalHomSectionsCocone
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) (U : C)
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (U : C)
     (I : Type w) [Category.{w} I]
-    (K : Iᵒᵖ ⥤ (_root_.PresheafOfModules.{max u v} (Oforget O))ᵒᵖ)
+    (K : Iᵒᵖ ⥤ (_root_.PresheafOfModules.{max u v} (ringPresheaf O))ᵒᵖ)
     (s : Functor.sections
       (((K ⋙ (internalHomFunctor O G).leftOp) ⋙
-        _root_.PresheafOfModules.evaluation (Oforget O) (op U)) ⋙
-        forget (ModuleCat ((Oforget O).obj (op U))))) :
+        _root_.PresheafOfModules.evaluation (ringPresheaf O) (op U)) ⋙
+        forget (ModuleCat ((ringPresheaf O).obj (op U))))) :
     Cocone (K.leftOp ⋙ restrFun O U) where
   pt := (restrFun O U).obj G
   ι :=
@@ -264,14 +266,14 @@ private noncomputable def internalHomSectionsCocone
 /-- Over a limit cone, the sections of the evaluated internal-Hom diagram are small: such a
 family of compatible morphisms is determined by the single morphism it descends to. -/
 private theorem internalHomSections_small
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) (U : C)
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (U : C)
     (I : Type w) [Category.{w} I]
-    (K : Iᵒᵖ ⥤ (_root_.PresheafOfModules.{max u v} (Oforget O))ᵒᵖ)
+    (K : Iᵒᵖ ⥤ (_root_.PresheafOfModules.{max u v} (ringPresheaf O))ᵒᵖ)
     (c : Cone K) (hc : IsLimit c) :
     Small.{max u v}
       ((((K ⋙ (internalHomFunctor O G).leftOp) ⋙
-        _root_.PresheafOfModules.evaluation (Oforget O) (op U)) ⋙
-        forget (ModuleCat ((Oforget O).obj (op U)))).sections) := by
+        _root_.PresheafOfModules.evaluation (ringPresheaf O) (op U)) ⋙
+        forget (ModuleCat ((ringPresheaf O).obj (op U)))).sections) := by
   let : PreservesColimitsOfShape ((Iᵒᵖ)ᵒᵖ) (restrFun O U) :=
     restrFunPreservesColimitsOfShape O U ((Iᵒᵖ)ᵒᵖ)
   let hcolim := isColimitCoconeLeftOpOfCone K hc
@@ -281,8 +283,8 @@ private theorem internalHomSections_small
       ((restrFun O U).obj c.pt.unop ⟶ (restrFun O U).obj G) := inferInstance
   let toHom :
       ((((K ⋙ (internalHomFunctor O G).leftOp) ⋙
-        _root_.PresheafOfModules.evaluation (Oforget O) (op U)) ⋙
-        forget (ModuleCat ((Oforget O).obj (op U)))).sections) →
+        _root_.PresheafOfModules.evaluation (ringPresheaf O) (op U)) ⋙
+        forget (ModuleCat ((ringPresheaf O).obj (op U)))).sections) →
         ((restrFun O U).obj c.pt.unop ⟶ (restrFun O U).obj G) :=
     fun s ↦ hd.desc (internalHomSectionsCocone O G U I K s)
   apply small_of_injective (f := toHom)
@@ -291,25 +293,25 @@ private theorem internalHomSections_small
   funext i
   have key (s : Functor.sections
       (((K ⋙ (internalHomFunctor O G).leftOp) ⋙
-        _root_.PresheafOfModules.evaluation (Oforget O) (op U)) ⋙
-        forget (ModuleCat ((Oforget O).obj (op U))))) :
+        _root_.PresheafOfModules.evaluation (ringPresheaf O) (op U)) ⋙
+        forget (ModuleCat ((ringPresheaf O).obj (op U))))) :
       d.ι.app (op i) ≫ hd.desc (internalHomSectionsCocone O G U I K s) = s.1 i :=
     hd.fac _ _
   exact (key s).symm.trans ((congrArg (d.ι.app (op i) ≫ ·) h).trans (key t))
 
 private theorem internalHomLeftOp_preservesLimitsOfShape
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) (I : Type w) [Category.{w} I] :
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (I : Type w) [Category.{w} I] :
     PreservesLimitsOfShape Iᵒᵖ (internalHomFunctor O G).leftOp := by
   refine ⟨fun {K} => ⟨fun {c} hc => ?_⟩⟩
   let H := internalHomFunctor O G
   let F := H.leftOp
   have hSmall : ∀ U : Cᵒᵖ,
       Small.{max u v, max w u v}
-        (((K ⋙ F) ⋙ _root_.PresheafOfModules.evaluation (Oforget O) U ⋙
-          forget (ModuleCat ((Oforget O).obj U))).sections) :=
+        (((K ⋙ F) ⋙ _root_.PresheafOfModules.evaluation (ringPresheaf O) U ⋙
+          forget (ModuleCat ((ringPresheaf O).obj U))).sections) :=
     fun U => internalHomSections_small O G U.unop I K c hc
   refine ⟨@_root_.PresheafOfModules.evaluationJointlyReflectsLimits
-    C inferInstance (Oforget O) (Iᵒᵖ) inferInstance (K ⋙ F) hSmall
+    C inferInstance (ringPresheaf O) (Iᵒᵖ) inferInstance (K ⋙ F) hSmall
     (F.mapCone c) ?_⟩
   intro U
   let Q := evaluatedInternalHomFunctor O G U.unop
@@ -320,17 +322,17 @@ private theorem internalHomLeftOp_preservesLimitsOfShape
   let : PreservesLimitsOfShape Iᵒᵖ Q.leftOp :=
     preservesLimitsOfShape_leftOp (J := Iᵒᵖ) Q
   let : PreservesLimitsOfShape Iᵒᵖ
-      (F ⋙ _root_.PresheafOfModules.evaluation (Oforget O) U) :=
+      (F ⋙ _root_.PresheafOfModules.evaluation (ringPresheaf O) U) :=
     preservesLimitsOfShape_of_natIso
       (evaluatedInternalHomLeftOpIso O G U.unop).symm
   exact isLimitOfPreserves
-    (F ⋙ _root_.PresheafOfModules.evaluation (Oforget O) U) hc
+    (F ⋙ _root_.PresheafOfModules.evaluation (ringPresheaf O) U) hc
 
 /-- For a fixed target `G`, internal Hom in the first variable sends arbitrary colimits of
 presheaves of `O`-modules to limits. -/
 @[stacks 03EN "presheaf_first_variable"]
 noncomputable instance internalHomFunctor_preservesColimitsOfShape
-    (G : _root_.PresheafOfModules.{max u v} (Oforget O)) (I : Type w) [Category.{w} I] :
+    (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (I : Type w) [Category.{w} I] :
     PreservesColimitsOfShape I (internalHomFunctor O G) := by
   let H := internalHomFunctor O G
   let F := H.leftOp
@@ -349,7 +351,7 @@ section Transpose
 universe v u w
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{w})
-variable {A B G : _root_.PresheafOfModules.{max u v} (Oforget O)}
+variable {A B G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)}
 
 /-- The pairing attached to `f : A ⟶ internalHom O B G`: the section `a` of `A` over `U` is sent
 by `f` to a morphism `B|_U ⟶ G|_U` on the slice site `C/U`, whose component at the terminal
@@ -367,11 +369,11 @@ lemma pairing_add_left (f : A ⟶ internalHom O B G) (U : C)
 
 /-- The pairing is `O(U)`-linear in its first argument. -/
 lemma pairing_smul_left (f : A ⟶ internalHom O B G) (U : C)
-    (r : (Oforget O).obj (op U)) (a : A.obj (op U)) (b : B.obj (op U)) :
+    (r : (ringPresheaf O).obj (op U)) (a : A.obj (op U)) (b : B.obj (op U)) :
     pairing O f U (r • a) b = r • pairing O f U a b := by
   unfold pairing
   rw [map_smul]
-  change (((Oforget O).map (𝟙 U).op).hom r) • pairing O f U a b = _
+  change (((ringPresheaf O).map (𝟙 U).op).hom r) • pairing O f U a b = _
   simp [pairing]
 
 /-- The pairing is natural: restricting both arguments along `g` restricts the value. The two
@@ -395,7 +397,7 @@ lemma pairing_add_right (f : A ⟶ internalHom O B G) (U : C)
 
 /-- The pairing is `O(U)`-linear in its second argument. -/
 lemma pairing_smul_right (f : A ⟶ internalHom O B G) (U : C)
-    (r : (Oforget O).obj (op U)) (a : A.obj (op U)) (b : B.obj (op U)) :
+    (r : (ringPresheaf O).obj (op U)) (a : A.obj (op U)) (b : B.obj (op U)) :
     pairing O f U a (r • b) = r • pairing O f U a b :=
   ((f.app (op U) a).app (op (Over.mk (𝟙 U)))).hom.map_smul r b
 
@@ -439,7 +441,7 @@ noncomputable def transposeHom (f : A ⟶ internalHom O B G) :
         apply _root_.PresheafOfModules.hom_ext; intro V
         apply ModuleCat.hom_ext; apply LinearMap.ext; intro a
         change pairing O f V.unop.left a (B.map V.unop.hom.op (r • b)) =
-          ((Oforget O).map V.unop.hom.op).hom r •
+          ((ringPresheaf O).map V.unop.hom.op).hom r •
             pairing O f V.unop.left a (B.map V.unop.hom.op b)
         exact (congrArg (pairing O f V.unop.left a)
           (_root_.PresheafOfModules.map_smul B V.unop.hom.op r b)).trans
@@ -505,13 +507,13 @@ private theorem preservesLimits_of_moduleEvaluations
 
 variable {C : Type u} [Category.{v} C]
 variable (O : Cᵒᵖ ⥤ CommRingCat.{w})
-variable (F : _root_.PresheafOfModules.{m} (Oforget O))
+variable (F : _root_.PresheafOfModules.{m} (ringPresheaf O))
 
 /-- Postcomposition by a morphism of presheaves of modules commutes with the scalar action on
 morphisms over a slice category. -/
 theorem internalHom_postcomp_smul
-    {G H : _root_.PresheafOfModules.{m} (Oforget O)} (f : G ⟶ H) (U : C)
-    (r : (Oforget O).obj (op U))
+    {G H : _root_.PresheafOfModules.{m} (ringPresheaf O)} (f : G ⟶ H) (U : C)
+    (r : (ringPresheaf O).obj (op U))
     (a : (restrFun O U).obj F ⟶ (restrFun O U).obj G) :
     smulHom O F G U r a ≫ (restrFun O U).map f =
       smulHom O F H U r (a ≫ (restrFun O U).map f) := by
@@ -525,7 +527,7 @@ theorem internalHom_postcomp_smul
 /-- The component at `X` of the action of internal Hom on a morphism in its second
 variable. -/
 noncomputable def internalHomMapRightApp
-    {G H : _root_.PresheafOfModules.{m} (Oforget O)} (f : G ⟶ H) (X : Cᵒᵖ) :
+    {G H : _root_.PresheafOfModules.{m} (ringPresheaf O)} (f : G ⟶ H) (X : Cᵒᵖ) :
     (internalHom O F G).obj X ⟶ (internalHom O F H).obj X :=
   letI := homModule O F G X.unop
   letI := homModule O F H X.unop
@@ -536,17 +538,17 @@ noncomputable def internalHomMapRightApp
 
 /-- The map on internal Hom induced covariantly by a morphism in the second variable. -/
 noncomputable def internalHomMapRight
-    {G H : _root_.PresheafOfModules.{m} (Oforget O)} (f : G ⟶ H) :
+    {G H : _root_.PresheafOfModules.{m} (ringPresheaf O)} (f : G ⟶ H) :
     internalHom O F G ⟶ internalHom O F H where
   app X := internalHomMapRightApp O F f X
   naturality _ := rfl
 
-variable (F : _root_.PresheafOfModules.{max u v w m} (Oforget O))
+variable (F : _root_.PresheafOfModules.{max u v w m} (ringPresheaf O))
 
 /-- Internal Hom with fixed first variable, covariant in its second variable. -/
 noncomputable def internalHomSecondFunctor :
-    _root_.PresheafOfModules.{max u v w m} (Oforget O) ⥤
-      _root_.PresheafOfModules.{max u v w m} (Oforget O) where
+    _root_.PresheafOfModules.{max u v w m} (ringPresheaf O) ⥤
+      _root_.PresheafOfModules.{max u v w m} (ringPresheaf O) where
   obj G := internalHom O F G
   map f := internalHomMapRight O F f
   map_id _ := rfl
@@ -562,34 +564,34 @@ noncomputable def internalHomSecondFunctor :
 @[stacks 03EN "presheaf_second_variable"]
 noncomputable instance internalHomSecondFunctor_preservesLimits :
     PreservesLimits (internalHomSecondFunctor.{v, u, w, m} O F) :=
-  preservesLimits_of_moduleEvaluations (R := Oforget O)
+  preservesLimits_of_moduleEvaluations (R := ringPresheaf O)
     (internalHomSecondFunctor.{v, u, w, m} O F) (fun (X : Cᵒᵖ) => by
       let U := X.unop
       let A := DCAG.Sites.OverModules.presheafModuleAdjunctionsOver.{v, u, w, max w m}
-        (Oforget O) U
+        (ringPresheaf O) U
       let R_U := restrFun.{v, u, w, max u v w m} O U
       have : PreservesLimits R_U := by
         change PreservesLimits
-          (_root_.PresheafOfModules.pushforward₀ (Over.forget U) (Oforget O))
+          (_root_.PresheafOfModules.pushforward₀ (Over.forget U) (ringPresheaf O))
         exact A.extensionRestriction.rightAdjoint_preservesLimits
       let e : R_U ⋙ coyoneda.obj (Opposite.op (R_U.obj F)) ≅
           internalHomSecondFunctor.{v, u, w, m} O F ⋙
-            _root_.PresheafOfModules.evaluation.{max u v w m} (Oforget O) X ⋙
-            forget (ModuleCat.{max u v w m} ((Oforget O).obj (op U))) := by
+            _root_.PresheafOfModules.evaluation.{max u v w m} (ringPresheaf O) X ⋙
+            forget (ModuleCat.{max u v w m} ((ringPresheaf O).obj (op U))) := by
         refine NatIso.ofComponents (fun G => Iso.refl _) ?_
         intro G H f
         ext a
         rfl
       have hUnderlying : PreservesLimits
           (internalHomSecondFunctor.{v, u, w, m} O F ⋙
-            _root_.PresheafOfModules.evaluation.{max u v w m} (Oforget O) X ⋙
-            forget (ModuleCat.{max u v w m} ((Oforget O).obj (op U)))) :=
+            _root_.PresheafOfModules.evaluation.{max u v w m} (ringPresheaf O) X ⋙
+            forget (ModuleCat.{max u v w m} ((ringPresheaf O).obj (op U)))) :=
         preservesLimits_of_natIso e
       exact @preservesLimits_of_reflects_of_preserves.{_, _, _, _, _, _, _, _}
         _ inferInstance _ inferInstance _ inferInstance
         (internalHomSecondFunctor.{v, u, w, m} O F ⋙
-          _root_.PresheafOfModules.evaluation.{max u v w m} (Oforget O) X)
-        (forget (ModuleCat.{max u v w m} ((Oforget O).obj (op U))))
+          _root_.PresheafOfModules.evaluation.{max u v w m} (ringPresheaf O) X)
+        (forget (ModuleCat.{max u v w m} ((ringPresheaf O).obj (op U))))
         hUnderlying
         (ModuleCat.forget_reflectsLimitsOfSize.{0, max u v w m, w}))
     (by

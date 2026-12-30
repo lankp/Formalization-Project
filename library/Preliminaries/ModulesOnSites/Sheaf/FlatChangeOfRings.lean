@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
 public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # Flatness under change of rings
@@ -19,7 +20,7 @@ Let `f : O₁ ⟶ O₂` be a morphism of sheaves of commutative rings on a site 
 `O₂`-modules `G ⊗_{O₁} O₂` obtained by extension of scalars is flat.
 
 The proof is the one in the source.  Flatness of a sheaf of modules is exactness of the
-endofunctor `- ⊗ G` (Stacks 03ER, `DCAG.SheafOfModules.IsFlat`), and the identity
+endofunctor `- ⊗ G` (Stacks 03ER, `AlgebraicGeometry.SheafOfModules.IsFlat`), and the identity
 `H ⊗_{O₂} (O₂ ⊗_{O₁} G) = H ⊗_{O₁} G` "as sheaves of abelian groups" of the source is
 realised here as the natural isomorphism `DCAG.FlatChangeOfRings.baseChangeNatIso`,
 sectionwise `TensorProduct.AlgebraTensorModule.cancelBaseChange`.  Right exactness of a
@@ -403,8 +404,8 @@ private theorem preservesFiniteLimits_of_comp_toSheaf {C' : Type u} [Category.{v
 /-- **Stacks Project, Tag 05V4.** Extension of scalars along a morphism of sheaves of
 commutative rings takes a flat sheaf of modules to a flat sheaf of modules. -/
 @[stacks 05V4]
-theorem isFlat_extendScalars (hG : SheafOfModules.IsFlat G) :
-    SheafOfModules.IsFlat ((extendScalars f).obj G) := by
+theorem isFlat_extendScalars (hG : AlgebraicGeometry.SheafOfModules.IsFlat G) :
+    AlgebraicGeometry.SheafOfModules.IsFlat ((extendScalars f).obj G) := by
   refine (exactFunctor_iff _).2 ⟨?_, inferInstance⟩
   have hVt : SheafOfModules.restrictScalars.{w} (ringSheafMap f) ⋙
       SheafOfModules.toSheaf (DCAG.SheafOfModules.Tensor.ringSheaf O₁) =

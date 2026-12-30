@@ -63,7 +63,8 @@ theorem isPseudoCoherentIn_iff_boundedAbove_finite_homology {R : Type u} [Ring R
     (HasDerivedCategory.standard (ModuleCat.{v} R)) i).app K
   refine (isPseudoCoherentIn_iff_isPseudoCoherent K (HasDerivedCategory.standard _)).trans
     ((pseudoCoherent_iff_boundedAbove_finite_homology
-      ((modelEquiv h (HasDerivedCategory.standard (ModuleCat.{v} R))).functor.obj K) 0
+      ((Perfect.derivedEquivalence h (HasDerivedCategory.standard (ModuleCat.{v} R))).functor.obj K)
+          0
       PUnit.{v + 1}).2.1.trans ?_)
   exact and_congr (exists_congr fun b ↦ forall₂_congr fun i _ ↦ (e i).isZero_iff)
     (forall_congr' fun i ↦ Module.Finite.equiv_iff (e i).toLinearEquiv)

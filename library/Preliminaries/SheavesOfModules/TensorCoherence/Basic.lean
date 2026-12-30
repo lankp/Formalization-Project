@@ -88,7 +88,7 @@ noncomputable abbrev OU : (Over U)ᵒᵖ ⥤ CommRingCat.{u} := (X.sheaf.over U)
 
 /-- The restricted structure presheaf is a sheaf of rings on the slice site. -/
 theorem hOU : Presheaf.IsSheaf ((JX X).over U)
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (OU (X := X) U)) :=
+    (ringPresheaf (OU (X := X) U)) :=
   (Presheaf.isSheaf_iff_isSheaf_comp _ (X.sheaf.over U).obj (forget₂ CommRingCat RingCat)).mp
     (X.sheaf.over U).property
 

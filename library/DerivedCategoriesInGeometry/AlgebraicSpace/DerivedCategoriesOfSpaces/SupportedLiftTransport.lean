@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedLiftTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
@@ -13,6 +13,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePerma
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedEtalePullback
 public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EtaleModulePullbackEquivalence
 
 /-!
 # The lifting property of the step of Stacks 08HN, and its invariance under isomorphism
@@ -102,24 +103,6 @@ theorem cohomologySupportedOn_etaleModulePullback {X Y : AlgebraicSpaces B S hS}
   rw [supportOfSheaf_toSheaf_etaleModulePullback] at hp'
   exact hE i hp'
 
-/-- Étale restriction along an isomorphism of algebraic spaces is an equivalence of the module
-categories, with quasi-inverse the restriction along the inverse. -/
-def etaleModulePullbackEquivalence {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
-    Modules.{u, u} B S hS Y'.1 Y'.2 ≌ Modules.{u, u} B S hS Y.1 Y.2 :=
-  CategoryTheory.Equivalence.mk
-    (etaleModulePullback.{u, u} B S hS e.hom (isEtale_of_isIso B S hS e.hom.hom))
-    (etaleModulePullback.{u, u} B S hS e.inv (isEtale_of_isIso B S hS e.inv.hom))
-    ((etaleModulePullbackIdIso B S hS (isEtale_of_isIso B S hS (𝟙 Y'.1))).symm ≪≫
-      etaleModulePullbackCongr B S hS (isEtale_of_isIso B S hS (𝟙 Y'.1))
-        (isEtale_of_isIso B S hS (e.inv ≫ e.hom).hom) e.inv_hom_id.symm ≪≫
-      (etaleModulePullbackCompIso B S hS e.inv e.hom (isEtale_of_isIso B S hS e.inv.hom)
-        (isEtale_of_isIso B S hS e.hom.hom) (isEtale_of_isIso B S hS (e.inv ≫ e.hom).hom)).symm)
-    (etaleModulePullbackCompIso B S hS e.hom e.inv (isEtale_of_isIso B S hS e.hom.hom)
-        (isEtale_of_isIso B S hS e.inv.hom) (isEtale_of_isIso B S hS (e.hom ≫ e.inv).hom) ≪≫
-      etaleModulePullbackCongr B S hS (isEtale_of_isIso B S hS (e.hom ≫ e.inv).hom)
-        (isEtale_of_isIso B S hS (𝟙 Y.1)) e.hom_inv_id ≪≫
-      etaleModulePullbackIdIso B S hS (isEtale_of_isIso B S hS (𝟙 Y.1)))
-
 instance etaleModulePullbackEquivalence_functor_additive {Y Y' : AlgebraicSpaces B S hS}
     (e : Y ≅ Y') : (etaleModulePullbackEquivalence B S hS e).functor.Additive :=
   etaleModulePullback_additive B S hS e.hom (isEtale_of_isIso B S hS e.hom.hom)
@@ -190,7 +173,7 @@ theorem supportedLiftProperty_of_iso {Y Z Y' Z' : AlgebraicSpaces B S hS} (j : Z
       (etaleModulePullbackCompIso B S hS j eY.hom hj (hE _) _).symm
   let σ : R₀ ⋙ EZ.functor ≅ EY.functor ⋙ R :=
     (Functor.mapDerivedCategoryComp (etaleModulePullback.{u, u} B S hS j' hj') FZ).symm ≪≫
-      DCAG.DerivedGlueing.mapDerivedCategoryCongr ι ≪≫
+      Functor.mapDerivedCategoryCongr ι ≪≫
       Functor.mapDerivedCategoryComp FY (etaleModulePullback.{u, u} B S hS j hj)
   let P₁ := EZ.inverse.obj P
   let G₁ := EY.inverse.obj G

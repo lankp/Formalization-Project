@@ -70,7 +70,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 /-- A cochain complex `K` of sheaves of `R`-modules is **K-flat** if `Tot(F ⊗_R K)` is acyclic
 for every acyclic cochain complex `F`. -/
-@[stacks 06Y9]
+@[stacks 06Y9,
+  stacks 06YN]
 abbrev IsKFlat
     (K : CochainComplex (SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ) : Prop :=
   ∀ F : CochainComplex (SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ,

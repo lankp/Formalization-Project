@@ -41,6 +41,7 @@ limit, bounded coherent complex, factorization, base change
 public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.PullbackData
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing AlgebraicGeometry.BigFppfOver
 
 universe u
@@ -65,13 +66,13 @@ theorem supp_subset_and_isZero_push_of_isPullback {R R' : Type u} [CommRing R] [
     [Algebra R R'] [IsLocalRing R] [IsLocalRing R'] [Module.Flat R R']
     {T T' : BigFppfOver B S hS} {c : T' ⟶ T} {e : (toScheme B S hS).obj T ≅ Spec (.of R)}
     {e' : (toScheme B S hS).obj T' ≅ Spec (.of R')}
-    {Y Y' : AlgebraicSpaces B S hS} {q : Y' ⟶ Y} {p : Y' ⟶ Space.yonedaSpace B S hS T'}
-    {f : Y ⟶ Space.yonedaSpace B S hS T}
+    {Y Y' : AlgebraicSpaces B S hS} {q : Y' ⟶ Y} {p : Y' ⟶ yonedaSpace B S hS T'}
+    {f : Y ⟶ yonedaSpace B S hS T}
     (sq : IsPullback q p f (representedSpaceMap B S hS c))
     (hc : (toScheme B S hS).map c ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
     (hR : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R') (hf : IsProperHom f)
-    {x : Pts (Space.yonedaSpace B S hS T)} {x' : Pts (Space.yonedaSpace B S hS T')}
+    {x : Pts (yonedaSpace B S hS T)} {x' : Pts (yonedaSpace B S hS T')}
     (hx : IsClosedPt x) (hx' : IsClosedPt x') {C : D B S hS Y} (hC : Dqc Y C)
     (hs : supp _ ((pull q).obj C) ⊆ ptsMap p ⁻¹' {x'})
     (h : IsZero ((push p).obj ((pull q).obj C))) :

@@ -162,18 +162,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-set_option synthInstance.maxHeartbeats 400000 in
--- `HasPullbacks` instance search for presheaves on the big fppf site is deep
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_BlowupSecondCentreChart :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_BlowupSecondCentreChart
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Closed immersions of the site and their kernels -/
 
 /-- **Every ideal sheaf on a scheme of the site is the kernel of a closed immersion of the

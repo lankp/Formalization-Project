@@ -108,6 +108,7 @@ elaboration reports `typeclass instance problem is stuck`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
+open DCAG (ringPresheaf)
 open DCAG.SheafOfModules.TensorLocalProperties
 
 universe v u v' u' w
@@ -155,15 +156,15 @@ the presheaf of not-necessarily-commutative rings that
   `DCAG.SheafOfModules.TensorSheafification.structureSheaf` indexes by.
 This is the second argument every tensor-product and tensor-power declaration takes. -/
 theorem whiskerStructureIsSheaf (O : Cᵒᵖ ⥤ CommRingCat.{w})
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (hO : Presheaf.IsSheaf J (ringPresheaf O))
     (H : C' ⥤ C) [H.IsContinuous J' J] :
-    Presheaf.IsSheaf J' (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (H.op ⋙
+    Presheaf.IsSheaf J' (ringPresheaf (H.op ⋙
       O)) :=
   ((H.sheafPushforwardContinuous RingCat.{w} J' J).obj
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)).property
 
 variable (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
   (H : C' ⥤ C) [H.IsContinuous J' J] [H.IsCocontinuous J' J]
@@ -592,17 +593,17 @@ end Whisker
 /-- The structure sheaf of the slice site. -/
 theorem sliceStructureIsSheaf {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (O : Cᵒᵖ ⥤ CommRingCat.{w})
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (hO : Presheaf.IsSheaf J (ringPresheaf O))
       (U : C) :
     Presheaf.IsSheaf (J.over U)
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf ((Over.forget U).op ⋙ O)) :=
+      (ringPresheaf ((Over.forget U).op ⋙ O)) :=
   whiskerStructureIsSheaf O hO (Over.forget U)
 
 section Slice
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
   (U : C)

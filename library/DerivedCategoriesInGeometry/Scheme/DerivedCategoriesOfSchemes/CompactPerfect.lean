@@ -274,7 +274,7 @@ theorem exists_isCompactObject_iff_of_model {X : Scheme.{u}}
     (SheafOfModules.isQuasicoherent X.ringCatSheaf) h₁ h₂).functor
   have : F.Additive := DCAG.DerivedModel.derivedCategoryBModelEquiv_functor_additive _ h₁ h₂
   exact ⟨F.obj K, ⟨((DCAG.DerivedModel.modelCompQIso h₁ h₂).app E).symm ≪≫
-    (DCAG.DerivedModel.modelEquiv h₁ h₂).functor.mapIso eE⟩,
+    (Perfect.derivedEquivalence h₁ h₂).functor.mapIso eE⟩,
     isCompactObject_iff_isCompactObject_obj F K⟩
 
 /-- **Whether the perfect objects of `D_QCoh(𝒪_X)` are compact does not depend on the model** of

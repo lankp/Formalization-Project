@@ -73,7 +73,7 @@ tensor-power and invertible-sheaf API asks for. Naming this proof keeps the proj
 unfolding `TopCat.Sheaf`. -/
 public theorem ringSheafCond (S : Scheme.{u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology ↥S)
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf S.presheaf) :=
+      (DCAG.ringPresheaf S.presheaf) :=
   S.ringCatSheaf.2
 
 /-- The structure sheaf of rings of a scheme, at the spelling the sheaf-of-modules and

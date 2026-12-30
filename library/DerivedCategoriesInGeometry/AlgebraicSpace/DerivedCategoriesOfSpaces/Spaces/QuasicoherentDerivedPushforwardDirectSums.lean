@@ -235,6 +235,7 @@ theorem preservesColimit_derivedModulePushforward (f : X ⟶ Y)
 
 /-- **Stacks 08FB.** Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic
 spaces. Then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` commutes with direct sums. -/
+@[stacks 08FB]
 theorem preservesCoproducts_quasicoherentDerivedPushforward (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) (I : Type u) :
     PreservesColimitsOfShape (Discrete I) (quasicoherentDerivedPushforward B S hS f hfqc hfqs) := by

@@ -41,7 +41,7 @@ particular at the standard one.
 
 ## The transport
 
-Two chosen models of `D(𝒪_Z)` are compared by `DCAG.DerivedModel.modelEquiv`, the
+Two chosen models of `D(𝒪_Z)` are compared by `DCAG.Perfect.derivedEquivalence`, the
 equivalence coming from the uniqueness of the localization of the homotopy category, and that
 equivalence identifies the cohomology functors of the two models
 (`DCAG.DerivedModel.modelEquivCompHomologyFunctorIso`). So it carries the objects with
@@ -132,7 +132,7 @@ of two chosen models of `D(𝒪_Z)` identifies their cohomology functors, so an 
 model has quasi-coherent cohomology exactly when its image in the second does. -/
 theorem inverseImage_quasiCoherentProp (Z : Scheme.{u})
     (h₁ : HasDerivedCategory.{w} Z.Modules) (h₂ : HasDerivedCategory.{z} Z.Modules) :
-    (quasiCoherentProp Z h₂).inverseImage (modelEquiv h₁ h₂).functor =
+    (quasiCoherentProp Z h₂).inverseImage (Perfect.derivedEquivalence h₁ h₂).functor =
       quasiCoherentProp Z h₁ := by
   funext K
   exact propext (forall_congr' fun n =>
@@ -146,7 +146,8 @@ def quasiCoherentModelEquiv (Z : Scheme.{u}) (h₁ : HasDerivedCategory.{w} Z.Mo
     (h₂ : HasDerivedCategory.{z} Z.Modules) :
     @quasiCoherentDerivedCategory Z h₁ ≌ @quasiCoherentDerivedCategory Z h₂ :=
   letI := isClosedUnderIsomorphisms_quasiCoherentProp Z h₂
-  Equivalence.congrFullSubcategory (modelEquiv h₁ h₂) (inverseImage_quasiCoherentProp Z h₁ h₂)
+  Equivalence.congrFullSubcategory (Perfect.derivedEquivalence h₁ h₂)
+      (inverseImage_quasiCoherentProp Z h₁ h₂)
 
 end DCAG.Duality.AnyModel
 

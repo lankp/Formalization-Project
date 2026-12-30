@@ -9,6 +9,7 @@ module
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjRatios
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartRatioPullback
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.PullbackUnitSection
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Pulling back a product of global sections of tensor powers
@@ -71,11 +72,11 @@ and `RingedSpaceModuleAdjunction.modulePullback`, or both `n + (m + 1)` and `n +
 exponent of a tensor power, is definitionally correct but not type-correct at the transparency the
 rewriting tactics check their motives at. Three measures are used, each of them the one the
 neighbouring files use: `attribute [local implicit_reducible]
-DCAG.TensorPowers.natTensorPow`, so that the successor of a power is reducibly a tensor product;
-`show` to normalise the exponent before rewriting; and, where a cancellation is needed in front of
-a composite whose type crosses two spellings of the module pullback, the helper `cancel_front`,
-stated with its objects as variables so that the crossing happens once inside a defeq-tolerant
-`exact`.
+CategoryTheory.MonoidalCategory.tensorPow`, so that the successor of a power is reducibly a tensor
+product; `show` to normalise the exponent before rewriting; and, where a cancellation is needed in
+front of a composite whose type crosses two spellings of the module pullback, the helper
+`cancel_front`, stated with its objects as variables so that the crossing happens once inside a
+defeq-tolerant `exact`.
 
 ## References
 
@@ -89,9 +90,9 @@ stated with its objects as variables so that the crossing happens once inside a 
 The family `δ` that
 `DCAG.AlgebraicGeometry.ProjChartSectionPullback.pullSection_mulSections_of_succ` asks for is
 a cotensorator for `j^*` **at the monoidal structure
-`DCAG.SheafInternalHom.schemeMonoidalCategory`**, in which `DCAG.TensorPowers.natTensorPow`
-and `DCAG.GradedSections.mulMap` are read, computing the successor step of
-`DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`. It is built in
+`DCAG.SheafInternalHom.schemeMonoidalCategory`**, in which
+`CategoryTheory.MonoidalCategory.tensorPow` and `DCAG.GradedSections.mulMap` are read, computing the
+successor step of `DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`. It is built in
 `library/SchemeTheory/ConstructionsOfSchemes/Constructions/ProjChartPullbackCotensorator.lean` as
 `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackCotensorator`, from the comparison
 of Stacks Tag 01CD conjugated by `DCAG.AmplePullbackPart1.tensorIsoTensorModules` on each side;
@@ -105,7 +106,7 @@ multiplication of the powers in bidegree `(k, 1)`. The conclusion with no hypoth
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry Opposite TopologicalSpace
-open DCAG.TensorPowers (natTensorPow)
+open CategoryTheory.MonoidalCategory (tensorPow)
 open DCAG.GradedSections (mul mulMap mul_def mulMap_zero mulMap_succ)
 open DCAG.SectionProduct (globalSection)
 open DCAG.AlgebraicGeometry.ProjChartFromRatios (secOf mulSections globalSection_secOf
@@ -135,7 +136,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 variable {Y Y' : Scheme.{u}} (j : Y' ⟶ Y) (L : Y.Modules)
   [DCAG.Ample.IsInvertibleModule Y L]
@@ -151,7 +152,7 @@ theorem pullbackNatTensorPowIso_inv (n : ℕ) :
     (pullbackNatTensorPowIso j L n).inv = (pullbackTensorPowModuleIso j L n).hom :=
   Eq.trans (Category.comp_id _)
     (Eq.trans (congrArg (fun z => z ≫ (pullbackTensorPowModuleIso j L n).hom)
-        ((Scheme.Modules.pullback j).map_id (natTensorPow L n)))
+        ((Scheme.Modules.pullback j).map_id (tensorPow L n)))
       (Category.id_comp _))
 
 /-- **In degree zero the comparison of the powers is the structure-sheaf comparison.** The zeroth
@@ -168,16 +169,16 @@ theorem pullbackNatTensorPowIso_inv_zero :
 unit.** It is the image under `j^*` of the original morphism out of the unit, preceded by the
 morphism `DCAG.PullbackUnitSection.unitPullback` through which `j^*` takes a morphism out of the
 unit again to a morphism out of the unit, and followed by the comparison of the powers. -/
-theorem secOf_pullSection (n : ℕ) (x : Γ(natTensorPow L n, ⊤)) :
+theorem secOf_pullSection (n : ℕ) (x : Γ(tensorPow L n, ⊤)) :
     secOf ((Scheme.Modules.pullback j).obj L) (pullSection j L n x)
       = unitPullback j ≫ (Scheme.Modules.pullback j).map (secOf L x) ≫
           (pullbackNatTensorPowIso j L n).inv := by
   refine (DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv Y'
-    (natTensorPow ((Scheme.Modules.pullback j).obj L) n)).symm_apply_eq.mpr ?_
+    (tensorPow ((Scheme.Modules.pullback j).obj L) n)).symm_apply_eq.mpr ?_
   change pullSection j L n x = globalSection Y' _ _
   rw [← Category.assoc, DCAG.SectionProduct.globalSection_comp _ _ (unitPullback j ≫
       (Scheme.Modules.pullback j).map (secOf L x)) (pullbackNatTensorPowIso j L n).inv,
-    ← pullbackSectionHom_globalSection j (natTensorPow L n) (secOf L x), globalSection_secOf]
+    ← pullbackSectionHom_globalSection j (tensorPow L n) (secOf L x), globalSection_secOf]
   rfl
 
 /-! ### The reduction to one identity of morphisms -/
@@ -185,8 +186,8 @@ theorem secOf_pullSection (n : ℕ) (x : Γ(natTensorPow L n, ⊤)) :
 /-- A product of global sections of tensor powers is the global section of the product of the
 morphisms out of the unit that they define. -/
 private theorem mulSections_eq_globalSection_mul {X : Scheme.{u}} (M : X.Modules)
-    [DCAG.Ample.IsInvertibleModule X M] {n m : ℕ} (s : Γ(natTensorPow M n, ⊤))
-    (t : Γ(natTensorPow M m, ⊤)) :
+    [DCAG.Ample.IsInvertibleModule X M] {n m : ℕ} (s : Γ(tensorPow M n, ⊤))
+    (t : Γ(tensorPow M m, ⊤)) :
     mulSections M s t = globalSection X _ (mul (secOf M s) (secOf M t)) := by
   rw [← mulSections_globalSection, globalSection_secOf, globalSection_secOf]
 
@@ -203,8 +204,8 @@ product of their pullbacks.
 Both sides are global sections of the same module, so both are read as morphisms out of the
 monoidal unit: on the left by `secOf_pullSection` and the description of a product of sections as
 multiplication by the first factor, on the right by `secOf_pullSection` applied to each factor. -/
-theorem pullSection_mulSections_of_mulMap {n m : ℕ} (s : Γ(natTensorPow L n, ⊤))
-    (t : Γ(natTensorPow L m, ⊤))
+theorem pullSection_mulSections_of_mulMap {n m : ℕ} (s : Γ(tensorPow L n, ⊤))
+    (t : Γ(tensorPow L m, ⊤))
     (hmul : (Scheme.Modules.pullback j).map (mulMap (secOf L s) m) ≫
           (pullbackNatTensorPowIso j L (n + m)).inv
         = (pullbackNatTensorPowIso j L m).inv ≫
@@ -229,7 +230,7 @@ theorem pullSection_mulSections_of_mulMap {n m : ℕ} (s : Γ(natTensorPow L n, 
 /-- **The identity of morphisms in degree zero.** `mulMap σ 0` is `σ`, the comparison in degree
 zero is the structure-sheaf comparison, and that comparison cancels against the morphism
 `DCAG.PullbackUnitSection.unitPullback` through which the pulled-back section is read. -/
-theorem mulMap_comp_pullbackNatTensorPowIso_inv_zero {n : ℕ} (s : Γ(natTensorPow L n, ⊤)) :
+theorem mulMap_comp_pullbackNatTensorPowIso_inv_zero {n : ℕ} (s : Γ(tensorPow L n, ⊤)) :
     (Scheme.Modules.pullback j).map (mulMap (secOf L s) 0) ≫
         (pullbackNatTensorPowIso j L (n + 0)).inv
       = (pullbackNatTensorPowIso j L 0).inv ≫
@@ -252,9 +253,9 @@ theorem mulMap_comp_pullbackNatTensorPowIso_inv
       (Scheme.Modules.pullback j).map (h ▷ L) ≫ δ A'
         = δ A ≫ ((Scheme.Modules.pullback j).map h ▷ (Scheme.Modules.pullback j).obj L))
     (hsucc : ∀ k : ℕ, (pullbackNatTensorPowIso j L (k + 1)).inv
-      = δ (natTensorPow L k) ≫ ((pullbackNatTensorPowIso j L k).inv ▷
+      = δ (tensorPow L k) ≫ ((pullbackNatTensorPowIso j L k).inv ▷
           (Scheme.Modules.pullback j).obj L))
-    {n : ℕ} (s : Γ(natTensorPow L n, ⊤)) : ∀ m : ℕ,
+    {n : ℕ} (s : Γ(tensorPow L n, ⊤)) : ∀ m : ℕ,
     (Scheme.Modules.pullback j).map (mulMap (secOf L s) m) ≫
         (pullbackNatTensorPowIso j L (n + m)).inv
       = (pullbackNatTensorPowIso j L m).inv ≫
@@ -278,9 +279,9 @@ theorem pullSection_mulSections_of_succ
       (Scheme.Modules.pullback j).map (h ▷ L) ≫ δ A'
         = δ A ≫ ((Scheme.Modules.pullback j).map h ▷ (Scheme.Modules.pullback j).obj L))
     (hsucc : ∀ k : ℕ, (pullbackNatTensorPowIso j L (k + 1)).inv
-      = δ (natTensorPow L k) ≫ ((pullbackNatTensorPowIso j L k).inv ▷
+      = δ (tensorPow L k) ≫ ((pullbackNatTensorPowIso j L k).inv ▷
           (Scheme.Modules.pullback j).obj L))
-    {n m : ℕ} (s : Γ(natTensorPow L n, ⊤)) (t : Γ(natTensorPow L m, ⊤)) :
+    {n m : ℕ} (s : Γ(tensorPow L n, ⊤)) (t : Γ(tensorPow L m, ⊤)) :
     pullSection j L (n + m) (mulSections L s t)
       = mulSections ((Scheme.Modules.pullback j).obj L) (pullSection j L n s)
           (pullSection j L m t) :=

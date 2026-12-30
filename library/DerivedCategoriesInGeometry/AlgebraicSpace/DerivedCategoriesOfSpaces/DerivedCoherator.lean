@@ -76,19 +76,6 @@ attribute [local instance] enoughInjectives_modules
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site is deep
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_DerivedCoherator :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Limits of cospans of presheaves on the big fppf site, found directly. -/
-local instance (priority := high) hasPullback_presheaf_DerivedCoherator
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- An open subspace of an absolutely quasi-separated algebraic space is absolutely
 quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated_of_isOpenSubspace (hZ : B.Contains (⊤_ Scheme.{u}))

@@ -44,7 +44,7 @@ public def zeroNotInvertible_tensorLeftFunctorObjUnitIso
       T.ringCatSheaf.2 L).app _ ≪≫
     (DCAG.SheafOfModules.TensorSheafification.sheafify T.presheaf T.ringCatSheaf.2).mapIso
       (MonoidalCategory.rightUnitor (C := PresheafOfModules
-        (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf T.presheaf)) L.val) ≪≫
+        (ringPresheaf T.presheaf)) L.val) ≪≫
     (DCAG.SheafOfModules.forgetSheafifyIso T.presheaf T.ringCatSheaf.2).app L
 
 /-- **An invertible module which is a zero object forces the structure sheaf to be a zero

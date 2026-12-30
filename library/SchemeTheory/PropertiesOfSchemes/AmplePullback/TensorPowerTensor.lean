@@ -10,6 +10,7 @@ public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
 public import Preliminaries.SheavesOfModules.TensorPowerAssoc.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionRingGeometric.Basic
 public import Preliminaries.SheavesOfModules.Ample.DescentStep
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Tensor powers distribute over tensor products
@@ -19,7 +20,7 @@ public import Preliminaries.SheavesOfModules.Ample.DescentStep
 ## Main definitions
 
 * `DCAG.AmplePullbackPart1.natTensorPowCongr`: `A ≅ A'` implies `A ^⊗ n ≅ A' ^⊗ n`, for the
-  `DCAG.TensorPowers.natTensorPow` powers of a monoidal category.
+  `CategoryTheory.MonoidalCategory.tensorPow` powers of a monoidal category.
 * `DCAG.AmplePullbackPart1.tensorMuIso`: the middle-four interchange
   `(A ⊗ B) ⊗ (K ⊗ N) ≅ (A ⊗ K) ⊗ (B ⊗ N)` of a braided monoidal category, as an isomorphism.
 * `DCAG.AmplePullbackPart1.natTensorPowTensorIso`: `(A ⊗ B) ^⊗ n ≅ A ^⊗ n ⊗ B ^⊗ n` in a
@@ -27,8 +28,8 @@ public import Preliminaries.SheavesOfModules.Ample.DescentStep
 * `DCAG.AmplePullbackPart1.tensorIsoTensorModules`: the monoidal tensor product of `X.Modules`
   is isomorphic to `DCAG.RelativeVeryAmple.tensorModules`.
 * `DCAG.AmplePullbackPart1.natTensorPowIsoTensorPowModule`: the power
-  `DCAG.TensorPowers.natTensorPow` and the integer power `DCAG.Ample.tensorPowModule` agree in
-  nonnegative degree, as an isomorphism.
+  `CategoryTheory.MonoidalCategory.tensorPow` and the integer power `DCAG.Ample.tensorPowModule`
+  agree in nonnegative degree, as an isomorphism.
 * `DCAG.AmplePullbackPart1.tensorPowModuleTensorIso`: `(A ⊗ B) ^⊗ ν ≅ A ^⊗ ν ⊗ B ^⊗ ν` with
   `DCAG.Ample.tensorPowModule` for the powers and `DCAG.RelativeVeryAmple.tensorModules` for
   the products.
@@ -40,8 +41,8 @@ public import Preliminaries.SheavesOfModules.Ample.DescentStep
 
 ## Implementation notes
 
-The isomorphism is built on `DCAG.TensorPowers.natTensorPow`, whose successor law holds by
-`rfl`, in an arbitrary braided monoidal category, and is transported to
+The isomorphism is built on `CategoryTheory.MonoidalCategory.tensorPow`, whose successor law holds
+by `rfl`, in an arbitrary braided monoidal category, and is transported to
 `DCAG.Ample.tensorPowModule` along the equality of the two powers in nonnegative degree. The
 monoidal and braided structures on `X.Modules` are local instances.
 
@@ -55,9 +56,9 @@ monoidal and braided structures on `X.Modules` are local instances.
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open RingedSpaceModuleAdjunction
 open DCAG.Ample
-open DCAG.TensorPowers (natTensorPow)
 
 universe v u
 
@@ -73,7 +74,7 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 category. By induction: the zeroth powers are both the monoidal unit, and the step tensors the
 inductive hypothesis with the given isomorphism. -/
 def natTensorPowCongr {A A' : C} (e : A ≅ A') :
-    (n : ℕ) → natTensorPow A n ≅ natTensorPow A' n
+    (n : ℕ) → tensorPow A n ≅ tensorPow A' n
   | 0 => Iso.refl _
   | n + 1 => natTensorPowCongr e n ⊗ᵢ e
 
@@ -91,7 +92,7 @@ braided monoidal category. In degree zero it is the inverse of the left unitor; 
 it tensors the isomorphism in degree `n` with `A ⊗ B` and then applies
 `DCAG.AmplePullbackPart1.tensorMuIso`. -/
 def natTensorPowTensorIso (A B : C) :
-    (n : ℕ) → natTensorPow (A ⊗ B) n ≅ natTensorPow A n ⊗ natTensorPow B n
+    (n : ℕ) → tensorPow (A ⊗ B) n ≅ tensorPow A n ⊗ tensorPow B n
   | 0 => (λ_ (𝟙_ C)).symm
   | n + 1 =>
       (natTensorPowTensorIso A B n ⊗ᵢ Iso.refl (A ⊗ B)) ≪≫ tensorMuIso _ _ _ _
@@ -134,7 +135,7 @@ variable [IsInvertibleModule X A] [IsInvertibleModule X B]
 in nonnegative degree, as an isomorphism: the `eqToIso` of the equality
 `DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow`. -/
 def natTensorPowIsoTensorPowModule (n : ℕ) :
-    (natTensorPow A n : X.Modules) ≅ tensorPowModule X A (n : ℤ) :=
+    (tensorPow A n : X.Modules) ≅ tensorPowModule X A (n : ℤ) :=
   eqToIso (DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow
     (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) A n)
 

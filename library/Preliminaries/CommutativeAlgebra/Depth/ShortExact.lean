@@ -244,7 +244,9 @@ injective, `g : N →ₗ[R] N''` surjective and `Function.Exact f g`. Then
 3. `min {depth_I(N), depth_I(N'') + 1} ≤ depth_I(N')`,
 
 the subtraction being the truncated one of `ℕ∞`. -/
-@[stacks 00LX]
+@[stacks 00LX,
+  stacks 0BUV "middle depth bound, quotient depth bound and submodule depth bound: the three
+conjuncts of this inequality"]
 public theorem _root_.Module.min_depth_le_depth_of_exact {R : Type u} [CommRing R]
     [IsNoetherianRing R]
     (I : Ideal R) {N' : Type u₁} {N : Type u₂} {N'' : Type u₃} [AddCommGroup N'] [Module R N']

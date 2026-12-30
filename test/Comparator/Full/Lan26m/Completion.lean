@@ -146,8 +146,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y : Algebra
 variable {Y' : AlgebraicSpaces B S hS} {R R' : Type u} [CommRing R] [CommRing R'] [Algebra R R']
   {T T' : BigFppfOver B S hS} {e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R)}
   {e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of R')} {c : T' ⟶ T}
-  {f : Y ⟶ Space.yonedaSpace B S hS T} {x : Pts (Space.yonedaSpace B S hS T)}
-  {x' : Pts (Space.yonedaSpace B S hS T')}
+  {f : Y ⟶ yonedaSpace B S hS T} {x : Pts (yonedaSpace B S hS T)}
+  {x' : Pts (yonedaSpace B S hS T')}
 
 /-- **Lemma 5.1**, by
 `DCAG.DirectImageLocalization.exists_iso_unit_app_eq`. -/
@@ -272,8 +272,8 @@ theorem prop_completion_equivalence [IsLocalRing R] [IsNoetherianRing R]
         (DbCohSupported (pullback f (representedSpaceMap B S hS c))
           (ptsMap (pullback.snd f (representedSpaceMap B S hS c)) ⁻¹' {x'}))
         (pull (pullback.fst f (representedSpaceMap B S hS c))) ∧
-      IsEquivalenceOn (DbCohSupported (Space.yonedaSpace B S hS T) {x})
-        (DbCohSupported (Space.yonedaSpace B S hS T') {x'})
+      IsEquivalenceOn (DbCohSupported (yonedaSpace B S hS T) {x})
+        (DbCohSupported (yonedaSpace B S hS T') {x'})
         (pull (representedSpaceMap B S hS c)) ∧
       Nonempty ((DbCohSupported Y (ptsMap f ⁻¹' {x})).ι ⋙ push f ⋙
           pull (representedSpaceMap B S hS c) ≅
@@ -289,8 +289,8 @@ theorem prop_completion_ff [IsLocalRing R] [IsNoetherianRing R]
     (h : IsStructureUnitIso f)
     (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
       eR.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R (AdicCompletion (maximalIdeal R) R))))
-    (hf : IsProperHom f) (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hf : IsProperHom f) (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x') :
     IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧
@@ -308,8 +308,8 @@ theorem lem_completion_henselian {A H : Type u} [CommRing A] [HenselianLocalRing
     (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap A H)))
     (hf : IsProperHom f) (h : IsStructureUnitIso f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     (hΦ : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :
@@ -330,7 +330,7 @@ theorem thm_residue_proper [IsLocalRing R] [IsNoetherianRing R] {A : Type u} [Co
           ((algebraMap (AdicCompletion (maximalIdeal R) R) A).comp
             (algebraMap R (AdicCompletion (maximalIdeal R) R))))))
     (hf : IsProperHom f) (h : IsStructureUnitIso f) :
-    IsNoetherianSpace (Space.yonedaSpace B S hS T') ∧
+    IsNoetherianSpace (yonedaSpace B S hS T') ∧
       IsNoetherianSpace (pullback f (representedSpaceMap B S hS c)) ∧
       IsProperHom (pullback.snd f (representedSpaceMap B S hS c)) ∧
       IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧
@@ -351,8 +351,8 @@ theorem thm_residue_ff [IsLocalRing R] [IsNoetherianRing R] {A : Type u} [CommRi
           ((algebraMap (AdicCompletion (maximalIdeal R) R) A).comp
             (algebraMap R (AdicCompletion (maximalIdeal R) R))))))
     (hf : IsProperHom f) (h : IsStructureUnitIso f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     (hΦ : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :

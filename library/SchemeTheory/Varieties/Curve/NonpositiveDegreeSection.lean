@@ -125,7 +125,7 @@ sheaf.** -/
 theorem isTrivial_of_nonvanishingLocus_eq_univ (L : X.Modules)
     [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (s : L.sections)
     (hs : nonvanishingLocus (X := X.toRingedSpace) L s = Set.univ) :
-    SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2 L := by
+    DCAG.SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2 L := by
   have _ : ∀ x : X.toRingedSpace.carrier, IsLocalRing (ringStalk X.toRingedSpace x) :=
     fun x => X.isLocalRing x
   have hLs : DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf

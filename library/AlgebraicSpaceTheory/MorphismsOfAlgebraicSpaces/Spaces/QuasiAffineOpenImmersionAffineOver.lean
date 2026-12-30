@@ -61,19 +61,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- the `inferInstance` search for `HasPullbacks` of presheaves on the big fppf site is deep
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_QuasiAffineOpenImmersionAffineOver :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Shortcut for limits of cospans of presheaves on the big fppf site. -/
-local instance (priority := high) hasPullback_presheaf_QuasiAffineOpenImmersionAffineOver
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### An open immersion into an affine space over the target, from quasi-affineness -/
 
 /-- A morphism of schemes out of a quasi-affine scheme into an affine scheme which is an

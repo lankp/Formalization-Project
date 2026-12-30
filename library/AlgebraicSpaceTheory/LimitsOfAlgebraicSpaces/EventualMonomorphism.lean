@@ -147,20 +147,6 @@ end CategoryTheory.Limits
 
 namespace AlgebraicGeometry.Space
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` of presheaves on the big fppf site needs the extra budget
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance hasPullbacks_presheaf_eventualMonomorphism
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (contains : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S contains)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_eventualMonomorphism
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {contains : B.Contains S}
-    {X Y Z : (BigFppfOver B S contains)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Stacks 0828, part (4).** Let `X = lim Xᵢ` be a directed limit of algebraic spaces over an
 algebraic space `Bspace`, with affine transition morphisms and quasi-separated stages, and let
 `f : Y ⟶ X` be a monomorphism whose source is quasi-compact and locally of finite type over

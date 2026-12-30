@@ -14,6 +14,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
 public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductInclusion
 
 /-!
 # The closed subscheme cut out by an ideal of functions on an affine base
@@ -147,7 +148,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The same closed subscheme over an affine object of the site
 
-The section above is the case `V = AlgebraicGeometry.Space.baseTerminal` of this one, whose
+The section above is the case `V = AlgebraicGeometry.BigFppfOver.terminalObj` of this one, whose
 underlying scheme is the base `S`.  Nothing of it is changed: the declarations there are the
 ones the finite-presentation clause of Stacks 083K consumes, and the construction below is a
 second one, over an arbitrary affine object `V` of the category rather than over the base.  The
@@ -240,7 +241,7 @@ end AffineSiteObject
 affine as soon as the base is.  Not found by instance search, which does not unfold the
 underlying scheme of the final object. -/
 instance isAffine_toScheme_obj_baseTerminal [IsAffine S] :
-    IsAffine ((BigFppfOver.toScheme B S hS).obj (baseTerminal B S hS)) :=
+    IsAffine ((BigFppfOver.toScheme B S hS).obj (BigFppfOver.terminalObj B S hS)) :=
   ‹IsAffine S›
 
 end AlgebraicGeometry.Space

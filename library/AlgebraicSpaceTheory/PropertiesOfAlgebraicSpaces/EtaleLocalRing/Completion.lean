@@ -46,7 +46,7 @@ universe u v w
 namespace DCAG.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+  {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
 
 /-- The local rings of a scheme étale over a Noetherian algebraic space are Noetherian. -/
 theorem isNoetherianRing_stalk_of_isEtale (hX : IsNoetherianSpace X)
@@ -162,7 +162,7 @@ theorem nonempty_adicCompletion_etaleLocalRing_ringEquiv_of_image_eq
         AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x'))
           (etaleLocalRing B S hS X.1 x')) := by
   obtain ⟨U, b, -, hb, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x.image
-  let a : Space.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
+  let a : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
   have ha : Space.IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 hb
   let u := pointsEquivScheme B S hS U w
   have hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image :=

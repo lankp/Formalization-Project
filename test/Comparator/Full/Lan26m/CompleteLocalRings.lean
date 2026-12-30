@@ -150,7 +150,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 theorem thm_global_from_complete (hX : IsNoetherianSpace X) (hf : IsProperHom f)
     (hY : IsRegularSpace Y) (h : IsStructureUnitIso f) (hZ : IsClosed Z)
     (H : ∀ z ∈ Z, ¬ IsRegularAt B S hS X.1 z →
-      ∃ (U : BigFppfOver B S hS) (b : Space.yonedaSpace B S hS U ⟶ X)
+      ∃ (U : BigFppfOver B S hS) (b : yonedaSpace B S hS U ⟶ X)
         (_ : Space.IsEtale B S hS b.hom) (u : (BigFppfOver.toScheme B S hS).obj U),
         ptsMap b ((pointsEquivScheme B S hS U).symm u) = z ∧
           HasFullyFaithfulDirectImagesAfterCompletion B S hS
@@ -171,8 +171,8 @@ theorem remind_spaces_local_regularity (hX : IsNoetherianSpace X)
 /-- **Lemma 11.4**, by
 `DCAG.DirectImageLocalization.HasEquivalenceDirectImages.hasFibreIndexOne`. -/
 theorem lem_index_eq {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A]
-    {T : BigFppfOver B S hS} {g : Y ⟶ Space.yonedaSpace B S hS T}
-    {s : Pts (Space.yonedaSpace B S hS T)}
+    {T : BigFppfOver B S hS} {g : Y ⟶ yonedaSpace B S hS T}
+    {s : Pts (yonedaSpace B S hS T)}
     (H : HasEquivalenceDirectImages B S hS (AdicCompletion (maximalIdeal A) A))
     (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of A)) (hg : IsProperHom g)
     (hY : IsRegularSpace Y) (h : IsStructureUnitIso g) (hs : IsClosedPt s) :

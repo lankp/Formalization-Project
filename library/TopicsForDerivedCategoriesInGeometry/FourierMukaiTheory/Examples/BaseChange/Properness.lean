@@ -11,7 +11,8 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsN
 /-!
 # Non-vacuity for GL26 Lemma 5.7 and §6 over algebraic spaces
 
-Every hypothesis-carrying notion of `TopicsForDerivedCategoriesInGeometry/BaseChange/Properness/` is satisfiable.
+Every hypothesis-carrying notion of `TopicsForDerivedCategoriesInGeometry/BaseChange/Properness/`
+is satisfiable.
 
 * **Lemma 5.7, Proposition 6.2** (`isQuasiPerfect_of_isRelativelyPerfect_nonVacuity`): over an
   affine, locally Noetherian base scheme `S`, the base space is a Noetherian algebraic space, its

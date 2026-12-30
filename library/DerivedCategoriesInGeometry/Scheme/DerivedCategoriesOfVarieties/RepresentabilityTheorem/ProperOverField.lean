@@ -715,6 +715,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+attribute [local instance] CategoryTheory.Limits.hasBinaryBiproducts_of_finite_biproducts
 open Opposite DCAG.Cohomology.PerfectComplexes
 
 universe w u

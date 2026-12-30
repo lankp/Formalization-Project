@@ -57,6 +57,7 @@ Fourier–Mukai locus, étale germ, singularity category, classical generator
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.SingularityCategory
 
@@ -77,7 +78,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 Then `V` is Noetherian, and `Y ×_{S'} V ⟶ Y` is étale and separated. -/
 theorem isEtale_and_isSeparated_pullback_fst_of_isAffine (hS' : IsNoetherianSpace S')
     {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
-    {a : Space.yonedaSpace B S hS V ⟶ S'} (ha : IsEtale B S hS a.hom) :
+    {a : yonedaSpace B S hS V ⟶ S'} (ha : IsEtale B S hS a.hom) :
     _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj V) ∧
       IsEtale B S hS (pullback.fst f a).hom ∧ IsSeparated B S hS (pullback.fst f a).hom := by
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) :=
@@ -99,7 +100,7 @@ theorem exists_dbCoh_nonempty_retract_pull_fst_localHom (hS' : IsNoetherianSpace
   have hY := isNoetherianSpace_of_isProperHom f hS' hf
   -- `V` is an affine Noetherian scheme, and `Y ×_{S'} V ⟶ Y` is étale and separated
   obtain ⟨_, het, hsep⟩ := isEtale_and_isSeparated_pullback_fst_of_isAffine f hS' ha
-  have hVN : IsNoetherianSpace (Space.yonedaSpace B S hS V) :=
+  have hVN : IsNoetherianSpace (yonedaSpace B S hS V) :=
     DCAG.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian V
   have hsnd : IsProperHom (pullback.snd f a) := isProperHom_snd hf
   have hW := isNoetherianSpace_of_isProperHom _ hVN hsnd
@@ -113,7 +114,7 @@ theorem exists_dbCoh_nonempty_retract_pull_fst_localHom (hS' : IsNoetherianSpace
     exact (IsPullback.of_hasPullback f s.localHom).of_iso (Iso.refl _) (Iso.refl _) e (Iso.refl _)
       (by simp [hg]) (by simp) (by simp) (by simp [hsa])
   have hfp : IsFinitePresentation B S hS (pullback.snd f a).hom :=
-    isFinitePresentation_of_isFiniteType B S hS (pullback f a).2 (Space.yonedaSpace B S hS V).2 _
+    isFinitePresentation_of_isFiniteType B S hS (pullback f a).2 (yonedaSpace B S hS V).2 _
       hVN.2.2 hsnd.2.1 (DCAG.IntegralTransform.isQuasiSeparated_of_isProper hsnd)
   have := essSurj_pullDbCoh_of_isPullback_stalkHom V v sq hfp
   let F := pullDbCoh g ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip
@@ -151,7 +152,7 @@ theorem triangEnvelope_pull_fst_localHom_eq_top (hS' : IsNoetherianSpace S')
 `Spec κ(v)` that agree over `S'`; the second is flat and surjective (Stacks, Tag 06QV). -/
 theorem exists_commonPoint {p : Pts S'} (s t : EtaleGerm S' p) :
     ∃ (Z : AlgebraicSpaces B S hS) (z₁ : Z ⟶ s.localSpace)
-      (z₂ : Z ⟶ Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject t.U t.point)),
+      (z₂ : Z ⟶ yonedaSpace B S hS (AlgebraicSpace.residueFieldObject t.U t.point)),
       z₁ ≫ s.localHom =
           z₂ ≫ representedSpaceMap B S hS (residueFieldObjectHom t.U t.point) ≫ t.localHom ∧
         IsNoetherianSpace Z ∧ IsFlatHom z₂ ∧ IsSurjective B S hS z₂.hom := by
@@ -170,9 +171,9 @@ theorem exists_commonPoint {p : Pts S'} (s t : EtaleGerm S' p) :
   refine ⟨z'.space, z'.hom ≫ pullback.fst _ _, z'.hom ≫ pullback.snd _ _, ?_,
     isNoetherianSpace_space z', ?_, ?_⟩
   · rw [Category.assoc, Category.assoc, pullback.condition]
-  · exact isFlat_of_fieldCover B S hS _ (Space.yonedaSpace B S hS _).2 κ _ _ (𝟙 _)
+  · exact isFlat_of_fieldCover B S hS _ (yonedaSpace B S hS _).2 κ _ _ (𝟙 _)
       (fun q ↦ ⟨q, congrFun (pointsMap_id B S hS _) q⟩)
-      (isFlat_id B S hS (Space.yonedaSpace B S hS _).2) _ _ _ _
+      (isFlat_id B S hS (yonedaSpace B S hS _).2) _ _ _ _
   · exact isSurjective_of_fieldCover B S hS _ κ _ _ (𝟙 _)
       (fun q ↦ ⟨q, congrFun (pointsMap_id B S hS _) q⟩) _ _ _ _
 

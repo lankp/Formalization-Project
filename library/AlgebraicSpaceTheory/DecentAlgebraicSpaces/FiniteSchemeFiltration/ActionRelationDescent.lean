@@ -255,14 +255,6 @@ theorem exists_actionRelation_lift
 
 end ActionRelationDescent
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_ActionRelationDescent
-    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for limits of presheaves on the big fppf site is slow
 /-- Discrete limits of presheaves on the big fppf site (instance search times out without

@@ -58,24 +58,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for limits of presheaves on the big fppf site is deep
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance hasPullbacks_presheaf_NormalizationInConstruction :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for limits of presheaves on the big fppf site is deep
 /-- Discrete limits of presheaves on the big fppf site (instance search times out without this
 shortcut). -/
 private instance (priority := high)
     hasLimitsOfShape_discrete_presheaf_NormalizationInConstruction
     (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
   inferInstance
-
-private instance (priority := high) hasPullback_presheaf_NormalizationInConstruction
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- **The site contains the relative normalization of a quasi-compact quasi-separated morphism
 of its objects.** -/

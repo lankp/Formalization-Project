@@ -167,8 +167,7 @@ theorem topologicalKrullDim_fiber_eq_of_smoothOfRelativeDimension {X S : Scheme.
     (f : X ⟶ S) [SmoothOfRelativeDimension n f]
     (hGI : ∀ t : S, GeometricallyIntegral (f.fiberToSpecResidueField t)) (t : S) :
     topologicalKrullDim (f.fiber t) = (n : WithBot ℕ∞) := by
-  have hloc (z : f.fiber t) : localKrullDim (f.fiber t) z = (n : WithBot ℕ∞) := by
-    rw [← topologicalKrullDimAt_eq_localKrullDim]
+  have hloc (z : f.fiber t) : topologicalKrullDimAt (f.fiber t) z = (n : WithBot ℕ∞) := by
     let y := f.fiberι t z
     have hdim := fiberDimensionAt_eq_of_smoothOfRelativeDimension f n y
     have hpoint1 : f.fiberHomeo (f y) (f.asFiber y) = ⟨y, rfl⟩ := by
@@ -191,7 +190,7 @@ theorem topologicalKrullDim_fiber_eq_of_smoothOfRelativeDimension {X S : Scheme.
   have := hGI t
   have : IsIntegral (f.fiber t) :=
     GeometricallyIntegral.isIntegral_of_subsingleton (f.fiberToSpecResidueField t)
-  rw [topologicalKrullDim_eq_iSup_localKrullDim, iSup_congr hloc, iSup_const]
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt, iSup_congr hloc, iSup_const]
 
 /-! ### Points of the support, on the scheme and on a fibre -/
 
@@ -441,12 +440,11 @@ theorem exists_etaleNeighborhood_oneStepDevissageAt {X S : Scheme.{u}} (f : X �
       exact topologicalKrullDim_le_of_isIntegralHom (Scheme.Hom.fiberMapComp D.π D.h q)
     exact hdimB.trans (hdimRange.trans (hdimFinite.trans (le_of_eq (hFiberDim q))))
   have hB_ge : (D.n : WithBot ℕ∞) ≤ topologicalKrullDim B := by
-    rw [topologicalKrullDim_eq_iSup_localKrullDim]
+    rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
     calc
-      (D.n : WithBot ℕ∞) = localKrullDim B ⟨p, hpB⟩ := by
-        rw [← topologicalKrullDimAt_eq_localKrullDim]
+      (D.n : WithBot ℕ∞) = topologicalKrullDimAt B ⟨p, hpB⟩ := by
         exact hlocalDim.symm
-      _ ≤ ⨆ z : B, localKrullDim B z := le_iSup _ _
+      _ ≤ ⨆ z : B, topologicalKrullDimAt B z := le_iSup _ _
   have hBdim : topologicalKrullDim B = (D.n : WithBot ℕ∞) := le_antisymm hB_le hB_ge
   refine ⟨{
     toOneStepDevissage :=

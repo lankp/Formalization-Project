@@ -41,7 +41,8 @@ in the form required by the categorical core `isIso_map_of_evaluation`
 * `isIso_pushQc_map_whiskerRight_relativeDualBaseChange`: **`Rf'_*(θ_E ⊗ L(g')^*P₀)` is an
   isomorphism** for perfect `P₀` with `Rf_*K` perfect, `K = P₀^∨ ⊗ E`: it identifies with
   `Rf'_*(θ_K)` (`isIso_map_whiskerRight_of_isIso_map`).
-* `isIso_relativeDualBaseChange`: **Lemma 9.2**, from Lemma A.7
+* `isIso_relativeDualBaseChange_of_isFlat`: **Lemma 9.2**, the case of flat `f` of the next one.
+* `isIso_relativeDualBaseChange`: Lemma 9.2 for squares with invertible `θ_□`, from Lemma A.7
   (`AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`) and Lemma 5.7
   (`BaseChange.isQuasiPerfect_of_isRelativelyPerfect`): twist by the pullback of a compact
   generator and apply Lemma 5.13 (`isIso_of_isIso_pushTensor`).
@@ -304,30 +305,18 @@ theorem isIso_pushQc_map_whiskerRight_relativeDualBaseChange (E : (Dqc Y.obj).Fu
     (isIso_pushQc_map_relativeDualBaseChange sq hθ adjY adjY'
       ((tensorQc (dualQc P₀ hP₀)).obj E) hK)
 
-/-- **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`).  Let `g' ≫ f = f' ≫ g` be a
-fibered square of algebraic spaces with `X`, `Y` Noetherian, `f` proper, `g` quasi-affine and
-invertible base change map `θ_□`, and `E ∈ D^b_coh(Y)` `f`-perfect.  Then the morphism
-`θ_E : L(g')^*𝐑𝓗om(E, f^×𝒪_X) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪_{X'})` (`relativeDualBaseChange`) is an
-isomorphism, for every pair of coherators.
-
-Source statement: "Consider a fibered square of Noetherian algebraic spaces [`g' : X' → X`,
-`f' : X' → S'`, `f : X → S`, `g : S' → S`] where `f` is proper and flat.  If `g` is quasi-affine
-and `E ∈ D^b_coh(X)` is `f`-perfect, then the canonical morphism
-$\theta_E\colon \mathbf{L}(g^\prime)^\ast \mathbf{R}\mathcal{H}\mathit{om}(E,f^!\mathcal{O}_S) \to
-\mathbf{R}\mathcal{H}\mathit{om}(\mathbf{L}(g^\prime)^\ast E,
-\mathbf{L}(g^\prime)^\ast f^!\mathcal{O}_S)
-\xrightarrow{\mathbf{R}\mathcal{H}\mathit{om}(1,\beta_{f,g}(\mathcal{O}_S))}
-\mathbf{R}\mathcal{H}\mathit{om}(\mathbf{L}(g^\prime)^\ast E, (f^\prime)^!\mathcal{O}_{S^\prime})$
-is an isomorphism, where `β_{f,g}(𝒪_S)` is the morphism of Lemma 9.1."  The spaces are
-named as in this file (GL26: `X ⟶ S`, `S' ⟶ S`); `f^! = f^×` (Lemma 2.22).  Flatness of `f` enters
-only through `θ_□` being invertible (flat base change, Stacks 08IR), which is the hypothesis `hθ`;
-`X'`, `Y'` Noetherian is not needed.
+/-- **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`) for squares with invertible base
+change map.  Let `g' ≫ f = f' ≫ g` be a fibered square of algebraic spaces with `X`, `Y` Noetherian,
+`f` proper, `g` quasi-affine and invertible base change map `θ_□`, and `E ∈ D^b_coh(Y)` `f`-perfect.
+Then the morphism `θ_E : L(g')^*𝐑𝓗om(E, f^×𝒪_X) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪_{X'})`
+(`relativeDualBaseChange`) is an isomorphism, for every pair of coherators.  The printed statement,
+for flat `f`, is `isIso_relativeDualBaseChange_of_isFlat`.
 
 The proof uses Lemma 5.7, Lemma A.7, Lemma 5.13, Stacks 09M8, 08JJ, 0FPU, 03WO and AxiomMath's
 `IsQuasiAffineHom.of_isPullback`.
 
 `β_□` is not assumed invertible. -/
-@[paper GL26 "lem:base_change_relative_dualizing_complex"]
+@[paper GL26 "lem:base_change_relative_dualizing_complex" "for squares with invertible θ"]
 theorem isIso_relativeDualBaseChange (hX : AlgebraicSpace.IsNoetherianSpace X.obj)
     (hY : AlgebraicSpace.IsNoetherianSpace Y.obj) (hfp : AlgebraicSpace.IsProperHom f.hom)
     (hg : AlgebraicSpace.IsQuasiAffineHom g.hom) (E : (Dqc Y.obj).FullSubcategory)
@@ -355,12 +344,27 @@ theorem isIso_relativeDualBaseChange (hX : AlgebraicSpace.IsNoetherianSpace X.ob
     (isIso_pushQc_map_whiskerRight_relativeDualBaseChange sq hθ
       adjY adjY' E P₀ hP₀ hK)
 
-/-- Lemma 9.2 (`lem:base_change_relative_dualizing_complex`) with the hypotheses as printed: for a
-fibered square of algebraic spaces with `X`, `Y` Noetherian, `f` proper and flat, `g`
-quasi-affine, and `E ∈ D^b_coh(Y)` `f`-perfect, the morphism `θ_E` (`relativeDualBaseChange`) is
-an isomorphism.  The base change map `θ_□` is invertible by flat base change (Stacks 08IR, through
-Tor independence, `Space.torIndependent_of_isFlat_left`), and `isIso_relativeDualBaseChange`
-applies. -/
+/-- **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`).  Let `g' ≫ f = f' ≫ g` be a
+fibered square of algebraic spaces with `X`, `Y` Noetherian, `f` proper and flat and `g`
+quasi-affine, and let `E ∈ D^b_coh(Y)` be `f`-perfect.  Then the morphism
+`θ_E : L(g')^*𝐑𝓗om(E, f^×𝒪_X) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪_{X'})` (`relativeDualBaseChange`) is an
+isomorphism, for every pair of coherators.
+
+Source statement: "Consider a fibered square of Noetherian algebraic spaces [`g' : X' → X`,
+`f' : X' → S'`, `f : X → S`, `g : S' → S`] where `f` is proper and flat.  If `g` is quasi-affine
+and `E ∈ D^b_coh(X)` is `f`-perfect, then the canonical morphism
+$\theta_E\colon \mathbf{L}(g^\prime)^\ast \mathbf{R}\mathcal{H}\mathit{om}(E,f^!\mathcal{O}_S) \to
+\mathbf{R}\mathcal{H}\mathit{om}(\mathbf{L}(g^\prime)^\ast E,
+\mathbf{L}(g^\prime)^\ast f^!\mathcal{O}_S)
+\xrightarrow{\mathbf{R}\mathcal{H}\mathit{om}(1,\beta_{f,g}(\mathcal{O}_S))}
+\mathbf{R}\mathcal{H}\mathit{om}(\mathbf{L}(g^\prime)^\ast E, (f^\prime)^!\mathcal{O}_{S^\prime})$
+is an isomorphism, where `β_{f,g}(𝒪_S)` is the morphism of Lemma 9.1."  The spaces are
+named as in this file (GL26: `X ⟶ S`, `S' ⟶ S`); `f^! = f^×` (Lemma 2.22); `X'`, `Y'` Noetherian is
+not needed.
+
+The base change map `θ_□` is invertible by flat base change (Stacks 08IR, through Tor independence,
+`Space.torIndependent_of_isFlat_left`), and `isIso_relativeDualBaseChange` applies. -/
+@[paper GL26 "lem:base_change_relative_dualizing_complex"]
 theorem isIso_relativeDualBaseChange_of_isFlat (hX : AlgebraicSpace.IsNoetherianSpace X.obj)
     (hY : AlgebraicSpace.IsNoetherianSpace Y.obj) (hfp : AlgebraicSpace.IsProperHom f.hom)
     (hfl : AlgebraicSpace.IsFlatHom f.hom) (hg : AlgebraicSpace.IsQuasiAffineHom g.hom)

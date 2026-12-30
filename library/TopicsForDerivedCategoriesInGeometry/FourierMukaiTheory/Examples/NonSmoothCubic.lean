@@ -50,6 +50,7 @@ diagonal is not perfect.  The scheme `Y` can be regular: the plane cubic `y²z +
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.AlgebraicSpace
 open DCAG.Curves.InseparableGenus DCAG.AlgebraicGeometry.ProjPolyChart
 
@@ -90,7 +91,7 @@ theorem isSmoothHom_overFieldHom_iff : IsSmoothHom (overFieldHom hS hk σ f) ↔
 
 /-- A regular scheme is a regular algebraic space. -/
 theorem isRegularSpace_overFieldObject (h : IsRegular Y) :
-    IsRegularSpace (Space.yonedaSpace B S hS (overFieldObject hS hk σ f)) :=
+    IsRegularSpace (yonedaSpace B S hS (overFieldObject hS hk σ f)) :=
   hasEtaleLocalProperty_of_representable B S hS _ _ _ (Iso.refl _) h
 
 /-- **Example 1.2** (`ex:nonperfect_kernels_are_needed`), the kernel of the identity functor: for a
@@ -165,7 +166,7 @@ theorem isRegularSpace_and_not_isSmoothHom_and_not_perf_planeCubic [CharP k 3] (
     (ha : ∀ b : k, b ^ 3 ≠ a) :
     let f := overFieldHom hS hk σ (planeCubicHom a)
     IsProperHom f ∧
-      IsRegularSpace (Space.yonedaSpace B S hS (overFieldObject hS hk σ (planeCubicHom a))) ∧
+      IsRegularSpace (yonedaSpace B S hS (overFieldObject hS hk σ (planeCubicHom a))) ∧
       ¬ IsSmoothHom f ∧
       (∀ E, Invariance.IsFourierMukaiKernel f f E → ¬ Perf _ E) ∧
       ¬ Perf _ (IntegralTransform.diagKernel f) :=
@@ -203,7 +204,7 @@ theorem isRegularSpace_and_not_isSmoothHom_and_not_perf
     haveI hk := Space.contains_spec_of_countable B RatFuncThree.{u}
     let f := overFieldHom hS hk σ (negPlaneCubicHom RatFuncThree.t)
     IsProperHom f ∧
-      IsRegularSpace (Space.yonedaSpace B S hS
+      IsRegularSpace (yonedaSpace B S hS
         (overFieldObject hS hk σ (negPlaneCubicHom RatFuncThree.t))) ∧
       ¬ IsSmoothHom f ∧
       (∀ E, Invariance.IsFourierMukaiKernel f f E → ¬ Perf _ E) ∧

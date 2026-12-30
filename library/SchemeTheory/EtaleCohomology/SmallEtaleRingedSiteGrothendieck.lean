@@ -6,7 +6,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.EssentiallySmallSite
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
 public import SchemeTheory.EtaleCohomology.SmallEtaleRingedSiteInternalHom
 

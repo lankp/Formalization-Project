@@ -13,20 +13,14 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPull
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Dominant morphisms and dominant rational maps of algebraic spaces
+# Dominant morphisms of algebraic spaces
 
 A morphism of algebraic spaces over a scheme `S` is *dominant* when its map on points has
-dense image. A rational map, that is a class of morphisms defined on dense open subspaces, is
-*defined at a point* when one of its representatives has that point in its domain, and it is
-*dominant* when every one of its representatives is a dominant morphism. Two algebraic spaces
-with irreducible point spaces are *birational* when they are isomorphic by dominant rational
-maps, and that happens exactly when they contain isomorphic nonempty open subspaces.
+dense image.
 
 ## Main definitions
 
 * `AlgebraicGeometry.Space.IsDominant` is **Stacks 0ABL**: dominance of a morphism.
-* `AlgebraicGeometry.Space.RationalMap.IsDominant` is **Stacks 0EMS**: dominance of a
-  rational map.
 
 ## Implementation notes
 
@@ -35,22 +29,11 @@ The point set is `AlgebraicGeometry.Space.points` of Stacks 03BU, the induced ma
 `AlgebraicGeometry.Space.pointTopology` of Stacks 03BX, installed here as a local instance;
 so dominance is literally `DenseRange` for the map on points and the usual topological API
 applies to it without a conversion lemma. No algebraicity hypothesis enters the definition of a
-dominant morphism, because the point topology needs none. The rational-map notions are indexed
-by the algebraicity hypothesis on the source, since `AlgebraicGeometry.Space.RationalMap` is.
-
-Birationality is phrased as the existence of two dominant rational maps whose two composites
-agree with the respective identities on dense open subspaces, which is what an isomorphism in
-the category of irreducible algebraic spaces and dominant rational maps amounts to; no
-category structure on the quotient of partial maps is needed for that, and the irreducibility
-hypotheses, which single out the objects of that category, are carried as unused parameters.
+dominant morphism, because the point topology needs none.
 
 ## References
 
 * [Stacks Project, Tag 0ABL](https://stacks.math.columbia.edu/tag/0ABL)
-* [Stacks Project, Tag 0EMQ](https://stacks.math.columbia.edu/tag/0EMQ)
-* [Stacks Project, Tag 0EMS](https://stacks.math.columbia.edu/tag/0EMS)
-* [Stacks Project, Tag 0EMT](https://stacks.math.columbia.edu/tag/0EMT)
-* [Stacks Project, Tag 0EMU](https://stacks.math.columbia.edu/tag/0EMU)
 -/
 
 @[expose] public section

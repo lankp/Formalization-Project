@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingAffineIntersection.Consumers
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Section extension off a nonvanishing locus: Stacks Tag 01PW and clause (3) of Tag 01Q3
@@ -232,10 +233,10 @@ theorem exists_tensorPow_section_nonvanishingLocus_eq (n : ℕ)
     (a : DCAG.GradedSections.powSections L n) :
     ∃ s : Γ(tensorPowModule X L (n : ℤ), ⊤),
       nonvanishingLocus (tensorPowModule X L (n : ℤ)) s = nvLocus L a := by
-  have heq : (DCAG.TensorPowers.natTensorPow L n : X.Modules) = tensorPowModule X L (n : ℤ) :=
+  have heq : (MonoidalCategory.tensorPow L n : X.Modules) = tensorPowModule X L (n : ℤ) :=
     DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) L n
-  let e : (DCAG.TensorPowers.natTensorPow L n : X.Modules) ≅ tensorPowModule X L (n : ℤ) :=
+  let e : (MonoidalCategory.tensorPow L n : X.Modules) ≅ tensorPowModule X L (n : ℤ) :=
     eqToIso (C := X.Modules) heq
   exact ⟨e.hom.app ⊤ (DCAG.SectionProduct.globalSection X _ a),
     nonvanishingLocus_congr e (DCAG.SectionProduct.globalSection X _ a)⟩

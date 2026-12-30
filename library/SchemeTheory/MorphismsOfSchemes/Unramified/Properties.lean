@@ -200,7 +200,8 @@ public theorem gUnramified_iff_locallyOfFinitePresentation_and_formallyUnramifie
   exact forall_appLE_iff_and algebraGUnramified_iff_ringHom f
 
 /-- Unramified morphisms of schemes are stable under composition. -/
-@[stacks 02G9 "unramified", ega "IV 17.3.3" "(ii), special case", sga "1 I 3.5" "more general"]
+@[stacks 02G9 "unramified", ega "IV 17.3.3" "(ii), special case", sga "1 I 3.5" "more general",
+  stacks 02WG "unramified"]
 public instance unramified_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition (@Unramified.{u}) :=
   HasRingHomProperty.stableUnderComposition
@@ -208,7 +209,8 @@ public instance unramified_isStableUnderComposition :
       RingHom.finiteType_stableUnderComposition)
 
 /-- G-unramified morphisms of schemes are stable under composition. -/
-@[stacks 02G9 "G-unramified", ega "IV 17.3.3" "(ii)", sga "1 I 3.5" "more general"]
+@[stacks 02G9 "G-unramified", ega "IV 17.3.3" "(ii)", sga "1 I 3.5" "more general",
+  stacks 02WG "unramified"]
 public instance gUnramified_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition (@GUnramified.{u}) :=
   HasRingHomProperty.stableUnderComposition
@@ -216,7 +218,8 @@ public instance gUnramified_isStableUnderComposition :
       RingHom.finitePresentation_stableUnderComposition)
 
 /-- Unramified morphisms of schemes are stable under arbitrary base change. -/
-@[stacks 02GA "unramified", sga "1 I 3.5" "(iii)"]
+@[stacks 02GA "unramified", sga "1 I 3.5" "(iii)",
+  stacks 02WF "unramified"]
 public instance unramified_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
       (fun {X S : Scheme.{u}} (f : X ⟶ S) ↦ Unramified f) :=
@@ -225,7 +228,8 @@ public instance unramified_isStableUnderBaseChange :
       RingHom.finiteType_isStableUnderBaseChange)
 
 /-- G-unramified morphisms of schemes are stable under arbitrary base change. -/
-@[stacks 02GA "G-unramified", sga "1 I 3.5" "(iii)"]
+@[stacks 02GA "G-unramified", sga "1 I 3.5" "(iii)",
+  stacks 02WF "g unramified"]
 public instance gUnramified_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
       (fun {X S : Scheme.{u}} (f : X ⟶ S) ↦ GUnramified f) :=

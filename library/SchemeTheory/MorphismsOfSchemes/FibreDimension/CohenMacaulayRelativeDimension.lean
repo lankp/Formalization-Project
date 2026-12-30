@@ -556,8 +556,7 @@ public theorem relativeDimensionOpen_relativeDimension
     let : Nonempty (g.fiber s) := hs
     have hglobal : topologicalKrullDim (g.fiber s) =
         ⨆ y : g.fiber s, topologicalKrullDimAt (g.fiber s) y := by
-      rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
-      simp_rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
+      rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
     rw [hglobal]
     simp only [hdim, iSup_const]
 

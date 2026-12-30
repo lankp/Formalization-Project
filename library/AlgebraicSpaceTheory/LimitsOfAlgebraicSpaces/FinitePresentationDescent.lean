@@ -162,16 +162,6 @@ private instance bigFppfOverHasPullbacks (B : AlgebraicGeometry.BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) :
     HasPullbacks (AlgebraicGeometry.BigFppfOver B S hS) := inferInstance
 
-/-- Fibre products of presheaves on the site, resolved in one instance step.
-
-Synthesising `HasPullback f g` for presheaves from `HasLimitsOfShape WalkingCospan` costs
-about a tenth of a second each, and the descent below forms a few dozen such fibre products
-in a single declaration. -/
-private instance (priority := high) bigFppfPresheafHasPullback
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasPullback f g := HasLimitsOfShape.has_limit _
-
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for limits of presheaves on the big fppf site is deep
 /-- Cospan-shaped limits of presheaves on the site (instance search times out without this

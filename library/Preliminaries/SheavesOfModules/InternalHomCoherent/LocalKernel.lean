@@ -14,6 +14,7 @@ public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
 public import Preliminaries.ModulesOnSites.Sheaf.InternalHomRestriction
 public import Preliminaries.ModulesOnSites.Presheaf.TensorHomAdjunction
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The local kernel description of an internal Hom
@@ -118,6 +119,7 @@ the gluing step, which is Stacks 01BY (1) in local form, not 01CQ. The duplicate
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry MonoidalCategory
+open DCAG (ringPresheaf)
 open TopologicalSpace
 open DCAG.PresheafOfModules.InternalHom
 
@@ -135,15 +137,15 @@ variable {C : Type u} [Category.{u} C] (O : Cᵒᵖ ⥤ CommRingCat.{u})
 internal Hom out of `G` is right adjoint to `- ⊗ G`; for `G = 𝒪` that left adjoint is the right
 unitor, which is isomorphic to the identity, and right adjoints are unique. -/
 def unitInternalHomFunctorIso :
-    𝟭 (PresheafOfModules.{u} (Oforget O)) ≅
-      internalHomSecondFunctor.{u, u, u, u} O (PresheafOfModules.unit (Oforget O)) :=
+    𝟭 (PresheafOfModules.{u} (ringPresheaf O)) ≅
+      internalHomSecondFunctor.{u, u, u, u} O (PresheafOfModules.unit (ringPresheaf O)) :=
   Adjunction.rightAdjointUniq Adjunction.id
-    ((presheafTensorHomAdjunction O (PresheafOfModules.unit (Oforget O))).ofNatIsoLeft
-      (rightUnitorNatIso (PresheafOfModules.{u} (Oforget O))))
+    ((presheafTensorHomAdjunction O (PresheafOfModules.unit (ringPresheaf O))).ofNatIsoLeft
+      (rightUnitorNatIso (PresheafOfModules.{u} (ringPresheaf O))))
 
 /-- `Hom_𝒪(𝒪, G) ≅ G` for presheaves of modules. -/
-def unitInternalHomIso (G : PresheafOfModules.{u} (Oforget O)) :
-    internalHom O (PresheafOfModules.unit (Oforget O)) G ≅ G :=
+def unitInternalHomIso (G : PresheafOfModules.{u} (ringPresheaf O)) :
+    internalHom O (PresheafOfModules.unit (ringPresheaf O)) G ≅ G :=
   ((unitInternalHomFunctorIso O).app G).symm
 
 end Presheaf

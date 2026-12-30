@@ -230,7 +230,7 @@ theorem evaluation_tmul (X : Scheme.{u}) (M : X.Modules) (U : X.Opens)
         (tensorSheafPure X (dualSheaf M) M U (s ⊗ₜ[X.presheaf.obj (op U)] m)) =
       (s.app (op (Over.mk (𝟙 U)))).hom m :=
   congrArg (fun q => q.app (op U)
-    (s ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    (s ⊗ₜ[(ringPresheaf
       X.sheaf.obj).obj (op U)] m))
     (DCAG.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm
       (R := ⟨X.presheaf, X.IsSheaf⟩)

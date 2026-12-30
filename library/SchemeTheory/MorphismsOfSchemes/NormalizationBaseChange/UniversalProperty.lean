@@ -201,6 +201,7 @@ namespace Scheme
 
 /-- **Stacks Project, Tag 035O.** The normalization of `X` is canonically the normalization of
 the reduction of `X`: there is an isomorphism of normalizations over `X`. -/
+@[stacks 0BXR "normalization of reduction"]
 theorem exists_normalizationScheme_iso_reduction (X : Scheme.{u})
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
     ∃ e : X.normalizationScheme hX ≅

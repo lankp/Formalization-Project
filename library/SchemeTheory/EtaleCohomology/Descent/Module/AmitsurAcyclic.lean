@@ -124,6 +124,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 
 /-- The differential of the alternating coface map complex is the alternating sum of the coface
 maps. -/
+@[sga "4 Vbis 2.3.9" "more general"]
 lemma alternatingCofaceMapComplex_obj_d (X : CosimplicialObject C) (n : ℕ) :
     ((alternatingCofaceMapComplex C).obj X).d n (n + 1) =
       AlternatingCofaceMapComplex.objD X n := by

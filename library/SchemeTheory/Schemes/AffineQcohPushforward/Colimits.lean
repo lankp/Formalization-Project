@@ -155,6 +155,7 @@ instance isClosedUnderColimitsOfShape (X : Scheme.{u}) :
     exact isQuasicoherent_of_isColimit (D := h.diag) h.prop_diag_obj h.isColimit
 
 /-- A colimit of quasi-coherent modules is quasi-coherent. -/
+@[stacks 01LA "the section's item (4): any colimit of quasi-coherent modules is quasi-coherent"]
 theorem isQuasicoherent_colimit {X : Scheme.{u}} (D : K ⥤ X.Modules) [HasColimit D]
     (hD : ∀ k, (D.obj k).IsQuasicoherent) : (colimit D).IsQuasicoherent :=
   isQuasicoherent_of_isColimit hD (colimit.isColimit D)
@@ -164,6 +165,7 @@ end Scheme
 /-! ### The two specializations -/
 
 /-- A cokernel of a morphism of quasi-coherent modules is quasi-coherent. -/
+@[stacks 01LB "cokernel"]
 instance isQuasicoherent_cokernel {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)
     [M.IsQuasicoherent] [N.IsQuasicoherent] : (cokernel φ).IsQuasicoherent :=
   isQuasicoherent_colimit (parallelPair φ 0) fun k ↦ by

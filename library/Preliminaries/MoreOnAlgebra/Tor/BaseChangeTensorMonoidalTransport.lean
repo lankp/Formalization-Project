@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeExtendScalarsLift
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorScalarLift
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # The monoidality comparison of [stacks 068I] transported across the scalar lift
@@ -198,7 +199,7 @@ public theorem isTensorBaseChangeIso_transport
   have k2 := ι_restrictScalarsTensorComplexIso_hom
     (ULift.ringEquiv : ULift.{max uR uA v} R ≃+* R) K L p q n h
   have k3 := (extendScalarsLiftNatIso.{uR, uA, v} f).hom.naturality
-    (HomologicalComplex.ιMapBifunctor K L (moduleTensor.{uR, max uA v} R)
+    (HomologicalComplex.ιMapBifunctor K L (Tor.moduleTensorBifunctor.{uR, max uA v} R)
       (ComplexShape.up ℤ) p q n h)
   have hR := chaseMapComp
     (ModuleCat.extendScalars.{max uR uA v, max uR uA v, max uR uA v}
@@ -206,7 +207,7 @@ public theorem isTensorBaseChangeIso_transport
   have hM := compAssocTail (extendScalarsLiftNatIso_monoidal.{uR, uA, v} f (K.X p) (L.X q))
     ((scalarLiftFunctor.{uA, max uR v} A).map
       ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).map
-        (HomologicalComplex.ιMapBifunctor K L (moduleTensor.{uR, max uA v} R)
+        (HomologicalComplex.ιMapBifunctor K L (Tor.moduleTensorBifunctor.{uR, max uA v} R)
           (ComplexShape.up ℤ) p q n h)))
   have hbridge : (((curriedTensor (ModuleCat.{max uR uA v} (ULift.{max uR uA v} A))).map
             ((extendScalarsLiftNatIso.{uR, uA, v} f).hom.app (K.X p))).app

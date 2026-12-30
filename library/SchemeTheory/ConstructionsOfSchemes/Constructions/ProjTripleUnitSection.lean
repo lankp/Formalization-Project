@@ -9,6 +9,7 @@ module
 public import SchemeTheory.CohomologyOfSchemes.FormalGeometry.PowerAnnihilated
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleClassifyingMorphism
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleStructureMorphism
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The unit axiom of a triple follows from the generation condition
@@ -38,6 +39,7 @@ holds.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open DCAG.AlgebraicGeometry.MorphismToProjUniversal
 open DCAG.AlgebraicGeometry.ProjChartFromRatios
@@ -46,7 +48,6 @@ open DCAG.AlgebraicGeometry.ProjTripleStructureMorphism
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.SectionProduct (globalSection)
 open DCAG.SectionRingProjMorphism.ToSpecZero (unitSec mul_unitSec_right)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop)
 
 universe u w
@@ -67,7 +68,7 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
 /-- The unit section is a right unit for the product of global sections of the tensor powers. -/
-theorem mulSections_unitGlobal_right {n : ℕ} (x : Γ(natTensorPow L n, ⊤)) :
+theorem mulSections_unitGlobal_right {n : ℕ} (x : Γ(tensorPow L n, ⊤)) :
     mulSections L x (unitGlobal L) = x := by
   conv_lhs => rw [← globalSection_secOf L x]
   refine (mulSections_globalSection L (secOf L x) (unitSec L)).trans ?_
@@ -77,12 +78,12 @@ theorem mulSections_unitGlobal_right {n : ℕ} (x : Γ(natTensorPow L n, ⊤)) :
 /-- `ψ(1)` restricts to the unit section over the nonvanishing open of any `ψ(f)`, `f ∈ A_d`. -/
 theorem resTop_toFun_zero (ψ : VeroneseSections 𝒜 d L) (a : 𝒜 (0 * d)) (ha : (a : A) = 1)
     (f : 𝒜 d) :
-    resTop (natTensorPow L 0) (ψ.toFun 0 a) (nonvanishingOpen Y L (psiSection 𝒜 ψ f))
-      = resTop (natTensorPow L 0) (unitGlobal L)
+    resTop (tensorPow L 0) (ψ.toFun 0 a) (nonvanishingOpen Y L (psiSection 𝒜 ψ f))
+      = resTop (tensorPow L 0) (unitGlobal L)
           (nonvanishingOpen Y L (psiSection 𝒜 ψ f)) := by
   set W := nonvanishingOpen Y L (psiSection 𝒜 ψ f) with hWdef
   have h2 := congrArg
-    (fun z => (natTensorPow L 0).presheaf.map (homOfLE (le_top : W ≤ ⊤)).op z)
+    (fun z => (tensorPow L 0).presheaf.map (homOfLE (le_top : W ≤ ⊤)).op z)
     (divUnit_resTop_top (ψ.toFun 0 a))
   simp only at h2
   rw [DCAG.TensorPowerTrivialize.res_resTop,
@@ -94,7 +95,7 @@ theorem resTop_toFun_zero (ψ : VeroneseSections 𝒜 d L) (a : 𝒜 (0 * d)) (h
   have hpow : ψ.toFun 1 ⟨(f : A), hf1⟩ = ψ.pow f.2 1 :=
     ψ.toFun_eq_pow f.2 1 _ (pow_one _).symm
   rw [hpow] at h3
-  have hone := eq_of_smul_restrict_eq (natTensorPow L 1) (ψ.pow f.2 1)
+  have hone := eq_of_smul_restrict_eq (tensorPow L 1) (ψ.pow f.2 1)
     (nonvanishingOpen_psiSection 𝒜 ψ f).le (by rw [one_smul]) h3
   rw [h2, ← hone, one_smul]
 
@@ -106,11 +107,11 @@ theorem toFun_zero_eq_unitGlobal (ψ : VeroneseSections 𝒜 d L)
     ψ.toFun 0 a = unitGlobal L := by
   refine sub_eq_zero.mp (DCAG.Algebraization.eq_zero_of_affine_cover _
     (fun f : 𝒜 d => nonvanishingOpen Y L (psiSection 𝒜 ψ f)) hgen fun B f hBV hBU => ?_)
-  have e1 := fun x : Γ(natTensorPow L 0, ⊤) =>
-    DCAG.TensorPowerTrivialize.res_resTop (natTensorPow L 0) x (homOfLE hBU)
-  have e3 : ∀ x : Γ(natTensorPow L 0, ⊤),
-      (natTensorPow L 0).val.map (homOfLE hBV).op x
-        = resTop (natTensorPow L 0) x (B : Y.Opens) := fun _ => rfl
+  have e1 := fun x : Γ(tensorPow L 0, ⊤) =>
+    DCAG.TensorPowerTrivialize.res_resTop (tensorPow L 0) x (homOfLE hBU)
+  have e3 : ∀ x : Γ(tensorPow L 0, ⊤),
+      (tensorPow L 0).val.map (homOfLE hBV).op x
+        = resTop (tensorPow L 0) x (B : Y.Opens) := fun _ => rfl
   rw [e3, ← resTopHom_apply, map_sub]
   refine sub_eq_zero_of_eq ?_
   rw [resTopHom_apply, resTopHom_apply, ← e1, ← e1, resTop_toFun_zero 𝒜 ψ a ha f]

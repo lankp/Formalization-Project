@@ -9,6 +9,7 @@ public import Preliminaries.CommutativeAlgebra.FunctorsAndMorphisms.CoherentKern
 public import Preliminaries.DerivedCategories.Sup
 public import Preliminaries.MoreOnAlgebra.KunnethTopDegree
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorProductIsLE
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # The top degree of a derived tensor product over a local ring
@@ -70,7 +71,7 @@ the statement implies the printed one.  The isomorphism is AxiomMath's
 `CochainComplex.Kunneth.isIso_cohomologyTensorProduct_map_top`, and the vanishing above `a + b` is
 `CochainComplex.DerivedTensor.isLE_canonicalDerivedTensorProduct` (Stacks 064K, 0GWN). -/
 @[paper Lan26k "lem:top_tensor"]
-theorem sup_derivedTensor {A B : DObj R} (hA : ¬ IsZero A)
+theorem sup_derivedTensor {A B : DCAG.TorAmplitudeTriangle.DerivedCat R} (hA : ¬ IsZero A)
     (hA' : DerivedCategory.TStructure.t.minus A) (hB : ¬ IsZero B)
     (hB' : DerivedCategory.TStructure.t.minus B)
     [Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) A.sup).obj A)]

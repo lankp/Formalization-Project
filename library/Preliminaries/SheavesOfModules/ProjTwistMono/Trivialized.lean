@@ -12,6 +12,7 @@ public import Mathlib.Topology.Sheaves.LocallySurjective
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import SchemeTheory.LimitsOfSchemes.LimitDescentGlueing.Glueing
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # An epimorphism between invertible sheaves of modules on a scheme is an isomorphism
@@ -64,6 +65,7 @@ invertible. This file proves that `f` is an isomorphism.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite DCAG.SheafOfModules.TensorSheafification
+open DCAG (ringPresheaf)
 open AlgebraicGeometry
 open DCAG.SheafDescent
 
@@ -79,14 +81,14 @@ variable {X : Scheme.{u}}
 /-- The module structure on the sections of a sheaf of modules on a scheme, at the spelling of
 the ring of sections in which `DCAG.SheafDescent.Trivialization` is linear. -/
 local instance moduleSections (M : X.Modules) (W : X.Opens) :
-    Module ((structureRingPresheaf X.presheaf).obj (op W) : Type u) (Γ(M, W) : Type u) :=
+    Module ((ringPresheaf X.presheaf).obj (op W) : Type u) (Γ(M, W) : Type u) :=
   (M.val.obj (op W)).isModule
 
 /-- The section of the structure sheaf over `V` that the trivializations `σ` and `τ` turn `f`
 into: the image under `τ` of the image under `f` of the basis section of `σ`. -/
 noncomputable def ratio {M N : X.Modules} (f : M ⟶ N) {V : X.Opens}
     (σ : Trivialization X.presheaf M.val V) (τ : Trivialization X.presheaf N.val V) :
-    ((structureRingPresheaf X.presheaf).obj (op V) : Type u) :=
+    ((ringPresheaf X.presheaf).obj (op V) : Type u) :=
   τ.θ V (𝟙 V) (f.app V σ.basis)
 
 /-- Read through the two trivializations, a morphism is multiplication by `ratio`. -/
@@ -94,11 +96,11 @@ theorem θ_app_eq {M N : X.Modules} (f : M ⟶ N) {V : X.Opens}
     (σ : Trivialization X.presheaf M.val V) (τ : Trivialization X.presheaf N.val V)
     {W : X.Opens} (h : W ⟶ V) (m : Γ(M, W)) :
     τ.θ W h (f.app W m) =
-      σ.θ W h m * (structureRingPresheaf X.presheaf).map h.op (ratio f σ τ) := by
+      σ.θ W h m * (ringPresheaf X.presheaf).map h.op (ratio f σ τ) := by
   have hnat : f.app W (σ.basisAt h) = N.val.map h.op (f.app V σ.basis) :=
     PresheafOfModules.naturality_apply f.val h.op σ.basis
   have hθ : τ.θ W h (N.val.map h.op (f.app V σ.basis)) =
-      (structureRingPresheaf X.presheaf).map h.op (ratio f σ τ) := by
+      (ringPresheaf X.presheaf).map h.op (ratio f σ τ) := by
     have hn := τ.θ_naturality (𝟙 V) h (f.app V σ.basis)
     rwa [Category.comp_id] at hn
   have hsm : f.app W (σ.θ W h m • σ.basisAt h) = σ.θ W h m • f.app W (σ.basisAt h) :=
@@ -112,10 +114,10 @@ theorem θ_app_eq {M N : X.Modules} (f : M ⟶ N) {V : X.Opens}
 theorem bijective_app_of_isUnit {M N : X.Modules} (f : M ⟶ N) {V : X.Opens}
     (σ : Trivialization X.presheaf M.val V) (τ : Trivialization X.presheaf N.val V)
     {W : X.Opens} (h : W ⟶ V)
-    (hu : IsUnit ((structureRingPresheaf X.presheaf).map h.op (ratio f σ τ))) :
+    (hu : IsUnit ((ringPresheaf X.presheaf).map h.op (ratio f σ τ))) :
     Function.Bijective (ConcreteCategory.hom (f.app W)) := by
   obtain ⟨w, hw⟩ := hu.exists_right_inv
-  have hw' : w * (structureRingPresheaf X.presheaf).map h.op (ratio f σ τ) = 1 :=
+  have hw' : w * (ringPresheaf X.presheaf).map h.op (ratio f σ τ) = 1 :=
     (mul_comm _ _).trans hw
   refine Function.bijective_iff_has_inverse.mpr
     ⟨fun n => (σ.θ W h).symm (τ.θ W h n * w), fun m => ?_, fun n => ?_⟩
@@ -126,7 +128,7 @@ theorem bijective_app_of_isUnit {M N : X.Modules} (f : M ⟶ N) {V : X.Opens}
     dsimp only
     refine Eq.trans (θ_app_eq f σ τ h _) ?_
     refine Eq.trans (congrArg
-      (fun z => z * (structureRingPresheaf X.presheaf).map h.op (ratio f σ τ))
+      (fun z => z * (ringPresheaf X.presheaf).map h.op (ratio f σ τ))
       ((σ.θ W h).apply_symm_apply (τ.θ W h n * w))) ?_
     rw [mul_assoc, hw', mul_one]
 
@@ -134,7 +136,7 @@ theorem bijective_app_of_isUnit {M N : X.Modules} (f : M ⟶ N) {V : X.Opens}
 theorem isUnit_ratio_res {M N : X.Modules} (f : M ⟶ N) {V : X.Opens}
     (σ : Trivialization X.presheaf M.val V) (τ : Trivialization X.presheaf N.val V)
     {W : X.Opens} (h : W ⟶ V) (s : Γ(M, W)) (hs : f.app W s = τ.basisAt h) :
-    IsUnit ((structureRingPresheaf X.presheaf).map h.op (ratio f σ τ)) :=
+    IsUnit ((ringPresheaf X.presheaf).map h.op (ratio f σ τ)) :=
   IsUnit.of_mul_eq_one_right (σ.θ W h s)
     ((θ_app_eq f σ τ h s).symm.trans ((congrArg (τ.θ W h) hs).trans (τ.θ_basisAt h)))
 

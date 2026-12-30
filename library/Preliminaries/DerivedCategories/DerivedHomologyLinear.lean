@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Mathlib
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
 
 /-!
 # Homology is linear, and the connecting map of the homology sequence is natural
@@ -79,19 +80,11 @@ section Derived
 variable {R : Type t} [Ring R] {C : Type u} [Category.{v} C] [Abelian C]
   [CategoryTheory.Linear R C] [HasDerivedCategory.{w} C]
 
-/-- The homology functor on cochain complexes lifts to the derived category. -/
-@[instance_reducible] def liftingHomologyFunctor (n : ℤ) :
-    CategoryTheory.Localization.Lifting (DerivedCategory.Q (C := C))
-      (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
-      (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n)
-      (DerivedCategory.homologyFunctor C n) :=
-  ⟨DerivedCategory.homologyFunctorFactors C n⟩
-
 /-- **The homology functor on the derived category is linear.** It lifts the homology functor on
 cochain complexes, which is linear, along the localization functor, which is linear. -/
 instance derivedHomologyFunctor_linear (n : ℤ) :
     Functor.Linear R (DerivedCategory.homologyFunctor C n) :=
-  letI := liftingHomologyFunctor (C := C) n
+  letI := DerivedCategory.liftingHomologyFunctor (C := C) n
   (CategoryTheory.Localization.functor_linear_iff DerivedCategory.Q
     (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) R _ _).1
     (homologyFunctor_linear n)

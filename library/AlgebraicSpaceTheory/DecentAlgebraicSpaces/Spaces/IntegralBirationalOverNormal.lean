@@ -79,21 +79,6 @@ namespace AlgebraicGeometry
 
 /-! ### Transporting birationality to the underlying morphism of schemes -/
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` of presheaves on the big fppf site times out at the default
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-instance hasPullbacks_presheaf_IntegralBirationalOverNormal
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Shortcut for pullbacks of presheaves on the big fppf site. -/
-instance (priority := high) hasPullback_presheaf_IntegralBirationalOverNormal
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 end AlgebraicGeometry
 
 end

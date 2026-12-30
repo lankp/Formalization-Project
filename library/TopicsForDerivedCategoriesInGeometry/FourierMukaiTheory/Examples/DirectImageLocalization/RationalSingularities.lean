@@ -58,7 +58,7 @@ theorem hasRationalSingularitiesScheme_of_isRegular (T : BigFppfOver B S hS)
 theorem hasRationalSingularitiesSpace_yonedaSpace_of_isRegular (T : BigFppfOver B S hS)
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (hT : IsRegular ((BigFppfOver.toScheme B S hS).obj T)) :
-    HasRationalSingularitiesSpace (Space.yonedaSpace B S hS T) :=
+    HasRationalSingularitiesSpace (yonedaSpace B S hS T) :=
   ⟨T, 𝟙 _, inferInstance, isSurjective_id B S hS _, isEtale_id B S hS _,
     hasRationalSingularitiesScheme_of_isRegular T hT⟩
 

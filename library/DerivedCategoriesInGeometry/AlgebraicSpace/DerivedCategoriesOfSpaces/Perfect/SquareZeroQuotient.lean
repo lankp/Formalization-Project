@@ -576,7 +576,7 @@ def extendedResolutionComplexXIso (j : ℕ) :
   (representedAffineAssociated B S hS U').mapIso
       ((ModuleCat.extendScalars.{u, u, u} (representedAffineCommRingCatHom B S hS g₀).hom).mapIso
         ((resolution x hx hker).cochainComplexXIso (-(j : ℤ)) j) ≪≫
-          ModuleCat.ExtendScalars.objSelfIso _) ≪≫
+          RingHom.extendScalarsRingIso _) ≪≫
     representedAffineAssociatedObjUnitIso B S hS U'
 
 variable {g₀} in

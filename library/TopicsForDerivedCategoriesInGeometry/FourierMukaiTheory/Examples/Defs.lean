@@ -64,7 +64,7 @@ variable (hS) in
 /-- The structure morphism `Y ⟶ Spec k`, as a morphism of algebraic spaces.  An abbreviation, so
 that it is given by a morphism of the site. -/
 abbrev overFieldHom :
-    Space.yonedaSpace B S hS (overFieldObject hS hk σ f) ⟶ AlgebraicSpace.fieldSpace hS hk σ :=
+    yonedaSpace B S hS (overFieldObject hS hk σ f) ⟶ AlgebraicSpace.fieldSpace hS hk σ :=
   ObjectProperty.homMk (yoneda.map (overFieldSiteHom hS hk σ f))
 
 end OverField

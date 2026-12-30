@@ -53,6 +53,7 @@ derived direct image, Verdier quotient, fully faithful, local ring
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing AlgebraicGeometry.BigFppfOver
 
 universe u
@@ -88,9 +89,9 @@ which Proposition 5.9 and Theorem 5.10 apply the property. -/
 @[paper Lan26m "def:ff-supported" "(FF)"]
 def HasFullyFaithfulDirectImages (A : Type u) [CommRing A] : Prop :=
   ∀ ⦃T : BigFppfOver B S hS⦄ (_ : (toScheme B S hS).obj T ≅ Spec (.of A))
-    ⦃Y : AlgebraicSpaces B S hS⦄ (g : Y ⟶ Space.yonedaSpace B S hS T)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T)) (hg : IsProperHom g)
-    ⦃x : Pts (Space.yonedaSpace B S hS T)⦄ (hx : IsClosedPt x),
+    ⦃Y : AlgebraicSpaces B S hS⦄ (g : Y ⟶ yonedaSpace B S hS T)
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T)) (hg : IsProperHom g)
+    ⦃x : Pts (yonedaSpace B S hS T)⦄ (hx : IsClosedPt x),
     IsRegularSpace Y → IsStructureUnitIso g →
       (quotientPush g hT hg hx).Full ∧ (quotientPush g hT hg hx).Faithful
 
@@ -109,9 +110,9 @@ As for (FF), the property says something only if the site `B` contains `Spec A`.
 @[paper Lan26m "def:ff-supported" "(EQ)"]
 def HasEquivalenceDirectImages (A : Type u) [CommRing A] : Prop :=
   ∀ ⦃T : BigFppfOver B S hS⦄ (_ : (toScheme B S hS).obj T ≅ Spec (.of A))
-    ⦃Y : AlgebraicSpaces B S hS⦄ (g : Y ⟶ Space.yonedaSpace B S hS T)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T)) (hg : IsProperHom g)
-    ⦃x : Pts (Space.yonedaSpace B S hS T)⦄ (hx : IsClosedPt x),
+    ⦃Y : AlgebraicSpaces B S hS⦄ (g : Y ⟶ yonedaSpace B S hS T)
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T)) (hg : IsProperHom g)
+    ⦃x : Pts (yonedaSpace B S hS T)⦄ (hx : IsClosedPt x),
     IsRegularSpace Y → IsStructureUnitIso g → (quotientPush g hT hg hx).IsEquivalence
 
 variable (B S hS) in

@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleUnitSection
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleVeroneseMorphism
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Clause (4) implies clause (1) of Tag 01NB
@@ -99,6 +100,7 @@ relating a clause to clause (4) can only be stated in this one.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open AlgebraicGeometry.Proj (degreeOpen)
 open DCAG.AlgebraicGeometry.MorphismsIntoProj
@@ -111,7 +113,6 @@ open DCAG.AlgebraicGeometry.ProjTripleUnitSection (toFun_zero_eq_unitGlobal)
 open DCAG.AlgebraicGeometry.ProjTripleVeroneseMorphism (classifyingMorphism_veroneseRestrict)
 open DCAG.AmplePullbackPart1 (natTensorPowCongr)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop resTop_app)
 
 universe u w
@@ -155,7 +156,7 @@ asked of the family is that its degree-zero component preserve that section. -/
 theorem zero_pow_of_isoFamily {ψ : VeroneseSections 𝒜 d L} {ψ' : VeroneseSections 𝒜 d L'}
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤)
     (hgen' : ⨆ f : 𝒜 d, nonvanishingOpen Y L' (psiSection 𝒜 ψ' f) = ⊤)
-    (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n)
+    (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n)
     (c0 : (c 0).hom.app ⊤ (unitGlobal L) = unitGlobal L') {g : A} (hg : g ∈ 𝒜 d) :
     (c 0).hom.app ⊤ (ψ.pow hg 0) = ψ'.pow hg 0 := by
   rw [pow_zero_eq_unitGlobal 𝒜 ψ (toFun_zero_eq_unitGlobal 𝒜 ψ hgen) hg,
@@ -174,8 +175,8 @@ as well. -/
 theorem one_of_isoFamily {ψ : VeroneseSections 𝒜 d L} {ψ' : VeroneseSections 𝒜 d L'}
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {α : pullbackTwist 𝒜 φ (d : ℤ) ≅ L}
     {α' : pullbackTwist 𝒜 φ (d : ℤ) ≅ L'}
-    (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n)
-    (hc₁ : ∀ y : Γ(natTensorPow L 1, ⊤),
+    (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n)
+    (hc₁ : ∀ y : Γ(tensorPow L 1, ⊤),
       (unitorPow L').hom.app ⊤ ((c 1).hom.app ⊤ y)
         = (α.symm ≪≫ α').hom.app ⊤ ((unitorPow L).hom.app ⊤ y))
     (hp : IsCompatible 𝒜 ψ ⟨φ, α⟩) (hp' : IsCompatible 𝒜 ψ' ⟨φ, α'⟩) (x : 𝒜 (1 * d)) :
@@ -192,10 +193,11 @@ theorem one_of_isoFamily {ψ : VeroneseSections 𝒜 d L} {ψ' : VeroneseSection
     rw [← hp.1 x, ← hp'.1 x]
     exact hcancel _
   have hinj : Function.Injective
-      fun z : Γ(natTensorPow L' 1, ⊤) => (unitorPow L').hom.app ⊤ z := by
+      fun z : Γ(tensorPow L' 1, ⊤) => (unitorPow L').hom.app ⊤ z := by
     intro z z' hzz'
     have h := congrArg (fun w => (unitorPow L').inv.app ⊤ w) hzz'
-    simpa [← CategoryTheory.comp_apply, ← Scheme.Modules.Hom.comp_app] using h
+    simpa [← CategoryTheory.comp_apply, ← Scheme.Modules.Hom.comp_app,
+      -MonoidalCategory.tensorPow_succ] using h
   exact hinj ((hc₁ (ψ.toFun 1 x)).trans hkey)
 
 /-- **The degree-`n` square for `β = α⁻¹ ∘ α'`, on the powers of a trivializing section, for an
@@ -208,12 +210,12 @@ theorem pow_of_isCompatible_of_isoFamily {ψ : VeroneseSections 𝒜 d L}
     (hgen' : ⨆ f : 𝒜 d, nonvanishingOpen Y L' (psiSection 𝒜 ψ' f) = ⊤)
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {α : pullbackTwist 𝒜 φ (d : ℤ) ≅ L}
     {α' : pullbackTwist 𝒜 φ (d : ℤ) ≅ L'}
-    (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n)
-    (hmul : ∀ (p q : ℕ) (s : Γ(natTensorPow L p, ⊤)) (t : Γ(natTensorPow L q, ⊤)),
+    (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n)
+    (hmul : ∀ (p q : ℕ) (s : Γ(tensorPow L p, ⊤)) (t : Γ(tensorPow L q, ⊤)),
       (c (p + q)).hom.app ⊤ (mulSections L s t)
         = mulSections L' ((c p).hom.app ⊤ s) ((c q).hom.app ⊤ t))
     (c0 : (c 0).hom.app ⊤ (unitGlobal L) = unitGlobal L')
-    (hc₁ : ∀ y : Γ(natTensorPow L 1, ⊤),
+    (hc₁ : ∀ y : Γ(tensorPow L 1, ⊤),
       (unitorPow L').hom.app ⊤ ((c 1).hom.app ⊤ y)
         = (α.symm ≪≫ α').hom.app ⊤ ((unitorPow L).hom.app ⊤ y))
     (hp : IsCompatible 𝒜 ψ ⟨φ, α⟩) (hp' : IsCompatible 𝒜 ψ' ⟨φ, α'⟩) (n : ℕ) {g : A}
@@ -258,11 +260,11 @@ theorem toFun_of_pow_of_isoFamily {ψ : VeroneseSections 𝒜 d L}
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {α : pullbackTwist 𝒜 φ (d : ℤ) ≅ L}
     {α' : pullbackTwist 𝒜 φ (d : ℤ) ≅ L'}
     (hp : IsCompatible 𝒜 ψ ⟨φ, α⟩) (hp' : IsCompatible 𝒜 ψ' ⟨φ, α'⟩)
-    (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n) (n : ℕ)
+    (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n) (n : ℕ)
     (hpow : ∀ g : 𝒜 d, (c n).hom.app ⊤ (ψ.pow g.2 n) = ψ'.pow g.2 n)
     (a : 𝒜 (n * d)) :
     (c n).hom.app ⊤ (ψ.toFun n a) = ψ'.toFun n a := by
-  refine eq_of_resTop_eq_of_cover (natTensorPow L' n)
+  refine eq_of_resTop_eq_of_cover (tensorPow L' n)
     (fun f : 𝒜 d => nonvanishingOpen Y L (psiSection 𝒜 ψ f)) hgen fun f => ?_
   have hV : nonvanishingOpen Y L (psiSection 𝒜 ψ f)
       ≤ toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) :=

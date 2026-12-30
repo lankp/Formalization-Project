@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Preliminaries.CohomologyOnSites.FilteredColimits.GlobalCohomologyOnALargeSite
 public import Preliminaries.CohomologyOnSites.FilteredColimits.SectionsOnALocallySmallSite
 public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
 
 /-!
 # Filtered colimits and the cohomology of `𝒪_F`-modules on the small étale site, at module

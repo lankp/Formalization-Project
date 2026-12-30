@@ -31,6 +31,7 @@ universe u
 /-- An integral scheme `X` is **Japanese** if every point has an affine open neighbourhood `U`
 whose ring of sections `O_X(U)` — a domain, since `X` is integral and `U` is nonempty — is a
 Japanese ring. -/
+@[stacks 033S "Japanese scheme"]
 def IsJapaneseScheme (X : Scheme.{u}) [IsIntegral X] : Prop :=
   ∀ x : X, ∃ U : X.affineOpens, ∃ hx : x ∈ U.val,
     haveI : Nonempty U.val := ⟨⟨x, hx⟩⟩
@@ -39,5 +40,6 @@ def IsJapaneseScheme (X : Scheme.{u}) [IsIntegral X] : Prop :=
 
 /-- A scheme `X` is **Nagata** if every point has an affine open neighbourhood `U` whose ring of
 sections `O_X(U)` is a Nagata ring. -/
+@[stacks 033S "Nagata scheme"]
 def IsNagataScheme (X : Scheme.{u}) : Prop :=
   ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧ IsNagataRing Γ(X, U.val)

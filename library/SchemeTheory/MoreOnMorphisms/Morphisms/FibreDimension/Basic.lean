@@ -117,14 +117,14 @@ through every point of the source lying over the base point is. -/
 public lemma fiberDimension_le_iff (f : X ⟶ Y) (y : Y) (d : WithBot ℕ∞) :
     f.fiberDimension y ≤ d ↔
       ∀ x : X, f x = y → topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) ≤ d := by
-  rw [fiberDimension, topologicalKrullDim_eq_iSup_localKrullDim, iSup_le_iff]
+  rw [fiberDimension, topologicalKrullDim_eq_iSup_topologicalKrullDimAt, iSup_le_iff]
   constructor
   · intro h x hx
     subst y
-    simpa only [topologicalKrullDimAt_eq_localKrullDim] using h (f.asFiber x)
+    exact h (f.asFiber x)
   · intro h z
     have hz := h (f.fiberι y z) (apply_fiberι f y z)
-    rwa [topologicalKrullDimAt_fiber_fiberι, topologicalKrullDimAt_eq_localKrullDim] at hz
+    rwa [topologicalKrullDimAt_fiber_fiberι] at hz
 
 /-- The local dimension of the fibre through a point of the source is at most the dimension of
 that fibre. -/

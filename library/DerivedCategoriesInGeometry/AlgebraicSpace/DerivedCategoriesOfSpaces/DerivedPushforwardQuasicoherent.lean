@@ -119,13 +119,6 @@ attribute [local instance] etaleModulePullback_additive
 
 /-! ### Arbitrary quasi-compact quasi-separated targets -/
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_derivedPushforwardQuasicoherent
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 end AlgebraicGeometry.Space
 
 end

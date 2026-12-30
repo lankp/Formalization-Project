@@ -243,7 +243,7 @@ theorem isIso_derivedHomothety_of_injectiveRepresentative
     [∀ i : ℤ, Injective (I.X i)] (e : DerivedCategory.Q.obj I ≅ ω)
     (hI : QuasiIso (homothety I)) :
     IsIso (derivedHomothety d.toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (DCAG.DerivedHom.Model.Complex R)))
+      (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)))
       d.tensorUnitLeft ω) := by
   have : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
   obtain ⟨L, g, hL, -, hg, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{w, w} I
@@ -264,7 +264,7 @@ theorem isIso_derivedHomothety_of_isDualizingComplex [IsNoetherianRing R]
     (d : DCAG.DerivedHom.DerivedHomData R) (ω : DerivedCategory (ModuleCat.{w} R))
     (hω : IsDualizingComplex ω) :
     IsIso (derivedHomothety d.toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (DCAG.DerivedHom.Model.Complex R)))
+      (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)))
       d.tensorUnitLeft ω) := by
   obtain ⟨a, b, I, hge, hle, hinj, ⟨e⟩⟩ := hω.finiteInjectiveDimension
   have : I.IsStrictlyGE a := hge

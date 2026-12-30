@@ -362,7 +362,7 @@ open scoped TensorProduct in
 Fix a single finite field extension `L / K`, where `K = FractionRing R`.  This lemma
 is the heart of the N-2 descent: it produces, for this `L`, the conclusion
 `Module.Finite R (integralClosure R L)`.  Quantifying over all such `L` (done in
-`isN2_of_finite_of_isN2` below by `intro`) gives `IsN2 R`.
+`isN2_of_finite_of_isN2` below by `intro`) gives `IsN2FractionRing R`.
 
 Let `K = FractionRing R` and `E = FractionRing S`. The structure map `R → S → E` lifts
 to an injective `R`-algebra, hence `K`-algebra, embedding `φ₀ : K →ₐ[R] E`, exactly as in
@@ -389,10 +389,9 @@ theorem isN2_step
     [FiniteDimensional (FractionRing R) L]
     (hinj : Function.Injective (algebraMap R S))
     (hfin : Module.Finite R S)
-    (hS : IsN2 S) : Module.Finite R (integralClosure R L) := by
-  -- `IsN2 S` unfolds to the universe-coupled `IsN2Aux S`, which quantifies over
+    (hS : IsN2FractionRing S) : Module.Finite R (integralClosure R L) := by
+  -- `IsN2FractionRing S` quantifies over
   -- fields in `S`'s own universe -- exactly what the shrunk compositum `N` needs.
-  change IsN2Aux S at hS
   -- E := FractionRing S receives K = FractionRing R via the lifted structure map (as in N-1).
   obtain ⟨φ₀, -⟩ := exists_injective_algHom_fractionRing R S hinj
   let : Algebra (FractionRing R) (FractionRing S) := φ₀.toRingHom.toAlgebra
@@ -414,7 +413,7 @@ theorem isN2_step
     ((Ideal.Quotient.mkₐ (FractionRing R) I).comp incR).restrictScalars R
   have hφinj : Function.Injective φ := φ.toRingHom.injective
   -- `M := T ⧸ I` lives in universe `max u_S u_L`, so `hS M` would fail the (monomorphic)
-  -- universe check of `IsN2 S` (which only quantifies over fields in S's own universe).
+  -- universe check of `IsN2FractionRing S` (which only quantifies over fields in S's own universe).
   -- Since `M` is finite-dimensional over `FractionRing S : Type u_S`, it is `Small.{u_S}`;
   -- shrink it to `N : Type u_S` (a `FractionRing S`-algebra-isomorphic copy), apply `hS`
   -- there, and transport the embedding `φ` and the finiteness conclusion across the equiv.
@@ -442,7 +441,7 @@ theorem isN2_step
   have hφNinj : Function.Injective φN := eFR.symm.injective.comp hφinj
   -- `N` is `FractionRing S`-algebra-isomorphic to the compositum, so it inherits its
   -- finite-dimensionality; this is the `[FiniteDimensional (FractionRing S) _]` argument
-  -- of `IsN2Aux S`, which is not synthesized through `Shrink` on its own.
+  -- of `IsN2FractionRing S`, which is not synthesized through `Shrink` on its own.
   have hNfin : Module.Finite (FractionRing S) N :=
     Module.Finite.equiv
       (Shrink.algEquiv (FractionRing S)
@@ -461,10 +460,9 @@ theorem isN2_of_finite_of_isN2
     [CommRing S] [IsDomain S] [Algebra R S]
     (hinj : Function.Injective (algebraMap R S))
     (hfin : Module.Finite R S)
-    (hS : IsN2 S) : IsN2 R := by
+    (hS : IsN2FractionRing S) : IsN2FractionRing R := by
   -- N-2 means: for every finite field extension `L / FractionRing R`, the integral
   -- closure of `R` in `L` is `R`-finite.  Fix such an `L` and apply `isN2_step`.
-  change IsN2Aux R
   intro L _ _ _ _ _
   exact isN2_step R S L hinj hfin hS
 

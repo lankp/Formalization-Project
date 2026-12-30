@@ -52,6 +52,7 @@ derived direct image, unit, flat base change, faithfully flat descent, normal sc
 public section
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
@@ -191,16 +192,16 @@ theorem isStructureUnitIso_iff_of_isPullback_of_isSurjective (sq : IsPullback c'
 `Spec 𝒪_{T,x} ⟶ T` from the spectrum of the étale local ring factors through the spectrum of the
 local ring of `T` at `p`. -/
 private theorem exists_strictHenselizationSpaceHom_eq_comp_stalkHom {T : BigFppfOver B S hS}
-    (x : GeometricPoint B S hS (Space.yonedaSpace B S hS T).1) :
-    ∃ g : strictHenselizationSpace (Space.yonedaSpace B S hS T) x ⟶ _,
+    (x : GeometricPoint B S hS (yonedaSpace B S hS T).1) :
+    ∃ g : strictHenselizationSpace (yonedaSpace B S hS T) x ⟶ _,
       strictHenselizationSpaceHom _ x = g ≫ stalkHom T (pointsEquivScheme B S hS T x.image) := by
   let p := pointsEquivScheme B S hS T x.image
   obtain ⟨φ, e, j, -, -, hj, h⟩ := exists_isHenselization_strictHenselizationSpaceHom_eq
-    (a := 𝟙 (Space.yonedaSpace B S hS T)) (isEtale_id B S hS _) (u := p) x (by simp [p])
+    (a := 𝟙 (yonedaSpace B S hS T)) (isEtale_id B S hS _) (u := p) x (by simp [p])
     (SeparableClosure (IsLocalRing.ResidueField
       (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p)))
   let t := Spec.map (CommRingCat.ofHom (e.toRingHom.comp φ))
-  let j' : strictHenselizationObj (Space.yonedaSpace B S hS T).2 x ⟶ stalkObject T p :=
+  let j' : strictHenselizationObj (yonedaSpace B S hS T).2 x ⟶ stalkObject T p :=
     siteHomMk B S hS t (((Category.assoc _ _ _).symm.trans
       (congrArg (· ≫ B.inclusion.map T.hom) hj.symm)).trans (congrArg B.inclusion.map (Over.w j)))
   have hj' : j' ≫ stalkObjectHom T p = j :=
@@ -212,7 +213,7 @@ private theorem exists_strictHenselizationSpaceHom_eq_comp_stalkHom {T : BigFppf
 /-- An object of `D_qc` of a scheme is zero if its pullbacks to the spectra of the local rings are:
 the canonical morphisms from the spectra of the étale local rings factor through them. -/
 private theorem isZero_of_forall_isZero_pull_stalkHom {T : BigFppfOver B S hS}
-    {E : D B S hS (Space.yonedaSpace B S hS T)} (hE : Dqc _ E)
+    {E : D B S hS (yonedaSpace B S hS T)} (hE : Dqc _ E)
     (h : ∀ p, IsZero ((pull (stalkHom T p)).obj E)) : IsZero E := by
   refine Openness.isZero_of_supp_eq_empty (Set.subset_empty_iff.1 ?_)
   refine ((supp_subset_tfae hE ∅).out 1 4).2 fun x _ ↦ ?_
@@ -233,7 +234,7 @@ isomorphism."
 It is not needed that `X` and `Y` are Noetherian. -/
 @[paper Lan26m "lem:unit-permanence-points"]
 theorem isStructureUnitIso_iff_forall_stalkHom {T : BigFppfOver B S hS}
-    (f : Y ⟶ Space.yonedaSpace B S hS T) (hf : IsProperHom f) :
+    (f : Y ⟶ yonedaSpace B S hS T) (hf : IsProperHom f) :
     IsStructureUnitIso f ↔ ∀ p : (BigFppfOver.toScheme B S hS).obj T,
       IsStructureUnitIso (pullback.snd f (stalkHom T p)) := by
   refine ⟨fun h p ↦ h.of_isPullback (.of_hasPullback _ _) hf (isFlat_stalkHom T p), fun h ↦ ?_⟩

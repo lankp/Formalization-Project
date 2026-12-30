@@ -15,8 +15,8 @@ public import Preliminaries.DerivedCategories.MapBifunctorReg
 /-!
 # The compatibility of the canonical map of a derived tensor product datum with the shifts
 
-A derived tensor product datum on a ringed site (`DCAG.SheafOfModules.DerivedTensorProduct`,
-or `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct` over the structure sheaf, Stacks 06YU)
+A derived tensor product datum over the structure sheaf of a small site
+(`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, Stacks 06YU)
 carries a bifunctor `tensor` with a commutation `commShift₂` with the shifts in both variables,
 and the canonical map `toTensor K L : Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` of Stacks 0FPH. The total
 tensor complex `Tot(- ⊗_O -)` commutes with the shifts in both variables by Mathlib's
@@ -29,17 +29,14 @@ in the other fields of a datum forces it, so it is a field of its own, `toTensor
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.DerivedTensorProduct.curriedToTensor`,
-  `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.curriedToTensor`: `toTensor` as a natural
+* `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.curriedToTensor`: `toTensor` as a natural
   transformation of curried bifunctors on complexes.
-* `DCAG.SheafOfModules.DerivedTensorProduct.ToTensorCommShift₂`,
-  `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.ToTensorCommShift₂`: the condition, as
+* `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.ToTensorCommShift₂`: the condition, as
   `CategoryTheory.NatTrans.CommShift₂Int` of that transformation.
 
 ## Main results
 
-* `DCAG.SheafOfModules.DerivedTensorProduct.toTensorCommShift₂`,
-  `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.toTensorCommShift₂`: every datum
+* `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.toTensorCommShift₂`: every datum
   satisfies the condition.
 
 ## Implementation notes
@@ -65,65 +62,6 @@ AxiomMath uses on a ringed space
 open CategoryTheory CategoryTheory.Limits
 
 universe u v w d
-
-/-! ### Over a ringed site -/
-
-namespace DCAG.SheafOfModules.DerivedTensorProduct
-
-open AlgebraicGeometry.RingedSite
-
-variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
-  [HasSheafify X.J AddCommGrpCat.{w}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasDerivedCategory.{d} (Modules.{u, v, w} X)]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).Additive]
-  [∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).obj M).Additive]
-  [∀ (K L : CochainComplex (Modules.{u, v, w} X) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
-
-/-- The canonical map `toTensor K L : Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` of a datum, as a natural
-transformation of curried bifunctors on complexes. -/
-def curriedToTensor (T : DerivedTensorProduct.{u, v, w, d} X) :
-    DerivedCategory.Q ⋙ T.tensor ⋙ (Functor.whiskeringLeft _ _ _).obj DerivedCategory.Q ⟶
-      DCAG.SheafOfModules.Tensor.tensorComplex X.O ⋙
-        (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q :=
-  DCAG.DerivedTensor.curriedToTotal DerivedCategory.Q T.tensor
-    (DCAG.SheafOfModules.Tensor.tensorComplex X.O) T.toTensor
-    (fun f L ↦ by
-      have h := T.toTensor_naturality f (𝟙 L)
-      simp only [CategoryTheory.Functor.map_id, Category.id_comp] at h
-      exact h)
-    (fun K _ _ g ↦ by
-      have h := T.toTensor_naturality (𝟙 K) g
-      simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
-      exact h)
-
-@[simp]
-theorem curriedToTensor_app_app (T : DerivedTensorProduct.{u, v, w, d} X)
-    (K L : CochainComplex (Modules.{u, v, w} X) ℤ) :
-    (T.curriedToTensor.app K).app L = T.toTensor K L :=
-  rfl
-
-/-- **The canonical map of a datum commutes with the shifts in each variable**: `toTensor`,
-as a natural transformation of curried bifunctors on complexes, is compatible with the
-commutation `commShift₂` of `tensor` with the shifts and with Mathlib's commutation of the total
-tensor complex with the shifts, both precomposed or postcomposed with `Q`. -/
-def ToTensorCommShift₂ (T : DerivedTensorProduct.{u, v, w, d} X) : Prop :=
-  letI := T.commShift₂
-  letI : (DCAG.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
-    Functor.map₂HomologicalComplexReg_commShift₂Int _
-  NatTrans.CommShift₂Int T.curriedToTensor
-
-
-/-- **Every datum satisfies the shift condition**: it is the field `toTensor_commShift₂`. -/
-theorem toTensorCommShift₂ (T : DerivedTensorProduct.{u, v, w, d} X) :
-    T.ToTensorCommShift₂ :=
-  T.toTensor_commShift₂
-
-end DCAG.SheafOfModules.DerivedTensorProduct
-
-/-! ### Over the structure sheaf of a small site -/
 
 namespace DCAG.DerivedTensor.RingedSite.DerivedTensorProduct
 

@@ -217,22 +217,6 @@ namespace AlgebraicGeometry.Space
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for limits of presheaves on the big fppf site is slow
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_EtaleSheafSpaceCoverCriterion
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Fibre products of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance (priority := high) hasPullback_presheaf_EtaleSheafSpaceCoverCriterion
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for limits of presheaves on the big fppf site is slow
 /-- Pullbacks in the slice over a presheaf on the big fppf site over `S` (instance search
 times out without this shortcut). -/
 local instance hasPullbacks_over_presheaf_EtaleSheafSpaceCoverCriterion

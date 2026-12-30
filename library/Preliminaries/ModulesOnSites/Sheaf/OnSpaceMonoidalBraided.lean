@@ -97,7 +97,7 @@ sheafification. -/
 abbrev localizedUnitIsoType :=
   (DCAG.SheafOfModules.sheafifyFunctor X.presheaf (structureSheafRing X).property).obj
       (𝟙_ (PresheafOfModules.{u}
-        (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf))) ≅
+        (ringPresheaf X.presheaf))) ≅
     SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf X.presheaf
       (structureSheafRing X).property)
 

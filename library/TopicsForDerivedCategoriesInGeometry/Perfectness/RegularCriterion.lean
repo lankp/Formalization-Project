@@ -50,7 +50,7 @@ theorem isRegularSpace_of_dbCoh_le_perf
   obtain ⟨x, hxp, hx⟩ := AlgebraicSpace.exists_representative_isClosedImmersion hX hp
   obtain ⟨T, c, hT, hsurj, het⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX.1
-  let s : Space.yonedaSpace B S hS T ⟶ X := ObjectProperty.homMk c
+  let s : yonedaSpace B S hS T ⟶ X := ObjectProperty.homMk c
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T) :=
     (exists_atlas_iff_forall_etale B S hS X.1 (fun W : Scheme.{u} ↦ IsLocallyNoetherian W)
       X.2).1 hX.2.2 T c ((isEtale_iff_presheaf_of_yoneda B S hS c).1 het)

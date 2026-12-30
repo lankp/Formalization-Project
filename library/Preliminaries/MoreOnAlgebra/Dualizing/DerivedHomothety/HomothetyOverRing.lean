@@ -184,7 +184,7 @@ theorem isIso_derivedHomothety_of_restrictScalars_isDualizingComplex
     (e : S ≃+* R) (d : DCAG.DerivedHom.DerivedHomData S)
     (ω : DerivedCategory (ModuleCat.{max w x} R)) (hω : IsDualizingComplex ω) :
     IsIso (derivedHomothety d.toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (DCAG.DerivedHom.Model.Complex S))) d.tensorUnitLeft
+      (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C S))) d.tensorUnitLeft
       ((ModuleCat.restrictScalars.{max w x} e.toRingHom).mapDerivedCategory.obj ω)) := by
   let Φ : ModuleCat.{max w x} R ⥤ ModuleCat.{max w x} S :=
     ModuleCat.restrictScalars.{max w x} e.toRingHom

@@ -289,7 +289,7 @@ theorem mul_oneHom_right :
 
 end Sections
 
-variable (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+variable (hO : Presheaf.IsSheaf J (DCAG.ringPresheaf
   Osharp.obj)) (i : ℤ)
 
 include hO
@@ -347,7 +347,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 attribute [local instance] DCAG.TensorSheafWorld.monoidalCategory
 
-variable (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+variable (hO : Presheaf.IsSheaf J (DCAG.ringPresheaf
   Osharp.obj))
   (piece : ℤ → SheafOfModules.{w} (toRingCat J Osharp))
   (mul : ∀ i j : ℤ, piece i ⊗ piece j ⟶ piece (i + j))
@@ -552,7 +552,7 @@ noncomputable def pullbackOne : 𝟙_ (SheafOfModules.{u} (structureRingSheaf X)
   DCAG.MonoidalGraded.mapOne (F := pullbackFunctor f) (X := A.piece 0) (oneHom A)
 
 variable (hY : Presheaf.IsSheaf (Opens.grothendieckTopology Y.carrier)
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Y.sheaf.obj))
+  (ringPresheaf Y.sheaf.obj))
 
 include hY
 

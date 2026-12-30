@@ -50,7 +50,7 @@ Base change is reduced to a base change along an *extension of residue fields* b
 of `f'` at `y'` with the fibre of `f` at `g y'` base changed along `κ(g y') ⟶ κ(y')`. That case
 is in turn reduced to the
 affine one by the open cover of `pullback π φ` by the `pullback (𝒰.f j ≫ π) φ` for an affine open
-cover `𝒰` of the source, and the affine case is `Algebra.IsPushout.localKrullDim_comap_eq`
+cover `𝒰` of the source, and the affine case is `Algebra.IsPushout.topologicalKrullDimAt_comap_eq`
 (Tag 00P4) applied to `A ⊗[k] K`. Since the base of the residue-field base change is already
 affine, no compatible pair of affine charts on the two bases has to be constructed; this is why
 the argument goes through the residue fields rather than applying Tag 00QI directly.
@@ -91,7 +91,7 @@ section FieldBaseChange
 /-- The affine case of base change along a field extension: the local dimension of
 `Spec (A ⊗[k] K)` at a prime is the local dimension of `Spec A` at the prime below it. This is
 Tag 00P4. -/
-private theorem localKrullDim_tensorProduct_comap_eq (k K A : Type u) [Field k] [Field K]
+private theorem topologicalKrullDimAt_tensorProduct_comap_eq (k K A : Type u) [Field k] [Field K]
     [CommRing A] [Algebra k K] [Algebra k A] [Algebra.FiniteType k A]
     (w : PrimeSpectrum (A ⊗[k] K)) :
     letI := Algebra.TensorProduct.rightAlgebra (R := k) (A := A) (B := K)
@@ -99,8 +99,7 @@ private theorem localKrullDim_tensorProduct_comap_eq (k K A : Type u) [Field k] 
       topologicalKrullDimAt (PrimeSpectrum A)
         (PrimeSpectrum.comap (algebraMap A (A ⊗[k] K)) w) := by
   let _ := Algebra.TensorProduct.rightAlgebra (R := k) (A := A) (B := K)
-  rw [topologicalKrullDimAt_eq_localKrullDim, topologicalKrullDimAt_eq_localKrullDim]
-  exact (Algebra.IsPushout.localKrullDim_comap_eq k K A (A ⊗[k] K) w).symm
+  exact (Algebra.IsPushout.topologicalKrullDimAt_comap_eq k K A (A ⊗[k] K) w).symm
 
 /-- Base change of `Spec A` along a field extension `K / k`, with `A` of finite type over `k`. -/
 private theorem topologicalKrullDimAt_pullback_fst_eq_of_isAffine {k K A : Type u} [Field k]
@@ -120,7 +119,7 @@ private theorem topologicalKrullDimAt_pullback_fst_eq_of_isAffine {k K A : Type 
         (Spec.map (CommRingCat.ofHom (algebraMap k K))) w :=
     apply_apply_eq_of_comp_eq (pullbackSpecIso_hom_fst' k A K) w
   rw [← h]
-  exact localKrullDim_tensorProduct_comap_eq k K A ((pullbackSpecIso k A K).hom w)
+  exact topologicalKrullDimAt_tensorProduct_comap_eq k K A ((pullbackSpecIso k A K).hom w)
 
 /-- Base change of an affine scheme over a field along a field extension. -/
 private theorem topologicalKrullDimAt_pullback_fst_eq_of_isAffine' {k K : Type u} [Field k]

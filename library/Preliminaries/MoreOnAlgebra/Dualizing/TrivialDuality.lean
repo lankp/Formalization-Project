@@ -22,6 +22,7 @@ public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
 public import Preliminaries.MoreOnAlgebra.KInjective.ChangeOfRings
 public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
+public import Preliminaries.Injectives.GabrielPopescu
 
 /-!
 # Derived Hom along a ring homomorphism (Stacks chapter Dualizing Complexes)
@@ -73,6 +74,7 @@ universe parameters for the source ring, the target ring and the module size.
 @[expose] public section
 
 open CategoryTheory
+open DCAG.Injectives (coneOfInvertedMorphisms)
 open CategoryTheory.Functor
 
 attribute [local instance] HasDerivedCategory.standard
@@ -125,28 +127,6 @@ noncomputable def homotopyAdjunction
       ((congrArg _ ((adj.mapHomologicalComplex c).right_triangle_components Y)).trans
         ((HomotopyCategory.quotient C c).map_id _))
 
-/-- For a functor `F` inverting a morphism property `W`, the cone over the category of
-`W`-morphisms into `X` whose vertex is `F X` and whose projections are the inverses of the
-images of those morphisms. -/
-noncomputable def coneOfInvertedMorphisms
-    {C : Type w} {D : Type x} [Category.{y} C] [Category.{z} D]
-    (F : CategoryTheory.Functor C D)
-    (W : MorphismProperty C) (hF : W.IsInvertedBy F) (X : C) :
-    Limits.Cone (MorphismProperty.Over.forget W ⊤ X ⋙ Over.forget X ⋙ F) where
-  pt := F.obj X
-  π :=
-    { app := fun s ↦ by
-        letI : IsIso (F.map s.hom) := hF s.hom s.prop
-        exact (asIso (F.map s.hom)).inv
-      naturality := fun s t u ↦ by
-        have : IsIso (F.map s.hom) := hF s.hom s.prop
-        have : IsIso (F.map t.hom) := hF t.hom t.prop
-        dsimp
-        apply (cancel_mono (F.map t.hom)).1
-        simp only [Category.id_comp]
-        rw [Category.assoc, ← F.map_comp, MorphismProperty.Over.w u,
-          IsIso.inv_hom_id, IsIso.inv_hom_id] }
-
 /-- A functor inverting `W` is its own left derived functor: the cone `coneOfInvertedMorphisms`
 computes the left derived value at every object, the identity morphism providing the required
 initial index. -/
@@ -191,24 +171,6 @@ lemma coconeOfTerminalUnder_isRightDerivedValueAt
   change F.map (ht.from s).right =
     F.map (ht.from s).right ≫ 𝟙 _ ≫ F.map (ht.from t₀).right
   simp
-
-/-- A quasi-isomorphism `q : K ⟶ I` in the homotopy category with `I` K-injective is terminal
-among the quasi-isomorphisms out of `K`: by K-injectivity every other quasi-isomorphism out of
-`K` admits a unique morphism to `q` over `K`. -/
-noncomputable def isTerminalUnderKInjective
-    {C : Type w} [Category.{y} C] [Abelian C] [HasDerivedCategory C]
-    {K : HomotopyCategory C (ComplexShape.up ℤ)} (I : CochainComplex C ℤ)
-    [I.IsKInjective] (q : K ⟶ (HomotopyCategory.quotient C (.up ℤ)).obj I)
-    (hq : HomotopyCategory.quasiIso C (.up ℤ) q) :
-    Limits.IsTerminal (MorphismProperty.Under.mk ⊤ q hq) := by
-  have hI : (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).isLocal
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I) :=
-    ((CochainComplex.isKInjective_tfae I).out 1 2).mp (by assumption)
-  exact Limits.IsTerminal.ofUniqueHom
-    (fun s ↦ MorphismProperty.Under.homMk _ ((hI s.hom s.prop).2 q).choose_spec)
-    (fun s a ↦ MorphismProperty.Under.Hom.ext
-      ((hI s.hom s.prop).1 ((MorphismProperty.Under.w a).trans
-        ((hI s.hom s.prop).2 q).choose_spec.symm)))
 
 /-- Coextension admits a total right derived functor, computed on K-injective resolutions. -/
 theorem coextendScalars_hasPointwiseRightDerivedFunctor
@@ -287,7 +249,7 @@ theorem restrictScalarsDerived_adj_derivedHom
     let qh := (HomotopyCategory.quotient AMod (ComplexShape.up ℤ)).map q
     have hqh : W qh := (HomotopyCategory.quotient_map_mem_quasiIso_iff q).2 hq
     let t₀ : W.Under ⊤ _ := MorphismProperty.Under.mk ⊤ qh hqh
-    let ht := isTerminalUnderKInjective I qh hqh
+    let ht := DCAG.Injectives.isTerminalUnderKInjective I qh hqh
     let c := Limits.coconeOfDiagramTerminal ht
       (MorphismProperty.Under.forget W ⊤ _ ⋙ Under.forget _ ⋙ F ⋙ Q')
     have hc := coconeOfTerminalUnder_isRightDerivedValueAt (F ⋙ Q') W _ t₀ ht

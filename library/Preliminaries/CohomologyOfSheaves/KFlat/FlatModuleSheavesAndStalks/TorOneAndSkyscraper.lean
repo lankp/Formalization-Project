@@ -65,6 +65,7 @@ public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
 public import Std.Tactic.BVDecide.Normalize.Prop
 import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.StalkTensor
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 
 /-!
 # Flatness and `Tor_1` over a ring, and the skyscraper realization of stalk modules
@@ -327,7 +328,7 @@ verified `skyscraperObj`/`skyscraperMap` building blocks plus the two coherence
 leaves `skyscraperMap_id`/`skyscraperMap_comp`.  Sheafifying this (via
 `OXModule.sheafify`) yields the `O_X`-module realizing `N` as a stalk. -/
 noncomputable def skyscraperPOM (x : X.carrier) (N : ModuleCat.{u} (X.presheaf.stalk x)) :
-    PresheafOfModules.{u} ((ringSheaf X).obj) :=
+    PresheafOfModules.{u} ((structureSheafRing X).obj) :=
   PresheafOfModules.mk (skyscraperObj x N) (fun {_ _} i => skyscraperMap x N i)
     (skyscraperMap_id x N) (fun {_ _ _} i j => skyscraperMap_comp x N i j)
 

@@ -62,7 +62,7 @@ attribute [local implicit_reducible] TensorSheafification.structureSheaf
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
@@ -93,7 +93,7 @@ section Tensorator
 attribute [local instance] DCAG.SheafOfModules.monoidalCategory
 
 variable {P P' Q Q' : PresheafOfModules.{w}
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)}
+  (ringPresheaf 𝒪)}
 
 /-- The comparison isomorphism `sheafifyTensorIso` of the sheafification of a tensor product with
 the tensor product of sheafifications is natural in both variables. -/

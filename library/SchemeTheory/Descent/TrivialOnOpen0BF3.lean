@@ -36,7 +36,7 @@ morphism of ringed spaces, which is `RingedSpaceModuleAdjunction.modulePullbackU
 
 ## Implementation notes
 
-Triviality is `AlgebraicGeometry.SheafOfModules.IsTrivial`, which is `Nonempty` of an
+Triviality is `DCAG.SheafOfModules.IsTrivial`, which is `Nonempty` of an
 isomorphism with the structure sheaf viewed as a module over itself. Pullback is
 `RingedSpaceModuleAdjunction.modulePullback`, which consumes a morphism of ringed spaces; a
 morphism of schemes is fed to it through `Scheme.Hom.toLRSHom` and

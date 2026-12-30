@@ -10,6 +10,7 @@ public import Preliminaries.MoreOnAlgebra.Dualizing.UpperShriek.ProjectionFormul
 public import Preliminaries.MoreOnAlgebra.BridgeA.Basic
 public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRightComplex
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # The projection formula for a ring map, resolved
@@ -70,7 +71,7 @@ abbrev algebraComplex : CochainComplex (ModuleCat.{max v uR uA} R) ℤ :=
 
 /-- Tensoring on the right with a fixed module is additive. -/
 instance moduleTensor_flip_obj_additive {S : Type uR} [CommRing S] (N : ModuleCat.{max uR v} S) :
-    ((moduleTensor.{uR, v} S).flip.obj N).Additive where
+    ((CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S).flip.obj N).Additive where
   map_add {_ _} a b := ModuleCat.hom_ext (LinearMap.rTensor_add N a.hom b.hom)
 
 /-- The identification of `Tot(K ⊗ N[0])` with `K ⊗ N` degreewise is natural in `K`. -/
@@ -78,11 +79,14 @@ theorem singleRightIsoMapBifunctor_hom_naturality {S : Type uR} [CommRing S]
     {K K' : CochainComplex (ModuleCat.{max uR v} S) ℤ}
     (g : K ⟶ K') (N : ModuleCat.{max uR v} S) :
     haveI := moduleTensor_flip_obj_additive.{v, uR} N
-    (((moduleTensor.{uR, v} S).flip.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).map g ≫
-        (HomologicalComplex.singleRightIsoMapBifunctor (moduleTensor.{uR, v} S) K' N).hom =
-      (HomologicalComplex.singleRightIsoMapBifunctor (moduleTensor.{uR, v} S) K N).hom ≫
+    (((CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S).flip.obj N).mapHomologicalComplex
+        (ComplexShape.up ℤ)).map g ≫
+        (HomologicalComplex.singleRightIsoMapBifunctor
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S) K' N).hom =
+      (HomologicalComplex.singleRightIsoMapBifunctor
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S) K N).hom ≫
         HomologicalComplex.mapBifunctorMap g (𝟙 ((CochainComplex.singleFunctor _ 0).obj N))
-          (moduleTensor.{uR, v} S) (ComplexShape.up ℤ) := by
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S) (ComplexShape.up ℤ) := by
   have := moduleTensor_flip_obj_additive.{v, uR} N
   ext i : 1
   simp only [HomologicalComplex.comp_f, HomologicalComplex.singleRightIsoMapBifunctor,
@@ -91,13 +95,15 @@ theorem singleRightIsoMapBifunctor_hom_naturality {S : Type uR} [CommRing S]
   rw [Category.assoc, HomologicalComplex.singleRightι, HomologicalComplex.singleRightι,
     HomologicalComplex.ι_mapBifunctorMap, HomologicalComplex.id_f, CategoryTheory.Functor.map_id,
     Category.id_comp, ← Category.assoc, ← Category.assoc]
-  exact congrArg (· ≫ _) (((moduleTensor.{uR, v} S).map (g.f i)).naturality
+  exact congrArg (· ≫ _) (((CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S).map
+      (g.f i)).naturality
     (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 N).inv).symm
 
 /-- Extension then restriction of scalars is tensoring on the right with the algebra. -/
 def extendRestrictFlipIso :
     ModuleCat.extendScalars.{uR, uA, max v uR uA} f ⋙ ModuleCat.restrictScalars.{max v uR uA} f ≅
-      (moduleTensor.{uR, max v uR uA} R).flip.obj (algebraModule.{v} f) := by
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R).flip.obj (algebraModule.{v} f)
+          := by
   letI := f.toAlgebra
   exact NatIso.ofComponents (fun M =>
     ((TensorProduct.comm R A M).trans (TensorProduct.congr (LinearEquiv.refl R M)
@@ -116,7 +122,8 @@ def extendRestrictComplexIso (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ
       tensorComplex.{uR, max v uR uA} K (algebraComplex.{v} f) := by
   haveI := moduleTensor_flip_obj_additive.{max v uR uA, uR} (algebraModule.{v} f)
   exact (NatIso.mapHomologicalComplex (extendRestrictFlipIso.{v} f) (ComplexShape.up ℤ)).app K ≪≫
-      HomologicalComplex.singleRightIsoMapBifunctor (moduleTensor.{uR, max v uR uA} R) K
+      HomologicalComplex.singleRightIsoMapBifunctor
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) K
         (algebraModule.{v} f)
 
 /-- The chain-level projection formula is natural. -/
@@ -128,7 +135,7 @@ theorem extendRestrictComplexIso_hom_naturality
           (ComplexShape.up ℤ)).map g) ≫ (extendRestrictComplexIso.{v} f K').hom =
       (extendRestrictComplexIso.{v} f K).hom ≫
         HomologicalComplex.mapBifunctorMap g (𝟙 (algebraComplex.{v} f))
-          (moduleTensor.{uR, max v uR uA} R) (ComplexShape.up ℤ) := by
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ) := by
   have h1 := ((NatIso.mapHomologicalComplex (extendRestrictFlipIso.{v} f)
     (ComplexShape.up ℤ)).hom.naturality g)
   have h2 := singleRightIsoMapBifunctor_hom_naturality.{max v uR uA} g (algebraModule.{v} f)
@@ -160,17 +167,18 @@ def kFlatTensorResolutionIso (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ
     (hK : CochainComplex.KFlat.{uR, max v uR uA} K) :
     DerivedCategory.Q.obj (tensorComplex.{uR, max v uR uA} K P) ≅
       DerivedCategory.Q.obj (tensorComplex.{uR, max v uR uA} K (algebraComplex.{v} f)) :=
-  haveI : QuasiIso (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max v uR uA} R)
+  haveI : QuasiIso (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R)
       (ComplexShape.up ℤ)) := quasiIso_tleft_map_of_kFlat.{uR, max v uR uA} K hK p
   asIso (DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap (𝟙 K) p
-    (moduleTensor.{uR, max v uR uA} R) (ComplexShape.up ℤ)))
+    (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)))
 
 /-- The underlying morphism of `Dualizing.kFlatTensorResolutionIso`. -/
 theorem kFlatTensorResolutionIso_hom (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ)
     (hK : CochainComplex.KFlat.{uR, max v uR uA} K) :
     (kFlatTensorResolutionIso.{v} f P p K hK).hom =
       DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap (𝟙 K) p
-        (moduleTensor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) :=
+        (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) :=
   rfl
 
 /-- The component at a K-flat complex of the resolved projection formula. -/
@@ -274,10 +282,14 @@ theorem inv_comp_eq_of_comp_hom {C : Type*} [Category C] {X Y X' Y' : C} (e : X 
 /-- The interchange law for the total tensor product of complexes. -/
 theorem mapBifunctorMap_interchange {S : Type uR} [CommRing S]
     {K K' L L' : CochainComplex (ModuleCat.{max uR v} S) ℤ} (g : K ⟶ K') (q : L ⟶ L') :
-    HomologicalComplex.mapBifunctorMap g (𝟙 L) (moduleTensor.{uR, v} S) (ComplexShape.up ℤ) ≫
-        HomologicalComplex.mapBifunctorMap (𝟙 K') q (moduleTensor.{uR, v} S) (ComplexShape.up ℤ) =
-      HomologicalComplex.mapBifunctorMap (𝟙 K) q (moduleTensor.{uR, v} S) (ComplexShape.up ℤ) ≫
-        HomologicalComplex.mapBifunctorMap g (𝟙 L') (moduleTensor.{uR, v} S)
+    HomologicalComplex.mapBifunctorMap g (𝟙 L) (CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S)
+        (ComplexShape.up ℤ) ≫
+        HomologicalComplex.mapBifunctorMap (𝟙 K') q
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S) (ComplexShape.up ℤ) =
+      HomologicalComplex.mapBifunctorMap (𝟙 K) q
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S) (ComplexShape.up ℤ) ≫
+        HomologicalComplex.mapBifunctorMap g (𝟙 L')
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S)
           (ComplexShape.up ℤ) := by
   ext n : 1
   refine HomologicalComplex.mapBifunctor.hom_ext (fun i j hij => ?_)
@@ -286,7 +298,7 @@ theorem mapBifunctorMap_interchange {S : Type uR} [CommRing S]
     HomologicalComplex.id_f, CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
   rw [← Category.assoc, ← Category.assoc]
   congr 1
-  exact (((moduleTensor.{uR, v} S).map (g.f i)).naturality (q.f j)).symm
+  exact (((CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S).map (g.f i)).naturality (q.f j)).symm
 
 /-- The components of the resolved projection formula are natural in chain maps between K-flat
 complexes. -/
@@ -311,16 +323,16 @@ theorem resolvedProjectionComponent_naturality
       (ComplexShape.up ℤ)).map g)
   dsimp only [Functor.comp_map] at h1
   have h4' : DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 (algebraComplex.{v} f))
-        (moduleTensor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
+        (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
       (kFlatTensorResolutionIso.{v} f P p K' hK').inv =
       (kFlatTensorResolutionIso.{v} f P p K hK).inv ≫
         DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 P)
-          (moduleTensor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) := by
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) := by
     refine inv_comp_eq_of_comp_hom _ _ _ _ ?_
     rw [kFlatTensorResolutionIso_hom, kFlatTensorResolutionIso_hom, ← DerivedCategory.Q.map_comp,
       ← DerivedCategory.Q.map_comp, mapBifunctorMap_interchange.{max v uR uA} g p]
   have h5' : DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 P)
-        (moduleTensor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
+        (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
       (derivedTensor_comparison.{uR, max v uR uA} R K' P hP).inv =
       (derivedTensor_comparison.{uR, max v uR uA} R K P hP).inv ≫
         (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
@@ -345,7 +357,7 @@ theorem resolvedProjectionComponent_naturality
       DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K').hom =
       DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K).hom ≫
         DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 (algebraComplex.{v} f))
-          (moduleTensor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) := by
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) := by
     rw [← DerivedCategory.Q.map_comp, extendRestrictComplexIso_hom_naturality.{v} f g,
       DerivedCategory.Q.map_comp]
   have s6 : (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map

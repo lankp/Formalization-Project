@@ -43,6 +43,7 @@ algebraic space, birational morphism, local ring, localization
 public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 
@@ -59,8 +60,8 @@ $\widetilde{X} \times_X \operatorname{Spec}(\mathcal{O}_{X,x}) \to
 \operatorname{Spec}(\mathcal{O}_{X,x})$ is proper and birational. -/
 @[paper Lan26m "lem:birational-basic-restrict" "(local rings)"]
 theorem IsBirationalHom.pullback_snd_stalkHom {T : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS}
-    {f : Y ⟶ Space.yonedaSpace B S hS T} (h : IsBirationalHom f) (hf : IsProperHom f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
+    {f : Y ⟶ yonedaSpace B S hS T} (h : IsBirationalHom f) (hf : IsProperHom f)
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
     (p : (BigFppfOver.toScheme B S hS).obj T) :
     IsProperHom (pullback.snd f (stalkHom T p)) ∧
       IsBirationalHom (pullback.snd f (stalkHom T p)) :=
@@ -75,7 +76,7 @@ T$ be a morphism of schemes such that $W = V \times_T T'$ has the property $Q$ f
 over $T$ with the property $P$.  If an algebraic space $Y$ over $T$ has a surjective étale morphism
 from a scheme with the property $P$, then $Y \times_T T'$ has one from a scheme with the property
 $Q$. -/
-theorem hasEtaleLocalProperty_pullback_of_forall_isPullback (f : Y ⟶ Space.yonedaSpace B S hS T)
+theorem hasEtaleLocalProperty_pullback_of_forall_isPullback (f : Y ⟶ yonedaSpace B S hS T)
     (i : T' ⟶ T) {P Q : ObjectProperty Scheme.{u}}
     (h : ∀ {V W : Scheme.{u}} {a : W ⟶ V} {b : W ⟶ (BigFppfOver.toScheme B S hS).obj T'}
       {c : V ⟶ (BigFppfOver.toScheme B S hS).obj T},
@@ -83,7 +84,7 @@ theorem hasEtaleLocalProperty_pullback_of_forall_isPullback (f : Y ⟶ Space.yon
     (hY : HasEtaleLocalProperty B S hS Y.1 P) :
     HasEtaleLocalProperty B S hS (pullback f (representedSpaceMap B S hS i)).1 Q := by
   obtain ⟨V, a₀, hsurj, het, hV⟩ := hY
-  let a : Space.yonedaSpace B S hS V ⟶ Y := ObjectProperty.homMk a₀
+  let a : yonedaSpace B S hS V ⟶ Y := ObjectProperty.homMk a₀
   obtain ⟨c, hc⟩ := yoneda.map_surjective (a₀ ≫ f.hom)
   have hc' : representedSpaceMap B S hS c = a ≫ f := ObjectProperty.hom_ext _ hc
   have sq := IsPullback.of_hasPullback f (representedSpaceMap B S hS i)
@@ -114,7 +115,7 @@ theorem isIso_stalkMap_of_isPullback_fromSpecStalk {T V W : Scheme.{u}} {p : T} 
   have : IsPreimmersion a := MorphismProperty.of_isPullback sq.flip inferInstance
   exact isIso_stalkMap_of_flat_of_isPreimmersion a w
 
-variable (f : Y ⟶ Space.yonedaSpace B S hS T) (p : (BigFppfOver.toScheme B S hS).obj T)
+variable (f : Y ⟶ yonedaSpace B S hS T) (p : (BigFppfOver.toScheme B S hS).obj T)
 
 /-- **Lemma 8.4 (1), fourth claim** (`lem:birational-basic-restrict`), for a property of local
 rings. Let $Y$ be an algebraic space over a scheme $T$ and let $p$ be a point of $T$.  A property of
@@ -195,8 +196,8 @@ $\widetilde{X} \times_X \operatorname{Spec}(\mathcal{O}_{X,x})$ is isomorphic to
 $\widetilde{X}$. -/
 @[paper Lan26m "lem:birational-basic-restrict" "(schemes)"]
 theorem exists_iso_yonedaSpace_pullback_stalkHom {V : BigFppfOver B S hS}
-    (f : Space.yonedaSpace B S hS V ⟶ Space.yonedaSpace B S hS T) :
-    ∃ W : BigFppfOver B S hS, Nonempty (pullback f (stalkHom T p) ≅ Space.yonedaSpace B S hS W) ∧
+    (f : yonedaSpace B S hS V ⟶ yonedaSpace B S hS T) :
+    ∃ W : BigFppfOver B S hS, Nonempty (pullback f (stalkHom T p) ≅ yonedaSpace B S hS W) ∧
       ∀ w : (BigFppfOver.toScheme B S hS).obj W, ∃ v : (BigFppfOver.toScheme B S hS).obj V,
         Nonempty (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w ≅
           ((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) := by

@@ -13,6 +13,7 @@ public import Mathlib.CategoryTheory.Adjunction.Limits
 public import SchemeTheory.Descent.FpqcQuasicoherent
 public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
 public import SchemeTheory.Schemes.QcohLimits.Basic
+public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
 
 /-!
 # Kernels of maps from finite free modules on affine opens
@@ -162,19 +163,6 @@ noncomputable def restrictEquiv {Y Z : Scheme.{u}} (e : Y ≅ Z) : Y.Modules ≌
       Scheme.Modules.restrictFunctorCongr e.inv_hom_id ≪≫
       Scheme.Modules.restrictFunctorId)
 
-/-- Restriction along an open immersion carries a finite free module to a finite free module. -/
-noncomputable def restrictFreeIso {Y Z : Scheme.{u}} (f : Y ⟶ Z) [IsOpenImmersion f]
-    (I : Type u) :
-    (Scheme.Modules.restrictFunctor f).obj (free.{u} I) ≅ free.{u} I := by
-  haveI : (Opens.map f.base).Final := by
-    have : (Opens.map f.base).IsRightAdjoint :=
-      ⟨_, ⟨f.isOpenEmbedding.isOpenMap.adjunction⟩⟩
-    exact Functor.final_of_isRightAdjoint _
-  letI : (SheafOfModules.pushforward (Scheme.Hom.toRingCatSheafHom f)).IsRightAdjoint :=
-    (Scheme.Modules.pullbackPushforwardAdjunction f).isRightAdjoint
-  exact (Scheme.Modules.restrictFunctorIsoPullback f).app (free.{u} I) ≪≫
-    SheafOfModules.pullbackObjFreeIso (Scheme.Hom.toRingCatSheafHom f) I
-
 /-- The slice-site reading of a finite free module on an open subscheme. -/
 noncomputable def overEquivFreeIso (X : Scheme.{u}) (U : X.Opens) (I : Type u) :
     free (R := (U : Scheme.{u}).ringCatSheaf) I ≅
@@ -205,7 +193,7 @@ noncomputable def specEquivFreeIso {V : X.Opens} (hV : IsAffineOpen V) (I : Type
       free (R := (Spec Γ(X, V)).ringCatSheaf) I :=
   haveI : IsOpenImmersion hV.isoSpec.inv := IsOpenImmersion.of_isIso hV.isoSpec.inv
   (Scheme.Modules.restrictFunctor hV.isoSpec.inv).mapIso (overEquivFreeIso X V I).symm ≪≫
-    restrictFreeIso hV.isoSpec.inv I
+    restrictFunctor_obj_free_iso hV.isoSpec.inv I
 
 /-- Under `specEquiv`, a quasi-coherent module stays quasi-coherent. -/
 theorem isQuasicoherent_specEquiv_over (F : X.Modules) [F.IsQuasicoherent] {V : X.Opens}

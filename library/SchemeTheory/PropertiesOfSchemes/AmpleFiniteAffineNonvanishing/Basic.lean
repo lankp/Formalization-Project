@@ -9,6 +9,7 @@ module
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.AmpleConsumers
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingSpelling.Basic
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Affine nonvanishing loci containing a finite set
@@ -29,11 +30,11 @@ such that the nonvanishing locus `X_s` is affine and `E ⊆ X_s ⊆ W`.
 
 Ampleness is `DCAG.Ample.IsAmple`, stated over the integer tensor powers
 `DCAG.Ample.tensorPowModule`. The graded section ring is stated over
-`DCAG.TensorPowers.natTensorPow`; in nonnegative degree the two modules are equal by
+`CategoryTheory.MonoidalCategory.tensorPow`; in nonnegative degree the two modules are equal by
 `DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow`, and a nonvanishing locus is unchanged by
 transporting its section along an isomorphism of modules by `DCAG.Ample.nonvanishingLocus_congr`.
 
-`DCAG.TensorPowers.natTensorPow` is stated for an abstract monoidal category and
+`CategoryTheory.MonoidalCategory.tensorPow` is stated for an abstract monoidal category and
 `AlgebraicGeometry.Scheme.Modules` is a `def`, so the `eqToIso` transporting the equality of
 modules has its category pinned as `eqToIso (C := X.Modules)` and is bound with `let`; otherwise it
 lands in the `SheafOfModules` category, where the `app` field used by
@@ -82,10 +83,10 @@ theorem exists_tensorPow_powNonvanishingOpen_eq {d : ℕ}
     ∃ s : Γ(tensorPowModule X L (d : ℤ), ⊤),
       DCAG.AmpleTheory.powNonvanishingOpen X L d s =
         DCAG.AmpleFiniteAvoidance.nvOpen L a := by
-  have heq : (DCAG.TensorPowers.natTensorPow L d : X.Modules) = tensorPowModule X L (d : ℤ) :=
+  have heq : (MonoidalCategory.tensorPow L d : X.Modules) = tensorPowModule X L (d : ℤ) :=
     DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) L d
-  let e : (DCAG.TensorPowers.natTensorPow L d : X.Modules) ≅ tensorPowModule X L (d : ℤ) :=
+  let e : (MonoidalCategory.tensorPow L d : X.Modules) ≅ tensorPowModule X L (d : ℤ) :=
     eqToIso (C := X.Modules) heq
   refine ⟨e.hom.app ⊤ (DCAG.SectionProduct.globalSection X _ a), Opens.ext ?_⟩
   rw [DCAG.AmpleTheory.coe_powNonvanishingOpen, DCAG.AmpleFiniteAvoidance.coe_nvOpen,

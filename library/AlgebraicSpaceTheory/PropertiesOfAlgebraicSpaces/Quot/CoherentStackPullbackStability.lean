@@ -96,6 +96,9 @@ finite presentation on the small étale site.
 
 This is `DCAG.Sheaves.FinitePresentation.pullbackModules_isFinitePresentationOnSite` at the
 morphism of small étale ringed topoi of Stacks 03G8. -/
+@[stacks 05VR "consequences (1) and (2), property 'of finite presentation': for a morphism f of
+algebraic spaces, in particular an étale one, the pullback f^*𝓕 of a module of finite presentation
+is of finite presentation"]
 theorem isFinitePresentationOnSite_modulePullback (g : X' ⟶ X)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : SheafOfModules.IsFinitePresentationOnSite F) :
     SheafOfModules.IsFinitePresentationOnSite ((modulePullback B S hS g).obj F) :=

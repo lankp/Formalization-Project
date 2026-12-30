@@ -105,17 +105,6 @@ theorem isEtale_of_isPullback_of_isAlgebraicSpace (B : BigFppfSite.{u}) (S : Sch
 
 variable (B : BigFppfSite.{u}) (U : Scheme.{u}) (hU : B.Contains U)
 
-/-- Pullbacks of presheaves on `BigFppfOver B U hU`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_SectionSpaceFinitePart :
-    HasPullbacks ((BigFppfOver B U hU)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_SectionSpaceFinitePart
-    {X Y Z : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_SectionSpaceFinitePart B U hU).has_limit _
-
 end AlgebraicGeometry.Space
 
 end

@@ -6,7 +6,8 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.AdmissibleComposition
+public import SchemeTheory.Divisors.CompositeCentre
+public import SchemeTheory.Divisors.SecondCentreFactors
 
 /-!
 # Two successive admissible centres amalgamate into one

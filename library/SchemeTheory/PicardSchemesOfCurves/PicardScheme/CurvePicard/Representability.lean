@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/CurvePicard/Representability.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: split in two; reduced to the declarations that this library needs; names of
+modules.
 -/
 module
 
@@ -18,6 +19,7 @@ public import SchemeTheory.PicardSchemesOfCurves.HilbertSchemeCurve
 public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
 public import SchemeTheory.FundamentalGroupsOfSchemes.Descent.EtaleLocal.Normal
 public import SchemeTheory.AlgebraicCurves.PrescribedLowCohomologyBaseChange
+public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.CurvePicard.TwistToNormalized
 
 /-!
 # Representability of the Picard functor of a pointed curve, from the translation property
@@ -80,18 +82,6 @@ def curveNormalizedLocus (T : BigFppfOver B (Spec (.of k)) hk)
   haveI := isNoetherian_of_isCurve B hX hk f
   normalizedLocus B hX hk f σ hσ (isIso_c_of_isCurve B hX hk f σ hσ)
     (topologicalKrullDim_le_one_of_isCurve B hX hk f) T ξ
-
-/-- **The conclusion of [Stacks, Tag 0B9Y]** for the curve `X`: every invertible module on a base
-change `X_K` to a field extension is twisted, by an invertible module on `X`, to one with
-`dim H⁰ = 1` and `H¹ = 0`. -/
-def TwistToNormalized : Prop :=
-  ∀ (K : Type u) [Field K] [Algebra k K] {X' : Scheme.{u}} (f' : X' ⟶ Spec (.of K))
-    (p : X' ⟶ X), IsPullback p f' (B.inclusion.map f)
-      (Spec.map (CommRingCat.ofHom (algebraMap k K))) →
-    ∀ (L : X'.Modules), DCAG.Ample.IsInvertibleModule X' L →
-      ∃ L₀ : X.Modules, DCAG.Ample.IsInvertibleModule X L₀ ∧
-        Module.finrank K (cohomologyOverField K f' (baseChangeTwist p L L₀) 0) = 1 ∧
-        Module.finrank K (cohomologyOverField K f' (baseChangeTwist p L L₀) 1) = 0
 
 omit [IsCurve k (B.inclusion.map f)] [GeometricallyIrreducible (B.inclusion.map f)]
   [Smooth (B.inclusion.map f)] [IsProper (B.inclusion.map f)]

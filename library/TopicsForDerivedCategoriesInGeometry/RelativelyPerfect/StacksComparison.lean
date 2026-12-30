@@ -62,7 +62,8 @@ bounded objects with quasi-coherent cohomology, is `g`-perfectness on the small 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry (yonedaSpace)
+open AlgebraicGeometry.Space
 
 attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
   DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck

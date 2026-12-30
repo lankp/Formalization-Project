@@ -191,7 +191,7 @@ variable (𝒜 : ℕ → σ) [GradedRing 𝒜]
 `DCAG.SheafOfModules.TensorSheafification.structureSheaf` takes as a value. -/
 abbrev projSheafCond :
     Presheaf.IsSheaf (Opens.grothendieckTopology (AlgebraicGeometry.Proj 𝒜))
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (AlgebraicGeometry.Proj
+      (ringPresheaf (AlgebraicGeometry.Proj
         𝒜).presheaf) :=
   DCAG.SheafInternalHom.isSheaf_structureRingPresheaf (AlgebraicGeometry.Proj 𝒜)
 

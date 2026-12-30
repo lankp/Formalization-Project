@@ -215,8 +215,8 @@ theorem essSurj_pullDbCoh_of_isPullback_stalkHom
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (p : (BigFppfOver.toScheme B S hS).obj T)
-    {f : Y ⟶ Space.yonedaSpace B S hS T} {g : Y' ⟶ Y}
-    {f' : Y' ⟶ Space.yonedaSpace B S hS (stalkObject T p)}
+    {f : Y ⟶ yonedaSpace B S hS T} {g : Y' ⟶ Y}
+    {f' : Y' ⟶ yonedaSpace B S hS (stalkObject T p)}
     (sq : IsPullback g f' f (stalkHom T p)) (hf : IsFinitePresentation B S hS f.hom) :
     (pullDbCoh g ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip
       (isFlat_stalkHom T p))).EssSurj := by

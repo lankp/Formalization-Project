@@ -276,7 +276,6 @@ end DegreewisePlus
 section DerivedShift
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] DCAG.DerivedIndexing.commShiftRightDerivedFunctorPlus
 
 variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
   [Abelian A] [Abelian B] [Abelian C] [Abelian D]

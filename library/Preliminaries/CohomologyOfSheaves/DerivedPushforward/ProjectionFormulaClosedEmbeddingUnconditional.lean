@@ -9,6 +9,7 @@ module
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaClosedEmbedding
 public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedTensorStalk
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # The projection formula along the inclusion of a closed subset, with no hypothesis
@@ -234,7 +235,7 @@ def derivedTensorStalkIsoGeneral
 exact, hence additive, in its first variable. -/
 lemma isZero_derivedTensor_of_isZero_left {Λ : Type u} [CommRing Λ]
     (T : CochainComplex.DerivedTensor.DerivedTensorProduct Λ)
-    (A B : CochainComplex.DerivedTensor.DObj Λ) (hA : IsZero A) :
+    (A B : TorAmplitudeTriangle.DerivedCat Λ) (hA : IsZero A) :
     IsZero ((T.tensor.obj A).obj B) := by
   let _ := T.commShift_left B
   let _ := T.exact_left B

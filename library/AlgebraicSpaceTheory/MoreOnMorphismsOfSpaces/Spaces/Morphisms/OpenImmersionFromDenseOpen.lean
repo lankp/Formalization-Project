@@ -62,21 +62,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` of presheaves on the big fppf site needs the larger budget
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_OpenImmersionFromDenseOpen
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site, as a high-priority shortcut. -/
-local instance (priority := high) hasPullback_presheaf_OpenImmersionFromDenseOpen
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 attribute [local instance] hasPullbacks_bigFppfOver preservesPullbacks_bigFppfOverToScheme
 
 /-- Pullbacks in the big fppf site, as a high-priority shortcut. -/

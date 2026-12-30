@@ -61,6 +61,7 @@ and its compatibility with the structure maps follow from the separatedness at e
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 

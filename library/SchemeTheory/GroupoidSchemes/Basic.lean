@@ -102,11 +102,13 @@ structure GroupoidScheme (S : Scheme.{u}) where
       pullback.lift f (pullback.lift g h wgh ≫ comp) w₂ ≫ comp
 
 /-- The identity section of the source of a groupoid scheme, on underlying schemes. -/
+@[stacks 0230 "the identity morphism is a section of the source"]
 theorem identity_left_comp_source_left {S : Scheme.{u}} (G : GroupoidScheme S) :
     G.identity.left ≫ G.source.left = 𝟙 G.objects.left := by
   rw [← Over.comp_left, G.source_identity, Over.id_left]
 
 /-- The identity section of the target of a groupoid scheme, on underlying schemes. -/
+@[stacks 0230 "the identity morphism is a section of the target"]
 theorem identity_left_comp_target_left {S : Scheme.{u}} (G : GroupoidScheme S) :
     G.identity.left ≫ G.target.left = 𝟙 G.objects.left := by
   rw [← Over.comp_left, G.target_identity, Over.id_left]

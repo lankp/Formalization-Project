@@ -671,6 +671,7 @@ supported at single points.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+attribute [local instance] CategoryTheory.Limits.hasBinaryBiproducts_of_finite_biproducts
 open DCAG.DerivedTensor.RingedSite
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
 open DCAG.Perfect.BoundedLocallyFreeComplexes (PerfectDerivedCategory)

@@ -68,18 +68,6 @@ attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` of presheaves on the big fppf site needs the higher limit
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_ExtensionByZeroDerivedBaseChange :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ExtensionByZeroDerivedBaseChange
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Derived extension by zero commutes with derived base change**: for a cartesian square of
 algebraic spaces with `u` étale, the base change map `u'_!(Lt'^*A) ⟶ Lt^*(u_!A)` of the canonical
 pseudofunctoriality datum is an isomorphism at every object `A` of `D(𝒪_U)`. -/

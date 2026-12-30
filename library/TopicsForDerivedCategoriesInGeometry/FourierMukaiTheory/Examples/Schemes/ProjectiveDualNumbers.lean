@@ -38,6 +38,7 @@ equidimensional of dimension `r`, and not regular.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.AlgebraicSpace
 open DCAG.RelativeProj
 open scoped DualNumber
@@ -59,7 +60,7 @@ Cohen–Macaulay local rings is Cohen–Macaulay. -/
 theorem isCohenMacaulay_projectiveBundleObject (hℰ : ∀ y, ℰ.fiberRank y ≠ 0)
     (h : ∀ t : (BigFppfOver.toScheme B S hS).obj T,
       IsCohenMacaulayLocalRing (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk t)) :
-    AlgebraicSpace.IsCohenMacaulay (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)) := by
+    AlgebraicSpace.IsCohenMacaulay (yonedaSpace B S hS (projectiveBundleObject T ℰ)) := by
   have := isProper_projectiveBundleToBase _ ℰ
   have := smooth_projectiveBundleToBase ℰ hℰ
   have hP : _root_.AlgebraicGeometry.IsNoetherian (projectiveBundle _ ℰ) :=
@@ -80,9 +81,9 @@ variable {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of
 /-- The projective space `ℙ^r` over `k[ε]` is proper over `k`, and not regular. -/
 theorem isProperHom_projectiveSpaceObject_and_not_isRegularSpace (r : ℕ) :
     IsProperHom (projectiveSpaceHom hS hk σ r ≫ overFieldHom hS hk σ (dualNumberHom k)) ∧
-      ¬ IsRegularSpace (Space.yonedaSpace B S hS
+      ¬ IsRegularSpace (yonedaSpace B S hS
         (projectiveBundleObject (dualNumberObject hS hk σ) (freeBundle hS hk σ r))) :=
-  ⟨isProper_comp' B S hS _ _ (Space.yonedaSpace B S hS _).2 (AlgebraicSpace.fieldSpace hS hk σ).2
+  ⟨isProper_comp' B S hS _ _ (yonedaSpace B S hS _).2 (AlgebraicSpace.fieldSpace hS hk σ).2
       (isProperHom_projectiveBundleHom _ (freeBundle hS hk σ r))
       (isProperHom_overFieldHom hk σ (dualNumberHom k)),
     not_isRegularSpace_projectiveBundleObject _ (freeBundle hS hk σ r)
@@ -91,7 +92,7 @@ theorem isProperHom_projectiveSpaceObject_and_not_isRegularSpace (r : ℕ) :
 
 /-- The projective space `ℙ^r` over `k[ε]` is Cohen–Macaulay. -/
 theorem isCohenMacaulay_projectiveSpaceObject (r : ℕ) :
-    AlgebraicSpace.IsCohenMacaulay (Space.yonedaSpace B S hS
+    AlgebraicSpace.IsCohenMacaulay (yonedaSpace B S hS
       (projectiveBundleObject (dualNumberObject hS hk σ) (freeBundle hS hk σ r))) :=
   isCohenMacaulay_projectiveBundleObject _ (freeBundle hS hk σ r)
     (fiberRank_freeBundle_ne_zero hk σ r) fun t ↦ by
@@ -135,7 +136,7 @@ theorem nonempty_homeomorph_projectiveSpaceObject (r : ℕ)
 theorem topologicalKrullDim_projectiveSpaceObject_and_isEquidimensional (r : ℕ) :
     topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj
         (projectiveBundleObject (dualNumberObject hS hk σ) (freeBundle hS hk σ r))) = r ∧
-      AlgebraicSpace.IsEquidimensional (Space.yonedaSpace B S hS
+      AlgebraicSpace.IsEquidimensional (yonedaSpace B S hS
         (projectiveBundleObject (dualNumberObject hS hk σ) (freeBundle hS hk σ r))) := by
   let T := dualNumberObject hS hk σ
   let ℰ := freeBundle hS hk σ r

@@ -14,6 +14,7 @@ public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorPowerTensor
 public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingPullback.Nonvanishing
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The ratio of two sections of an invertible module commutes with pullback
@@ -31,7 +32,7 @@ the ratio of the pullbacks is the pullback of the ratio.
 The pullback of a global section of `L ^⊗ n` is a global section of `(j^*L) ^⊗ n` only after the
 comparison `(j^*L) ^⊗ n ≅ j^*(L ^⊗ n)`, which is Stacks Tag 01CD iterated
 (`DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`) read at the left-iterated powers
-`DCAG.TensorPowers.natTensorPow` that the ratio is stated over; the composite is
+`CategoryTheory.MonoidalCategory.tensorPow` that the ratio is stated over; the composite is
 `pullbackNatTensorPowIso` and the transported section is `pullSection`.
 
 ## Main definitions
@@ -71,13 +72,13 @@ of charts over two nested opens of a base consumes, with `j` the morphism
 
 Two spellings of the module pullback are in play. `DCAG.Ample.IsInvertibleModule` of a pullback
 is an instance only at `RingedSpaceModuleAdjunction.modulePullback`, while
-`DCAG.TensorPowers.natTensorPow` elaborates only against `AlgebraicGeometry.Scheme.Modules`;
-the two functors are equal by `rfl` but their discrimination-tree keys differ, so
-`isInvertibleModule_schemeModulesPullback` restates the instance at the second spelling. For the
-same reason the proofs below are `exact` chains rather than `rw` sequences wherever a goal
-mentions both the pullback presheaf and the unit of the pullback-pushforward adjunction: the two
-types involved are definitionally equal but not type-correct at `implicit` transparency, which is
-the discipline the implementation notes of
+`CategoryTheory.MonoidalCategory.tensorPow` elaborates only against
+`AlgebraicGeometry.Scheme.Modules`; the two functors are equal by `rfl` but their
+discrimination-tree keys differ, so `isInvertibleModule_schemeModulesPullback` restates the instance
+at the second spelling. For the same reason the proofs below are `exact` chains rather than `rw`
+sequences wherever a goal mentions both the pullback presheaf and the unit of the
+pullback-pushforward adjunction: the two types involved are definitionally equal but not
+type-correct at `implicit` transparency, which is the discipline the implementation notes of
 `library/SchemeTheory/Descent/SectionsPullbackComparison/PullbackSection.lean` record.
 
 ## References
@@ -92,9 +93,9 @@ the discipline the implementation notes of
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry RingedSpaceModuleAdjunction
 open DCAG.Ample (IsInvertibleModule nonvanishingLocus)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.AlgebraicGeometry.ProjChartCocycle (ratioOf ratioOf_eq_of_resTop_eq
@@ -145,12 +146,12 @@ theorem pullbackSectionHom_top (M : Y.Modules) (t : Γ(M, ⊤)) :
 variable (L : Y.Modules) [IsInvertibleModule Y L]
 
 /-- **The comparison `(j^*L) ^⊗ n ≅ j^*(L ^⊗ n)`** at the left-iterated tensor powers
-`DCAG.TensorPowers.natTensorPow`: the two readings of the integer tensor powers agree in
+`CategoryTheory.MonoidalCategory.tensorPow`: the two readings of the integer tensor powers agree in
 nonnegative degree, and between them the comparison is Stacks Tag 01CD iterated,
 `DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`. -/
 def pullbackNatTensorPowIso (n : ℕ) :
-    (natTensorPow ((Scheme.Modules.pullback j).obj L) n : Y'.Modules) ≅
-      (Scheme.Modules.pullback j).obj (natTensorPow L n) :=
+    (tensorPow ((Scheme.Modules.pullback j).obj L) n : Y'.Modules) ≅
+      (Scheme.Modules.pullback j).obj (tensorPow L n) :=
   DCAG.AmplePullbackPart1.natTensorPowIsoTensorPowModule Y'
       ((Scheme.Modules.pullback j).obj L) n ≪≫
     (DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso j L n).symm ≪≫
@@ -159,27 +160,27 @@ def pullbackNatTensorPowIso (n : ℕ) :
 
 /-- **The pullback of a global section of `L ^⊗ n`**, as a global section of `(j^*L) ^⊗ n`: the
 pullback of the section, read through `pullbackNatTensorPowIso`. -/
-def pullSection (n : ℕ) (x : Γ(natTensorPow L n, ⊤)) :
-    Γ(natTensorPow ((Scheme.Modules.pullback j).obj L) n, ⊤) :=
+def pullSection (n : ℕ) (x : Γ(tensorPow L n, ⊤)) :
+    Γ(tensorPow ((Scheme.Modules.pullback j).obj L) n, ⊤) :=
   (pullbackNatTensorPowIso j L n).inv.app ⊤
-    (pullbackSectionHom j (natTensorPow L n) ⊤ ⊤ (top_le_preimage_top j) x)
+    (pullbackSectionHom j (tensorPow L n) ⊤ ⊤ (top_le_preimage_top j) x)
 
 /-- **The nonvanishing open of a pulled-back section is the preimage of the nonvanishing open.**
 Stacks Tag 0H78 computes the nonvanishing locus of the pullback of the section, and the
 nonvanishing locus is unchanged by transporting a section along an isomorphism of modules, which
 disposes of the comparison `pullbackNatTensorPowIso`. -/
 @[ega "II 4.6.13.1" "more general"]
-theorem nonvanishingOpen_pullSection (n : ℕ) (t : Γ(natTensorPow L n, ⊤)) :
-    nonvanishingOpen Y' (natTensorPow ((Scheme.Modules.pullback j).obj L) n)
+theorem nonvanishingOpen_pullSection (n : ℕ) (t : Γ(tensorPow L n, ⊤)) :
+    nonvanishingOpen Y' (tensorPow ((Scheme.Modules.pullback j).obj L) n)
         (pullSection j L n t)
-      = j ⁻¹ᵁ nonvanishingOpen Y (natTensorPow L n) t := by
+      = j ⁻¹ᵁ nonvanishingOpen Y (tensorPow L n) t := by
   refine TopologicalSpace.Opens.ext ?_
   change nonvanishingLocus _ (pullSection j L n t) = _
   rw [pullSection,
     show (pullbackNatTensorPowIso j L n).inv
       = (pullbackNatTensorPowIso j L n).symm.hom from rfl,
     DCAG.Ample.nonvanishingLocus_congr, pullbackSectionHom_top]
-  exact (DCAG.NonvanishingPullback.preimage_nonvanishingLocus j (natTensorPow L n) t).symm
+  exact (DCAG.NonvanishingPullback.preimage_nonvanishingLocus j (tensorPow L n) t).symm
 
 end DCAG.AlgebraicGeometry.ProjChartRatioPullback
 

@@ -33,7 +33,7 @@ The source's proof is two sentences: the ample sheaf gives, locally over `S`, an
   here as `DCAG.VeryAmplePowersUniformDegree.immersionTwistGapUniform`, from the
   unconditional Tag 01VS of `DCAG.StalkwiseGeneration.immersionTwistGap_of_isAmple`. So **no
   named gap hypothesis survives into the statements below**; in particular neither the Tag 02NN
-  hypothesis `DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine` nor the Tag 0B3E hypothesis
+  hypothesis `DCAG.TwistAmpleOverAffine` nor the Tag 0B3E hypothesis
   `DCAG.RelativeVeryAmple.AmplePullbackGap` is needed, because only the implication
   (2) ⟹ (6) of Tag 01VT is used and those two drive the converse implications.
 * **The closed immersion.** Tag 01W6 is Mathlib's

@@ -8,6 +8,7 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Dualizing.BaseChangeComparison.TensorComparisonChainIdentityBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Dualizing.BaseChangeComparison.TensorComparisonChainIdentitySwap
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # The chain-level identity behind [stacks 0E2A], from its uniformly spelled form
@@ -87,10 +88,12 @@ theorem chainIdentity_of_aux
           (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
         (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
           (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-        (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ) ≅
+        (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+            (ComplexShape.up ℤ) ≅
       ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj
-        (HomologicalComplex.mapBifunctor K P (moduleTensor.{uR, max (max v uRp) uR uA} R)
+        (HomologicalComplex.mapBifunctor K P
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R)
           (ComplexShape.up ℤ)))
     (_he : ∀ (a b n : ℤ)
       (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, b) = n)
@@ -100,19 +103,23 @@ theorem chainIdentity_of_aux
             (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
           (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
             (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-          (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ)
+          (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+              (ComplexShape.up ℤ)
             a b n hab).hom
         ((bcTmulC.{uR, uRp, max v uR uA uRp} (algebraMap R R') K a 1 k) ⊗ₜ[R']
           (bcTmulC.{uR, uRp, max v uR uA uRp} (algebraMap R R') P b 1 z))) =
       bcTmulC.{uR, uRp, max v uR uA uRp} (algebraMap R R')
-        (HomologicalComplex.mapBifunctor K P (moduleTensor.{uR, max (max v uRp) uR uA} R)
+        (HomologicalComplex.mapBifunctor K P
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R)
           (ComplexShape.up ℤ)) n 1
-        ((HomologicalComplex.ιMapBifunctor K P (moduleTensor.{uR, max (max v uRp) uR uA} R)
+        ((HomologicalComplex.ιMapBifunctor K P
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R)
           (ComplexShape.up ℤ) a b n hab).hom (k ⊗ₜ[R] z))),
     e.hom ≫
       ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')).mapHomologicalComplex
           (ComplexShape.up ℤ)).map
-        (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max (max v uRp) uR uA} R)
+        (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R)
           (ComplexShape.up ℤ) ≫ (extendRestrictComplexIso.{max v uRp} (algebraMap R A) K).inv) ≫
       chainBaseChangeComparison.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA
         (((ModuleCat.extendScalars.{uR, uA, max v uR uA uRp} (algebraMap R A)).mapHomologicalComplex
@@ -127,7 +134,8 @@ theorem chainIdentity_of_aux
           (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)).hom =
     HomologicalComplex.mapBifunctorMap (𝟙 _)
       (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA P p)
-      (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ))
+      (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+          (ComplexShape.up ℤ))
     (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
     (e : tensorComplex.{uRp, max uR (max v uA)}
         ((extensionOfScalarsCochain.{uR, uRp, max v uA} (algebraMap R R')).obj K)
@@ -138,7 +146,8 @@ theorem chainIdentity_of_aux
     e.hom ≫
       ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')).mapHomologicalComplex
           (ComplexShape.up ℤ)).map
-        (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max v uR uA uRp} R)
+        (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA uRp} R)
           (ComplexShape.up ℤ) ≫ (extendRestrictComplexIso.{max v uRp} (algebraMap R A) K).inv) ≫
       (NatTrans.mapHomologicalComplex
         (RingTheory.TorIndependence.derivedBaseChangeComparison
@@ -171,7 +180,8 @@ theorem chainIdentity_of_aux
           (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)).hom =
     HomologicalComplex.mapBifunctorMap (𝟙 _)
       (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA P p)
-      (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ) := by
+      (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+          (ComplexShape.up ℤ) := by
   rw [← chainExtendScalarsSwap_eq.{uR, uA, uRp, v} (R' := R') K]
   have hT : (NatTrans.mapHomologicalComplex
         (RingTheory.TorIndependence.derivedBaseChangeComparison

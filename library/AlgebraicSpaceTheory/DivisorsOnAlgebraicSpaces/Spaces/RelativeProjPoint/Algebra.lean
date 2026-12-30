@@ -32,7 +32,7 @@ its sections over an open are literally the sections over the corresponding éta
 ## Main definitions
 
 * `AlgebraicGeometry.Space.pointHom`: a scheme point as a morphism from the algebraic space
-  `AlgebraicGeometry.Space.yonedaSpace` of the test object.
+  `AlgebraicGeometry.yonedaSpace` of the test object.
 * `AlgebraicGeometry.Space.etalePointAlgebra`: the pullback of a graded algebra on `X` to the
   small étale site of a scheme point.
 * `AlgebraicGeometry.Space.zariskiReading`: a graded algebra on the small étale site of a
@@ -78,6 +78,7 @@ Stacks 0FQX is available.
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.Sheaves.GradedAlgebraEssentiallySmall (gradedPull)
 
 universe u

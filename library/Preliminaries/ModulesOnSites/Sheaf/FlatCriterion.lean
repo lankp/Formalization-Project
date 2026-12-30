@@ -9,6 +9,7 @@ module
 public import Preliminaries.ModulesOnSites.Sheaf.FlatEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.FlatEquivalenceConverse
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # The local equational criterion for flatness: flatness implies the criterion
@@ -246,7 +247,7 @@ A monomorphism of presheaves of modules is injective on sections, hence locally 
 this also covers the monomorphism case. -/
 lemma isLocallyInjective_tensorRight_map_of_isFlat
     {F : _root_.SheafOfModules.{max v w} (commRingSheafToRingSheaf O)}
-    (hF : IsFlat F)
+    (hF : AlgebraicGeometry.SheafOfModules.IsFlat F)
     {P Q : PresheafOfModules.{max v w} (ringPresheaf O.obj)} (u : P ⟶ Q)
     (hu : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map u)) :
     Presheaf.IsLocallyInjective J
@@ -378,7 +379,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 /-- **Stacks 08FC, (1) implies (2).** -/
 theorem hasLocalSingleRelationFactorizations_of_isFlat
-    {F : _root_.SheafOfModules.{max v w} (commRingSheafToRingSheaf O)} (hF : IsFlat F) :
+    {F : _root_.SheafOfModules.{max v w} (commRingSheafToRingSheaf O)}
+        (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) :
     HasLocalSingleRelationFactorizations O F := by
   intro U n a s ha
   have hinj := isLocallyInjective_tensorRight_map_of_isFlat hF (relSubmodule a).ι

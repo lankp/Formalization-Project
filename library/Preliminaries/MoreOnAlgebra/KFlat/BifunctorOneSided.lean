@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorComparisonOneVariable
 
 /-!
 # One-sided K-flat comparisons for a derived bifunctor
@@ -84,6 +85,7 @@ enters. Each is a single `preimageIso`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open CochainComplex.KFlatBifunctor (homotopyComparisonIso)
 
 noncomputable section
 
@@ -100,17 +102,6 @@ section
 
 variable [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory D]
 
-/-- The homotopy-level `Lifting₂` isomorphism exhibiting `homotopyBifunctor` as the descent
-of `Tot(F(-, -))`, named so that the naturality squares below can be stated in one
-spelling. -/
-abbrev homotopyBifunctorIso :=
-  CategoryTheory.Localization.Lifting₂.iso
-    (HomotopyCategory.quotient A (ComplexShape.up ℤ))
-    (HomotopyCategory.quotient B (ComplexShape.up ℤ))
-    (HomologicalComplex.homotopyEquivalences A (ComplexShape.up ℤ))
-    (HomologicalComplex.homotopyEquivalences B (ComplexShape.up ℤ))
-    (totalToHomotopy F) (homotopyBifunctor F)
-
 /-- The `Qh ∘ quotient` versus `Q` bridge for the total complex: the image in `D(D)` of the
 homotopy-level descent at the homotopy classes of `K` and `L` is the image of `Tot(F(K, L))`
 under `Q`. This is the tail of the two-sided `comparison`, and unlike the rest of that chain
@@ -122,7 +113,7 @@ def totalComplexQhIso (K : CochainComplex A ℤ) (L : CochainComplex B ℤ) :
           ((HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj L)) ≅
       DerivedCategory.Q.obj (totalComplex F K L) :=
   (DerivedCategory.Qh (C := D)).mapIso
-      (((homotopyBifunctorIso F).app K).app L) ≪≫
+      (((homotopyComparisonIso F).app K).app L) ≪≫
     (DerivedCategory.quotientCompQhIso D).app (totalComplex F K L)
 
 omit [HasDerivedCategory A] [HasDerivedCategory B] in
@@ -143,9 +134,9 @@ theorem totalComplexQhIso_naturality_left
   have h : ((homotopyBifunctor F).map
           ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map f)).app
         ((HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj L) ≫
-      (((homotopyBifunctorIso F).hom.app K').app L) =
-    (((homotopyBifunctorIso F).hom.app K).app L) ≫ ((totalToHomotopy F).map f).app L :=
-    NatTrans.congr_app ((homotopyBifunctorIso F).hom.naturality f) L
+      (((homotopyComparisonIso F).hom.app K').app L) =
+    (((homotopyComparisonIso F).hom.app K).app L) ≫ ((totalToHomotopy F).map f).app L :=
+    NatTrans.congr_app ((homotopyComparisonIso F).hom.naturality f) L
   have h₂ : (DerivedCategory.Qh (C := D)).map (((totalToHomotopy F).map f).app L) ≫
         (DerivedCategory.quotientCompQhIso D).hom.app (totalComplex F K' L) =
       (DerivedCategory.quotientCompQhIso D).hom.app (totalComplex F K L) ≫
@@ -174,9 +165,9 @@ theorem totalComplexQhIso_naturality_right
   have h : ((homotopyBifunctor F).obj
           ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K)).map
         ((HomotopyCategory.quotient B (ComplexShape.up ℤ)).map g) ≫
-      (((homotopyBifunctorIso F).hom.app K).app L') =
-    (((homotopyBifunctorIso F).hom.app K).app L) ≫ ((totalToHomotopy F).obj K).map g :=
-    ((homotopyBifunctorIso F).hom.app K).naturality g
+      (((homotopyComparisonIso F).hom.app K).app L') =
+    (((homotopyComparisonIso F).hom.app K).app L) ≫ ((totalToHomotopy F).obj K).map g :=
+    ((homotopyComparisonIso F).hom.app K).naturality g
   have h₂ : (DerivedCategory.Qh (C := D)).map (((totalToHomotopy F).obj K).map g) ≫
         (DerivedCategory.quotientCompQhIso D).hom.app (totalComplex F K L') =
       (DerivedCategory.quotientCompQhIso D).hom.app (totalComplex F K L) ≫

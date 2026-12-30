@@ -14,6 +14,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedModulePullback
 public import Preliminaries.CohomologyOnSites.DerivedTensor.SheafTensorColimits
 import Preliminaries.Tags.StacksAttribute
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
 
 /-!
 # `D_QCoh` of an algebraic space is closed under the derived tensor product

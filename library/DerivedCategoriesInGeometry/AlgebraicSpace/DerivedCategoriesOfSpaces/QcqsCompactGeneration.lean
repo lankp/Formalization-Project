@@ -102,6 +102,7 @@ theorem exists_isTriangulated_rightAdjoint_quasicoherentDerivedPushforward
 /-- **Stacks Project, Tag 0E55.** Let `f : X ⟶ Y` be a morphism of quasi-compact and
 quasi-separated algebraic spaces over `S`. Then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right
 adjoint. -/
+@[stacks 0E55]
 theorem isLeftAdjoint_quasicoherentDerivedPushforward {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :

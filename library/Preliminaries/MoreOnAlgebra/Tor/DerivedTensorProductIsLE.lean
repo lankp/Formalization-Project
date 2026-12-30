@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.DerivedCategories.Tor.DerivedTensorBoundedAbove
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # Right t-exactness of a derived tensor product of `D(R)`
@@ -47,7 +48,8 @@ variable {R : Type u} [CommRing R]
 /-- **A derived tensor product of `D(R)` is right t-exact in both variables**: the tensor
 product of an object of `D^{≤ a}(R)` with an object of `D^{≤ b}(R)` lies in `D^{≤ a + b}(R)`.
 Neither factor is assumed bounded below. -/
-theorem isLE_tensor (T : DerivedTensorProduct R) (K L : DObj R) (a b : ℤ)
+theorem isLE_tensor (T : DerivedTensorProduct R) (K L : DCAG.TorAmplitudeTriangle.DerivedCat R)
+    (a b : ℤ)
     [K.IsLE a] [L.IsLE b] : ((T.tensor.obj K).obj L).IsLE (a + b) :=
   isLE_of_kFlatComparison.{u, u} ((T.tensor.obj K).obj L) K L a b
     fun P Q eP eQ hP hQ => ⟨(T.tensor.mapIso eP).app L ≪≫
@@ -55,7 +57,7 @@ theorem isLE_tensor (T : DerivedTensorProduct R) (K L : DObj R) (a b : ℤ)
 
 /-- **The canonical derived tensor product of [stacks 0BYI] is right t-exact in both
 variables**, with no lower bound on either factor. -/
-theorem isLE_canonicalDerivedTensorProduct (K L : DObj R) (a b : ℤ)
+theorem isLE_canonicalDerivedTensorProduct (K L : DCAG.TorAmplitudeTriangle.DerivedCat R) (a b : ℤ)
     [K.IsLE a] [L.IsLE b] :
     (((canonicalDerivedTensorProduct R).tensor.obj K).obj L).IsLE (a + b) :=
   isLE_tensor (canonicalDerivedTensorProduct R) K L a b

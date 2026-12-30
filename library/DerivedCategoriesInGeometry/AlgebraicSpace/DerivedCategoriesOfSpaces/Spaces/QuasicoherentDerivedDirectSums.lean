@@ -6,13 +6,13 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
+import Preliminaries.Tags.StacksAttribute
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.EssentiallySmallSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDirectSums
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.QuasiCoherentAdjoint.HomologyCoproducts
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Direct sums in the quasi-coherent derived category of an algebraic space

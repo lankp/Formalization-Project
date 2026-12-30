@@ -291,18 +291,6 @@ theorem approximationHolds_of_iso (Z : Set (points B S hS X.1))
 
 /-! ### Open subspaces -/
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-private instance hasPullbacks_presheaf_approximationIso :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_approximationIso
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The inclusion of the preimage of an open subspace along an isomorphism is quasi-compact when
 the inclusion of the open subspace is: a base change of the former is a base change of the
 latter. -/

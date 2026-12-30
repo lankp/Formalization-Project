@@ -59,6 +59,7 @@ module `𝒪(1)`.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.AlgebraicSpace DCAG.BaseChange
 
 namespace DCAG.Examples
@@ -141,8 +142,8 @@ def closedSubschemeSiteHom :
 
 variable (hS) in
 /-- The inclusion of a closed subscheme, as a morphism of algebraic spaces. -/
-def closedSubschemeι : Space.yonedaSpace B S hS (closedSubschemeObject hS hk σ f i) ⟶
-    Space.yonedaSpace B S hS (overFieldObject hS hk σ f) :=
+def closedSubschemeι : yonedaSpace B S hS (closedSubschemeObject hS hk σ f i) ⟶
+    yonedaSpace B S hS (overFieldObject hS hk σ f) :=
   representedSpaceMap B S hS (closedSubschemeSiteHom hS hk σ f i)
 
 /-- The inclusion of a closed subscheme is a closed immersion of algebraic spaces. -/
@@ -180,12 +181,12 @@ theorem dbCohSupported_push_closedSubschemeι [IsAffine W] [Nonempty W] :
     (isProperHom_overFieldHom hk σ f)
   have hi := isClosedImmersion_closedSubschemeι (hS := hS) hk σ f i
   have hW : IsNoetherianSpace
-      (Space.yonedaSpace B S hS (closedSubschemeObject hS hk σ f i)) :=
+      (yonedaSpace B S hS (closedSubschemeObject hS hk σ f i)) :=
     isNoetherianSpace_of_isProperHom (closedSubschemeι hS hk σ f i) hYN
-      (isProper_of_isClosedImmersion B S hS (Space.yonedaSpace B S hS _).2
-        (Space.yonedaSpace B S hS _).2 _ hi)
+      (isProper_of_isClosedImmersion B S hS (yonedaSpace B S hS _).2
+        (yonedaSpace B S hS _).2 _ hi)
   have hd := Elliptic.dbCoh_structureObj
-    (Space.yonedaSpace B S hS (closedSubschemeObject hS hk σ f i))
+    (yonedaSpace B S hS (closedSubschemeObject hS hk σ f i))
   refine ⟨triangEnvelope_map_push_dbCoh_le hYN _ hi _
     (ObjectProperty.le_triangEnvelope _ _ (ObjectProperty.prop_map_obj _ _ hd)), fun h ↦ ?_⟩
   have h0 := AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom _

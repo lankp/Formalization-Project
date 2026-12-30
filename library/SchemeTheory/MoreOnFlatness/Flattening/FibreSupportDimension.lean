@@ -6,16 +6,16 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
+import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import SchemeTheory.MoreOnFlatness.Devissage.ElementaryDevissage
+public import SchemeTheory.MoreOnFlatness.Devissage.Defs
 public import SchemeTheory.MoreOnFlatness.Devissage.OneStep.FreeMap
 public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Bounded
 public import SchemeTheory.MorphismsOfSchemes.Support.Functoriality
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.KernelGlue
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The induction variable of the Raynaud–Gruson flattening theorem

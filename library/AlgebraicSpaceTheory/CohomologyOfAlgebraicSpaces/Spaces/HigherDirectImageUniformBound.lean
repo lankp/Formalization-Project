@@ -164,17 +164,6 @@ attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modu
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_HigherDirectImageUniformBound :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_HigherDirectImageUniformBound
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_HigherDirectImageUniformBound B S hS).has_limit _
-
 /-! ### Detecting the zero module along a surjective étale morphism -/
 
 /-- **A surjective étale morphism detects the zero module.**  If `c : Z ⟶ Y` is étale and
@@ -448,7 +437,7 @@ theorem exists_isUniformHigherDirectImageBound {X Y : AlgebraicSpaces B S hS} (f
     (hYqc : IsQuasiCompactSpace B S hS Y.1) : ∃ N, IsUniformHigherDirectImageBound B S hS f N := by
   obtain ⟨V, v, hVaff, hvsurj, hvet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.1 Y.2).1 hYqc
-  let vA : representedAlgebraicSpace B S hS V ⟶ Y := ObjectProperty.homMk v
+  let vA : AlgebraicGeometry.yonedaSpace B S hS V ⟶ Y := ObjectProperty.homMk v
   have hvA : IsEtale B S hS vA.hom := hvet
   have hvAs : IsSurjective B S hS vA.hom :=
     (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 V v).1 hvsurj

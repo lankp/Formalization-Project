@@ -45,7 +45,6 @@ lem:weil-vanishing	open	Lemma 9.24
 lem_vanishing_klt_base_change_klt	open	Lemma 9.32: the pair $(W^\prime, p^\ast\Delta)$ is klt
 lem_regular_klt_pair_klt	open	Lemma 9.33 (2): the pair on $\operatorname{Spec}(S^\prime)$ is klt
 lem:rational-gorenstein	open	Lemma 9.34
-lem:vanishing-quotient-rational-chart	open	Lemma 9.37 (1)
 lem:vanishing-quotient-rational-rational	open	Lemma 9.37 (2)
 lem:vanishing-cyclic-klt	open	Lemma 9.38
 prop:cyclic-klt-cover	open	Proposition 9.39 (1)

@@ -10,6 +10,7 @@ public import Preliminaries.SheavesOfModules.SectionTensorFormula.Scheme
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Stalk
 public import SchemeTheory.PropertiesOfSchemes.TensorSectionNonvanishing.Basic
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
 # `X_{m ⊗ n} = X_m ∩ X_n` for `DCAG.SectionTensorFormula.tensorSection`
@@ -112,6 +113,7 @@ quasi-separatedness of the source of a relatively ample module).
 attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
 
 open CategoryTheory Category AlgebraicGeometry Opposite MonoidalCategory TopologicalSpace
+open AlgebraicGeometry.Scheme (ringCatIsSheaf)
 open DCAG.Ample DCAG.ModuleStalk DCAG.SectionProduct
 open DCAG.SheafOfModules.TensorSheafification
 open DCAG.SectionTensorFormula
@@ -142,7 +144,7 @@ variable (F G : X.Modules)
 
 /-- `DCAG.SectionTensorFormula.toTensorSection` at a scheme. -/
 abbrev toTensorSectionX :=
-  DCAG.SectionTensorFormula.toTensorSection X.presheaf (schemeSheafCondition X) F G
+  DCAG.SectionTensorFormula.toTensorSection X.presheaf (ringCatIsSheaf X) F G
 
 /-- **The section-level product is surjective on stalks.** The comparison
 `DCAG.SectionTensorFormula.toTensorSection` is the sheafification unit followed by an
@@ -151,12 +153,12 @@ isomorphism, and the unit is a stalkwise bijection
 theorem surjective_pstalkHom_toTensorSection (x : X) :
     Function.Surjective (pstalkHom (toTensorSectionX F G) x) := by
   have : IsIso (C := PresheafOfModulesOfCommRing X.presheaf)
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val :=
+      (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val :=
     ((SheafOfModules.forget _).mapIso
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G)).isIso_hom
+      (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G)).isIso_hom
   intro z
   obtain ⟨v, hv⟩ := ((pstalkHom_bijective_of_isIso
-    (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x).2.comp
+    (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val x).2.comp
       (pstalkHom_toSheafify_bijective (F.val ⊗ G.val) x).2) z
   exact ⟨v, (pstalkHom_comp _ _ x v).trans hv⟩
 
@@ -291,7 +293,7 @@ theorem germ_tensorSection_notMem_maximalSmul_iff_of_triv [IsInvertibleModule X 
       ((F.presheaf.germ W x hxW).hom m ∉ maximalSmul F x ∧
         (G.presheaf.germ W x hxW).hom n ∉ maximalSmul G x) := by
   have : IsInvertibleModule X (F ⊗ G : X.Modules) :=
-    AlgebraicGeometry.SheafOfModules.isInvertible_tensor X.presheaf (schemeSheafCondition X) F G
+    AlgebraicGeometry.SheafOfModules.isInvertible_tensor X.presheaf (ringCatIsSheaf X) F G
   have hz : ((F ⊗ G : X.Modules).presheaf.germ W x hxW).hom
       (DCAG.SectionTensorFormula.tensorSection F G
         (F.presheaf.map i₁.op (DCAG.NonvanishingOpen.basis tF))

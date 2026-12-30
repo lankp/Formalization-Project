@@ -40,7 +40,8 @@ namespace DCAG.Morphisms
 
 /-- **Stacks Project, Tag 02KC.** A composition of finite locally free morphisms is finite
 locally free. -/
-@[stacks 02KC, instance]
+@[stacks 02KC, instance,
+  stacks 02WG "finite locally free"]
 theorem isFiniteLocallyFree_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [IsFiniteLocallyFree f] [IsFiniteLocallyFree g] :
     IsFiniteLocallyFree (f ≫ g) := by

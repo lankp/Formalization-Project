@@ -67,7 +67,9 @@ regular immersion. -/
   ega "IV 17.12.3" "necessity",
   sga "6 VII 4.2" "more general",
   sga "6 VIII 1.3" "more general",
-  sga "6 VIII 2.4" "special case"]
+  sga "6 VIII 2.4" "special case",
+  stacks 0FF1 "first assertion: a section s of a smooth morphism p is a regular immersion; it is
+Stacks 067R"]
 theorem isRegularImmersion_of_smooth_section (f : X ⟶ S) [Smooth f] (σ : S ⟶ X)
     (hσ : σ ≫ f = 𝟙 S) :
     letI : IsImmersion σ := isImmersion_of_comp_eq_id σ f hσ

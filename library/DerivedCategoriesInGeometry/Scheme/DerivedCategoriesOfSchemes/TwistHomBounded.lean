@@ -10,6 +10,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Dual
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LimitHomDescent.Counterexample
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
 public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.TensorPowCongrIntBidegree
+public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
 
 /-!
 # Morphisms from the powers of an invertible module to complexes in low degrees
@@ -57,7 +58,7 @@ theorem exists_forall_subsingleton_hom_tensorPowModule :
     ((DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf))
     (DescentSituation.isPerfect_unitObj _)
   refine ⟨a.natAbs + 1, fun l S hS hS₀ ↦ ?_⟩
-  let T := Scheme.Modules.tensorRight (tensorPowModule X L (-l))
+  let T := DCAG.Chow.twistFunctor (tensorPowModule X L (-l))
   let F := T.mapDerivedCategory
   have : F.IsEquivalence := DCAG.Injectives.mapDerivedCategory_isEquivalence T
   let e : F.obj ((DerivedCategory.singleFunctor X.Modules 0).obj (tensorPowModule X L l)) ≅

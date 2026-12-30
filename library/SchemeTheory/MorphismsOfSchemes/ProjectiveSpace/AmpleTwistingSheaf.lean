@@ -32,7 +32,7 @@ since `ℙⁿ_S` is the base change of `ℙⁿ_ℤ` along the affine morphism `S
 affine, `𝒪(1)` is ample on `ℙⁿ_S`.
 
 The last statement is the opening step of the proof of [Stacks, Tag 01YS], and it proves the
-hypothesis `DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine`. That hypothesis carries no label of its
+hypothesis `DCAG.TwistAmpleOverAffine`. That hypothesis carries no label of its
 own in
 the source, so no `@[stacks]` attribute is attached below.
 
@@ -53,7 +53,7 @@ the source, so no `@[stacks]` attribute is attached below.
 * `DCAG.ProjectiveSpace.isAmple_projectiveSpaceTwistingSheaf`: **`𝒪(1)` is ample on `ℙⁿ_S`**
   for `S` affine.
 * `DCAG.ProjectiveSpace.twistAmpleOverAffine`: the named hypothesis
-  `DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine` is a theorem.
+  `DCAG.TwistAmpleOverAffine` is a theorem.
 * `DCAG.ProjectiveSpace.isRelativelyAmple_of_exists_hasImmersionTwistOver` and
   `DCAG.ProjectiveSpace.tfae_of_immersionTwistGapUniform`: the implication (5) ⟹ (2) of
   [Stacks, Tag 01VT] over an affine base with no named input, and the equivalence of conditions
@@ -204,10 +204,10 @@ theorem isAmple_projectiveSpaceTwistingSheaf [IsAffine S] :
     (projectiveSpaceOver.toIntegralAtUniverse n S) (twistingSheafAtUniverse.{u} n)
     (isAmple_twistingSheaf_one (ULift.{u} ℤ) n)
 
-/-- **The named hypothesis `DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine` is a theorem**: over an
+/-- **The named hypothesis `DCAG.TwistAmpleOverAffine` is a theorem**: over an
 affine
 base the hyperplane sheaf on projective space is an invertible ample module. -/
-theorem twistAmpleOverAffine : DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine.{u} :=
+theorem twistAmpleOverAffine : DCAG.TwistAmpleOverAffine.{u} :=
   fun n S _ => ⟨isInvertibleModule_projectiveSpaceTwistingSheaf n S,
     isAmple_projectiveSpaceTwistingSheaf n S⟩
 

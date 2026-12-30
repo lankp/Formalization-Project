@@ -93,7 +93,7 @@ namespace DCAG.SheafOfModules.Invertible
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
   (hO : CategoryTheory.Presheaf.IsSheaf J
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   (L M : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
   [AlgebraicGeometry.SheafOfModules.IsInvertible O hO L]

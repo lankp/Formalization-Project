@@ -80,19 +80,6 @@ namespace FormalGlueingSituation
 
 variable {B S hS}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-private instance (priority := high) hasPullback_presheaf_formalGlueingSpacesGraph
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-set_option synthInstance.maxHeartbeats 400000 in
--- `inferInstance` for pullbacks in the presheaf category on the big fppf site
-/-- Pullbacks of presheaves on the big fppf site over `S`. -/
-private instance hasPullbacks_presheaf_formalGlueingSpacesGraph :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
 end FormalGlueingSituation
 
 end AlgebraicGeometry.Space

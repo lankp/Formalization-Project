@@ -268,6 +268,7 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isPerfect_pus
 presentation** (case (1) of Stacks 0E5I). For a cartesian square with `Y`, `Y'` affine and `f`
 proper, flat and of finite presentation, `L(g')^* a(K) ⟶ a'(Lg^*K)` is an isomorphism for every
 `K ∈ D_QCoh(𝒪_Y)`: `Rf_*` preserves perfect objects (Stacks 0CTM). -/
+@[stacks 0E5I "(1)"]
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
     (sq : IsPullback g' f' f g) (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)

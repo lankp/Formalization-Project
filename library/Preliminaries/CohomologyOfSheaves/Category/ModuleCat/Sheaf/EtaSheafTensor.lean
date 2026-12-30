@@ -112,8 +112,7 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 open DCAG.SheafOfModules.Invertible (tensorRightFunctor_isEquivalence tensorPowerEquivalence powSuccIso tensorProductRightUnitor)
 
-open DCAG.SheafOfModules.TensorSheafification (structureRingPresheaf
-  isIso_sheafify_map_whiskerRight)
+open DCAG.SheafOfModules.TensorSheafification (isIso_sheafify_map_whiskerRight)
 
 universe u v w
 

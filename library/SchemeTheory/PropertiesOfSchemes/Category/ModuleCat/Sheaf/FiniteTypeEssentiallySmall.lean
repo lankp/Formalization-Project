@@ -55,7 +55,8 @@ attribute [local instance 101] CategoryTheory.Limits.hasFiniteLimits_of_hasLimit
 
 /-- The finite type sheaves of modules over the structure sheaf of a ringed
 space have only a set of isomorphism classes. -/
-@[stacks 01BC]
+@[stacks 01BC,
+  stacks 04U5 "finite type modules"]
 theorem essentiallySmall_isFiniteType (X : RingedSpace.{u, u}) :
     ObjectProperty.EssentiallySmall.{u}
       (fun M : SheafOfModules.{u}

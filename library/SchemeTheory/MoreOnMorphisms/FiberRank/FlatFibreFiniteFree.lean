@@ -60,6 +60,7 @@ stalk; a zero stalk is free of rank `0`, which is what the trivialisation consum
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
+open DCAG.SheafOfModules (stalkModule)
 open RingedSpaceModuleAdjunction
 
 universe u
@@ -72,12 +73,12 @@ along the identity. -/
 theorem isFlatOverAt_id_iff {X : RingedSpace.{u}} (F : SheafOfModules.{u} (structureSheafRing X))
     (x : X) :
     AlgebraicGeometry.IsFlatOverAt (𝟙 X) F x ↔
-      letI := DCAG.Flatness.stalkModule F x
+      letI := DCAG.SheafOfModules.stalkModule F x
       Module.Flat (ToType (X.presheaf.stalk x))
         (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x)) := by
   let : Module (ToType (X.presheaf.stalk x))
       (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x)) :=
-    DCAG.Flatness.stalkModule F x
+    DCAG.SheafOfModules.stalkModule F x
   have hstalk : ((𝟙 X : X ⟶ X).hom.stalkMap x).hom = RingHom.id _ := by simp; rfl
   change
       (let := Module.compHom
@@ -115,12 +116,12 @@ theorem flat_stalk_of_isFlatOverAt_of_flat_fiber_stalk {X S : Scheme.{u}} (f : X
     (hx : ∃ a : TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x, a ≠ 0)
     (hflat : AlgebraicGeometry.IsFlatOverAt (Scheme.Hom.toLRSHom f).toShHom F x)
     (hfiber :
-      letI := DCAG.Flatness.stalkModule
+      letI := DCAG.SheafOfModules.stalkModule
         ((Scheme.Modules.pullback (f.fiberι (f x))).obj F) (f.asFiber x)
       Module.Flat (ToType ((f.fiber (f x)).presheaf.stalk (f.asFiber x)))
         (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
           ((Scheme.Modules.pullback (f.fiberι (f x))).obj F).val.presheaf (f.asFiber x)))) :
-    letI := DCAG.Flatness.stalkModule F x
+    letI := DCAG.SheafOfModules.stalkModule F x
     Module.Flat (ToType (X.presheaf.stalk x))
       (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x)) := by
   have hinc : DCAG.Flatness.fiberHom (𝟙 X) f (f x) ≫ f.fiberι (f x) =
@@ -186,7 +187,7 @@ theorem exists_iso_free_over_of_flat_over_at_of_flat_fiber_stalk {X S : Scheme.{
     (x : X)
     (hflat : AlgebraicGeometry.IsFlatOverAt (Scheme.Hom.toLRSHom f).toShHom F x)
     (hfiber :
-      letI := DCAG.Flatness.stalkModule
+      letI := DCAG.SheafOfModules.stalkModule
         ((Scheme.Modules.pullback (f.fiberι (f x))).obj F) (f.asFiber x)
       Module.Flat (ToType ((f.fiber (f x)).presheaf.stalk (f.asFiber x)))
         (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -198,7 +199,7 @@ theorem exists_iso_free_over_of_flat_over_at_of_flat_fiber_stalk {X S : Scheme.{
   have : LocallyOfFinitePresentation f := hf.locallyOfFinitePresentation
   let : Module (ToType (X.presheaf.stalk x))
       (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x)) :=
-    DCAG.Flatness.stalkModule F x
+    DCAG.SheafOfModules.stalkModule F x
   have : _root_.SheafOfModules.IsFiniteType.{u, u, u} F :=
     _root_.SheafOfModules.instIsFiniteTypeOfIsFinitePresentation F
   have hfin : Module.Finite (ToType (X.presheaf.stalk x))

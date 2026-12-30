@@ -97,6 +97,7 @@ for the scalar transport is `derivedHomAdjunctionOverRingIso`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory
+open CochainComplex.KFlatHomotopyTensor (C)
 
 namespace DCAG.DerivedHom
 
@@ -250,7 +251,7 @@ public theorem exists_kFlat_representative (X : DerivedCategory (ModuleCat.{u} R
 public theorem derivedHomAdjunction_isUnitorNatural :
     DerivedHomAdjunction.IsUnitorNatural
       (derivedHomAdjunction (R := R)).toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (Model.Complex R)))
+      (DerivedCategory.Q.obj (𝟙_ (C R)))
       (derivedHomAdjunction (R := R)).tensorUnitLeft :=
   fun f => (derivedHomAdjunction (R := R)).tensorUnitLeft_naturality f
 
@@ -261,19 +262,19 @@ private theorem unitorTriangle_models (P X : CochainComplex (ModuleCat.{u} R) �
     (hP : P.KFlat) (hX : X.KFlat) :
     DerivedHomAdjunction.IsUnitorTriangleAt
       (derivedHomAdjunction (R := R)).toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (Model.Complex R)))
+      (DerivedCategory.Q.obj (𝟙_ (C R)))
       (derivedHomAdjunction (R := R)).tensorUnitLeft
       (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj X) := by
   set d := derivedHomAdjunction (R := R)
-  have h1 : (𝟙_ (Model.Complex R)).KFlat := DerivedHomData.unit_kFlat (R := R)
+  have h1 : (𝟙_ (C R)).KFlat := DerivedHomData.unit_kFlat (R := R)
   have hPX : (P ⊗ X).KFlat := CochainComplex.KFlat.tensor R P X hP hX
   have hcomp := derivedHomAdjunction_tensorAssoc_comparison
-    (R := R) (𝟙_ (Model.Complex R)) P X h1 hP hX hPX
-  have hsplit := d.tensor_map_fst_comp (d.tensorIso (𝟙_ (Model.Complex R)) P hP).hom
+    (R := R) (𝟙_ (C R)) P X h1 hP hX hPX
+  have hsplit := d.tensor_map_fst_comp (d.tensorIso (𝟙_ (C R)) P hP).hom
     (DerivedCategory.Q.map (λ_ P).hom) (DerivedCategory.Q.obj X)
   have hnat := d.tensorIso_naturality (λ_ P).hom (𝟙 X) hX hX
   rw [CategoryTheory.Functor.map_id] at hnat
-  have hchain : DerivedCategory.Q.map (α_ (𝟙_ (Model.Complex R)) P X).hom ≫
+  have hchain : DerivedCategory.Q.map (α_ (𝟙_ (C R)) P X).hom ≫
       DerivedCategory.Q.map (λ_ (P ⊗ X)).hom =
       DerivedCategory.Q.map ((λ_ P).hom ⊗ₘ 𝟙 X) := by
     rw [← CategoryTheory.Functor.map_comp]
@@ -293,7 +294,7 @@ public theorem derivedHomAdjunction_unitorTriangle
     (K X : DerivedCategory (ModuleCat.{u} R)) :
     DerivedHomAdjunction.IsUnitorTriangleAt
       (derivedHomAdjunction (R := R)).toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (Model.Complex R)))
+      (DerivedCategory.Q.obj (𝟙_ (C R)))
       (derivedHomAdjunction (R := R)).tensorUnitLeft K X := by
   obtain ⟨P, hP, ⟨eP⟩⟩ := exists_kFlat_representative K
   obtain ⟨Y, hY, ⟨eY⟩⟩ := exists_kFlat_representative X
@@ -313,7 +314,7 @@ lifted ring `ULift R`, carried to `D(R)` by the scalar equivalence. The transpor
 carries no unit of its own. -/
 public def derivedTensorUnit : DerivedCategory (ModuleCat.{max u v} R) :=
   (derivedScalarEquivalence.{u, v, w} R).functor.obj
-    (DerivedCategory.Q.obj (𝟙_ (Model.Complex (ULift.{v} R))))
+    (DerivedCategory.Q.obj (𝟙_ (C (ULift.{v} R))))
 
 /-- The left unitor of `derivedHomAdjunctionOverRing`, obtained by transporting the left unitor
 of the lifted model-level adjunction along the scalar equivalence. This is the datum that
@@ -324,7 +325,7 @@ public def derivedTensorUnitLeft (K : DerivedCategory (ModuleCat.{max u v} R)) :
       (derivedTensorUnit.{u, v, w} R, K) ≅ K :=
   DerivedHomAdjunction.transportUnitorLeft
     (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := R)).toDerivedHomAdjunction
-    (DerivedCategory.Q.obj (𝟙_ (Model.Complex (ULift.{v} R))))
+    (DerivedCategory.Q.obj (𝟙_ (C (ULift.{v} R))))
     (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := R)).tensorUnitLeft
     (derivedScalarEquivalence.{u, v, w} R) K
 

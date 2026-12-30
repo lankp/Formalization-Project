@@ -9,6 +9,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 public import Preliminaries.Categories.Monoidal.Reseat
 public import Preliminaries.Categories.Monoidal.Rigid
+public import Preliminaries.Categories.Monoidal.ReseatFunctor
 
 /-!
 # An exact pairing survives re-seating
@@ -29,7 +30,7 @@ the two directions moves anything functorial between two re-seats of one base, a
 
 ## Main results
 
-* `CategoryTheory.MonoidalCategory.reseatMonoidalSymm`: the identity functor is monoidal from
+* `CategoryTheory.MonoidalCategory.reseatMonoidalInverse`: the identity functor is monoidal from
   the base structure to a re-seated one.
 * `CategoryTheory.MonoidalCategory.exactPairingReseat`: an exact pairing for the base structure
   is one for a re-seated structure.
@@ -62,20 +63,12 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] {T T' : C ⥤ C ⥤ C} {U : C}
 
-/-- **The identity functor is monoidal from the base structure to a re-seated one.**  This is
-`CategoryTheory.MonoidalCategory.reseatMonoidal` run backwards, which costs nothing because the
-identity functor is an equivalence: `CategoryTheory.Equivalence.inverseMonoidal` inverts a
-monoidal structure on the functor of an equivalence. -/
-@[instance_reducible]
-def reseatMonoidalSymm (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) :
-    @Functor.Monoidal C _ _ C _ (reseat e ε) (𝟭 C) :=
-  @Equivalence.inverseMonoidal C _ (reseat e ε) C _ _ (Equivalence.refl) (reseatMonoidal e ε)
-
 /-- **An exact pairing for the base structure is an exact pairing for a re-seated one.** -/
 @[instance_reducible]
 def exactPairingReseat (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) (X Y : C) [ExactPairing X Y] :
     @ExactPairing C _ (reseat e ε) X Y :=
-  @ExactPairing.map C C _ _ _ (reseat e ε) (𝟭 C) (reseatMonoidalSymm e ε) X Y inferInstance
+  @ExactPairing.map C C _ _ _ (reseat e ε) (𝟭 C) (MonoidalCategory.reseatMonoidalInverse e ε) X Y
+      inferInstance
 
 /-- **An exact pairing for a re-seated structure is an exact pairing for the base.** -/
 @[instance_reducible]

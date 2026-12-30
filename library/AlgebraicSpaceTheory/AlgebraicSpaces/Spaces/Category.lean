@@ -343,7 +343,8 @@ private instance presheafEtaleIsStableUnderBaseChange :
 
 /-- **Stacks 02X2.** The presheaf fibre product of two algebraic spaces over an algebraic
 space is an algebraic space. -/
-@[stacks 02X2 "algebraicity of the fibre product"]
+@[stacks 02X2 "algebraicity of the fibre product",
+  stacks 0EPL "the fibre product is an algebraic space"]
 theorem isAlgebraicSpace_pullback {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ H) (g : G ⟶ H) (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
     (hH : IsAlgebraicSpace B S hS H) :
@@ -378,12 +379,6 @@ theorem presheaf_etale_of_iso {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e :
   dsimp only [MorphismProperty.inverseImage]
   infer_instance
 
-/-- The algebraic space over `S` represented by an object of the big fppf site of `S`: its
-underlying presheaf is syntactically the presheaf the scheme represents. -/
-abbrev representedAlgebraicSpace (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (U : BigFppfOver B S hS) : AlgebraicSpaces B S hS :=
-  ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
-
 end Space
 
 namespace AlgebraicSpaces
@@ -396,7 +391,9 @@ noncomputable def fiberProduct {F G H : AlgebraicSpaces B S hS} (f : F ⟶ H) (g
 
 /-- **Stacks 02X2.** The presheaf fibre product of two algebraic spaces is a fibre product
 in the category of algebraic spaces over the base. -/
-@[stacks 02X2 "universal property among algebraic spaces"]
+@[stacks 02X2 "universal property among algebraic spaces",
+  stacks 04P9 "the lower-left square",
+  stacks 0450 "the lower-left square for the projections"]
 theorem isPullback_fiberProduct {F G H : AlgebraicSpaces B S hS} (f : F ⟶ H) (g : G ⟶ H) :
     IsPullback (ObjectProperty.homMk (pullback.fst f.hom g.hom) : fiberProduct B S hS f g ⟶ F)
       (ObjectProperty.homMk (pullback.snd f.hom g.hom) : fiberProduct B S hS f g ⟶ G) f g :=

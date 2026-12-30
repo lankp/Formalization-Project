@@ -9,6 +9,7 @@ module
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineClassifyingRoundTrip
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQuadrupleConverse
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The bijection `Mor(T, U_d) = F_d(T)` of [Stacks, Tag 01NU]
@@ -116,6 +117,7 @@ with a `Type u` set of morphisms; the brick missing from that composition is the
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open AlgebraicGeometry.Proj (degreeOpen)
 open DCAG.AmplePullbackPart1 (natTensorPowCongr)
@@ -125,7 +127,6 @@ open DCAG.AlgebraicGeometry.ProjChartFromRatios (VeroneseSections)
 open DCAG.AlgebraicGeometry.ProjTripleStructureMorphism (degreeZeroHom divUnit zeroVeronese)
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u
 
@@ -156,7 +157,7 @@ theorem AffineTripleSections.toFun_zero_eq_of_sectionsEquiv {L L' : T.Modules}
     (a : B.grading (⊤ : S.Opens) (0 * k)) : χ.toFun 0 a = χ'.toFun 0 a := by
   obtain ⟨β, hβ⟩ := h
   refine Eq.trans ?_ (hβ 0 a)
-  change χ.toFun 0 a = (Iso.refl (natTensorPow L 0)).hom.app ⊤ (χ.toFun 0 a)
+  change χ.toFun 0 a = (Iso.refl (tensorPow L 0)).hom.app ⊤ (χ.toFun 0 a)
   rw [Iso.refl_hom, Scheme.Modules.Hom.id_app, CategoryTheory.id_apply]
 
 /-- **The morphism `T ⟶ S` a triple determines over an affine base depends only on the triple's
@@ -184,7 +185,7 @@ theorem AffineTripleSections.structureHom_eq_of_toFun_zero_eq [IsAffine S] {L L'
     AffineTripleSections.structureRingHom B ≫ CommRingCat.ofHom θ) (RingHom.ext fun z => ?_)
   change divUnit (χ.toFun 0 (zeroVeronese (B.grading (⊤ : S.Opens)) k z))
       = divUnit (χ'.toFun 0 (zeroVeronese (B.grading (⊤ : S.Opens)) k z))
-  exact congrArg (fun x : Γ(natTensorPow L 0, ⊤) => divUnit x) (h0 _)
+  exact congrArg (fun x : Γ(tensorPow L 0, ⊤) => divUnit x) (h0 _)
 
 /-! ### Equality of two classes in `F_d(T)` -/
 

@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleClassifyingMorphism
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # A Veronese restriction classifies the same morphism, and clause (3) implies clause (4)
@@ -68,6 +69,7 @@ Since `ψ(f)^{kn}` is nonvanishing on `Y_{ψ(f)}`, the two ring maps agree there
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open HomogeneousLocalization
 open DCAG.AlgebraicGeometry.MorphismsIntoProj
@@ -78,7 +80,6 @@ open DCAG.AlgebraicGeometry.ProjTripleClassifying
 open DCAG.AmplePullbackPart1 (natTensorPowCongr)
 open DCAG.MorphismToProj.HomogeneousRatios (pow_mem)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop)
 
 universe u w
@@ -209,9 +210,9 @@ section: the comparison is a morphism of `𝒪_Y`-modules, so it commutes with r
 theorem resTop_veroneseRestrict (ψ : VeroneseSections 𝒜 d L) (k m : ℕ) (V : Y.Opens)
     (b : 𝒜 (m * (k * d))) (b' : 𝒜 (k * m * d)) (hbb : (b' : A) = (b : A)) :
     (ProjVeroneseRestrict.powVeroneseIso L k m).hom.app V
-        (resTop (natTensorPow (natTensorPow L k) m)
+        (resTop (tensorPow (tensorPow L k) m)
           ((ProjVeroneseRestrict.veroneseRestrict 𝒜 ψ k).toFun m b) V)
-      = resTop (natTensorPow L (k * m)) (ψ.toFun (k * m) b') V := by
+      = resTop (tensorPow L (k * m)) (ψ.toFun (k * m) b') V := by
   rw [← DCAG.TensorPowerTrivialize.resTop_app,
     powVeroneseIso_hom_app_veroneseRestrict 𝒜 ψ k m b b' hbb]
 
@@ -224,11 +225,11 @@ multiplicativity of `ψ` and the right-hand side `c · ψ(f)^{n+j}` by
 fraction `a f^j/f^{n+j}` with the same value. -/
 theorem resTop_toFun_mul_pow (ψ : VeroneseSections 𝒜 d L) {f : A} (hf : f ∈ 𝒜 d) (n j : ℕ)
     {V : Y.Opens} {c : Γ(Y, V)} {a : A} (han : a ∈ 𝒜 (n * d))
-    (h : resTop (natTensorPow L n) (ψ.toFun n ⟨a, han⟩) V
-        = c • resTop (natTensorPow L n) (ψ.pow hf n) V)
+    (h : resTop (tensorPow L n) (ψ.toFun n ⟨a, han⟩) V
+        = c • resTop (tensorPow L n) (ψ.pow hf n) V)
     {m : ℕ} (hm : n + j = m) (b : 𝒜 (m * d)) (hb : (b : A) = a * f ^ j) :
-    resTop (natTensorPow L m) (ψ.toFun m b) V
-      = c • resTop (natTensorPow L m) (ψ.pow hf m) V := by
+    resTop (tensorPow L m) (ψ.toFun m b) V
+      = c • resTop (tensorPow L m) (ψ.pow hf m) V := by
   subst hm
   have hprod : ψ.toFun (n + j) b = mulSections L (ψ.toFun n ⟨a, han⟩) (ψ.pow hf j) :=
     ψ.map_mul n j ⟨a, han⟩ ⟨f ^ j, pow_mem hf j⟩ b hb
@@ -240,16 +241,16 @@ where `ψ(f)^k` is.** The value of the restriction at `f ^ k` *is* `ψ(f)^k`, re
 comparison `(L^{⊗ k})^{⊗ 1} ≅ L^{⊗ k}` and the left unitor. -/
 theorem nonvanishingOpen_psiSection_veroneseRestrict (ψ : VeroneseSections 𝒜 d L) (k : ℕ)
     {f : A} (hf : f ∈ 𝒜 d) (hfk : f ^ k ∈ 𝒜 (k * d)) :
-    nonvanishingOpen Y (natTensorPow L k)
+    nonvanishingOpen Y (tensorPow L k)
         (psiSection 𝒜 (ProjVeroneseRestrict.veroneseRestrict 𝒜 ψ k) ⟨f ^ k, hfk⟩)
-      = nonvanishingOpen Y (natTensorPow L k) (ψ.pow hf k) := by
+      = nonvanishingOpen Y (tensorPow L k) (ψ.pow hf k) := by
   rw [psiSection, ProjVeroneseRestrict.veroneseRestrict_pow_pow 𝒜 ψ k hf hfk]
   refine Opens.ext ?_
-  refine (DCAG.Ample.nonvanishingLocus_congr (unitorPow (natTensorPow L k)) _).trans ?_
+  refine (DCAG.Ample.nonvanishingLocus_congr (unitorPow (tensorPow L k)) _).trans ?_
   refine (DCAG.Ample.nonvanishingLocus_congr
     (ProjVeroneseRestrict.powVeroneseIso L k 1).symm _).trans ?_
   exact DCAG.Ample.nonvanishingLocus_congr
-    (eqToIso (congrArg (natTensorPow L) (Nat.mul_one k).symm)) _
+    (eqToIso (congrArg (tensorPow L) (Nat.mul_one k).symm)) _
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
 /-- **The degree-`n` local identity of [Stacks, Tag 01N8] for a pair compatible with the Veronese
@@ -258,16 +259,16 @@ comparison `(L^{⊗ k})^{⊗ n} ≅ L^{⊗ kn}`, which is a morphism of `𝒪_Y`
 commutes with restriction and with the scalar action, turns it into a statement about the
 degree-`kn` value of `ψ` itself. -/
 theorem resTop_of_isCompatible_veroneseRestrict {ψ : VeroneseSections 𝒜 d L} (k : ℕ)
-    {q : Pair 𝒜 (natTensorPow L k) (k * d)}
+    {q : Pair 𝒜 (tensorPow L k) (k * d)}
     (hq : IsCompatible 𝒜 (ProjVeroneseRestrict.veroneseRestrict 𝒜 ψ k) q)
     {f : A} (hf : f ∈ 𝒜 d) (hfk : f ^ k ∈ 𝒜 (k * d)) {V : Y.Opens}
     (hV : V ≤ toProj 𝒜 q.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f ^ k))
     (n : ℕ) (x : A) (hx : x ∈ 𝒜 (n • (k * d))) (b : 𝒜 (n * (k * d))) (hbx : (b : A) = x)
     (b' : 𝒜 (k * n * d)) (hb' : (b' : A) = x) :
-    resTop (natTensorPow L (k * n)) (ψ.toFun (k * n) b') V
+    resTop (tensorPow L (k * n)) (ψ.toFun (k * n) b') V
       = (toProj 𝒜 q.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f ^ k)) V hV
           (AlgebraicGeometry.Proj.awayToSection 𝒜 (f ^ k) (Away.mk 𝒜 hfk n x hx))
-        • resTop (natTensorPow L (k * n)) (ψ.pow hf (k * n)) V := by
+        • resTop (tensorPow L (k * n)) (ψ.pow hf (k * n)) V := by
   have e := resTop_veroneseRestrict 𝒜 ψ k n V b b' (hb'.trans hbx.symm)
   have e' := resTop_veroneseRestrict 𝒜 ψ k n V ⟨(f ^ k) ^ n, pow_mem hfk n⟩
     ⟨f ^ (k * n), pow_mem hf (k * n)⟩ (pow_mul f k n)
@@ -285,12 +286,12 @@ local identity for the degree-`kn` element `a f^{(k-1)n}`, whose fraction by `(f
 agree (`DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_smul_restrict_eq`). -/
 theorem appLE_eq_veroneseRestrict {ψ : VeroneseSections 𝒜 d L} {k' : ℕ}
     {p : Pair 𝒜 L d} (hp : IsCompatible 𝒜 ψ p)
-    {q : Pair 𝒜 (natTensorPow L (k' + 1)) ((k' + 1) * d)}
+    {q : Pair 𝒜 (tensorPow L (k' + 1)) ((k' + 1) * d)}
     (hq : IsCompatible 𝒜 (ProjVeroneseRestrict.veroneseRestrict 𝒜 ψ (k' + 1)) q)
     (f : 𝒜 d) {V : Y.Opens}
     (hVp : V ≤ toProj 𝒜 p.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
     (hVq : V ≤ toProj 𝒜 q.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
-    (hVnv : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.2 1))
+    (hVnv : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow f.2 1))
     (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)) :
     (toProj 𝒜 p.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V hVp
         (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha))
@@ -313,7 +314,7 @@ theorem appLE_eq_veroneseRestrict {ψ : VeroneseSections 𝒜 d L} {k' : ℕ}
   have h1 := resTop_of_isCompatible_veroneseRestrict 𝒜 (k' + 1) hq f.2 hfk hVq' n
     (a * (f : A) ^ (k' * n)) hxmem ⟨_, hbmem'⟩ rfl ⟨_, hbmem⟩ rfl
   rw [appLE_awayToSection_pow 𝒜 f.2 hfk hVq' hVq n a ha hxmem] at h1
-  exact eq_of_smul_restrict_eq (natTensorPow L ((k' + 1) * n)) (ψ.pow f.2 ((k' + 1) * n))
+  exact eq_of_smul_restrict_eq (tensorPow L ((k' + 1) * n)) (ψ.pow f.2 ((k' + 1) * n))
     (hVnv.trans (ψ.le_nonvanishingOpen_pow f.2 ((k' + 1) * n))) h0 h1
 
 /-! ### The Veronese restriction classifies the same morphism -/

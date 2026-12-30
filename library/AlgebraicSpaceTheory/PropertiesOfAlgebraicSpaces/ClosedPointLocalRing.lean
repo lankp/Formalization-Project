@@ -41,7 +41,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 closed point of `Spec R`. -/
 theorem pointsToScheme_eq_closedPoint_of_isClosedPt {R : Type u} [CommRing R] [IsLocalRing R]
     {T : BigFppfOver B S hS} (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R))
-    {t : Pts (Space.yonedaSpace B S hS T)} (ht : IsClosedPt t) :
+    {t : Pts (yonedaSpace B S hS T)} (ht : IsClosedPt t) :
     e.hom (pointsToScheme B S hS T t) = closedPoint R := by
   have h := e.schemeIsoToHomeo.isClosedMap _ (isClosed_image_pointsToScheme B S hS T ht)
   rw [Set.image_singleton, Set.image_singleton] at h

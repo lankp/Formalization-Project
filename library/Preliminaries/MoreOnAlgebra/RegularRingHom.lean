@@ -1149,7 +1149,7 @@ private theorem geometricallyRegular_fibre_of_isColimit
     have : Algebra.Smooth K (K ⊗[R] F.obj j) := inferInstance
     have : IsNoetherianRing (K ⊗[R] F.obj j) :=
       Algebra.FiniteType.isNoetherianRing K (K ⊗[R] F.obj j)
-    exact ⟨fun q _ ↦ (Algebra.isSmoothAt_tfae_localKrullDim_and_isRegularLocalRing
+    exact ⟨fun q _ ↦ (Algebra.isSmoothAt_tfae_topologicalKrullDimAt_and_isRegularLocalRing
       (k := K) (S := K ⊗[R] F.obj j) ⟨q, ‹q.IsPrime›⟩
       (Localization.AtPrime q)).2 inferInstance⟩)
   exact IsRegularRing.of_ringEquiv e.symm.toRingEquiv

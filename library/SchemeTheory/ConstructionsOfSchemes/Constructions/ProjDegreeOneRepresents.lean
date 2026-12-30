@@ -107,7 +107,6 @@ open DCAG.AlgebraicGeometry.ProjChartAlphaInstance
 open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.AlgebraicGeometry.ProjTwistSections
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 

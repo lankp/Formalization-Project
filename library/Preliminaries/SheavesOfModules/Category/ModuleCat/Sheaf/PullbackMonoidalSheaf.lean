@@ -122,6 +122,7 @@ Nothing is narrowed relative to the imported files.
 @[expose] public section
 
 open CategoryTheory MonoidalCategory Localization AlgebraicGeometry TopologicalSpace
+open DCAG (ringPresheaf)
 open RingedSpaceModuleAdjunction DCAG.RingedSpace
 
 universe u
@@ -134,7 +135,7 @@ namespace DCAG.PullbackMonoidalSheaf
 `DCAG.RingedSpace.structureRingSheaf`, which is the spelling the ringed-space pullback uses. -/
 @[sga "4 IV 12.4" "A-module structure on aM"]
 noncomputable abbrev sheafifyFunctor (Z : RingedSpace.{u, u}) :
-    PresheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    PresheafOfModules.{u} (ringPresheaf
       Z.presheaf) ⥤
       SheafOfModules.{u} (structureRingSheaf Z) :=
   DCAG.SheafOfModules.sheafifyFunctor Z.presheaf (structureSheafRing Z).property
@@ -142,7 +143,7 @@ noncomputable abbrev sheafifyFunctor (Z : RingedSpace.{u, u}) :
 /-- The class of morphisms of presheaves of `𝒪_Z`-modules inverted by sheafification. -/
 abbrev localIso (Z : RingedSpace.{u, u}) :
     MorphismProperty (PresheafOfModules.{u}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Z.presheaf)) :=
+      (ringPresheaf Z.presheaf)) :=
   DCAG.SheafOfModules.localIso (J := Opens.grothendieckTopology Z.carrier) Z.presheaf
 
 /-- Sheafification is the localization functor at the local isomorphisms, as a one-step
@@ -156,7 +157,7 @@ instantiation at the spelling used here. This is the preferred unit object of th
 monoidal structure. -/
 noncomputable abbrev sheafifyUnitIso (Z : RingedSpace.{u, u}) :
     (sheafifyFunctor Z).obj
-        (𝟙_ (PresheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+        (𝟙_ (PresheafOfModules.{u} (ringPresheaf
           Z.presheaf))) ≅
       SheafOfModules.unit (structureRingSheaf Z) :=
   DCAG.SheafOfModules.sheafifyUnitIso Z.presheaf (structureSheafRing Z).property
@@ -187,7 +188,7 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 /-- The presheaf-level pullback of modules along `f`, followed by sheafification on the target
 site. This is the functor that `sheafification ⋙ f^*` lifts. -/
 noncomputable abbrev sheafifiedPresheafPullback :
-    PresheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    PresheafOfModules.{u} (ringPresheaf
       Y.presheaf) ⥤
       SheafOfModules.{u} (structureRingSheaf X) :=
   PresheafOfModules.pullback.{u} (DCAG.PullbackMonoidal.structurePresheafHom f) ⋙

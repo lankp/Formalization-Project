@@ -178,7 +178,8 @@ The source is the case `M = S`, stated as
 `𝔪S • ⊤` and `M/(f₁, …, f_i)M` is `M ⧸ Ideal.ofList (fs.take i) • ⊤`; see the module docstring. -/
 @[ega "0 15.1.16" "c)=>a), ess fin pres",
   ega "0 15.1.17" "(f_i) is M-regular",
-  ega "IV 11.3.8" "c) ⇒ a)"]
+  ega "IV 11.3.8" "c) ⇒ a)",
+  stacks 0G0N "flat quotient"]
 public theorem Module.Flat.isRegular_and_flat_quotient_ofList_smul_of_isRegular_maximalIdeal
     {R S M : Type*} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]

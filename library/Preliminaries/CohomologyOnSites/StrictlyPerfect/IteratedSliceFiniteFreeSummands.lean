@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatFinitelyPresentedSummands
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # Iterated slices of a site, and direct summands of finite free modules
@@ -286,7 +287,7 @@ universe `max u v` of the sections. -/
 theorem exists_coveringSieve_isDirectSummandOfFiniteFree_overMap
     (O : Sheaf J CommRingCat.{max u v})
     (F : SheafOfModules.{max u v} (commRingSheafToRingSheaf (O.over U)))
-    [F.IsFinitePresentation] (hF : IsFlat F) (W₀ : Over U) :
+    [F.IsFinitePresentation] (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) (W₀ : Over U) :
     ∃ S : Sieve W₀, S ∈ (J.over U) W₀ ∧ ∀ {W : Over U} (g : W ⟶ W₀), S g →
       IsDirectSummandOfFiniteFree ((commRingSheafToRingSheaf O).over W.left)
         ((SheafOfModules.overMap.{max u v} (commRingSheafToRingSheaf O) W.hom).obj F) := by

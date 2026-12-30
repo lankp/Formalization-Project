@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleSplitQuasiFiniteReduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
@@ -25,6 +25,7 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionChart
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Contains
 
 /-!
 # The reduction steps of Stacks 082H: from algebraic spaces to the scheme-level splitting
@@ -155,18 +156,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance hasPullbacks_presheaf_etaleSplitQuasiFiniteReduction :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_etaleSplitQuasiFiniteReduction
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-! ### The first paragraph: reduction to an affine base -/
 
@@ -442,17 +431,6 @@ theorem exists_etaleNeighbourhood_decomposition_of_isQuasiFiniteAt
     hnone, hzrange, hhit⟩
 
 /-! ### The affine shrinking of the étale neighbourhood, inside the site -/
-
-/-- **A scheme quasi-compact and of finite type over an object of the site is contained in the
-site.** This is Stacks 000R (5),
-`AlgebraicGeometry.Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact`, at the size cutoff
-of the big fppf site. Neither the strong-prelimit nor the cofinality field
-of `AlgebraicGeometry.BigFppfSite` is needed for it. -/
-theorem contains_of_locallyOfFiniteType_of_quasiCompact {Y₀ : BigFppfOver B S hS}
-    {V : Scheme.{u}} (ν : V ⟶ (BigFppfOver.toScheme B S hS).obj Y₀)
-    [AlgebraicGeometry.LocallyOfFiniteType ν] [AlgebraicGeometry.QuasiCompact ν] :
-    B.Contains V :=
-  Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact ν Y₀.left.property
 
 /-- **A scheme contained in the site, with a morphism to an object of the site, is an object of
 the big fppf category over `S`.** The underlying scheme of the object produced is the given

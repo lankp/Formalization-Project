@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwoAffineCech/Family.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: split in two; reduced to the declarations that this library needs; names of
+modules.
 -/
 module
 
@@ -10,6 +11,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Prop
 public import Preliminaries.MoreOnAlgebra.TwoTermComplex.Noetherian
 public import Mathlib.Order.ULift
 public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.OverFieldProper
+public import SchemeTheory.CohomologyOfSchemes.TwoAffineCech.TwoAffineCover
 
 /-!
 # The two-term Čech complex of a scheme over a ring covered by two affine opens
@@ -50,9 +52,6 @@ universe u
 
 namespace DCAG.TwoAffineCech
 
-/-- The index type of a covering by two opens. -/
-abbrev Cover : Type u := ULift.{u} (Fin 2)
-
 /-- A tuple of length at least three in a two-element index type has a repeated entry. -/
 theorem not_injective_of_two_le {p : ℕ} (hp : 2 ≤ p) (i : Fin (p + 1) → Cover.{u}) :
     ¬ Function.Injective i := by
@@ -74,12 +73,6 @@ theorem isZero_X_of_two_le {p : ℕ} (hp : 2 ≤ p) :
   apply Subtype.ext
   funext i
   rw [s.2.1 i (not_injective_of_two_le hp i), t.2.1 i (not_injective_of_two_le hp i)]
-
-/-- The degree-zero differential of the alternating Čech complex, as an `A`-linear map. -/
-abbrev cechD :
-    (DCAG.Cech.alternatingCechModuleComplex f U F).X 0 →ₗ[A]
-      (DCAG.Cech.alternatingCechModuleComplex f U F).X 1 :=
-  ((DCAG.Cech.alternatingCechModuleComplex f U F).d 0 1).hom
 
 /-- **`H⁰` of the alternating Čech complex is the kernel of `cechD`.** -/
 def homologyZeroIso :

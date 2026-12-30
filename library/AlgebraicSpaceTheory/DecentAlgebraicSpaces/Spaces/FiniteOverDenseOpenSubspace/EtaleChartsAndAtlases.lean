@@ -34,22 +34,10 @@ attribute [local instance] CategoryTheory.MorphismProperty.relative_isStableUnde
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for limits of presheaves on the big fppf site is deep
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_EtaleChartsAndAtlases :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for limits of presheaves on the big fppf site is deep
 /-- Small products of presheaves on the big fppf site (instance search times out without this
 shortcut). -/
 local instance hasProducts_presheaf_EtaleChartsAndAtlases :
     HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_EtaleChartsAndAtlases
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 private theorem finite_fiber_of_finiteType_of_codimensionZero
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

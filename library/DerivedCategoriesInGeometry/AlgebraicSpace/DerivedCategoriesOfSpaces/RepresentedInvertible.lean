@@ -11,6 +11,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCohomologyGrowth
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.TensorHom
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Basic
+public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
 
 /-!
 # Tensoring with an invertible module, on the small étale site of a scheme
@@ -55,7 +56,7 @@ theorem exists_representedZariskiDerivedTensor_iso_unit
       Nonempty (((representedZariskiDerivedTensor U).obj N).obj
         ((DerivedCategory.singleFunctor _ 0).obj M) ≅
           (DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _)) := by
-  let R := Scheme.Modules.tensorRight M
+  let R := Chow.twistFunctor M
   let O := SheafOfModules.unit
     (representedSchemeRepresentedZariskiRingedToposHom B S hS U).ringCatSheaf
   let N₀ := (DerivedCategory.singleFunctor _ 0).obj (R.objPreimage O)

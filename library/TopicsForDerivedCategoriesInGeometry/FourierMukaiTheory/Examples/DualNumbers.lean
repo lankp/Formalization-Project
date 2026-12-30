@@ -34,6 +34,7 @@ not regular, the kernel of the identity functor is not perfect, and `Perf(Y) ≠
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.AlgebraicSpace DCAG.Invariance
 open scoped DualNumber
 
@@ -60,12 +61,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `Spec k[ε]` is not regular. -/
 theorem not_isRegularSpace_dualNumber :
-    ¬ IsRegularSpace (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))) := by
+    ¬ IsRegularSpace (yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))) := by
   intro h
   have : IsRegular (Spec (.of k[ε])) :=
     (exists_atlas_iff_forall_etale B S hS
-      (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))).1 _
-      (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))).2).1 h
+      (yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))).1 _
+      (yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))).2).1 h
       (overFieldObject hS hk σ (dualNumberHom k)) (𝟙 _)
       ((isEtale_iff_presheaf_of_yoneda B S hS _).1 (isEtale_of_isIso B S hS _))
   have := (isRegular_iff_isRegularRing_appTop _).1 this
@@ -74,7 +75,7 @@ theorem not_isRegularSpace_dualNumber :
 
 /-- On `Y = Spec k[ε]` not every bounded coherent object is perfect. -/
 theorem perf_ne_dbCoh_dualNumber :
-    Perf (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))) ≠ DbCoh _ :=
+    Perf (yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))) ≠ DbCoh _ :=
   (Perfectness.isRegularSpace_iff_perf_eq_dbCoh
     (BaseChange.isNoetherianSpace_of_isProperHom
       (overFieldHom hS hk σ (dualNumberHom k))

@@ -331,11 +331,6 @@ end
 set_option linter.unusedVariables false
 set_option linter.style.show false
 
-/-- An ideal `I` of a commutative ring `R` is *pure* when the quotient ring `R ⧸ I`
-is flat as an `R`-module. -/
-def Ideal.IsPure {R : Type*} [CommRing R] (I : Ideal R) : Prop :=
-  Module.Flat R (R ⧸ I)
-
 end
 
 @[expose] public section
@@ -404,8 +399,8 @@ and flatness follows. (The multi-index strengthening of the criterion, 04PS (6),
 follows from (5) by the elementary product trick `1 - e = ∏ (1 - eᵢ)`.) -/
 theorem isPureIdeal_imp_isPure
     {R : Type*} [CommRing R] {I : Ideal R} (hI : I.IsPureIdeal) :
-    I.IsPure := by
-  -- `I.IsPure` is definitionally `Module.Flat R (R ⧸ I)`.
+    I.Pure := by
+  -- `I.Pure` is definitionally `Module.Flat R (R ⧸ I)`.
   change Module.Flat R (R ⧸ I)
   -- `I.IsPureIdeal` is definitionally `∀ x ∈ I, ∃ y ∈ I, x * y = x`.
   rw [Module.Flat.iff_forall_isTrivialRelation]
@@ -600,12 +595,12 @@ INFORMAL PROOF (Stacks 04PU surjectivity), refactored dependency-correct.
 1. `Z = V(J)` with `J := vanishingIdeal Z` radical (`zeroLocus_vanishingIdeal_eq_closure`).
 2. `I := purifyIdeal J`. From (B) `purifyIdeal_radical_ge`, `J ≤ radical I`.
 3. `I.IsPureIdeal` from (C) `purifyIdeal_isPureIdeal_of_radical_le` applied to step 2;
-   hence `I.IsPure` by `isPureIdeal_imp_isPure` (PROVEN).
+   hence `I.Pure` by `isPureIdeal_imp_isPure` (PROVEN).
 4. `V(I) = Z` by (D) `purifyIdeal_zeroLocus_eq`. -/
 theorem exists_isPure_zeroLocus_eq
     {R : Type*} [CommRing R] (Z : Set (PrimeSpectrum R))
     (hclosed : IsClosed Z) (hgen : StableUnderGeneralization Z) :
-    ∃ I : Ideal R, I.IsPure ∧ zeroLocus (I : Set R) = Z := by
+    ∃ I : Ideal R, I.Pure ∧ zeroLocus (I : Set R) = Z := by
   -- Step 1: realise `Z` as the vanishing locus of its (radical) vanishing ideal.
   have hZJ : zeroLocus ((vanishingIdeal Z : Ideal R) : Set R) = Z := by
     rw [zeroLocus_vanishingIdeal_eq_closure, hclosed.closure_eq]

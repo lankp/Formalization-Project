@@ -39,8 +39,6 @@ does not import the existence proof.
 
 ## Main results
 
-* `DCAG.SheafOfModules.DerivedTensorProduct.toTensor_eq_comparison`: on two K-flat
-  complexes the canonical map is the two-sided comparison.
 * `DCAG.SheafOfModules.DerivedTensorProduct.unitIso`: the structure sheaf in degree zero is a
   unit, `E ⊗^L_O O[0] ≅ E`.
 
@@ -317,31 +315,6 @@ attribute [instance] DerivedTensorProduct.commShift₂ DerivedTensorProduct.exac
   DerivedTensorProduct.exact_right
 
 namespace DerivedTensorProduct
-
-variable {X} (T : DerivedTensorProduct.{u, v, w, d} X)
-
-/-- On two K-flat complexes the canonical map is the two-sided comparison. -/
-theorem toTensor_eq_comparison
-    (K L : CochainComplex (Modules.{u, v, w} X) ℤ)
-    (hK : IsKFlat X.O K) (hL : IsKFlat X.O L) :
-    T.toTensor K L = (T.comparison K L hK hL).hom := by
-  rw [T.toTensor_eq_comparisonRight K L hL,
-    T.comparisonRight_eq_comparison K L hK hL]
-
-/-- The canonical comparison intertwines augmentations with the ordinary
-total tensor of those augmentations. -/
-theorem toTensor_comp_augmentations
-    {P Q K L : CochainComplex (Modules.{u, v, w} X) ℤ}
-    (p : P ⟶ K) (q : Q ⟶ L)
-    (hP : IsKFlat X.O P) (hQ : IsKFlat X.O Q) :
-    (T.tensor.map (DerivedCategory.Q.map p)).app (DerivedCategory.Q.obj Q) ≫
-        (T.tensor.obj (DerivedCategory.Q.obj K)).map (DerivedCategory.Q.map q) ≫
-        T.toTensor K L =
-      (T.comparison P Q hP hQ).hom ≫
-        DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMapReg p q
-            (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) := by
-  rw [T.toTensor_naturality p q, T.toTensor_eq_comparison P Q hP hQ]
 
 section Unit
 

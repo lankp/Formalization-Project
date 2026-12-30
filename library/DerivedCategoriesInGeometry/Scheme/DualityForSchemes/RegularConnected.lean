@@ -50,7 +50,7 @@ theorem IsDualizingComplex.exists_isInvertible_iso_shift {X : Scheme.{u}} [IsLoc
   let h' := HasDerivedCategory.standard X.Modules
   obtain ⟨m, L, hL, ⟨e⟩⟩ := @IsDualizingComplex.exists_isInvertible_iso_singleFunctor X _ _ _
     ((isDualizingComplex_modelEquiv_iff h h' K).2 hK) hX
-  exact ⟨L, -m, hL, ⟨(modelEquiv h h').functor.preimageIso
+  exact ⟨L, -m, hL, ⟨(Perfect.derivedEquivalence h h').functor.preimageIso
     (e ≪≫ ((modelSingleFunctorIso h h' m).app L).symm) ≪≫
       (((@DerivedCategory.singleFunctors _ _ _ h).shiftIso (-m) m 0
         (neg_add_cancel m)).app L).symm⟩⟩

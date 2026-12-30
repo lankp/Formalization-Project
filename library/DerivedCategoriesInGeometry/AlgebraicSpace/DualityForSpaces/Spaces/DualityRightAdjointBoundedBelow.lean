@@ -116,6 +116,7 @@ theorem isGE_quasicoherentDerivedRightAdjoint_obj (N : ℤ)
 algebraic spaces and `a` the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. Then `a` maps
 `D^+_QCoh(𝒪_Y)` into `D^+_QCoh(𝒪_X)`. In fact there is an integer `N` such that `H^i(K) = 0`
 for `i ≤ c` implies `H^i(a(K)) = 0` for `i ≤ c - N`. -/
+@[stacks 0E56]
 theorem quasicoherentDerivedRightAdjoint_boundedBelow (hYqc : IsQuasiCompactSpace B S hS Y.1) :
     (∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2,
       DerivedCategoryB.IsBoundedBelow K.obj →

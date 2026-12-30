@@ -102,6 +102,7 @@ import SchemeTheory.Divisors.StrictNormalCrossings.Affine
 import SchemeTheory.Divisors.StrictNormalCrossings.Basic
 import SchemeTheory.Divisors.StrictNormalCrossings.Component
 import SchemeTheory.Divisors.StrictNormalCrossings.Defs
+import SchemeTheory.Divisors.StrictNormalCrossings.LocalEquations
 import SchemeTheory.Divisors.StrictNormalCrossings.Pullback
 import SchemeTheory.Divisors.StrictNormalCrossings.RegularPullback
 import SchemeTheory.Divisors.StrictNormalCrossings.StalkIdeal
@@ -132,6 +133,7 @@ import SchemeTheory.MorphismsOfSchemes.EtaleOverFieldFinite
 import SchemeTheory.MorphismsOfSchemes.EtaleOverFieldLocalRings
 import SchemeTheory.MorphismsOfSchemes.Fiber.Proper
 import SchemeTheory.MorphismsOfSchemes.KummerCover.Basic
+import SchemeTheory.MorphismsOfSchemes.KummerCover.Chart
 import SchemeTheory.MorphismsOfSchemes.KummerCover.Defs
 import SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection
 import SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection.Defs

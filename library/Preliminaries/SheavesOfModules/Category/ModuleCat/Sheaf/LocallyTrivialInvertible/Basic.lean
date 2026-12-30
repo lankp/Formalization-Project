@@ -65,7 +65,7 @@ namespace DCAG.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v}}
-  {h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)}
+  {h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪)}
   {L : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)}
   {U : C}
 
@@ -78,7 +78,7 @@ noncomputable def termRestrict (V : (Over U)ᵒᵖ) :
 /-- The unit section of the unit sheaf of the localized site over an object `V` of `C/U`, in
 the spelling the dual-basis fields use. -/
 noncomputable def unitOneOver (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
-    (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+    (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
       {U : C}
     (V : (Over U)ᵒᵖ) :
     (SheafOfModules.unit ((DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).over

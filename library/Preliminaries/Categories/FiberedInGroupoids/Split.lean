@@ -87,6 +87,7 @@ variable {𝒞 : Type u₁} [Category.{v₁} 𝒞] {𝒮 : Type u₂} [Category.
 of groupoids `F : 𝒞ᵒᵖ ⥤ Grpd`, viewed as an object of the 2-category of categories over `𝒞`. It is
 the category attached by Stacks 02XV to `F` regarded as a presheaf of categories. This is the
 category `𝒮_F` of Stacks 04SU (a). -/
+@[stacks 04SU "(a) the category fibred in groupoids S_F attached to a presheaf of groupoids F"]
 abbrev presheafOfGroupoids (F : 𝒞ᵒᵖ ⥤ Grpd.{v₂, u₂}) : BasedCategory 𝒞 :=
   presheafOfCategories (F ⋙ Grpd.forgetToCat)
 

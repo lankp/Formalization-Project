@@ -59,22 +59,19 @@ attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardCont
 
 variable {X : TopCat.{u}} (U : Opens X)
 
-/-- The open subset `U`, viewed as a topological space via the subspace topology; the open
-immersion `j : U → X` is `U.inclusion'`. This is `DCAG.Topology.openSubspace` under the name
-this file uses. -/
-abbrev Usp : TopCat.{u} := DCAG.Topology.openSubspace U
-
 /-- The image functor on opens of an open embedding is continuous for the topologies of opens. -/
 instance imF_isContinuous : (TopCat.Presheaf.imF U).IsContinuous
-    (Opens.grothendieckTopology (Usp U)) (Opens.grothendieckTopology X) :=
+    (Opens.grothendieckTopology (DCAG.Topology.openSubspace U)) (Opens.grothendieckTopology X) :=
   U.isOpenEmbedding.functor_isContinuous
 
 variable (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
 /-- The restriction `𝒪|_U` of the sheaf of rings `𝒪` to the open subspace `U`. -/
-noncomputable abbrev resRing : Sheaf (Opens.grothendieckTopology (Usp U)) RingCat.{u} :=
+noncomputable abbrev resRing : Sheaf (Opens.grothendieckTopology (DCAG.Topology.openSubspace U))
+    RingCat.{u} :=
   ((TopCat.Presheaf.imF U).sheafPushforwardContinuous RingCat.{u}
-    (Opens.grothendieckTopology (Usp U)) (Opens.grothendieckTopology X)).obj O
+    (Opens.grothendieckTopology (DCAG.Topology.openSubspace U)) (Opens.grothendieckTopology X)).obj
+        O
 
 /-- Restriction of presheaves of modules along `j` has a left adjoint. -/
 instance presheafPushforwardIsRightAdjoint :
@@ -109,7 +106,8 @@ noncomputable def jShriekAdjunction : jShriek U O ⊣ jStar U O :=
 `V ∩ U`. -/
 noncomputable def toPushRing :
     O ⟶ ((Opens.map U.inclusion').sheafPushforwardContinuous RingCat.{u}
-      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (Usp U))).obj (resRing U O) :=
+      (Opens.grothendieckTopology X) (Opens.grothendieckTopology
+          (DCAG.Topology.openSubspace U))).obj (resRing U O) :=
   ⟨Functor.whiskerRight (NatTrans.op U.isOpenEmbedding.isOpenMap.adjunction.counit) O.obj⟩
 
 /-- **Pushforward of modules along an open immersion**, `j_* : Mod(𝒪|_U) ⥤ Mod(𝒪)`. -/
@@ -125,7 +123,7 @@ lemma toPushRing_left :
 
 /-- The triangle identity of the poset adjunction `imF ⊣ j⁻¹`, transported into `𝒪`: over an
 open `W` of `U`, restricting from `j(W)` to `j(j⁻¹(j(W)))` and back is the identity. -/
-lemma map_counit_comp_map_unit (W : (Opens (Usp U))ᵒᵖ) :
+lemma map_counit_comp_map_unit (W : (Opens (DCAG.Topology.openSubspace U))ᵒᵖ) :
     O.obj.map (U.isOpenEmbedding.isOpenMap.adjunction.counit.app
           ((TopCat.Presheaf.imF U).obj W.unop)).op ≫
         O.obj.map ((TopCat.Presheaf.imF U).map
@@ -155,7 +153,8 @@ noncomputable def jStarAdjunction : jStar U O ⊣ jPush U O :=
 /-- The composite `Opens U ⥤ Opens X ⥤ Opens U` of the image functor and the preimage functor is
 continuous. -/
 instance imF_comp_isContinuous : (TopCat.Presheaf.imF U ⋙ Opens.map U.inclusion').IsContinuous
-    (Opens.grothendieckTopology (Usp U)) (Opens.grothendieckTopology (Usp U)) :=
+    (Opens.grothendieckTopology (DCAG.Topology.openSubspace U))
+        (Opens.grothendieckTopology (DCAG.Topology.openSubspace U)) :=
   Functor.isContinuous_comp _ _ _ (Opens.grothendieckTopology X) _
 
 /-- The unit of the poset adjunction `imF ⊣ j⁻¹` is invertible: `j⁻¹(j(W)) = W` for an open `W` of
@@ -211,19 +210,19 @@ noncomputable def jpShriekCorepresentableBy (M : PresheafOfModules.{u} (resRing 
 
 /-- `j_{p!}` takes the free presheaf of modules on a Yoneda presheaf of an open `W ⊆ U` to the
 free presheaf of modules on the Yoneda presheaf of the image `j(W)`. -/
-noncomputable def jpShriekFreeYonedaIso (W : Opens (Usp U)) :
+noncomputable def jpShriekFreeYonedaIso (W : Opens (DCAG.Topology.openSubspace U)) :
     (jpShriek U O).obj ((PresheafOfModules.free (resRing U O).obj).obj (yoneda.obj W)) ≅
       (PresheafOfModules.free O.obj).obj (yoneda.obj ((TopCat.Presheaf.imF U).obj W)) :=
   (jpShriekCorepresentableBy U O _).uniqueUpToIso
     (PresheafOfModules.pushforwardCompCoyonedaFreeYonedaCorepresentableBy _ W)
 
 /-- The image in `X` of an open subset of `U` is contained in `U`. -/
-lemma imF_le (W : Opens (Usp U)) : (TopCat.Presheaf.imF U).obj W ≤ U := by
+lemma imF_le (W : Opens (DCAG.Topology.openSubspace U)) : (TopCat.Presheaf.imF U).obj W ≤ U := by
   rintro x ⟨y, _, rfl⟩
   exact y.2
 
 /-- An open of `X` not contained in `U` is not contained in the image of any open of `U`. -/
-lemma not_le_imF {V : Opens X} (hV : ¬ V ≤ U) (W : Opens (Usp U)) :
+lemma not_le_imF {V : Opens X} (hV : ¬ V ≤ U) (W : Opens (DCAG.Topology.openSubspace U)) :
     ¬ V ≤ (TopCat.Presheaf.imF U).obj W :=
   fun h => hV (h.trans (imF_le U W))
 
@@ -238,7 +237,8 @@ lemma isZero_free_yoneda_obj {V V' : Opens X} (h : ¬ V ≤ V') :
 /-- `j_{p!}` of the free presheaf of modules on `yoneda W`, `W ⊆ U`, has no sections outside
 `U`: its sections over `V` are the free module on the maps `V ⟶ j(W)`, and there are none when
 `V ⊄ U`. -/
-lemma isZero_jpShriek_freeYoneda_obj (W : Opens (Usp U)) {V : Opens X} (hV : ¬ V ≤ U) :
+lemma isZero_jpShriek_freeYoneda_obj (W : Opens (DCAG.Topology.openSubspace U)) {V : Opens X}
+    (hV : ¬ V ≤ U) :
     IsZero (((jpShriek U O).obj
       ((PresheafOfModules.free (resRing U O).obj).obj (yoneda.obj W))).obj (op V)) :=
   (isZero_free_yoneda_obj O (not_le_imF U hV W)).of_iso

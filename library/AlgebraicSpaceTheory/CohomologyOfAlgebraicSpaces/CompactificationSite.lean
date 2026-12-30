@@ -6,7 +6,7 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.EtaleSplitQuasiFiniteReduction
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Contains
 public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
 
 /-!

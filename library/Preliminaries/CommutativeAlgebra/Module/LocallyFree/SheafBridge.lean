@@ -120,7 +120,8 @@ equivalent to `Ideal.span (Set.range f) = ⊤`, which we use directly.
   ega "IV 18.2.7" "partial",
   ega "IV 21.5.3" "special case",
   sga "1 VIII 7.6" "affine module condition",
-  sga "6 IV 2.1" "special case"]
+  sga "6 IV 2.1" "special case",
+  stacks 027R "finite locally free modules"]
 def Module.IsFiniteLocallyFree (R : Type u) [CommRing R] (M : Type u)
     [AddCommGroup M] [Module R M] : Prop :=
   ∃ (ι : Type u) (f : ι → R), Ideal.span (Set.range f) = ⊤ ∧

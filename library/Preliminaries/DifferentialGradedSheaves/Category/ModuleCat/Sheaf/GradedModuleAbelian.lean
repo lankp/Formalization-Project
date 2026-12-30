@@ -1507,6 +1507,7 @@ noncomputable instance abelian : Abelian (GradedModule.{t, a, m} A) := by
 
 /-- Graded modules have all colimits of the size of the module universe: they have direct sums
 and coequalizers. -/
+@[stacks 0FR0 "colimits"]
 instance hasColimitsOfSize : HasColimitsOfSize.{m, m} (GradedModule.{t, a, m} A) :=
   have : HasCoequalizers (GradedModule.{t, a, m} A) :=
     Preadditive.hasCoequalizers_of_hasCokernels

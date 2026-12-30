@@ -255,7 +255,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The big fppf category over `S`: the slice of the chosen big fppf category over its
 object `S`. -/
-@[stacks 021S "part (1), category", sga "4 XVII 0.10" "big fppf site"]
+@[stacks 021S "part (1), category", sga "4 XVII 0.10" "big fppf site",
+  stacks 03XB "big fppf category"]
 public abbrev BigFppfOver := Over (B.obj hS)
 
 namespace BigFppfOver
@@ -270,13 +271,28 @@ public abbrev toScheme : BigFppfOver B S hS ⥤ Scheme.{u} :=
 
 /-- A family in the slice covers when its underlying family covers in the chosen big fppf
 site. -/
-@[stacks 021S "part (1), coverings"]
+@[stacks 021S "part (1), coverings",
+  stacks 03XB "big fppf coverings"]
 public abbrev IsCovering (E : Covering (BigFppfOver B S hS)) : Prop :=
   B.IsCovering ⟨(forget B S hS).obj E.1, E.2.map (forget B S hS)⟩
 
 /-- The canonical localization of the big fppf site's Grothendieck topology at `S`. -/
+@[stacks 03XB "big fppf topology"]
 public abbrev topology : GrothendieckTopology (BigFppfOver B S hS) :=
   B.topology.over (B.obj hS)
+
+/-- Presheaves on the big fppf category over `S` have fibre products.  Without this
+instance and the next one the search exceeds its limit. -/
+public instance (priority := high) hasPullbacks_presheaf :
+    Limits.HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+variable {B S hS} in
+/-- Two morphisms of presheaves on the big fppf category over `S` with the same target have
+a fibre product. -/
+public instance (priority := high) hasPullback_presheaf {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (f : F ⟶ H) (g : G ⟶ H) : Limits.HasPullback f g :=
+  (hasPullbacks_presheaf B S hS).has_limit _
 
 end BigFppfOver
 

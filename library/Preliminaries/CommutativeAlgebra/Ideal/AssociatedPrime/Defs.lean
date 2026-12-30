@@ -23,6 +23,7 @@ public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.NumberTheory.Height.Projectivization
 public import Mathlib.NumberTheory.LucasLehmer
 public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
 public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.NormNum.Irrational
@@ -51,14 +52,14 @@ the radical of the annihilator.
 
 * `IsAssociatedPrimeStacks`: a prime ideal that is the annihilator of an element of `M`.
 * `assStacks`: the set of these primes.
-* `DCAG.AssociatedPrimes.assPrimes`: the same set.
 
 ## Main results
 
-* `DCAG.AssociatedPrimes.mem_assPrimes_quotient_iff_comap_mem_assPrimes`: for an ideal `I ⊆ R` and
+* `assStacks_eq_associatedPrimes`: over a Noetherian ring it is Mathlib's `associatedPrimes`.
+* `DCAG.AssociatedPrimes.mem_assStacks_quotient_iff_comap_mem_assStacks`: for an ideal `I ⊆ R` and
   an `R ⧸ I`-module `M`, a prime of `R ⧸ I` is associated to `M` if and only if its contraction to
   `R` is.
-* `DCAG.AssociatedPrimes.image_comap_assPrimes_quotient`: contraction maps `Ass_{R ⧸ I}(M)` onto
+* `DCAG.AssociatedPrimes.image_comap_assStacks_quotient`: contraction maps `Ass_{R ⧸ I}(M)` onto
   `Ass_R(M)`.
 
 ## References
@@ -93,6 +94,29 @@ theorem mem_assStacks_iff {p : Ideal R} :
       p.IsPrime ∧ ∃ m : M, (⊥ : Submodule R M).colon (Submodule.span R {m}) = p :=
   Iff.rfl
 
+variable {R M} in
+/-- Membership in `assStacks`, with the annihilator of an element written as a colon ideal
+against a singleton set. -/
+theorem mem_assStacks_iff_colon_singleton {p : Ideal R} :
+    p ∈ assStacks R M ↔ p.IsPrime ∧ ∃ m : M, (⊥ : Submodule R M).colon {m} = p := by
+  simp only [mem_assStacks_iff, Submodule.colon_span]
+
+variable {R M} in
+/-- Membership in `assStacks`, with the annihilator of an element written as
+`Ideal.torsionOf`. -/
+theorem mem_assStacks_iff_torsionOf {p : Ideal R} :
+    p ∈ assStacks R M ↔ p.IsPrime ∧ ∃ m : M, Ideal.torsionOf R M m = p := by
+  simp only [mem_assStacks_iff_colon_singleton, Submodule.bot_colon',
+    Ideal.annihilator_span_singleton_eq_torsionOf]
+
+/-- Over a Noetherian ring, `assStacks` is Mathlib's `associatedPrimes`, the set of the primes
+that are the radical of the annihilator of an element. -/
+theorem assStacks_eq_associatedPrimes [IsNoetherianRing R] :
+    assStacks R M = associatedPrimes R M := by
+  ext p
+  rw [mem_assStacks_iff_colon_singleton, AssociatedPrimes.mem_iff, isAssociatedPrime_iff]
+  exact and_congr_right fun _ ↦ exists_congr fun _ ↦ eq_comm
+
 -- ===== merged from DCAG.Ch10.Sec63.Tag0586 =====
 
 @[expose] public section
@@ -104,16 +128,6 @@ theorem mem_assStacks_iff {p : Ideal R} :
 open Submodule
 
 namespace DCAG.AssociatedPrimes
-
-/-- The set of associated primes of `M`, in the classical sense `p = Ann_R(m)`. -/
-def assPrimes (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M] [Module R M] :
-    Set (Ideal R) :=
-  { p : Ideal R | p.IsPrime ∧ ∃ m : M, Ideal.torsionOf R M m = p }
-
-/-- Membership characterization of the set of associated primes. -/
-@[simp]
-theorem mem_assPrimes_iff {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
-    {p : Ideal R} : p ∈ assPrimes R M ↔ p.IsPrime ∧ ∃ m : M, Ideal.torsionOf R M m = p := Iff.rfl
 
 variable {R : Type*} [CommRing R] (I : Ideal R)
 variable {M : Type*} [AddCommGroup M] [Module (R ⧸ I) M] [Module R M]
@@ -128,38 +142,40 @@ theorem torsionOf_eq_comap (m : M) :
     ← IsScalarTower.algebraMap_smul (R ⧸ I) r m, Ideal.Quotient.algebraMap_eq]
 
 /-- Every associated prime of `M` over `R` contains `I`, because `I` annihilates `M`. -/
-theorem ideal_le_of_mem_assPrimes {p : Ideal R} (hp : p ∈ assPrimes R M) : I ≤ p := by
-  obtain ⟨_, m, rfl⟩ := hp
+theorem ideal_le_of_mem_assStacks {p : Ideal R} (hp : p ∈ assStacks R M) : I ≤ p := by
+  obtain ⟨_, m, rfl⟩ := mem_assStacks_iff_torsionOf.mp hp
   intro i hi
   rw [Ideal.mem_torsionOf_iff, ← IsScalarTower.algebraMap_smul (R ⧸ I) i m,
     Ideal.Quotient.algebraMap_eq, (Ideal.Quotient.eq_zero_iff_mem).mpr hi, zero_smul]
 
 /-- For an ideal `p̄` of `R ⧸ I`, one has `p̄ ∈ Ass_{R ⧸ I}(M) ↔ π⁻¹(p̄) ∈ Ass_R(M)`. -/
-theorem mem_assPrimes_quotient_iff_comap_mem_assPrimes (p : Ideal (R ⧸ I)) :
-    p ∈ assPrimes (R ⧸ I) M ↔ p.comap (Ideal.Quotient.mk I) ∈ assPrimes R M := by
+theorem mem_assStacks_quotient_iff_comap_mem_assStacks (p : Ideal (R ⧸ I)) :
+    p ∈ assStacks (R ⧸ I) M ↔ p.comap (Ideal.Quotient.mk I) ∈ assStacks R M := by
   have hsurj := Ideal.Quotient.mk_surjective (I := I)
+  simp only [mem_assStacks_iff_torsionOf]
   refine ⟨?_, fun ⟨hp, m, hm⟩ => ?_⟩
   · rintro ⟨_, m, rfl⟩
     exact ⟨inferInstance, m, torsionOf_eq_comap I m⟩
   · have hI : RingHom.ker (Ideal.Quotient.mk I) ≤ p.comap (Ideal.Quotient.mk I) :=
-      Ideal.mk_ker.le.trans (ideal_le_of_mem_assPrimes I ⟨hp, m, hm⟩)
+      Ideal.mk_ker.le.trans <|
+        ideal_le_of_mem_assStacks I (mem_assStacks_iff_torsionOf.mpr ⟨hp, m, hm⟩)
     exact ⟨Ideal.map_comap_of_surjective _ hsurj p ▸ Ideal.map_isPrime_of_surjective hsurj hI,
       m, Ideal.comap_injective_of_surjective _ hsurj ((torsionOf_eq_comap I m).symm.trans hm)⟩
 
 /-- **Stacks Tag 05BY.** Contraction along `π : R → R ⧸ I` carries the associated primes
 of `M` over `R ⧸ I` onto the associated primes of `M` over `R`. -/
 @[stacks 05BY]
-theorem image_comap_assPrimes_quotient :
-    (fun p : Ideal (R ⧸ I) => p.comap (Ideal.Quotient.mk I)) '' assPrimes (R ⧸ I) M =
-      assPrimes R M := by
+theorem image_comap_assStacks_quotient :
+    (fun p : Ideal (R ⧸ I) => p.comap (Ideal.Quotient.mk I)) '' assStacks (R ⧸ I) M =
+      assStacks R M := by
   ext q
   refine ⟨?_, fun hq => ?_⟩
   · rintro ⟨p, hp, rfl⟩
-    exact (mem_assPrimes_quotient_iff_comap_mem_assPrimes I p).mp hp
+    exact (mem_assStacks_quotient_iff_comap_mem_assStacks I p).mp hp
   have hcomap : (q.map (Ideal.Quotient.mk I)).comap (Ideal.Quotient.mk I) = q := by
     rw [Ideal.comap_map_of_surjective' _ Ideal.Quotient.mk_surjective, Ideal.mk_ker,
-      sup_eq_left.mpr (ideal_le_of_mem_assPrimes I hq)]
-  exact ⟨_, (mem_assPrimes_quotient_iff_comap_mem_assPrimes I _).mpr (by rwa [hcomap]), hcomap⟩
+      sup_eq_left.mpr (ideal_le_of_mem_assStacks I hq)]
+  exact ⟨_, (mem_assStacks_quotient_iff_comap_mem_assStacks I _).mpr (by rwa [hcomap]), hcomap⟩
 
 end DCAG.AssociatedPrimes
 

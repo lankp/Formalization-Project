@@ -106,7 +106,8 @@ noncomputable instance instAddCommGroup : AddCommGroup (A ⟶ B) where
 
 /-- Stacks 0122 (1): `Fil(𝒜)` is preadditive. Morphisms are added on the underlying morphism
 and on every step of the filtration. -/
-@[stacks 0122 "(1) `Fil(𝒜)` is preadditive, for any preadditive `𝒜` and any index category"]
+@[stacks 0122 "(1) `Fil(𝒜)` is preadditive, for any preadditive `𝒜` and any index category",
+  stacks 03TA "filtered additive"]
 noncomputable instance preadditive : Preadditive (FilteredObject C I) where
   add_comp _ _ _ _ _ _ := hom_ext (Preadditive.add_comp _ _ _ _ _ _)
   comp_add _ _ _ _ _ _ := hom_ext (Preadditive.comp_add _ _ _ _ _ _)
@@ -230,7 +231,8 @@ instance : PreservesBinaryBiproducts (forget (C := C) (I := I)) :=
   preservesBinaryBiproducts_of_preservesBiproducts _
 
 /-- Stacks 0122 (1): `Fil(𝒜)` is an additive category (preadditive with finite biproducts). -/
-@[stacks 0122 "(1) `Fil(𝒜)` is additive: preadditive with finite biproducts"]
+@[stacks 0122 "(1) `Fil(𝒜)` is additive: preadditive with finite biproducts",
+  stacks 03TA "filtered additive"]
 noncomputable instance hasFiniteBiproducts [HasZeroObject C] :
     HasFiniteBiproducts (FilteredObject C I) :=
   have : HasFiniteProducts (FilteredObject C I) := hasFiniteProducts_of_has_binary_and_terminal

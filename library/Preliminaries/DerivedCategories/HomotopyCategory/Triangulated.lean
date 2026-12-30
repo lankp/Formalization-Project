@@ -252,10 +252,7 @@ universe v u
 -- additive categories.
 variable {A : Type u} [Category.{v} A] [Preadditive A] [Limits.HasFiniteBiproducts A]
 
--- Finite biproducts give binary biproducts, needed to build the complementary summand of a
--- composite split injection as a binary biproduct `α.compl n ⊞ β.compl n`.
-/-- An additive category has binary biproducts. -/
-instance : Limits.HasBinaryBiproducts A := Limits.hasBinaryBiproducts_of_finite_biproducts A
+attribute [local instance] CategoryTheory.Limits.hasBinaryBiproducts_of_finite_biproducts
 
 /-! ### Definition 1 (Shift functor, Stacks Tag 011G)
 

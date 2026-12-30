@@ -60,6 +60,9 @@ namespace CategoryTheory.Functor
 open CategoryTheory
 
 /-- A functor `p : 𝒮 ⥤ 𝒞` is *fibered in groupoids* (Stacks Project tag 003S). -/
+@[stacks 003T "Both conditions: `exists_lift` is (1), the existence of a lift with prescribed
+target of every base morphism; `unique_lift` is (2), the unique fill-in `χ` with `p.map χ = f` and
+`χ ≫ φ = ψ`."]
 structure IsFiberedInGroupoids {𝒮 𝒞 : Type*} [Category 𝒮] [Category 𝒞]
     (p : 𝒮 ⥤ 𝒞) : Prop where
   /-- Existence of lifts (Stacks 003S (a)): every base morphism `f : V ⟶ U` lifts to a

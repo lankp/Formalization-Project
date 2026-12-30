@@ -98,7 +98,7 @@ public noncomputable def tensorLeftIsoRight (X : Scheme.{u})
     (L : _root_.SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).obj (L)) ≅
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).flip.obj (L)) :=
-  DCAG.SheafOfModules.Invertible.tensorLeftIsoTensorRight X.presheaf
+  SheafOfModules.TensorPower.tensorLeftIsoTensorRight X.presheaf
     (structureSheafRing X.toRingedSpace).property L
 
 /-- Tensoring by an invertible sheaf is an equivalence. -/

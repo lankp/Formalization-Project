@@ -57,6 +57,7 @@ meet.  The closed immersion `Spec k[ε]/ε ⟶ Spec k[ε]` does not have finite 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.AlgebraicSpace DCAG.RelativelyPerfect
 open scoped DualNumber
 
@@ -161,8 +162,8 @@ def hypersurfaceSiteHom (a : R) : hypersurfaceObject hS hR σ a ⟶ specObject h
 
 variable (hS) in
 /-- The inclusion of the hypersurface `Spec R/a`, as a morphism of algebraic spaces. -/
-def hypersurfaceι (a : R) : Space.yonedaSpace B S hS (hypersurfaceObject hS hR σ a) ⟶
-    Space.yonedaSpace B S hS (specObject hS hR σ) :=
+def hypersurfaceι (a : R) : yonedaSpace B S hS (hypersurfaceObject hS hR σ a) ⟶
+    yonedaSpace B S hS (specObject hS hR σ) :=
   representedSpaceMap B S hS (hypersurfaceSiteHom hS hR σ a)
 
 /-- The inclusion of a hypersurface is proper. -/
@@ -177,7 +178,7 @@ theorem hasGlobalFiniteTorDimension_hypersurfaceι [IsRegularRing R] (a : R) :
   have : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj (specObject hS hR σ)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of R)))
-  have hreg : IsRegularSpace (Space.yonedaSpace B S hS (specObject hS hR σ)) :=
+  have hreg : IsRegularSpace (yonedaSpace B S hS (specObject hS hR σ)) :=
     (isRegularSpace_yonedaSpace_iff _).2 ((isRegular_spec_iff R).2 inferInstance)
   exact (isRelativelyPerfect_structureDerived_iff _).1
     (isQuasiPerfect_and_isRelativelyPerfect_of_isRegularSpace
@@ -204,9 +205,9 @@ theorem not_isFlatHom_hypersurfaceι [IsDomain R] {a : R} (h₀ : a ≠ 0) (h₁
 hypersurfaces `Spec R/a` and `Spec R/b` are Tor independent over `Spec R`. -/
 theorem torIndependent_hypersurfaceι {a b : R} (ha : a ∈ nonZeroDivisors R)
     (hab : Ideal.Quotient.mk (Ideal.span {b}) a ∈ nonZeroDivisors (R ⧸ Ideal.span {b})) :
-    TorIndependent (Space.yonedaSpace B S hS (hypersurfaceObject hS hR σ a)).2
-      (Space.yonedaSpace B S hS (hypersurfaceObject hS hR σ b)).2
-      (Space.yonedaSpace B S hS (specObject hS hR σ)).2 (hypersurfaceι hS hR σ a).hom
+    TorIndependent (yonedaSpace B S hS (hypersurfaceObject hS hR σ a)).2
+      (yonedaSpace B S hS (hypersurfaceObject hS hR σ b)).2
+      (yonedaSpace B S hS (specObject hS hR σ)).2 (hypersurfaceι hS hR σ a).hom
       (hypersurfaceι hS hR σ b).hom := by
   refine torIndependent_yoneda_of_torIndependent_scheme B S hS (hypersurfaceSiteHom hS hR σ a)
     (hypersurfaceSiteHom hS hR σ b) ?_

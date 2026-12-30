@@ -62,6 +62,7 @@ those of `R_T N`, on isomorphism classes, compatibly with base change along `τ 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 

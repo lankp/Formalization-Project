@@ -132,7 +132,7 @@ def projStructureRing : Sheaf (projSite 𝒮) RingCat.{u} :=
 hypothesis the pure-tensor formulas of Tag 01CA take. -/
 theorem isSheaf_structureRingPresheaf :
     Presheaf.IsSheaf (projSite 𝒮)
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+      (ringPresheaf
         (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj) :=
   (CategoryTheory.Sheaf.toRingCat (projSite 𝒮)
     (ProjectiveSpectrum.Proj.structureSheaf 𝒮)).property

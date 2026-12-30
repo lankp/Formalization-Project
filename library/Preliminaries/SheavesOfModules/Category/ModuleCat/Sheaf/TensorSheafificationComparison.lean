@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.Order.CompletePartialOrder
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Sheafification and the tensor product of presheaves of modules
@@ -53,6 +54,7 @@ isomorphism of sheaves of `𝒪`-modules.
 @[expose] public section
 
 open CategoryTheory MonoidalCategory
+open DCAG (ringPresheaf)
 
 universe v u w
 
@@ -65,19 +67,16 @@ site `(C, J)`. For a topological space `X` one takes `C = Opens X` and
 `J = Opens.grothendieckTopology X`. -/
 variable (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
 
-/-- The underlying presheaf of (not-necessarily-commutative) rings of the structure sheaf. -/
-abbrev structureRingPresheaf : Cᵒᵖ ⥤ RingCat.{w} := 𝒪 ⋙ forget₂ CommRingCat.{w} RingCat.{w}
-
 /- The sheaf condition making `(C, J, 𝒪)` a ringed space: `𝒪` is a sheaf of rings. -/
-variable (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+variable (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 /-- The structure sheaf packaged as a genuine sheaf of rings `Osh : Sheaf J RingCat`. This is
 the sheaf of rings `𝒪_X` of the ringed space `(X, 𝒪_X)`. -/
-def structureSheaf : Sheaf J RingCat.{w} := ⟨structureRingPresheaf 𝒪, h𝒪⟩
+def structureSheaf : Sheaf J RingCat.{w} := ⟨ringPresheaf 𝒪, h𝒪⟩
 
 /-- The underlying presheaf of `structureSheaf 𝒪 h𝒪` is `structureRingPresheaf 𝒪`. -/
 @[simp] lemma structureSheaf_obj :
-    (structureSheaf 𝒪 h𝒪).obj = structureRingPresheaf 𝒪 := rfl
+    (structureSheaf 𝒪 h𝒪).obj = ringPresheaf 𝒪 := rfl
 
 attribute [local implicit_reducible] structureSheaf
   PresheafOfModules.toPresheaf PresheafOfModulesOfCommRing.Monoidal.tensorObj
@@ -100,7 +99,7 @@ noncomputable def sheafifyAdjunction :
 
 /-- The canonical unit map `P → P^#` (the underlying presheaf-of-modules map of the
 sheafification of `P`). -/
-noncomputable def toSheafify (P : PresheafOfModules.{w} (structureRingPresheaf 𝒪)) :
+noncomputable def toSheafify (P : PresheafOfModules.{w} (ringPresheaf 𝒪)) :
     P ⟶ (SheafOfModules.forget (structureSheaf 𝒪 h𝒪) ⋙
           PresheafOfModules.restrictScalars (𝟙 (structureSheaf 𝒪 h𝒪).obj)).obj
         ((sheafify 𝒪 h𝒪).obj P) :=
@@ -112,7 +111,7 @@ attribute [local implicit_reducible] sheafify sheafifyAdjunction toSheafify
 sheafification units `η_{F'}`, `η_{G'}` by the monoidal product. (Here `(F')^#`, `(G')^#`
 denote the underlying presheaves of modules of the sheafifications.) -/
 noncomputable def tensorUnitMap
-    (F' G' : PresheafOfModules.{w} (structureRingPresheaf 𝒪)) :
+    (F' G' : PresheafOfModules.{w} (ringPresheaf 𝒪)) :
     PresheafOfModules.tensorObj (O := 𝒪) F' G' ⟶
       PresheafOfModules.tensorObj (O := 𝒪)
         ((SheafOfModules.forget (structureSheaf 𝒪 h𝒪) ⋙
@@ -126,7 +125,7 @@ noncomputable def tensorUnitMap
 /-- The canonical comparison morphism of sheaves of modules
 `(F' ⊗_{p} G')^# ⟶ ((F')^# ⊗_{p} (G')^#)^#`, obtained by sheafifying `tensorUnitMap`. -/
 noncomputable def tensorSheafifyComparison
-    (F' G' : PresheafOfModules.{w} (structureRingPresheaf 𝒪)) :
+    (F' G' : PresheafOfModules.{w} (ringPresheaf 𝒪)) :
     (sheafify 𝒪 h𝒪).obj (PresheafOfModules.tensorObj (O := 𝒪) F' G') ⟶
       (sheafify 𝒪 h𝒪).obj
         (PresheafOfModules.tensorObj (O := 𝒪)
@@ -141,7 +140,7 @@ noncomputable def tensorSheafifyComparison
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- Sheafification sends the unit `P ⟶ P^#` to an isomorphism. -/
 theorem isIso_sheafify_map_toSheafify
-    (P : PresheafOfModules.{w} (structureRingPresheaf 𝒪)) :
+    (P : PresheafOfModules.{w} (ringPresheaf 𝒪)) :
     IsIso ((sheafify 𝒪 h𝒪).map (toSheafify 𝒪 h𝒪 P)) := by
   have h := (sheafifyAdjunction 𝒪 h𝒪).left_triangle_components P
   have hb : IsIso ((sheafifyAdjunction 𝒪 h𝒪).counit.app ((sheafify 𝒪 h𝒪).obj P)) :=
@@ -157,12 +156,12 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.WEqualsLocallyBiject
     [HasWeakSheafify J AddCommGrpCat] in
 /-- If the underlying presheaf map of `f` is locally surjective, then so is that of `f ▷ X`. -/
 theorem W_whiskerRight_isLocallySurjective
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
     (hf : Presheaf.IsLocallySurjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f)) :
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)) :
     Presheaf.IsLocallySurjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map (f ▷ X)) := by
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map (f ▷ X)) := by
   have simple : ∀ {U : C} (b : B.obj (.op U)) (x : X.obj (.op U)),
       Presheaf.imageSieve ((PresheafOfModules.toPresheaf _).map f) b ≤
         Presheaf.imageSieve ((PresheafOfModules.toPresheaf _).map (f ▷ X))
@@ -223,8 +222,8 @@ theorem rTensor_ker_decomp {R : Type w} [CommRing R] {M N : Type w} [AddCommGrou
 
 /-- Restricting a pure tensor `k ⊗ₜ y` along `ψ` where `k` restricts to `0` gives `0`. -/
 theorem restrict_tmul_ker_eq_zero
-    {A : PresheafOfModules.{w} (structureRingPresheaf 𝒪)}
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
+    {A : PresheafOfModules.{w} (ringPresheaf 𝒪)}
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
     {V : C} (k : A.obj (.op V)) (y : X.obj (.op V)) {W : C} (ψ : W ⟶ V)
     (hψ : (ConcreteCategory.hom (A.map ψ.op)) k = 0) :
     ((A ⊗ X).map ψ.op).hom (k ⊗ₜ[𝒪.obj (.op V)] y) = 0 := by
@@ -239,18 +238,18 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.WEqualsLocallyBiject
 /-- If `f` is locally injective and `f.app V` kills `k`, then the section `k ⊗ₜ y` restricts to
 `0` on a covering sieve of `V`. -/
 theorem c3_single
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
     (hinj : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f))
     {V : C} (k : A.obj (.op V)) (y : X.obj (.op V))
     (hk : (f.app (.op V)).hom k = 0) :
     Presheaf.equalizerSieve
-      (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X))
+      (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X))
       (X := .op V)
       (k ⊗ₜ[𝒪.obj (.op V)] y) 0 ∈ J V := by
   have hcov : Presheaf.equalizerSieve
-      (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj A) (X := .op V)
+      (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj A) (X := .op V)
       k 0 ∈ J V := by
     apply Presheaf.IsLocallyInjective.equalizerSieve_mem
       (φ := (PresheafOfModules.toPresheaf _).map f)
@@ -268,13 +267,13 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.WEqualsLocallyBiject
     [HasWeakSheafify J AddCommGrpCat] in
 /-- The equalizer sieve of `0` against itself is the whole (covering) sieve. -/
 theorem eq_sieve_zero
-    {A : PresheafOfModules.{w} (structureRingPresheaf 𝒪)}
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪)) (V : C) :
+    {A : PresheafOfModules.{w} (ringPresheaf 𝒪)}
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪)) (V : C) :
     Presheaf.equalizerSieve
-      (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
+      (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
       (0 : (A ⊗ X).obj (.op V)) 0 ∈ J V := by
   have h := Presheaf.equalizerSieve_self_eq_top
-    (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
+    (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
     (0 : (A ⊗ X).obj (.op V))
   exact h ▸ J.top_mem V
 
@@ -282,17 +281,17 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.WEqualsLocallyBiject
     [HasWeakSheafify J AddCommGrpCat] in
 /-- If `u` and `v` both restrict to `0` on covering sieves, so does `u + v`. -/
 theorem eq_sieve_add
-    {A : PresheafOfModules.{w} (structureRingPresheaf 𝒪)}
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
+    {A : PresheafOfModules.{w} (ringPresheaf 𝒪)}
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
     {V : C} (u v : (A ⊗ X).obj (.op V))
     (hu : Presheaf.equalizerSieve
-      (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
+      (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
       u 0 ∈ J V)
     (hv : Presheaf.equalizerSieve
-      (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
+      (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
       v 0 ∈ J V) :
     Presheaf.equalizerSieve
-      (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
+      (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
       (u + v) 0 ∈ J V := by
   refine J.superset_covering ?_ (J.intersection_covering hu hv)
   intro W ψ ⟨h1, h2⟩
@@ -312,14 +311,14 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.WEqualsLocallyBiject
 /-- If `f` is locally injective, a finite sum of pure tensors `kᵣ ⊗ yᵣ` with each `kᵣ` in
 `ker (f.app V)` restricts to `0` on a covering sieve of `V`. -/
 theorem c3_sum
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
     (hinj : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f))
     {V : C} (S : Finset (A.obj (.op V) × X.obj (.op V)))
     (hS : ∀ p ∈ S, (f.app (.op V)).hom p.1 = 0) :
     Presheaf.equalizerSieve
-      (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
+      (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)) (X := .op V)
       (∑ p ∈ S, p.1 ⊗ₜ[𝒪.obj (.op V)] p.2) 0 ∈ J V := by
   classical
   induction S using Finset.induction with
@@ -327,7 +326,7 @@ theorem c3_sum
   | insert a s ha ih =>
     apply (congrArg (fun sectionValue : (A ⊗ X).obj (.op V) =>
       Presheaf.equalizerSieve
-        (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X))
+        (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X))
         (X := .op V) sectionValue 0 ∈ J V) (Finset.sum_insert ha)).mpr
     refine eq_sieve_add 𝒪 X _ _ ?_ (ih (fun p hp => hS p (Finset.mem_insert_of_mem hp)))
     exact c3_single 𝒪 f X hinj a.1 a.2 (hS a (Finset.mem_insert_self a s))
@@ -403,9 +402,9 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasWeakSheafify J AddC
 `f ▷ X`, there is a covering sieve `G` of `U` such that on every arrow `ψ : V ⟶ U` of `G`, the
 restriction `z|ψ` is a finite sum of pure tensors `kᵣ ⊗ yᵣ` with each `kᵣ ∈ ker (f.app V)`. -/
 theorem exists_locally_ker_decomp
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
-    (hf : J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f))
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
+    (hf : J.W ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f))
     (U : C) (z : (A ⊗ X).obj (.op U))
     (hz : ((f ▷ X).app (.op U)).hom z = 0) :
     ∃ G : Sieve U, G ∈ J U ∧
@@ -416,7 +415,7 @@ theorem exists_locally_ker_decomp
   classical
   have inst : J.WEqualsLocallyBijective AddCommGrpCat.{w} := inferInstance
   obtain ⟨_, hsurj⟩ :=
-    (inst.iff ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f)).1 hf
+    (inst.iff ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)).1 hf
   obtain ⟨S₀, hS₀⟩ := TensorProduct.exists_finset z
   set aa : {p : A.obj (.op U) × X.obj (.op U) // p ∈ S₀} → A.obj (.op U) :=
     fun p => (p : A.obj (.op U) × X.obj (.op U)).1 with haa
@@ -459,7 +458,7 @@ theorem exists_locally_ker_decomp
     rw [← e1, hN'eq, map_zero]
   obtain ⟨gens, hgens⟩ := hN'fg
   set G : Sieve U := ⨅ g ∈ gens, Presheaf.imageSieve
-    ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f) g with hG
+    ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f) g with hG
   have hGcov : G ∈ J U :=
     iInf_finset_covering gens _ (fun g _ => hsurj.imageSieve_mem g)
   refine ⟨G, hGcov, ?_⟩
@@ -467,9 +466,9 @@ theorem exists_locally_ker_decomp
   have hliftgen : ∀ g ∈ gens, (B.map ψ.op).hom g ∈ LinearMap.range (f.app (.op V)).hom := by
     intro g hg
     have hgψ : (Presheaf.imageSieve
-        ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f) g).arrows ψ := by
+        ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f) g).arrows ψ := by
       have hle2 : G ≤ Presheaf.imageSieve
-          ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f) g :=
+          ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f) g :=
         iInf_le_of_le g (iInf_le _ hg)
       exact hle2 _ hψ
     obtain ⟨a', ha'⟩ := hgψ
@@ -485,7 +484,7 @@ theorem exists_locally_ker_decomp
     | add u v hu hv ihu ihv => rw [map_add]; exact add_mem ihu ihv
     | smul r u hu ihu => rw [map_smulₛₗ]; exact Submodule.smul_mem _ _ ihu
   obtain ⟨S, hSker, hSdec⟩ := sum_tmul_restrict_ker_decomp
-    (ρ := ((structureRingPresheaf 𝒪).map ψ.op).hom)
+    (ρ := ((ringPresheaf 𝒪).map ψ.op).hom)
     (fU := (f.app (.op U)).hom) (fV := (f.app (.op V)).hom)
     (rA := A.restrictₛₗ ψ.op) (rB := B.restrictₛₗ ψ.op)
     (rX := X.restrictₛₗ ψ.op)
@@ -505,15 +504,15 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasWeakSheafify J AddC
 /-- Let `f` be a local isomorphism. A section `z` of `A ⊗ X` over `U` annihilated by `f ▷ X`
 restricts to `0` on a covering sieve of `U`. -/
 theorem equalizerSieve_zero_mem_of_whiskerRight_eq_zero
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
-    (hf : J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f))
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
+    (hf : J.W ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f))
     (hinj : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f))
     (U : C) (z : (A ⊗ X).obj (.op U))
     (hz : ((f ▷ X).app (.op U)).hom z = 0) :
     Presheaf.equalizerSieve
-      (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)) (X := .op U)
+      (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)) (X := .op U)
       z 0 ∈ J U := by
   obtain ⟨G, hG, hGdec⟩ := exists_locally_ker_decomp 𝒪 f X hf U z hz
   apply J.transitive hG
@@ -527,7 +526,7 @@ theorem equalizerSieve_zero_mem_of_whiskerRight_eq_zero
   have restrictComposition : ((A ⊗ X).map (φ ≫ ψ).op).hom z =
       ((A ⊗ X).map φ.op).hom (((A ⊗ X).map ψ.op).hom z) :=
     congrArg (fun morphism => (ConcreteCategory.hom morphism) z)
-      (((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)).map_comp
+      (((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)).map_comp
         ψ.op φ.op)
   exact (restrictComposition.trans
     ((congrArg (fun value => ((A ⊗ X).map φ.op).hom value) hSdec).trans
@@ -537,19 +536,19 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasWeakSheafify J AddC
 /-- If the underlying presheaf map of `f` is a local isomorphism, then the underlying presheaf
 map of `f ▷ X` is locally injective. -/
 theorem W_whiskerRight_isLocallyInjective_of_W
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
-    (hf : J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f)) :
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
+    (hf : J.W ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)) :
     Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map (f ▷ X)) := by
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map (f ▷ X)) := by
   have inst : J.WEqualsLocallyBijective AddCommGrpCat.{w} := inferInstance
   obtain ⟨hinj, _⟩ :=
-    (inst.iff ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f)).1 hf
+    (inst.iff ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)).1 hf
   apply Presheaf.IsLocallyInjective.mk
   intro U z₁ z₂ hz
   have hzeq : Presheaf.equalizerSieve z₁ z₂
       = Presheaf.equalizerSieve
-          (F := (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj (A ⊗ X)) (X := U)
+          (F := (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj (A ⊗ X)) (X := U)
           (z₁ - z₂) 0 := by
     apply Sieve.ext
     intro W ψ
@@ -569,20 +568,20 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasWeakSheafify J AddC
 /-- If the underlying presheaf map of `f` is a local isomorphism, then so is the underlying
 presheaf map of `f ▷ X`. -/
 theorem W_whiskerRight
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
-    (hf : J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f)) :
-    J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map (f ▷ X)) := by
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
+    (hf : J.W ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)) :
+    J.W ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map (f ▷ X)) := by
   have inst : J.WEqualsLocallyBijective AddCommGrpCat.{w} := inferInstance
   obtain ⟨_, hsurj⟩ :=
-    (inst.iff ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f)).1 hf
-  exact (inst.iff ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map (f ▷ X))).2
+    (inst.iff ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)).1 hf
+  exact (inst.iff ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map (f ▷ X))).2
     ⟨W_whiskerRight_isLocallyInjective_of_W 𝒪 f X hf,
       W_whiskerRight_isLocallySurjective 𝒪 f X hsurj⟩
 
 /-- If sheafification sends `f` and `g` to isomorphisms, then it sends `f ⊗ g` to one. -/
 private theorem isIso_sheafify_map_tensorHom
-    {A B A' B' : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B) (g : A' ⟶ B')
+    {A B A' B' : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B) (g : A' ⟶ B')
     (hf : IsIso ((sheafify 𝒪 h𝒪).map f)) (hg : IsIso ((sheafify 𝒪 h𝒪).map g)) :
     IsIso ((sheafify 𝒪 h𝒪).map (PresheafOfModules.tensorHom f g)) := by
   let coefficientSheaf : Sheaf J CommRingCat.{w} :=
@@ -611,8 +610,8 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- If sheafification sends `f` to an isomorphism, then it sends `f ⊗ 𝟙 X` to an
 isomorphism. -/
 theorem isIso_sheafify_map_whiskerRight
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
     (hf : IsIso ((sheafify 𝒪 h𝒪).map f)) :
     IsIso ((sheafify 𝒪 h𝒪).map (PresheafOfModules.tensorHom f (𝟙 X))) := by
   let := DCAG.hasSheafCompose_forget₂_commRingCat.{w, v, u} J
@@ -622,8 +621,8 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- If sheafification sends `f` to an isomorphism, then it sends `𝟙 X ⊗ f` to an
 isomorphism. -/
 theorem isIso_sheafify_map_whiskerLeft
-    (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
     (hf : IsIso ((sheafify 𝒪 h𝒪).map f)) :
     IsIso ((sheafify 𝒪 h𝒪).map (PresheafOfModules.tensorHom (𝟙 X) f)) := by
   let := DCAG.hasSheafCompose_forget₂_commRingCat.{w, v, u} J
@@ -632,7 +631,7 @@ theorem isIso_sheafify_map_whiskerLeft
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- Sheafification inverts the tensor product of its units. -/
 theorem tensor_sheafify_isIso
-    (F' G' : PresheafOfModules.{w} (structureRingPresheaf 𝒪)) :
+    (F' G' : PresheafOfModules.{w} (ringPresheaf 𝒪)) :
     IsIso (tensorSheafifyComparison 𝒪 h𝒪 F' G') := by
   let := DCAG.hasSheafCompose_forget₂_commRingCat.{w, v, u} J
   let coefficientSheaf : Sheaf J CommRingCat.{w} :=
@@ -644,7 +643,7 @@ theorem tensor_sheafify_isIso
 `(F' ⊗ G')^# ≅ ((F')^# ⊗ (G')^#)^#` induced by the sheafification units. -/
 @[stacks 05NA]
 noncomputable def tensorSheafifyIso
-    (F' G' : PresheafOfModules.{w} (structureRingPresheaf 𝒪)) :
+    (F' G' : PresheafOfModules.{w} (ringPresheaf 𝒪)) :
     (sheafify 𝒪 h𝒪).obj (PresheafOfModules.tensorObj (O := 𝒪) F' G') ≅
       (sheafify 𝒪 h𝒪).obj
         (PresheafOfModules.tensorObj (O := 𝒪)
@@ -663,7 +662,7 @@ namespace DCAG.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
 
 /-- The monoidal structure on presheaves of modules over the structure sheaf. It is the
 monoidal structure over the underlying presheaf of rings, which is literally the same
@@ -672,7 +671,7 @@ noncomputable local instance monoidalCategoryPresheafOfModules : MonoidalCategor
     (PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj) :=
       by
   change MonoidalCategory (PresheafOfModules.{w}
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (ringPresheaf O))
   infer_instance
 
 /-- That monoidal structure is symmetric, because `O` is commutative. -/
@@ -680,7 +679,7 @@ noncomputable local instance symmetricCategoryPresheafOfModules : SymmetricCateg
     (PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj) :=
       by
   change SymmetricCategory (PresheafOfModules.{w}
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (ringPresheaf O))
   infer_instance
 
 end DCAG.SheafOfModules

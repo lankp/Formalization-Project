@@ -13,6 +13,7 @@ public import SchemeTheory.PropertiesOfSchemes.InvertibleRankOneScheme.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.CategoryTheory.Preadditive.Biproducts
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
 # Untwisting a free presentation: from global generation after a twist to a direct sum of twists
@@ -108,13 +109,6 @@ namespace DCAG.AmpleGlobalGeneration
 attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
-/-- The sheaf condition on the structure presheaf of rings of a scheme, abbreviated: it is the
-second argument of every declaration of
-`library/Preliminaries/SheavesOfModules/TensorPowers/Basic.lean`
-used here. -/
-abbrev sheafCondition (X : Scheme.{u}) :=
-  DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X
-
 /-- `𝒪_X` is the monoidal unit of `X.Modules`, with the type of the unit pinned to the
 `AlgebraicGeometry.Scheme.Modules` spelling of the category. -/
 def unitModuleIsoUnit (X : Scheme.{u}) : unitModule X ≅ 𝟙_ X.Modules :=
@@ -133,7 +127,7 @@ isomorphism `L ^⊗ n ⊗ L ^⊗ (-n) ≅ 𝒪_X` of Stacks Tag 01CU and the rig
 def twistCancelIso (F : X.Modules) (n : ℤ) :
     (F ⊗ tensorPowModule X L n) ⊗ tensorPowModule X L (-n) ≅ F :=
   α_ F (tensorPowModule X L n) (tensorPowModule X L (-n)) ≪≫
-    whiskerLeftIso F (tensorPowMulNegIso X.presheaf (sheafCondition X) L n) ≪≫ ρ_ F
+    whiskerLeftIso F (tensorPowMulNegIso X.presheaf (Scheme.ringCatIsSheaf X) L n) ≪≫ ρ_ F
 
 /-- `𝒪_X ⊗ L ^⊗ n ≅ L ^⊗ n`. -/
 def unitTensorIso (n : ℤ) :
@@ -147,7 +141,8 @@ identifies the two tensor functors. -/
 theorem isEquivalence_tensorRight (n : ℤ) :
     (tensorRight (tensorPowModule X L n)).IsEquivalence :=
   have : (tensorLeft (tensorPowModule X L n)).IsEquivalence :=
-    (isInvertible_iff_isEquivalence_tensorLeft X.presheaf (sheafCondition X) _).mp inferInstance
+    (isInvertible_iff_isEquivalence_tensorLeft X.presheaf (Scheme.ringCatIsSheaf X) _).mp
+        inferInstance
   Functor.isEquivalence_of_iso (BraidedCategory.tensorLeftIsoTensorRight _)
 
 /-- Tensoring on the right with a tensor power of an invertible module preserves colimits of

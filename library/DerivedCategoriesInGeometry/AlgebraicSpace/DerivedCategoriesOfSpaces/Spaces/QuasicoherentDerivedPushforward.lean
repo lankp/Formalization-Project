@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentDerivedPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
@@ -20,6 +20,7 @@ public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Quasicoher
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZeroExact
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QcohDerived
 
 /-!
 # The derived direct image of a quasi-compact quasi-separated morphism on `D_QCoh`
@@ -108,28 +109,10 @@ theorem isKInjective_modulePushforward_of_isEtale {W Z : AlgebraicSpaces B S hS}
 
 /-! ### From complexes to the derived category -/
 
-/-- Having quasi-coherent cohomology sheaves, as a property of objects of `D(𝒪_Y)`. -/
-abbrev QcohDerived (Y : AlgebraicSpaces B S hS) :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :=
-  DerivedCategoryB.derivedCategoryB
-    (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
-
 /-- Having quasi-coherent cohomology sheaves is invariant under isomorphism in `D(𝒪_Y)`. -/
 instance (Y : AlgebraicSpaces B S hS) : (QcohDerived B S hS Y).IsClosedUnderIsomorphisms :=
   ⟨fun e h n => SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso e) (h n)⟩
-
-/-- A cochain complex has quasi-coherent cohomology sheaves exactly when its image in the derived
-category lies in `D_QCoh`. -/
-theorem qcohDerived_Q_obj_iff {Y : AlgebraicSpaces B S hS}
-    (K : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) :
-    QcohDerived B S hS Y (DerivedCategory.Q.obj K) ↔
-      ∀ q : ℤ, (K.homology q).IsQuasicoherentOnSite :=
-  ⟨fun h q => SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((DerivedCategory.homologyFunctorFactors _ q).app K) (h q),
-    fun h q => SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((DerivedCategory.homologyFunctorFactors _ q).app K).symm (h q)⟩
 
 /-- If every right derived functor of the direct image along `g` carries a K-injective complex `I`
 into `D_QCoh`, then the direct image of `I` itself has quasi-coherent cohomology. -/

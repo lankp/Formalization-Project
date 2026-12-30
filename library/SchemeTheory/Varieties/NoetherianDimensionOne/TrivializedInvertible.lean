@@ -80,7 +80,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 section Spellings
 
 variable (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 /-- A *trivialization* of a sheaf of modules `L` over an object `U` of the site: an isomorphism
 between the restriction of `L` to the localized site `C/U` and the structure sheaf restricted
@@ -120,7 +120,7 @@ lemma smul_unitRestr {U : C} (V : (Over U)ᵒᵖ) (r : (ORestr 𝒪 U).obj V) :
 end Spellings
 
 variable {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v}}
-  {h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)}
+  {h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪)}
   {L : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)}
 
 /-- The coordinate of a section of `L` over an object `V` of the localized site `C/U` in a

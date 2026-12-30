@@ -8,6 +8,7 @@ module
 
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical
 public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackOfRingedTopoi
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 
 /-!
 # The derived pullback along a morphism of algebraic spaces is exact
@@ -81,7 +82,7 @@ instance isTriangulated_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (ComplexShape.up ℤ)) :=
     DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
       (Y := smallEtaleRingedTopos B S hS Y)
-  have : (LeftDerivedByResolutions.inclusionLocalizerMorphism W P).HasLeftResolutions :=
+  have : (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism W P).HasLeftResolutions :=
     fun M => by
       obtain ⟨K, hK, s, hs⟩ :=
         DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat
@@ -91,7 +92,7 @@ instance isTriangulated_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B
   have := LeftDerivedByResolutions.hasRightCalculusOfFractions_inverseImage_ι W P
   have : (P.ι ⋙ DerivedCategory.Qh).IsLocalization (W.inverseImage P.ι) :=
     LocalizerMorphism.IsLocalizedEquivalence.isLocalization
-      (LeftDerivedByResolutions.inclusionLocalizerMorphism W P) DerivedCategory.Qh
+      (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism W P) DerivedCategory.Qh
   have := Localization.essSurj_mapArrow_of_hasRightCalculusOfFractions
     (P.ι ⋙ DerivedCategory.Qh) (W.inverseImage P.ι)
   have := Functor.IsLeftDerivedFunctor.natTrans_commShift

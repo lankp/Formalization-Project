@@ -30,6 +30,7 @@ isomorphism for every quasi-coherent module `M`.
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.AlgebraicSpace
 
@@ -43,8 +44,8 @@ quasi-coherent module `M`, because `h` is induced by a localization of rings. -/
 theorem isIso_modulePullbackAdjunction_counit_app_of_isPullback_stalkHom (T U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] (p : (BigFppfOver.toScheme B S hS).obj T)
-    {U' : AlgebraicSpaces B S hS} {a : Space.yonedaSpace B S hS U ⟶ Space.yonedaSpace B S hS T}
-    {h : U' ⟶ Space.yonedaSpace B S hS U} {k : U' ⟶ Space.yonedaSpace B S hS (stalkObject T p)}
+    {U' : AlgebraicSpaces B S hS} {a : yonedaSpace B S hS U ⟶ yonedaSpace B S hS T}
+    {h : U' ⟶ yonedaSpace B S hS U} {k : U' ⟶ yonedaSpace B S hS (stalkObject T p)}
     (sq : IsPullback h k a (stalkHom T p)) (hh : IsAffineHom B S hS h.hom)
     (M : Space.Modules.{u, u} B S hS U'.1 U'.2) (hM : M.IsQuasicoherentOnSite) :
     IsIso ((modulePullbackAdjunction B S hS h).counit.app M) := by

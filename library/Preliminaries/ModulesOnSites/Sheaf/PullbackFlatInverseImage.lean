@@ -124,6 +124,7 @@ morphisms are equal by proof irrelevance and `exact` crosses between them.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Sheaf
+open AlgebraicGeometry.SheafOfModules (IsFlat)
 open AlgebraicGeometry
 
 universe v u w v' u' w'
@@ -238,7 +239,7 @@ theorem isFlat_iff_isLocallySurjective_relationOfFactorization_freeUniverse
     [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
     (O : Sheaf J CommRingCat.{w})
     (F : _root_.SheafOfModules.{w} (DCAG.commRingSheafToRingSheaf O)) :
-    IsFlat F ↔
+    SheafOfModules.IsFlat F ↔
       ∀ n : ℕ, Presheaf.IsLocallySurjective J (relationOfFactorization O F n) :=
   (isFlat_iff_hasLocalSingleRelationFactorizations_freeUniverse O F).trans
     (hasLocalSingleRelationFactorizations_iff_isLocallySurjective O F)
@@ -281,8 +282,8 @@ character of the local equational criterion of Stacks 08FC part (2). -/
 theorem isFlat_pullbackModuleObj_of_isFlat
     [∀ n : ℕ, Limits.PreservesColimit (Discrete.functor (fun l : ℕ =>
       factorizationSheaf (DCAG.commRingSheafToRingSheaf O) G n l)) Φ]
-    (hG : DCAG.SheafOfModules.IsFlat G) :
-    DCAG.SheafOfModules.IsFlat (O := pullbackCommRingSheaf J Φ O)
+    (hG : SheafOfModules.IsFlat G) :
+    SheafOfModules.IsFlat (O := pullbackCommRingSheaf J Φ O)
       (pullbackModuleObj J Φ (DCAG.commRingSheafToRingSheaf O) G) := by
   have := hasColimitsOfShape_discreteNat (J := J)
   have := hasColimitsOfShape_discreteNat (J := K)
@@ -327,8 +328,8 @@ the inverse image of the structure sheaf.**  This is the half of Stacks 05VD tha
 deduces from Stacks 03CR. -/
 @[sga "4 V 1.7.1" "Case A′ = u⁻¹A"]
 theorem isFlat_inverseImageModules_of_isFlat
-    (hG : DCAG.SheafOfModules.IsFlat (O := Y.O) G) :
-    DCAG.SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f)
+    (hG : SheafOfModules.IsFlat (O := Y.O) G) :
+    SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f)
       ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj G) := by
   have : f.toToposHom.inverseImage.IsLeftAdjoint := ⟨_, ⟨f.toToposHom.adj⟩⟩
   have : PreservesFiniteLimits f.toToposHom.inverseImage := f.toToposHom.preservesFiniteLimits
@@ -343,10 +344,10 @@ All five universe parameters of the tagged statement are free here; what the tag
 are the sheafification hypotheses in the `variable` block above — `HasSheafCompose` for the three
 forgetful functors, `HasWeakSheafify` and `WEqualsLocallyBijective` for `AddCommGrpCat`, and
 `HasSheafify` for `Type` — on each of the two sites.  They arise because `DCAG.ringSheaf` and
-`DCAG.SheafOfModules.IsFlat` take them as instance binders where a `ringSheaf` construction
-could build them internally, so they are a formulation difference rather than added mathematical
-strength; but they are *not* nothing, and a consumer whose binder context lacks them cannot apply
-this theorem without supplying them.
+`AlgebraicGeometry.SheafOfModules.IsFlat` take them as instance binders where a `ringSheaf`
+construction could build them internally, so they are a formulation difference rather than added
+mathematical strength; but they are *not* nothing, and a consumer whose binder context lacks them
+cannot apply this theorem without supplying them.
 
 They need not be supplied when each ringed topos has its section universe equal to the `max` of
 its site's object and morphism universes, which is what
@@ -359,8 +360,8 @@ HasWeakSheafify, WEqualsLocallyBijective and HasSheafify instances of the variab
 isFlat_pullbackModules_maxSectionUniverse is the same statement with all of them derived",
   sga "4 V 8.2.9",
   sga "4 V 1.7.1"]
-theorem isFlat_pullbackModules (hG : DCAG.SheafOfModules.IsFlat (O := Y.O) G) :
-    DCAG.SheafOfModules.IsFlat (O := X.O) ((f.pullbackModules).obj G) :=
+theorem isFlat_pullbackModules (hG : SheafOfModules.IsFlat (O := Y.O) G) :
+    SheafOfModules.IsFlat (O := X.O) ((f.pullbackModules).obj G) :=
   isFlat_pullbackModules_of_isFlat_inverseImageModules f G
     (isFlat_inverseImageModules_of_isFlat f G hG)
 

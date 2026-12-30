@@ -70,8 +70,8 @@ theorem dimension_yoneda_eq_topologicalKrullDim (U : BigFppfOver B S hS) :
   classical
   let X := (BigFppfOver.toScheme B S hS).obj U
   have hdim : topologicalKrullDim X = ⨆ x : X, topologicalKrullDimAt X x := by
-    simpa only [TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim] using
-      TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim X
+    exact
+      TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt X
   have hchart (p : FieldValuedPoint B S hS (yoneda.obj U)) :
       dimensionAtPoint B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
         (p.class B S hS (yoneda.obj U)) = topologicalKrullDimAt X (schemePoint B S hS U p) :=

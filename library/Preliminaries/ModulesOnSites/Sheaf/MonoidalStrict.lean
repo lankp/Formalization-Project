@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The monoidal structure on sheaves of modules whose tensor product is the tensor product sheaf
@@ -65,7 +66,7 @@ namespace DCAG.SheafOfModules.Strict
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]

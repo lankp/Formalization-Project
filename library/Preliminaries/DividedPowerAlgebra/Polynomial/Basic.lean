@@ -371,6 +371,7 @@ public def dividedPowerPolynomialPositiveIdeal (A : Type u) [CommRing A] (ι : T
   RingHom.ker (dividedPowerPolynomialAugmentation A ι).toRingHom
 
 /-- The ideal `I A⟨xᵢ : i ∈ ι⟩ + A⟨xᵢ : i ∈ ι⟩₊`. -/
+@[stacks 07H6 "set indexed divided power polynomial algebra"]
 public def dividedPowerPolynomialIdeal {A : Type u} [CommRing A] (I : Ideal A)
     (ι : Type w) : Ideal (DividedPowerAlgebra A (ι →₀ A)) :=
   Ideal.map (algebraMap A (DividedPowerAlgebra A (ι →₀ A))) I +

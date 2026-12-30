@@ -10,6 +10,7 @@ public import Preliminaries.HomologicalAlgebra.Double
 public import Preliminaries.ModulesOnSites.ExtendScalarsBaseRing
 public import Preliminaries.MoreOnAlgebra.Resolution.AlternatingResolution
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHomNonzero
+public import Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 
 /-!
 # The base change of the diagonal bimodule when the diagonal ideal is principal
@@ -63,8 +64,9 @@ lemma shortExact_mulEnd_mkQ {d : B} (hd : d ∈ B⁰) :
 /-- Extension of scalars along `f` carries the multiplication by `d` to the multiplication by
 `f d`. -/
 lemma objSelfIso_hom_comp_mulEnd (f : B →+* S) (d : B) :
-    (ExtendScalars.objSelfIso f).hom ≫ mulEnd (f d) =
-      (ModuleCat.extendScalars.{u, u, u} f).map (mulEnd d) ≫ (ExtendScalars.objSelfIso f).hom := by
+    (RingHom.extendScalarsRingIso f).hom ≫ mulEnd (f d) =
+      (ModuleCat.extendScalars.{u, u, u} f).map (mulEnd d) ≫
+        (RingHom.extendScalarsRingIso f).hom := by
   refine ExtendScalars.hom_ext fun (b : B) ↦ ?_
   have h₁ := ExtendScalars.objSelfIso_hom_tmul f 1 b
   have h₂ := ExtendScalars.objSelfIso_hom_tmul f 1 (d * b)
@@ -120,8 +122,8 @@ def extendScalarsMulDoubleIso (d : B) :
   asIso ((totalDerivedExtensionScalars.{u, u, u} f).comparison.app (mulDouble d)) ≪≫
     Q.mapIso (mapDoubleIso (ModuleCat.extendScalars.{u, u, u} f) (mulEnd d)
         CochainComplex.rel_neg_one_zero (by decide) ≪≫
-      doubleIso CochainComplex.rel_neg_one_zero (by decide) (ExtendScalars.objSelfIso f)
-        (ExtendScalars.objSelfIso f) (objSelfIso_hom_comp_mulEnd f d))
+      doubleIso CochainComplex.rel_neg_one_zero (by decide) (RingHom.extendScalarsRingIso f)
+        (RingHom.extendScalarsRingIso f) (objSelfIso_hom_comp_mulEnd f d))
 
 open DCAG.Perfect in
 /-- The complex `B ⟶ B` in degrees `-1` and `0` given by a multiplication is perfect: it is a

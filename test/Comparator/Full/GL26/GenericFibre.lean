@@ -179,7 +179,7 @@ theorem ex_generic_elliptic_fibration_integers {η : (⊤_ Scheme.{u} : Scheme.{
   obtain rfl : η = genericPoint (⊤_ Scheme.{u}) := hη.eq (genericPoint_spec _)
   let p : (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj B.contains_terminal) :
     BigFppfOver B _ B.contains_terminal) ⟶
-    AlgebraicSpace.baseObject B _ B.contains_terminal :=
+    AlgebraicGeometry.BigFppfOver.terminalObj B _ B.contains_terminal :=
     Over.homMk ⟨f⟩ (Category.comp_id _)
   have : IsProper ((BigFppfOver.toScheme B _ B.contains_terminal).map p) := ‹IsProper f›
   have : Flat ((BigFppfOver.toScheme B _ B.contains_terminal).map p) := ‹Flat f›

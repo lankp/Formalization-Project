@@ -52,7 +52,7 @@ so that is the model in which the input to the proof lives.
 `DCAG.DerivedQCoh.AffineOpenPushforwardCompatible` quantifies over the model of `D(𝒪_U)` and of
 `D(QCoh(𝒪_U))` — it must, since the two derived categories of `X` are binders of the statement
 while those of `U` occur only inside it — whereas [Stacks, Tag 09T3] is available only at the
-standard model. The reduction is `DCAG.DerivedModel.modelEquiv`, the comparison equivalence
+standard model. The reduction is `DCAG.Perfect.derivedEquivalence`, the comparison equivalence
 of two chosen models: both derived functors are produced as that comparison followed by the
 functor at the standard model, and both derivation units as the unit at the standard model
 rewritten along `DCAG.DerivedModel.modelCompQIso`, which identifies the two localizations
@@ -86,10 +86,11 @@ derived functor for the quasi-isomorphisms of `K(Mod(𝒪_U))` — is transporte
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open DCAG.Perfect (derivedEquivalence)
 open DCAG.AlgebraicGeometry.QuasicoherentDerived (derivedQuasicoherentComparison
   derivedQuasicoherentComparisonCompι)
 open AlgebraicGeometry.AnyModel (derivedPushforward derivedPushforwardUnit)
-open DCAG.DerivedModel (modelEquiv modelCompQIso)
+open DCAG.DerivedModel (modelCompQIso)
 
 universe u
 
@@ -273,19 +274,20 @@ of all modules at the standard model, so the universal property of that localiza
 them. -/
 private def inclusionDerivedModelIso :
     (SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι.mapDerivedCategory ⋙
-        (modelEquiv h₁ (standardModulesModel Y)).functor ≅
-      (modelEquiv h₂ (standardQuasicoherentModel Y)).functor ⋙ standardInclusionDerived Y := by
+        (derivedEquivalence h₁ (standardModulesModel Y)).functor ≅
+      (derivedEquivalence h₂ (standardQuasicoherentModel Y)).functor ⋙ standardInclusionDerived Y :=
+          by
   letI : Localization.Lifting (DerivedCategory.Q (C := Scheme.QuasicoherentModules Y))
       (HomologicalComplex.quasiIso (Scheme.QuasicoherentModules Y) (ComplexShape.up ℤ))
       ((SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι.mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙
         @DerivedCategory.Q (SheafOfModules.{u} Y.ringCatSheaf) _ _ (standardModulesModel Y))
       ((SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι.mapDerivedCategory ⋙
-        (modelEquiv h₁ (standardModulesModel Y)).functor) :=
+        (derivedEquivalence h₁ (standardModulesModel Y)).functor) :=
     ⟨(Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight
         (SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι.mapDerivedCategoryFactors
-        (modelEquiv h₁ (standardModulesModel Y)).functor ≪≫
+        (derivedEquivalence h₁ (standardModulesModel Y)).functor ≪≫
       Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _ (modelCompQIso h₁ (standardModulesModel Y))⟩
   letI : Localization.Lifting (DerivedCategory.Q (C := Scheme.QuasicoherentModules Y))
@@ -293,7 +295,7 @@ private def inclusionDerivedModelIso :
       ((SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι.mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙
         @DerivedCategory.Q (SheafOfModules.{u} Y.ringCatSheaf) _ _ (standardModulesModel Y))
-      ((modelEquiv h₂ (standardQuasicoherentModel Y)).functor ⋙
+      ((derivedEquivalence h₂ (standardQuasicoherentModel Y)).functor ⋙
         standardInclusionDerived Y) :=
     ⟨(Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight (modelCompQIso h₂ (standardQuasicoherentModel Y))
@@ -308,8 +310,8 @@ private def inclusionDerivedModelIso :
         (ComplexShape.up ℤ) ⋙
       @DerivedCategory.Q (SheafOfModules.{u} Y.ringCatSheaf) _ _ (standardModulesModel Y))
     ((SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι.mapDerivedCategory ⋙
-      (modelEquiv h₁ (standardModulesModel Y)).functor)
-    ((modelEquiv h₂ (standardQuasicoherentModel Y)).functor ⋙ standardInclusionDerived Y)
+      (derivedEquivalence h₁ (standardModulesModel Y)).functor)
+    ((derivedEquivalence h₂ (standardQuasicoherentModel Y)).functor ⋙ standardInclusionDerived Y)
     (Iso.refl _)
 
 /-- **The derived direct image `Rf_*` with its source read at a chosen model of `D(𝒪_Y)`.** The
@@ -318,7 +320,7 @@ standard model. -/
 private abbrev derivedPushforwardAt :
     DerivedCategory (SheafOfModules.{u} Y.ringCatSheaf) ⥤
       DerivedCategory (SheafOfModules.{u} Z.ringCatSheaf) :=
-  (modelEquiv h₁ (standardModulesModel Y)).functor ⋙ standardDerivedPushforward f
+  (derivedEquivalence h₁ (standardModulesModel Y)).functor ⋙ standardDerivedPushforward f
 
 /-- The derivation unit of `DCAG.DerivedQCoh.derivedPushforwardAt`: the unit at the standard
 model, rewritten along the identification of the two localizations of the cochain complexes of
@@ -340,7 +342,8 @@ private theorem derivedPushforwardAt_isRightDerivedFunctor :
   isRightDerivedFunctor_comp_whiskerRight_inv_of_isIso_app
     (invertsQuasiIsoOfIsKInjective_pushforward.{u + 1} f)
     (DerivedCategory.Q (C := SheafOfModules.{u} Y.ringCatSheaf))
-    (modelEquiv h₁ (standardModulesModel Y)).functor (modelCompQIso h₁ (standardModulesModel Y))
+    (derivedEquivalence h₁ (standardModulesModel Y)).functor
+        (modelCompQIso h₁ (standardModulesModel Y))
     (standardDerivedPushforward f) _ (isIso_standardDerivedPushforwardUnit_app f)
 
 variable [IsNoetherian Y] [IsNoetherian Z] [QuasiCompact f] [QuasiSeparated f]
@@ -351,7 +354,7 @@ extension at the standard model. -/
 private abbrev quasicoherentExtensionAt :
     DerivedCategory (Scheme.QuasicoherentModules Y) ⥤
       DerivedCategory (Scheme.QuasicoherentModules Z) :=
-  (modelEquiv h₂ (standardQuasicoherentModel Y)).functor ⋙ standardQuasicoherentExtension f
+  (derivedEquivalence h₂ (standardQuasicoherentModel Y)).functor ⋙ standardQuasicoherentExtension f
 
 /-- The derivation unit of `DCAG.DerivedQCoh.quasicoherentExtensionAt`: the unit at the standard
 model, rewritten along the identification of the two localizations of the cochain complexes of
@@ -374,7 +377,7 @@ private theorem quasicoherentExtensionAt_isRightDerivedFunctor :
   isRightDerivedFunctor_comp_whiskerRight_inv_of_isIso_app
     (invertsQuasiIsoOfIsKInjective_mapHomologicalComplex (quasicoherentPushforward f))
     (DerivedCategory.Q (C := Scheme.QuasicoherentModules Y))
-    (modelEquiv h₂ (standardQuasicoherentModel Y)).functor
+    (derivedEquivalence h₂ (standardQuasicoherentModel Y)).functor
     (modelCompQIso h₂ (standardQuasicoherentModel Y)) (standardQuasicoherentExtension f) _
     (isIso_standardQuasicoherentExtensionUnit_app f)
 
@@ -394,7 +397,7 @@ private def comparisonSquareAt :
       derivedQuasicoherentComparison.{u + 1} Y ⋙
         (DerivedCategoryB.derivedCategoryB
           (SheafOfModules.isQuasicoherent Y.ringCatSheaf)).ι ⋙ derivedPushforwardAt f h₁ :=
-  Functor.isoWhiskerLeft (modelEquiv h₂ (standardQuasicoherentModel Y)).functor
+  Functor.isoWhiskerLeft (derivedEquivalence h₂ (standardQuasicoherentModel Y)).functor
       (standardComparisonSquare f).symm ≪≫
     Functor.isoWhiskerRight (inclusionDerivedModelIso h₁ h₂).symm
       (standardDerivedPushforward f) ≪≫

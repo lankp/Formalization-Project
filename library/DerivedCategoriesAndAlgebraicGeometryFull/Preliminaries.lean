@@ -28,6 +28,7 @@ import Preliminaries.CommutativeAlgebra.Flat.SubmoduleQuotient
 import Preliminaries.CommutativeAlgebra.Henselian.CompletionStrictHenselization
 import Preliminaries.CommutativeAlgebra.IntegralClosure.NormalTensorProduct
 import Preliminaries.CommutativeAlgebra.KummerAlgebra.Basic
+import Preliminaries.CommutativeAlgebra.KummerAlgebra.Cyclic
 import Preliminaries.CommutativeAlgebra.KummerAlgebra.Defs
 import Preliminaries.CommutativeAlgebra.KummerAlgebra.Local
 import Preliminaries.CommutativeAlgebra.KummerAlgebra.Normal
@@ -38,6 +39,7 @@ import Preliminaries.CommutativeAlgebra.LocalRing.ResidueFieldModule
 import Preliminaries.CommutativeAlgebra.Module.CountablyGenerated
 import Preliminaries.CommutativeAlgebra.MvPolynomial.HypersurfaceFlat
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.Hypersurface
+import Preliminaries.CommutativeAlgebra.RegularLocalRing.LocalEquations
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.MvPolynomial
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.ParameterProduct
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.ParameterTransfer

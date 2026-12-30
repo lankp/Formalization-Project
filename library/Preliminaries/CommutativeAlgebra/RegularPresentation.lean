@@ -51,11 +51,11 @@ namespace IsGlobalCompleteIntersection
 
 variable {k : Type*} [Field k] {S : Type*} [CommRing S] [Algebra k S]
 
-private theorem localKrullDim_eq_natCast_sub [Algebra.FiniteType k S] {n c : ℕ}
+private theorem topologicalKrullDimAt_eq_natCast_sub [Algebra.FiniteType k S] {n c : ℕ}
     (f : Fin c → MvPolynomial (Fin n) k)
     (e : S ≃ₐ[k] MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range f))
     (hdim : ringKrullDim S = ((n - c : ℕ) : WithBot ℕ∞)) (x : PrimeSpectrum S) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum S) x = ((n - c : ℕ) : WithBot ℕ∞) := by
+    topologicalKrullDimAt (PrimeSpectrum S) x = ((n - c : ℕ) : WithBot ℕ∞) := by
   have hne (g : S) (hg : g ∉ x.asIdeal) : ¬ Subsingleton (Localization.Away g) := fun h ↦ by
     obtain ⟨m, hm⟩ : (0 : S) ∈ Submonoid.powers g :=
       (IsLocalization.subsingleton_iff (S := Localization.Away g)).1 h
@@ -63,8 +63,8 @@ private theorem localKrullDim_eq_natCast_sub [Algebra.FiniteType k S] {n c : ℕ
       rw [show g ^ m = 0 from hm]
       exact x.asIdeal.zero_mem
     exact hg (x.isPrime.mem_of_pow_mem m hm')
-  refine le_antisymm ?_ (le_iInf fun U ↦ le_iInf fun hU ↦ le_iInf fun hx ↦ ?_)
-  · exact (PrimeSpectrum.localKrullDim_le_ringKrullDim_of_notMem x (g := 1)
+  refine le_antisymm ?_ (le_iInf fun ⟨U, hx, hU⟩ ↦ ?_)
+  · exact (PrimeSpectrum.topologicalKrullDimAt_le_ringKrullDim_of_notMem x (g := 1)
       x.isPrime.one_notMem (Localization.Away (1 : S))).trans
         (gci_localization_dim k S 1 n c f e hdim (hne 1 x.isPrime.one_notMem)).le
   · obtain ⟨_, ⟨g, rfl⟩, hxg, hgU⟩ :=
@@ -77,7 +77,7 @@ private theorem localKrullDim_eq_natCast_sub [Algebra.FiniteType k S] {n c : ℕ
 `dim S = n - c`.  For a prime `q` of `S` with inverse image `q'` in the polynomial ring,
 `height q' = height q + c`: every localization of `S` away from an element has dimension `n - c`
 (AxiomMath's `gci_localization_dim_ge`), so the dimension of `Spec S` at `q` is `n - c`, and the
-codimension formula `PrimeSpectrum.localKrullDim_add_height_comap_eq_natCard_add_height`
+codimension formula `PrimeSpectrum.topologicalKrullDimAt_add_height_comap_eq_natCard_add_height`
 applies. -/
 theorem height_comap_eq_height_add {n c : ℕ} (f : Fin c → MvPolynomial (Fin n) k)
     (e : S ≃ₐ[k] MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range f)) (hc : c ≤ n)
@@ -90,8 +90,8 @@ theorem height_comap_eq_height_add {n c : ℕ} (f : Fin c → MvPolynomial (Fin 
   have : Algebra.FiniteType k S := Algebra.FiniteType.of_surjective π hπ
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
   let x : PrimeSpectrum S := ⟨q, inferInstance⟩
-  have hloc := localKrullDim_eq_natCast_sub f e hdim x
-  have key := PrimeSpectrum.localKrullDim_add_height_comap_eq_natCard_add_height k π hπ x
+  have hloc := topologicalKrullDimAt_eq_natCast_sub f e hdim x
+  have key := PrimeSpectrum.topologicalKrullDimAt_add_height_comap_eq_natCard_add_height k π hπ x
   obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.1
     (Ideal.height_ne_top_of_isPrime (I := (PrimeSpectrum.comap π.toRingHom x).asIdeal))
   obtain ⟨b, hb⟩ := ENat.ne_top_iff_exists.1 (Ideal.height_ne_top_of_isPrime (I := q))

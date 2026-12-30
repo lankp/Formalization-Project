@@ -397,7 +397,9 @@ has enough injectives (`CategoryTheory.Functor.rightDerivedOfIsRightDerivable_eq
 with `CategoryTheory.Functor.isRightDerivable_mapHomotopyCategoryPlus_comp_Qh`). -/
 @[ega "0 13.6.1",
   sga "4½ Etat_0 4.1" "right derived R^iF",
-  sga "4½ Etat_0 4.1.5" "R^i f"]
+  sga "4½ Etat_0 4.1.5" "R^i f",
+  stacks 05U4,
+  stacks 05U6]
 public noncomputable def rightDerivedPlus (i : ℤ) : C ⥤ D :=
   DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
     DerivedCategory.Plus.homologyFunctor D i

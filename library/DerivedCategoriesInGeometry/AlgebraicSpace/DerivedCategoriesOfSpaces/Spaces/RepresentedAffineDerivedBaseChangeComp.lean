@@ -14,6 +14,7 @@ public import Preliminaries.ModulesOnSites.ExtendScalarsCentral
 public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewisePathComparison
 public import Preliminaries.Categories.Adjunction.BaseChangeSquareTransport
 public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import Preliminaries.SitesAndSheaves.Sheaf.HasSheafComposeForgetRing
 
 /-!
 # Composition of affine base change isomorphisms, up to a unit

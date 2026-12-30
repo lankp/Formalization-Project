@@ -11,6 +11,7 @@ public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.ModulesOnSites.Sheaf.Invertible
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Invertible sheaves of modules and local freeness of rank one
@@ -132,7 +133,7 @@ clause of it unconditionally.
 **Transparency gotchas.** `DCAG.SheafOfModules.TensorSheafification.structureSheaf` is a plain
   `def`, so
 `(DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj` is definitionally
-  `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O`
+  `DCAG.ringPresheaf O`
 only at default transparency. The monoidal structure on presheaves of modules over the structure
 sheaf therefore has to be introduced by hand, with `change` followed by `infer_instance`, exactly
 as the library file does; `infer_instance` alone fails. The same `def` is what makes
@@ -165,7 +166,7 @@ open AlgebraicGeometry.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 

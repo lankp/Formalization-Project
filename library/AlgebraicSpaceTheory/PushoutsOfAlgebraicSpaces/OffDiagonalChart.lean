@@ -120,13 +120,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-/-- Fibre products of presheaves on the site, resolved in one instance step: the general search
-for `HasPullback f g` among presheaves wanders through adhesive and enriched categories, and
-the statements below form several such fibre products. -/
-private instance (priority := high) presheafHasPullback
-    {X₀ Y₀ Z₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X₀ ⟶ Z₀) (g : Y₀ ⟶ Z₀) :
-    HasPullback f g := inferInstance
-
 /-- **(N4) at a point with both coordinates on the boundary.** Let `b : X₂ ⟶ X₁` be a morphism over
 `Y` and `e₂ : U₁ ⟶ X₂` a lift of `e₁ : U₁ ⟶ X₁`. Suppose no point of the closure of the
 off-diagonal points of `X₁ ×_Y X₁` has both coordinates in `R`. Then no point of the closure of

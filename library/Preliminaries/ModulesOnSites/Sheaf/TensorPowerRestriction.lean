@@ -74,12 +74,12 @@ namespace DCAG.SheafOfModules.TensorPower
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
   {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   (O' : Dᵒᵖ ⥤ CommRingCat.{w})
-  (hO' : Presheaf.IsSheaf K (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O'))
+  (hO' : Presheaf.IsSheaf K (ringPresheaf O'))
   [K.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify K AddCommGrpCat.{w}]
 

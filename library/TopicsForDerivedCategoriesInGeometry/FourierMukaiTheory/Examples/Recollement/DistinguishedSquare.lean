@@ -33,6 +33,7 @@ subsets where `2`, respectively `3`, is invertible, neither open subspace is `X`
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry.BigFppfOver (terminalObj)
 open DCAG.AlgebraicSpace
 
 namespace DCAG.Examples
@@ -74,11 +75,11 @@ theorem isElementaryDistinguishedSquare_of_union_eq_univ {B : BigFppfSite.{u}} {
 `W` with `V ∪ W` everything, `V ∩ W` not empty, and neither `V` nor `W` everything. -/
 theorem exists_isOpen_union_eq_univ_specInt (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
-    ∃ V W : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS))),
+    ∃ V W : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS))),
       IsOpen V ∧ IsOpen W ∧ V ∪ W = Set.univ ∧ (V ∩ W).Nonempty ∧ V ≠ Set.univ ∧
         W ≠ Set.univ := by
-  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
-    schemePointsHomeomorph B _ hS (baseObject B _ hS)
+  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
+    schemePointsHomeomorph B _ hS (terminalObj B _ hS)
   have key (p : ℤ) (hp : Prime p) :
       e ⁻¹' (PrimeSpectrum.basicOpen p : Set (PrimeSpectrum ℤ)) ≠ Set.univ := fun h ↦ by
     have : e.symm ⟨_, (Ideal.span_singleton_prime hp.ne_zero).2 hp⟩ ∈

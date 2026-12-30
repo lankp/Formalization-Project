@@ -93,7 +93,7 @@ theorem ptsMap_stalkHom_stalkClosedPoint :
 
 /-- Let `T` be a nonempty closed subset of a scheme `U`.  There is a point `p` of `T` such that the
 preimage of `T` in `Spec 𝒪_{U,p}` is the closed point. -/
-theorem exists_preimage_stalkHom_eq_singleton {T : Set (Pts (Space.yonedaSpace B S hS U))}
+theorem exists_preimage_stalkHom_eq_singleton {T : Set (Pts (yonedaSpace B S hS U))}
     (hT : IsClosed T) (hne : T.Nonempty) :
     ∃ p, (pointsEquivScheme B S hS U).symm p ∈ T ∧
       ptsMap (stalkHom U p) ⁻¹' T = {stalkClosedPoint p} := by

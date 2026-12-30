@@ -109,7 +109,7 @@ theorem eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper (k : Type 
   have hfl :=
     @DCAG.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank
       _ _ _ X.presheaf X.ringCatSheaf.2 _ _ W r (by assumption)
-  have hflat : DCAG.SheafOfModules.IsFlat
+  have hflat : SheafOfModules.IsFlat
       (C := TopologicalSpace.Opens X.toTopCat)
       (J := Opens.grothendieckTopology X.toTopCat) (O := X.sheaf) W :=
     @Scheme.Modules.isFlat_of_isFiniteLocallyFree X W hfl

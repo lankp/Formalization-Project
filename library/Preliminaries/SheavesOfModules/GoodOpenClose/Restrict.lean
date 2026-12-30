@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.SheavesOfModules.SheafDescent.Basic
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Invertibility of a module on an open subscheme from a trivializing cover
@@ -43,7 +44,7 @@ trivialization re-proves `map_smul'` by rewriting the action with
 `Scheme.Modules.smul_restrictAppIso_hom_apply` and then with `ι_appIso`.
 
 The module structure that `DCAG.SheafDescent.Trivialization` asks for is indexed by
-`DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf U.toScheme.presheaf`, whereas the
+`DCAG.ringPresheaf U.toScheme.presheaf`, whereas the
 one carried by the sections of the restriction is indexed by `U.toScheme.ringCatSheaf.obj`. These
 are `rfl`-equal but instance search is keyed syntactically, so the local instance
 `moduleRestrictSections` supplies the first spelling.
@@ -53,7 +54,7 @@ behaviour on sections, and carried to `Scheme.Modules.pullback` along
 `Scheme.Modules.restrictFunctorIsoPullback` by `isInvertible_of_iso`. That lemma is stated on a
 bare site: at the scheme spelling the rewrite with
 `isInvertible_iff_tensorLeftFunctor_isEquivalence` fails, `X.ringCatSheaf.obj` and
-`DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf` being `rfl`-equal but
+`DCAG.ringPresheaf X.presheaf` being `rfl`-equal but
 not syntactically equal.
 
 ## References
@@ -65,6 +66,7 @@ not syntactically equal.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open DCAG (ringPresheaf)
 open AlgebraicGeometry
 
 namespace DCAG.AlgebraicGeometry.GoodOpenClose
@@ -81,7 +83,7 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 `rfl`-equal, but instance search does not see through them. -/
 local instance moduleRestrictSections {X : Scheme.{u}} (U : X.Opens) (M : X.Modules)
     (W : U.toScheme.Opens) :
-    Module ((DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    Module ((ringPresheaf
       U.toScheme.presheaf).obj (op W) : Type u)
       ((((Scheme.Modules.restrictFunctor U.ι).obj M).val.obj (op W)) : Type u) :=
   (((Scheme.Modules.restrictFunctor U.ι).obj M).val.obj (op W)).isModule
@@ -93,9 +95,9 @@ def trivRestrictEquiv {X : Scheme.{u}} (U : X.Opens) (M : X.Modules) {V : X.Open
     (t : DCAG.SheafDescent.Trivialization X.presheaf M.val V)
     (W : U.toScheme.Opens) (hW : U.ι ''ᵁ W ≤ V) :
     (((Scheme.Modules.restrictFunctor U.ι).obj M).val.obj (op W) : Type u) ≃ₗ[
-      ((DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf U.toScheme.presheaf).obj
+      ((ringPresheaf U.toScheme.presheaf).obj
         (op W) : Type u)]
-      ((DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf U.toScheme.presheaf).obj
+      ((ringPresheaf U.toScheme.presheaf).obj
         (op W) : Type u) where
   toFun m := t.θ (U.ι ''ᵁ W) (homOfLE hW) m
   map_add' m m' := (t.θ (U.ι ''ᵁ W) (homOfLE hW)).map_add m m'
@@ -126,7 +128,7 @@ def trivRestrict {X : Scheme.{u}} (U : X.Opens) (M : X.Modules) {V : X.Opens}
 isomorphic tensor functors. -/
 theorem isInvertible_of_iso {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     (O : Cᵒᵖ ⥤ CommRingCat.{u})
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (hO : Presheaf.IsSheaf J (ringPresheaf O))
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
     {L L' : SheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)} (e
       : L ≅ L')

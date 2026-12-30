@@ -60,6 +60,7 @@ category here, in the counterexample as in the corrected statement, is the one
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+attribute [local instance] CategoryTheory.Limits.hasBinaryBiproducts_of_finite_biproducts
 
 namespace AlgebraicGeometry
 

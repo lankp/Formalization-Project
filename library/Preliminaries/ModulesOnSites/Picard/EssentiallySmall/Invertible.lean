@@ -72,6 +72,7 @@ this development always carries, `HasWeakSheafify J AddCommGrpCat.{w}` and
 @[expose] public noncomputable section
 
 open CategoryTheory Limits Opposite MonoidalCategory
+open DCAG (ringPresheaf)
 
 open scoped TensorProduct
 
@@ -81,7 +82,7 @@ namespace DCAG.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {O : Cᵒᵖ ⥤ CommRingCat.{w}}
-  {Lp Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+  {Lp Np : PresheafOfModules.{w} (ringPresheaf
     O)}
 
 section Pairing
@@ -91,7 +92,7 @@ The tensor product of presheaves of modules is computed sectionwise, so this is 
 linear map `L(X) ⊗_{O(X)} N(X) →ₗ O(X)`. -/
 def pairingLin
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     (X : Cᵒᵖ) :
     (Lp.obj X) ⊗[O.obj X] (Np.obj X) →ₗ[O.obj X] O.obj X :=
   ((PresheafOfModules.evaluation _ X).map ψ).hom
@@ -99,9 +100,9 @@ def pairingLin
 /-- The pairing commutes with restriction, on pure tensors: the naturality of `ψ`. -/
 theorem map_pairingLin_tmul
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (v : Lp.obj X) (z : Np.obj X) :
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O).map f (pairingLin ψ X (v ⊗ₜ
+    (ringPresheaf O).map f (pairingLin ψ X (v ⊗ₜ
       z))
       = pairingLin ψ Y (Lp.map f v ⊗ₜ Np.map f z) :=
   (PresheafOfModules.naturality_apply ψ f (v ⊗ₜ[O.obj X] z)).symm
@@ -110,7 +111,7 @@ theorem map_pairingLin_tmul
 the linear map `v ⊗ z ↦ ψ(a ⊗ z) • v` on the sections over one object. -/
 def smulPairing
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     (X : Cᵒᵖ) (a : Lp.obj X) :
     (Lp.obj X) ⊗[O.obj X] (Np.obj X) →ₗ[O.obj X] Lp.obj X :=
   TensorProduct.lift
@@ -130,7 +131,7 @@ slice site over `W`, because the conclusion is about `W` alone. -/
 theorem injective_pairingCoords
     (hLp : Presheaf.IsSheaf J Lp.presheaf)
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     [PresheafOfModules.IsLocallyInjective J ψ]
     {W : C} {n : ℕ} (x : Fin n → Lp.obj (op W)) (y : Fin n → Np.obj (op W))
     (hxy : ∑ j, pairingLin ψ (op W) (x j ⊗ₜ y j) = 1) :
@@ -149,7 +150,7 @@ theorem injective_pairingCoords
         (d ⊗ₜ y j) 0 ∈ J W := by
       refine Presheaf.equalizerSieve_mem J
         ((PresheafOfModules.toPresheaf
-          (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)).map ψ) _ _ ?_
+          (ringPresheaf O)).map ψ) _ _ ?_
       exact (h1 j).trans (map_zero _).symm
     refine hLp.isSeparated W _ hmem _ _ ?_
     intro W' g hg
@@ -185,13 +186,13 @@ A section is sent to the tuple of its coordinates against a dual basis of the in
 pairing over each member of the covering sieve on which the unit section is in the image of the
 pairing; the sheaf condition makes that assignment injective. -/
 theorem exists_injective_invertibleSectionBound
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (hO : Presheaf.IsSheaf J (ringPresheaf O))
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) [hL :
       IsInvertible O hO L]
     (U : C) :
     ∃ f : L.val.obj (op U) → invertibleSectionBound O (op U), Function.Injective f := by
   obtain ⟨Lp, hLp, rfl⟩ : ∃ (Lp : PresheafOfModules.{w}
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (ringPresheaf O))
       (hLp : Presheaf.IsSheaf J Lp.presheaf),
       L = (⟨Lp, hLp⟩ : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf
         O hO)) :=
@@ -199,7 +200,7 @@ theorem exists_injective_invertibleSectionBound
   obtain ⟨Np, ψ, hsurj, hinj⟩ :=
     exists_locallyBijective_pairing (hO := hO) hLp inferInstance
   set S : Sieve U := Presheaf.imageSieve
-    ((PresheafOfModules.toPresheaf (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    ((PresheafOfModules.toPresheaf (ringPresheaf
       O)).map ψ)
     (1 : O.obj (op U))
   have hS : S ∈ J U := Presheaf.imageSieve_mem J _ _
@@ -240,7 +241,7 @@ group. -/
 @[stacks 040B]
 theorem essentiallySmall_isInvertible
     (O : Cᵒᵖ ⥤ CommRingCat.{w})
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)) :
+    (hO : Presheaf.IsSheaf J (ringPresheaf O)) :
     ObjectProperty.EssentiallySmall.{max u v w} (IsInvertible O hO) :=
   essentiallySmall_of_exists_injective_sections _ (invertibleSectionBound O)
     fun L hL X => exists_injective_invertibleSectionBound hO L (hL := hL) X.unop
@@ -253,7 +254,7 @@ namespace DCAG.Picard
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 

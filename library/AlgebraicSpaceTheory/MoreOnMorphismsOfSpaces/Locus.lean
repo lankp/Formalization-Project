@@ -83,17 +83,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_GorensteinLocus :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_GorensteinLocus
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_GorensteinLocus B S hS).has_limit _
-
 /-- **Stacks 0E19.** The Gorenstein locus of a flat morphism of algebraic spaces over `S` which
 is locally of finite presentation commutes with arbitrary base change: the locus of the base
 change `X ×_Y Y' ⟶ Y'` is the inverse image of the locus of `f : X ⟶ Y` under the projection

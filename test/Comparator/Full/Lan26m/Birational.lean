@@ -168,7 +168,7 @@ theorem lem_unit_permanence_flat_converses (sq : IsPullback c' f' f c)
 /-- **Lemma 8.9 (3)**, by
 `DCAG.DirectImageLocalization.isStructureUnitIso_iff_forall_stalkHom`. -/
 theorem lem_unit_permanence_points {T : BigFppfOver B S hS}
-    (f : Y ⟶ Space.yonedaSpace B S hS T) (hf : IsProperHom f) :
+    (f : Y ⟶ yonedaSpace B S hS T) (hf : IsProperHom f) :
     IsStructureUnitIso f ↔ ∀ p : (BigFppfOver.toScheme B S hS).obj T,
       IsStructureUnitIso (pullback.snd f (stalkHom T p)) :=
   isStructureUnitIso_iff_forall_stalkHom f hf

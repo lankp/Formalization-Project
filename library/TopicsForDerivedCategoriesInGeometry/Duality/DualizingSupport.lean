@@ -50,6 +50,7 @@ support is $|X|$.
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.Duality
 
@@ -78,7 +79,7 @@ theorem isDualizingOnRepresented_structureQcObj_fieldSpace
 
 variable (hsep : IsSeparated B S hS f.hom) (hft : IsFiniteType B S hS f.hom)
   (c : Compactification f) {U : BigFppfOver B S hS}
-  (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)) {a : Space.yonedaSpace B S hS U ⟶ X}
+  (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)) {a : yonedaSpace B S hS U ⟶ X}
   (ha : IsEtale B S hS a.hom)
 
 include hsep hft hU ha
@@ -88,24 +89,24 @@ affine scheme.  Then `X` and `U` are Noetherian, `a` is separated, and `f_U = f 
 and of finite type. -/
 theorem isSeparated_and_isFiniteType_comp_of_isEtale :
     IsNoetherianSpace X ∧
-      IsNoetherianSpace (Space.yonedaSpace B S hS U) ∧
+      IsNoetherianSpace (yonedaSpace B S hS U) ∧
       IsSeparated B S hS a.hom ∧ IsSeparated B S hS (a ≫ f).hom ∧
         IsFiniteType B S hS (a ≫ f).hom := by
   have hX : IsNoetherianSpace X :=
     isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal X.2
       (AlgebraicSpace.fieldSpace hS hk σ).2 f.hom hft (isQuasiSeparated_of_isSeparated B S hS hsep)
       isNoetherianSpace_fieldSpace
-  have hU' : IsQuasiCompactSpace B S hS (Space.yonedaSpace B S hS U).1 :=
+  have hU' : IsQuasiCompactSpace B S hS (yonedaSpace B S hS U).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hU
   have hasep := (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hX.2.1 U inferInstance
     a).isSeparated
   have hasft : IsFiniteType B S hS a.hom := ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ ha,
     isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU' a.hom⟩
   exact ⟨hX, isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal
-      (Space.yonedaSpace B S hS U).2 X.2 a.hom hasft
+      (yonedaSpace B S hS U).2 X.2 a.hom hasft
         (isQuasiSeparated_of_isSeparated B S hS hasep) hX,
     hasep, isSeparated_comp B S hS a.hom f.hom hasep hsep,
-    isFiniteType_comp B S hS (Space.yonedaSpace B S hS U).2 X.2
+    isFiniteType_comp B S hS (yonedaSpace B S hS U).2 X.2
       (AlgebraicSpace.fieldSpace hS hk σ).2 a.hom f.hom
       hasft
       hft⟩
@@ -144,7 +145,7 @@ theorem isDualizingOnRepresented_pull_upperShriek_fieldSpace
   obtain ⟨-, -, -, hUsep, hUft⟩ := isSeparated_and_isFiniteType_comp_of_isEtale hsep hft hU ha
   obtain ⟨g, hg⟩ : ∃ g : U ⟶ AlgebraicSpace.fieldObject hS hk σ,
       (ObjectProperty.homMk (yoneda.map g) :
-        Space.yonedaSpace B S hS U ⟶ AlgebraicSpace.fieldSpace hS hk σ) = a ≫ f :=
+        yonedaSpace B S hS U ⟶ AlgebraicSpace.fieldSpace hS hk σ) = a ≫ f :=
     ⟨yoneda.preimage (a ≫ f).hom, ObjectProperty.hom_ext _ (yoneda.map_preimage _)⟩
   obtain ⟨c'⟩ := nonempty_compactification (a ≫ f) hk'.1 hk'.2.1 hUsep hUft
   obtain ⟨e⟩ := nonempty_pull_upperShriek_fieldSpace_iso hsep hft c hU ha c'
@@ -181,7 +182,7 @@ theorem supp_upperShriek_fieldSpace :
   intro hk'
   refine Set.eq_univ_of_forall fun x ↦ ?_
   obtain ⟨U, a, hU, ha', w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x
-  let a : Space.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk a
+  let a : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk a
   have ha : IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 ha'
   obtain ⟨hX, -⟩ := isSeparated_and_isFiniteType_comp_of_isEtale hsep hft hU ha
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=

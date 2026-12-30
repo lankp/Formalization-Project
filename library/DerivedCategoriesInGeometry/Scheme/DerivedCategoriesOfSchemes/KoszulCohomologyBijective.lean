@@ -370,7 +370,7 @@ public theorem hasQuasicoherentCohomology_structureSheafObject (A : CommRingCat.
 
 /-- The sections of the structure sheaf over the opens of `U` commute. -/
 public instance isMulCommutative_resRing_unionOfBasicOpens (f : Fin r → A)
-    (W : (Opens (ExtensionByZeroModules.Usp (unionOfBasicOpens f)))ᵒᵖ) :
+    (W : (Opens (DCAG.Topology.openSubspace (unionOfBasicOpens f)))ᵒᵖ) :
     IsMulCommutative ((ExtensionByZeroModules.resRing (unionOfBasicOpens f)
       (Spec A).ringCatSheaf).obj.obj W) :=
   inferInstanceAs (IsMulCommutative ((unionOfBasicOpens f).toScheme.sheaf.obj.obj W))

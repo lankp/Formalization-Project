@@ -104,6 +104,7 @@ categorical `AlgebraicGeometry.Space.comparisonTransportBack_comm`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 
@@ -117,8 +118,8 @@ section Represented
 `𝒪`-modules on the small étale site of the representable algebraic space `yoneda.obj T`. -/
 noncomputable def representedAssociatedModuleFunctor (T : BigFppfOver B S hS) :
     ((BigFppfOver.toScheme B S hS).obj T).Modules ⥤
-      Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
-        (representedAlgebraicSpace B S hS T).property :=
+      Modules.{u, u} B S hS (AlgebraicGeometry.yonedaSpace B S hS T).obj
+        (AlgebraicGeometry.yonedaSpace B S hS T).property :=
   _root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙
     (representedSmallEtaleModuleEquivalence B S hS T).functor
@@ -212,8 +213,8 @@ noncomputable abbrev toRealizationBase (X : AlgebraicSpaces B S hS) : X ⟶ real
 /-- The pre-relation of a presentation `X = U/R`, over the terminal algebraic space: the target
 and the source projections of `R`. -/
 noncomputable def presentationSpaceRelation :
-    PreRelation (Over.mk (toRealizationBase (representedAlgebraicSpace B S hS P.R)).hom)
-      (Over.mk (toRealizationBase (representedAlgebraicSpace B S hS P.U)).hom) :=
+    PreRelation (Over.mk (toRealizationBase (AlgebraicGeometry.yonedaSpace B S hS P.R)).hom)
+      (Over.mk (toRealizationBase (AlgebraicGeometry.yonedaSpace B S hS P.U)).hom) :=
   prod.lift (Over.homMk (yoneda.map P.target) (isTerminal_realizationBase_obj.hom_ext _ _))
     (Over.homMk (yoneda.map P.source) (isTerminal_realizationBase_obj.hom_ext _ _))
 
@@ -228,18 +229,6 @@ theorem presentationSpaceRelation_source :
     (presentationSpaceRelation P).source =
       Over.homMk (yoneda.map P.source) (isTerminal_realizationBase_obj.hom_ext _ _) :=
   prod.lift_snd _ _
-
-set_option synthInstance.maxHeartbeats 400000 in
--- synthesizing `HasPullbacks` for presheaves on the big fppf site needs a deep instance search
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_quasicoherentSeparator :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_quasicoherentSeparator
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 local instance hasPullbacks_over_presheaf_quasicoherentSeparator
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : HasPullbacks (Over X) := inferInstance
@@ -257,13 +246,13 @@ instance isEquivalenceRelation_presentationSpaceRelation :
   have hT := isTerminal_realizationBase_obj (hS := hS)
   have : (Over.forget (realizationBase B hS).obj).IsEquivalence :=
     (Over.equivalenceOfIsTerminal hT).isEquivalence_functor
-  let f : Over.mk (toRealizationBase (representedAlgebraicSpace B S hS P.U)).hom ⟶
+  let f : Over.mk (toRealizationBase (AlgebraicGeometry.yonedaSpace B S hS P.U)).hom ⟶
       Over.mk (hT.from F) := Over.homMk P.toSpace (hT.hom_ext _ _)
-  let a : Over.mk (toRealizationBase (representedAlgebraicSpace B S hS P.R)).hom ⟶
-      Over.mk (toRealizationBase (representedAlgebraicSpace B S hS P.U)).hom :=
+  let a : Over.mk (toRealizationBase (AlgebraicGeometry.yonedaSpace B S hS P.R)).hom ⟶
+      Over.mk (toRealizationBase (AlgebraicGeometry.yonedaSpace B S hS P.U)).hom :=
     Over.homMk (yoneda.map P.target) (hT.hom_ext _ _)
-  let b : Over.mk (toRealizationBase (representedAlgebraicSpace B S hS P.R)).hom ⟶
-      Over.mk (toRealizationBase (representedAlgebraicSpace B S hS P.U)).hom :=
+  let b : Over.mk (toRealizationBase (AlgebraicGeometry.yonedaSpace B S hS P.R)).hom ⟶
+      Over.mk (toRealizationBase (AlgebraicGeometry.yonedaSpace B S hS P.U)).hom :=
     Over.homMk (yoneda.map P.source) (hT.hom_ext _ _)
   have hk : IsKernelPair f a b :=
     IsPullback.of_map_of_faithful (Over.forget _) (by exact P.isPullback)
@@ -291,10 +280,10 @@ theorem presentationSpaceRelationGroupoid_source :
 /-- The composition of `AlgebraicGeometry.Space.presentationSpaceRelationGroupoid`, read on the
 fibre product of two morphisms equal to its source and target. -/
 noncomputable def presentationSpaceComp
-    (s t : representedAlgebraicSpace B S hS P.R ⟶ representedAlgebraicSpace B S hS P.U)
+    (s t : AlgebraicGeometry.yonedaSpace B S hS P.R ⟶ AlgebraicGeometry.yonedaSpace B S hS P.U)
     (hs : s = (presentationSpaceRelationGroupoid P).source)
     (ht : t = (presentationSpaceRelationGroupoid P).target) :
-    AlgebraicSpaces.fiberProduct B S hS s t ⟶ representedAlgebraicSpace B S hS P.R := by
+    AlgebraicSpaces.fiberProduct B S hS s t ⟶ AlgebraicGeometry.yonedaSpace B S hS P.R := by
   subst hs
   subst ht
   exact (presentationSpaceRelationGroupoid P).comp
@@ -302,7 +291,7 @@ noncomputable def presentationSpaceComp
 /-- The transported composition of `AlgebraicGeometry.Space.presentationSpaceComp` still makes
 every set of points a groupoid. -/
 theorem presentationSpaceComp_pointwiseGroupoid
-    (s t : representedAlgebraicSpace B S hS P.R ⟶ representedAlgebraicSpace B S hS P.U)
+    (s t : AlgebraicGeometry.yonedaSpace B S hS P.R ⟶ AlgebraicGeometry.yonedaSpace B S hS P.U)
     (hs : s = (presentationSpaceRelationGroupoid P).source)
     (ht : t = (presentationSpaceRelationGroupoid P).target) (T : (BigFppfOver B S hS)ᵒᵖ) :
     Nonempty (Deformation.PointwiseGroupoid (s.hom.app T) (t.hom.app T)
@@ -319,8 +308,8 @@ morphisms themselves, so that inverse images along them are inverse images along
 morphisms. -/
 noncomputable abbrev presentationGroupoid :
     GroupoidInAlgebraicSpaces B S hS (realizationBase B hS) where
-  objects := representedAlgebraicSpace B S hS P.U
-  arrows := representedAlgebraicSpace B S hS P.R
+  objects := AlgebraicGeometry.yonedaSpace B S hS P.U
+  arrows := AlgebraicGeometry.yonedaSpace B S hS P.R
   objectsToBase := toRealizationBase _
   arrowsToBase := toRealizationBase _
   source := representedSpaceMap B S hS P.source

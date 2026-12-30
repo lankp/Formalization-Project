@@ -10,7 +10,7 @@ The files are those of `results/axiommath-files.tsv`.  `--update` writes the bas
 the old one.  The kinds, each a rule of `AGENTS.md`:
 
 * `notice`: no origin and licence at the head; `not-a-module`: no `module`; `module-docstring`: none after the imports;
-* `file-length`: over 1 500 lines; `line-length`: a line over 100 characters;
+* `file-length`: over 1 500 lines; `line-length`: a line over 100 characters that can be broken;
 * `maxHeartbeats`, `maxRecDepth`, `backward-option`, `other-option`: occurrences of `set_option`, other than of a linter or `pp`;
 * `linter-off`: `set_option linter.… false`;
 * `erw`; `old-tactic`: `push_neg`, `by_contra!`, `omega`; `rfl-after-simp`: a line `rfl` after `simp` or `rw`;
@@ -77,17 +77,27 @@ def mask(text):
     return "".join(out) + (blank(text[last:]) if depth else text[last:])
 
 
+LOCAL = re.compile(r"(?:let|letI|have|haveI)(?![\w'.])")
+
+
 def body_line(lines):
-    """The number of the line of a command on which its body begins, or `None`."""
-    depth = 0
+    """The number of the line of a command on which its body begins, or `None`; the `:=` of a `let` or `have` in the
+    statement does not begin it."""
+    depth = pending = 0
     for k, line in enumerate(lines):
         for i, c in enumerate(line):
             if c in "([{⦃⟨":
                 depth += 1
             elif c in ")]}⦄⟩":
                 depth -= 1
-            elif depth == 0 and (line.startswith(":=", i) or line.startswith("where", i) and line[:i].endswith(" ")
-                                 or c == "|" and i == line.index(line.lstrip()[:1])):
+            elif depth:
+                continue
+            elif LOCAL.match(line, i) and (i == 0 or line[i - 1] == " "):
+                pending += 1
+            elif line.startswith(":=", i) and pending:
+                pending -= 1
+            elif (line.startswith(":=", i) or line.startswith("where", i) and line[:i].endswith(" ")
+                  or c == "|" and i == line.index(line.lstrip()[:1])):
                 return k
     return None
 
@@ -109,7 +119,8 @@ def findings(text):
         found["module-docstring"] += 1
     if text.count("\n") > 1500:
         found["file-length"] += 1
-    found["line-length"] = sum(len(x) > 100 and "http" not in x and "import " not in x[:20] for x in text.split("\n"))
+    found["line-length"] = sum(len(x) > 100 and " " in x.strip() and "http" not in x and "import " not in x[:20]
+                               for x in text.split("\n"))
     for kind, pattern in OPTIONS:
         found[kind] = len(pattern.findall(code))
     lines, raw = code.split("\n"), text.split("\n")
@@ -209,6 +220,9 @@ def self_test():
     assert [x[1] for x in declared] == ["a_b", "Bad", "snake_case", "good", "foo_tag_01AB"]
     assert dict(findings("import A\ntheorem a_b : True := x\n")[0]) == {
         "notice": 1, "not-a-module": 1, "module-docstring": 1, "theorem-docstring": 1}
+    assert body_line(["theorem a :", "    let x := 1", "    have : P := h", "    x = 1 := by", "  rfl"]) == 3
+    assert body_line(["theorem a_let (h : let y := 1; y = 1) :", "    P := h"]) == 1
+    assert [findings(x * 101)[0]["line-length"] for x in ("a", "a ")] == [0, 1]
     one = "namespace A\n\ntheorem b : True := x\n\nprivate theorem c : True := x\n\nend A\n"
     assert twice({"1": one, "2": one, "3": "theorem b : True := x\n"}) == {"2": 1}
     clean = ("/-\nFrom AxiomMath/Stacks (X): X\nReleased under Apache 2.0 license.\n-/\nmodule\n\npublic import Mathlib.A\n\n/-! # T -/\n\n"

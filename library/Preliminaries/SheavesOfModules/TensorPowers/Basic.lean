@@ -9,6 +9,8 @@ module
 public import Preliminaries.SheavesOfModules.Invertible
 public import Preliminaries.SheavesOfModules.SheafInternalHom.Basic
 public import Preliminaries.SheavesOfModules.TensorPowers.Monoidal
+public import Preliminaries.Categories.Monoidal.TensorPow
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Tensor powers of an invertible sheaf of modules
@@ -146,7 +148,7 @@ section Powers
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (DCAG.ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
@@ -204,7 +206,7 @@ noncomputable def tensorPow [IsInvertible 𝒪 h𝒪 L] (n : ℤ) :
 /-- For `n ≥ 0` the `n`-th tensor power is the `n`-fold tensor product of `L`, as Stacks Tag
 01CU's explicit formula says. -/
 theorem tensorPow_natCast [IsInvertible 𝒪 h𝒪 L] (n : ℕ) :
-    tensorPow 𝒪 h𝒪 L (n : ℤ) = natTensorPow L n := rfl
+    tensorPow 𝒪 h𝒪 L (n : ℤ) = MonoidalCategory.tensorPow L n := rfl
 
 /-- `L ^⊗ 0` is the structure sheaf. -/
 noncomputable def tensorPowZeroIso [IsInvertible 𝒪 h𝒪 L] :

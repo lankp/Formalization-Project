@@ -59,8 +59,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 ## Main results
 
-* `krullDimAt_eq_topologicalKrullDimAt`: the two definitions of the dimension of a space at a point
-  agree.
 * `quasiFinite_over_polynomial_of_relativeDimension`: if an `R`-algebra `S` of finite type has
   relative dimension `n` at a prime `q`, there are `g ∉ q` and a quasi-finite map
   `R[x_1, …, x_n] → S_g`.
@@ -76,23 +74,6 @@ noncomputable section
 
 open TopologicalSpace Algebra
 
-/-- The Krull dimension of a topological space `X` at a point `x` (Stacks tag 0055): the
-infimum, i.e. minimum, of the Krull dimensions `topologicalKrullDim` of the open
-neighbourhoods of `x`, valued in `WithBot ℕ∞`. -/
-@[ega "0 14.1.2", sga "1 II 5.9", sga "3 VIB 1.5", sga "7 XV 1.2"]
-def krullDimAt {X : Type*} [TopologicalSpace X] (x : X) : WithBot ℕ∞ :=
-  ⨅ U : {U : Set X // IsOpen U ∧ x ∈ U}, topologicalKrullDim U.val
-
-/-- `krullDimAt` is `topologicalKrullDimAt`: the same infimum over the open neighbourhoods of
-`x`, indexed here by the subtype recording openness before membership and there by the subtype
-recording them in the other order. Each index of one infimum is an index of the other, so each
-is below the other. -/
-theorem krullDimAt_eq_topologicalKrullDimAt {X : Type*} [TopologicalSpace X] (x : X) :
-    krullDimAt x = topologicalKrullDimAt X x :=
-  le_antisymm
-    (le_iInf fun U => iInf_le_of_le ⟨U.1, U.2.2, U.2.1⟩ le_rfl)
-    (le_iInf fun U => iInf_le_of_le ⟨U.1, U.2.2, U.2.1⟩ le_rfl)
-
 /-- The natural ring map `S → S ⊗_R κ(p)` of `S` into the fibre `p.Fiber S` over the prime
 `p`, given by `s ↦ 1 ⊗ s`. Pulling back primes along this map realizes the canonical
 homeomorphism of `Spec(S ⊗_R κ(p))` onto the fibre over `p`. -/
@@ -100,24 +81,6 @@ homeomorphism of `Spec(S ⊗_R κ(p))` onto the fibre over `p`. -/
 def fiberMap (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
     (p : Ideal R) [p.IsPrime] : S →+* p.Fiber S :=
   (Algebra.TensorProduct.includeRight : S →ₐ[R] p.Fiber S).toRingHom
-
-/-- The relative dimension of `S/R` at a point `qbar` of the fibre spectrum
-`Spec(S ⊗_R κ(p))` (Stacks tag 00QD), namely the Krull dimension of `Spec(S ⊗_R κ(p))` at
-`qbar`. The point `qbar` corresponding to a prime `q ⊂ S` lying over `p` is the one with
-`PrimeSpectrum.comap (fiberMap R S p) qbar = q`. -/
-@[ega "IV 17.10.1" "affine case", sga "3 XI 1.9" "special case"]
-def relativeDimensionAt (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
-    (p : Ideal R) [p.IsPrime] (qbar : PrimeSpectrum (p.Fiber S)) : WithBot ℕ∞ :=
-  krullDimAt qbar
-
-/-- An infimum over a nonempty family valued in `WithBot ℕ∞` is attained, because
-`WithBot ℕ∞` is well-founded for `<`. -/
-private theorem exists_iInf_eq_of_nonempty {ι : Type*} [Nonempty ι] (f : ι → WithBot ℕ∞) :
-    ∃ i, (⨅ j, f j) = f i := by
-  obtain ⟨_, ⟨i, rfl⟩, hi⟩ :=
-    WellFounded.has_min wellFounded_lt (Set.range f) (Set.range_nonempty f)
-  exact ⟨i, le_antisymm (iInf_le _ _) (le_iInf (fun j => by
-    by_contra h; exact hi (f j) ⟨j, rfl⟩ (lt_of_not_ge h)))⟩
 
 /-- (Stacks 00OK / Tag 00OK, "dimension is invariant under integral extensions") The Krull
 dimension of a ring is preserved by a module-finite injective ring map. Concretely, if
@@ -1191,7 +1154,7 @@ theorem quasiFinite_over_polynomial_of_relativeDimension
     (qbar : PrimeSpectrum (p.Fiber S))
     (hqbar : PrimeSpectrum.comap (fiberMap R S p) qbar = q)
     (n : ℕ)
-    (hdim : relativeDimensionAt R S p qbar = (n : ℕ∞)) :
+    (hdim : topologicalKrullDimAt (PrimeSpectrum (p.Fiber S)) qbar = (n : ℕ∞)) :
     ∃ (g : S), g ∉ q.asIdeal ∧
       ∃ (φ : MvPolynomial (Fin n) R →+* Localization.Away g),
         φ.comp (algebraMap R (MvPolynomial (Fin n) R)) = algebraMap R (Localization.Away g) ∧
@@ -1208,30 +1171,9 @@ theorem quasiFinite_over_polynomial_of_relativeDimension
   -- ════════════════════════════════════════════════════════════════════════════════
   -- Step A — Extract an open neighborhood of `q̄` of dimension `n`, then a basic open.
   -- ════════════════════════════════════════════════════════════════════════════════
-  -- `relativeDimensionAt = krullDimAt qbar = ⨅ U∋q̄ topologicalKrullDim U = n`. The infimum
-  -- over open neighborhoods is *attained* — and this needs NO spectral/Noetherian input,
-  -- it is purely order-theoretic: `WithBot ℕ∞` is well-founded for `<`
-  -- (`WellFoundedLT (WithBot ℕ∞)` by `inferInstance`), and an infimum over a NONEMPTY family
-  -- in a conditionally-complete well-founded order equals one of the family's values (the
-  -- `<`-minimal element of the range, via `WellFounded.has_min`). The neighborhood index
-  -- type `{U // IsOpen U ∧ qbar ∈ U}` is nonempty (`U = Set.univ`). Concretely,
-  --   `lemma (ι) [Nonempty ι] (f : ι → WithBot ℕ∞) : ∃ i, (⨅ j, f j) = f i`
-  -- (proved by `WellFounded.has_min (wellFounded_lt) (Set.range f) (Set.range_nonempty f)`
-  -- then `le_antisymm (iInf_le ..) (le_iInf ..)`) applied to
-  -- `f := fun U => topologicalKrullDim U.1` gives `U₀` with `topologicalKrullDim U₀ = n`
-  -- (rewriting via `hdim`/`relativeDimensionAt`/`krullDimAt`).
-  have hU : ∃ U : Set (PrimeSpectrum (p.Fiber S)), IsOpen U ∧ qbar ∈ U ∧
-      topologicalKrullDim U = (n : ℕ∞) := by
-    have : Nonempty {U : Set (PrimeSpectrum (p.Fiber S)) // IsOpen U ∧ qbar ∈ U} :=
-      ⟨⟨Set.univ, isOpen_univ, Set.mem_univ _⟩⟩
-    obtain ⟨U₀, hU₀⟩ := exists_iInf_eq_of_nonempty
-      (ι := {U : Set (PrimeSpectrum (p.Fiber S)) // IsOpen U ∧ qbar ∈ U})
-      (fun U => topologicalKrullDim U.val)
-    refine ⟨U₀.val, U₀.property.left, U₀.property.right, ?_⟩
-    have hk : krullDimAt qbar = topologicalKrullDim U₀.val := hU₀
-    have := hdim
-    rw [relativeDimensionAt, hk] at this
-    exact this
+  -- The infimum defining the dimension at `q̄` is attained (`topologicalKrullDimAt_isLeast`).
+  obtain ⟨⟨U, hqU, hUopen, hU⟩, -⟩ := topologicalKrullDimAt_isLeast _ qbar
+  have hUdim : topologicalKrullDim U = (n : ℕ∞) := hU.symm.trans hdim
   -- Refine `U` to a *basic* open `D(s)` of `Spec S̄` containing `q̄` with `D(s) ⊆ U`
   -- (basic opens form a basis of the Zariski topology), and then lift `s ∈ S̄` to an
   -- element `g₁ ∈ S` with `g₁ ∉ q` whose image is (a unit multiple of) `s`, using that
@@ -1243,7 +1185,6 @@ theorem quasiFinite_over_polynomial_of_relativeDimension
   -- of dimension `n`. We package "the fibre of `S_{g₁}` has dimension `n` everywhere" as:
   have hg1 : ∃ (g₁ : S), g₁ ∉ q.asIdeal ∧
       topologicalKrullDim (PrimeSpectrum (p.Fiber (Localization.Away g₁))) = (n : ℕ∞) := by
-    obtain ⟨U, hUopen, hqU, hUdim⟩ := hU
     -- Lemma A: refine `U` to a basic open `D(φ g₁)` of an image element, still ⊆ U, ∋ qbar.
     obtain ⟨g₁, hqD, hDU⟩ := exists_image_basicOpen_subset R S p qbar U hUopen hqU
     refine ⟨g₁, ?_, ?_⟩
@@ -1269,17 +1210,12 @@ theorem quasiFinite_over_polynomial_of_relativeDimension
           ≤ (n : ℕ∞) := by
         have := topologicalKrullDim_le_of_subset hDU
         rwa [hUdim] at this
-      -- Lower bound: `D(φ g₁)` is an open neighborhood of `qbar`, so
-      -- `krullDimAt qbar ≤ dim D(φ g₁)`; and `krullDimAt qbar = n` (from `hdim`).
-      have hkd : krullDimAt qbar = (n : ℕ∞) := by
-        have := hdim; rwa [relativeDimensionAt] at this
+      -- Lower bound: `D(φ g₁)` is an open neighborhood of `qbar`, and the dimension at `qbar`
+      -- is `n` (from `hdim`).
       have hge : (n : ℕ∞) ≤ topologicalKrullDim
-          (PrimeSpectrum.basicOpen (fiberMap R S p g₁) : Set (PrimeSpectrum (p.Fiber S))) := by
-        rw [← hkd, krullDimAt]
-        exact iInf_le (fun U : {U : Set (PrimeSpectrum (p.Fiber S)) // IsOpen U ∧ qbar ∈ U} =>
-            topologicalKrullDim U.val)
-          ⟨(PrimeSpectrum.basicOpen (fiberMap R S p g₁) : Set (PrimeSpectrum (p.Fiber S))),
-            (PrimeSpectrum.basicOpen (fiberMap R S p g₁)).isOpen, hqD⟩
+          (PrimeSpectrum.basicOpen (fiberMap R S p g₁) : Set (PrimeSpectrum (p.Fiber S))) :=
+        hdim.symm.trans_le (topologicalKrullDimAt_le_of_isOpen
+          (PrimeSpectrum.basicOpen (fiberMap R S p g₁)).isOpen hqD)
       exact le_antisymm hle hge
   -- ════════════════════════════════════════════════════════════════════════════════
   -- Step B — Noether normalization of the fibre over the residue field κ(p).

@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTriplePullback
 public import SchemeTheory.PropertiesOfSchemes.TensorSheafSpellingIso.Strict
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The two functor laws for the pullback of a triple
@@ -56,9 +57,9 @@ spelling and the folded form is obtained from it by `:=`.
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open DCAG.Ample (IsInvertibleModule)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.AmplePullbackPart1 (natTensorPowCongr)
 open DCAG.AlgebraicGeometry.ProjChartFromRatios (VeroneseSections)
 open DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator (pullbackCotensorator
@@ -79,7 +80,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -167,7 +168,7 @@ theorem pullbackNatTensorPowIso_inv_one_comp_unitorPow :
 
 /-- The left-unitor image of the pullback of a global section `y` of `L ^⊗ 1` is the pullback of
 the left-unitor image of `y`. -/
-theorem unitorPow_hom_app_pullSection_one (y : Γ(natTensorPow L 1, ⊤)) :
+theorem unitorPow_hom_app_pullSection_one (y : Γ(tensorPow L 1, ⊤)) :
     (unitorPow ((Scheme.Modules.pullback j).obj L)).hom.app ⊤ (pullSection j L 1 y)
       = AlgebraicGeometry.pullbackSectionHom j L ⊤ ⊤ (top_le_preimage_top j)
           ((unitorPow L).hom.app ⊤ y) := by

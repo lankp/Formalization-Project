@@ -101,9 +101,8 @@ theorem isCurve [IsProper f] [SmoothOfRelativeDimension 1 f]
     (h0 : Module.finrank k (structureSheafCohomology f 0) = 1) : IsCurve k f := by
   have := isIntegral f h0
   refine { topologicalKrullDim_eq_one := ?_ }
-  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
-  simp_rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim,
-    topologicalKrullDimAt_eq_one_of_smoothOfRelativeDimension_one f]
+  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
+  simp_rw [topologicalKrullDimAt_eq_one_of_smoothOfRelativeDimension_one f]
   exact ciSup_const
 
 /-- The point of `X` that a section `p` of `f` picks out. -/

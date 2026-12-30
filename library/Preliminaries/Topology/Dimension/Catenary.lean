@@ -106,7 +106,8 @@ def IsMaximalChain (p : LTSeries (IrreducibleCloseds X))
 /-- A topological space `X` is *catenary* if for every pair of irreducible closed subsets
 `Y ⊆ Y'`, the codimension `topCodim Y Y'` is finite and every *maximal* chain of irreducible
 closed subsets from `Y` to `Y'` has length equal to it. -/
-@[stacks 02I1]
+@[stacks 02I1,
+  stacks 02IW]
 def IsCatenarySpace (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ Y Y' : IrreducibleCloseds X, Y ≤ Y' →
     topCodim Y Y' ≠ ⊤ ∧

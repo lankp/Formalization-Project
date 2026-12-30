@@ -73,7 +73,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A morphism of `𝒪_X`-modules out of a sheafification (the sealed sheafification
 `DCAG.SheafOfModules.Invertible.structureSheafification` that ends the sheaf tensor product) is
 determined by its restriction along the unit of sheafification. -/
-theorem hom_ext_of_toSheafify {P : PresheafOfModules.{u} (Oforget (structureCommRings B S hS X))}
+theorem hom_ext_of_toSheafify {P : PresheafOfModules.{u}
+    (DCAG.ringPresheaf (structureCommRings B S hS X))}
     {N : SheafOfModules.{u} (structureRingSheaf B S hS X)}
     {p q : (structureSheafification (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property).obj P ⟶ N}

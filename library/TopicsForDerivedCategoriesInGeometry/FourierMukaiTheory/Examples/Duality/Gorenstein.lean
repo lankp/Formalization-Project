@@ -30,7 +30,7 @@ namespace DCAG.Examples
 
 open _root_.CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
   _root_.AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 open DCAG.Duality
 open DCAG.AlgebraicSpace
 open DCAG.IntegralTransform

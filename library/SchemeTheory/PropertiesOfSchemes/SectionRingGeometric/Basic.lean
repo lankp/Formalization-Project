@@ -10,6 +10,8 @@ public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.SheavesOfModules.GradedSections.Braided
 public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmpleWire.Basic
+public import Preliminaries.Categories.Monoidal.TensorPow
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The section ring of an invertible sheaf of modules is commutative
@@ -86,7 +88,7 @@ declared globally, because on a site with chosen finite products a global monoid
 
 **Transparency.** Three identifications are definitional and used as such, never by rewriting.
 `(DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj` and
-`DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪` are equal only at default
+`DCAG.ringPresheaf 𝒪` are equal only at default
 transparency, so the bridging monoidal-preadditive instance
 `presheafMonoidalPreadditiveStructure` is stated in the second spelling and transported by
 `change`, exactly as `DCAG.SheafOfModules.monoidalCategoryPresheafOfModules` is.
@@ -145,6 +147,7 @@ universe v₁ v₂ u₁ u₂ v u w
 
 open CategoryTheory Category MonoidalCategory Limits DCAG.SheafOfModules.TensorSheafification
   Opposite
+open DCAG (ringPresheaf)
 open TopologicalSpace
 
 namespace DCAG.SectionRingGeometric
@@ -239,7 +242,7 @@ section Sheafify
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
@@ -283,7 +286,7 @@ section SheafBraiding
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
@@ -320,7 +323,7 @@ instance presheafMonoidalPreadditive :
   whiskerLeft_add := by intros; ext1 U; simp; rfl
   add_whiskerRight := by intros; ext1 U; simp; rfl
 
-variable {J : GrothendieckTopology C} (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+variable {J : GrothendieckTopology C} (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
@@ -395,7 +398,7 @@ theorem isLocallyCyclic_of_cover_trivialization
     exact ⟨_, ((t z).comp (homOfLE hz)).eq_smul_basisAt (𝟙 Y) m⟩
 
 variable (h𝒪 : Presheaf.IsSheaf (Opens.grothendieckTopology X)
-    (structureRingPresheaf X.presheaf))
+    (ringPresheaf X.presheaf))
 
 /-- **An invertible sheaf of modules on a ringed space whose stalks are local rings is locally
 cyclic.** This is clause 2 of Stacks Tag 0B8M as
@@ -429,7 +432,7 @@ from is the integer tensor power of Stacks Tag 01CU. The hypothesis that `L` is 
 not needed for the left-hand side; it is needed for the right-hand side to exist at all, the
 integer powers being defined through a chosen tensor inverse. -/
 theorem natTensorPow_eq_tensorPow (n : ℕ) :
-    DCAG.TensorPowers.natTensorPow L n =
+    MonoidalCategory.tensorPow L n =
       AlgebraicGeometry.SheafOfModules.tensorPow X.presheaf h𝒪 L (n : ℤ) :=
   (AlgebraicGeometry.SheafOfModules.tensorPow_natCast X.presheaf h𝒪 L n).symm
 

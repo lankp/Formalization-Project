@@ -2,6 +2,7 @@
 # files taken in, and not `Preliminaries.MoreOnAlgebra.MilnorPatching.Relative`, which takes much memory.  A file
 # that needs another one belongs to the third tier, or adds it here if it needs little more.
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
+AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductInclusion
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated
@@ -23,6 +24,7 @@ AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
 # Categorical Stacks results for Spaces/Stacks: 07LS (compact
 # objects), 09SJ (weak generators), 09SN, 09SR.  These four add 10 modules to the closure
 # (68 modules on their own) and are free of MilnorPatching.Relative.
+Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 Preliminaries.DerivedCategories.Generators
 Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
 Preliminaries.DerivedCategories.CompactObjects.CellStructure

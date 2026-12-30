@@ -12,6 +12,8 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHomChart
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomApproximation
 import Preliminaries.Tags.StacksAttribute
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
 
 /-!
 # The derived internal Hom of an algebraic space preserves quasi-coherence

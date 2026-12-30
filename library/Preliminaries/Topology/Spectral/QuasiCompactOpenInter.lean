@@ -60,6 +60,7 @@ variable {X : Type u} [TopologicalSpace X]
 /-- The set of points specializing to (some element of) `E`; i.e., the set
 of generalizations of points in `E`. Equivalently,
 `generalizationsOf E = { x ∈ X | closure {x} ∩ E ≠ ∅ }`. -/
+@[ega "I 2.4.2" "more general"]
 def generalizationsOf (E : Set X) : Set X := { x | ∃ y ∈ E, x ⤳ y }
 
 /-- (2) `W` is quasi-compact and closed under generalizations. -/

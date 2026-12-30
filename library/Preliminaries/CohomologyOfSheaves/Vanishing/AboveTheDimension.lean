@@ -40,6 +40,7 @@ public import Preliminaries.Topology.Spectral.ConstructiblyClosedStable
 public import Preliminaries.Topology.Spectral.LimitGeneralizations
 public import Preliminaries.Topology.Spectral.ProfiniteCharacterization
 import Preliminaries.SitesAndSheaves.LocalImageSheaf
+public import Preliminaries.Topology.Spectral.QuasiCompactOpenInter
 
 /-!
 # Cohomology of a spectral space in degrees above its dimension
@@ -472,8 +473,9 @@ private lemma irreducibleCloseds_closure_lt_of_specializes {a b : X} (h : a ⤳ 
 
 private lemma chainInGeneralizationDifference_lt (d : ℕ)
     (hd : topologicalKrullDim X = d) (E : Set X) (hE : Topology.IsConstructible E)
-    (p : LTSeries (IrreducibleCloseds (↑(specGen E \ E)))) : p.length < d := by
-  let W := specGen E \ E
+    (p : LTSeries (IrreducibleCloseds (↑(SpectralSubset.generalizationsOf E \ E)))) : p.length < d
+        := by
+  let W := SpectralSubset.generalizationsOf E \ E
   let : SpectralSpace W := isSpectral_specGen_diff_constructible hE
   let y : Fin (p.length + 1) → W := fun i => (p.toFun i).isIrreducible'.genericPoint
   have hy : ∀ i, IsGenericPoint (y i) (p.toFun i).carrier :=
@@ -521,8 +523,8 @@ point of `E` lying outside the chain.
 This is the dimension-drop step in the proof of Stacks 0A3G. -/
 theorem topologicalKrullDim_specGen_sdiff_lt (d : ℕ)
     (hd : topologicalKrullDim X = d) (E : Set X) (hE : Topology.IsConstructible E) :
-    topologicalKrullDim (↑(specGen E \ E)) < d := by
-  let W := specGen E \ E
+    topologicalKrullDim (↑(SpectralSubset.generalizationsOf E \ E)) < d := by
+  let W := SpectralSubset.generalizationsOf E \ E
   let : SpectralSpace W := isSpectral_specGen_diff_constructible hE
   by_cases hd0 : d = 0
   · subst d
@@ -568,7 +570,7 @@ is the geometric input to the Mayer–Vietoris step in Stacks 0A3G. -/
 theorem exists_isCompact_sup_eq_top_inf_le
     (U V : Opens X) (hU : IsCompact (U : Set X))
     (hV : IsCompact (V : Set X))
-    (hWV : specGen (U : Set X)ᶜ \ (U : Set X)ᶜ ⊆ V) :
+    (hWV : SpectralSubset.generalizationsOf (U : Set X)ᶜ \ (U : Set X)ᶜ ⊆ V) :
     ∃ O : Opens X, IsCompact (O : Set X) ∧ U ⊔ O = ⊤ ∧ U ⊓ O ≤ V := by
   classical
   let E : Set X := (U : Set X)ᶜ
@@ -581,7 +583,7 @@ theorem exists_isCompact_sup_eq_top_inf_le
   have hsep (y : B) : ∃ A : Opens X, IsCompact (A : Set X) ∧ E ⊆ A ∧ y.val ∉ A := by
     have hEZ : E ⊆ (closure ({y.val} : Set X))ᶜ := by
       intro e he hye
-      have hyW : y.val ∈ specGen E \ E :=
+      have hyW : y.val ∈ SpectralSubset.generalizationsOf E \ E :=
         ⟨⟨e, he, specializes_iff_mem_closure.mpr hye⟩, by simpa [E] using y.property.1⟩
       exact y.property.2 (hWV hyW)
     obtain ⟨A, hAc, hAo, hEA, hAZ⟩ :=

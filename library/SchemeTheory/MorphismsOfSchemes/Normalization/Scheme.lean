@@ -68,6 +68,7 @@ theorem finite_genericPoints_mem (X : Scheme.{u}) (U : X.Opens)
 
 /-- The canonical morphism from the generic-point residue fields is quasi-compact when every
 quasi-compact open of the target has finitely many irreducible components. -/
+@[stacks 035E "the morphism (035M) is quasi-compact"]
 theorem quasiCompactFromGenericPointResidueFields (X : Scheme.{u})
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
     QuasiCompact (fromGenericPointResidueFields X) := by
@@ -89,6 +90,7 @@ theorem quasiCompactFromGenericPointResidueFields (X : Scheme.{u})
     infer_instance
 
 /-- The canonical morphism from the generic-point residue fields is quasi-separated. -/
+@[stacks 035E "the morphism (035M) is quasi-separated"]
 theorem quasiSeparatedFromGenericPointResidueFields (X : Scheme.{u}) :
     QuasiSeparated (fromGenericPointResidueFields X) := by
   have hs : QuasiSeparatedSpace (genericPointResidueSpectrum X) := by

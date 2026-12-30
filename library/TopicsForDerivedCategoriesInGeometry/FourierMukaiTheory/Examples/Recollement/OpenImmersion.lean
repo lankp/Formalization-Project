@@ -56,6 +56,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
+open AlgebraicGeometry.BigFppfOver (terminalObj)
 open DCAG.AlgebraicSpace DCAG.WeakApproximability
 open DCAG.WeakApproximability (GluingSetup)
 
@@ -248,9 +249,9 @@ theorem hasGluingSetupModel_openPointsSubspace (hX : IsNoetherianSpace X) (hV : 
 /-- The algebraic space `Spec ℤ` is Noetherian. -/
 theorem isNoetherianSpace_specInt (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) :
     IsNoetherianSpace
-      (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) :=
+      (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS)) :=
   have : _root_.AlgebraicGeometry.IsNoetherian
-      ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) :=
+      ((BigFppfOver.toScheme B _ hS).obj (terminalObj B _ hS)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of ℤ)))
   isNoetherian_yoneda_of_isNoetherian _
 
@@ -261,10 +262,10 @@ is neither empty nor everything: the generic point lies in it, and the prime `(2
 `Spec ℤ[1/2]`. -/
 theorem exists_isOpen_nonempty_compl_nonempty_specInt (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
-    ∃ V : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS))),
+    ∃ V : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS))),
       IsOpen V ∧ V.Nonempty ∧ Vᶜ.Nonempty := by
-  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
-    schemePointsHomeomorph B _ hS (baseObject B _ hS)
+  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
+    schemePointsHomeomorph B _ hS (terminalObj B _ hS)
   have h2 : (Ideal.span {(2 : ℤ)}).IsPrime :=
     (Ideal.span_singleton_prime two_ne_zero).2 Int.prime_two
   refine ⟨e ⁻¹' PrimeSpectrum.basicOpen (2 : ℤ),
@@ -275,14 +276,14 @@ theorem exists_isOpen_nonempty_compl_nonempty_specInt (B : BigFppfSite.{0})
 
 /-- The algebraic space `Spec ℤ`, as a definition that instance search does not unfold. -/
 def intSpace (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) : AlgebraicSpaces B _ hS :=
-  AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)
+  AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS)
 
 /-- Let `T` be the closed subset of the algebraic space `X = Spec ℤ` where `2` vanishes; it is not
 everything.  The category `D_{qc,T}(X)` is not zero, weakly approximable and coherent. -/
 theorem exists_not_isZero_and_isWeaklyApproximable_and_isCoherent_dqcZ (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
     let X := intSpace B hS
-    let e : Pts X ≃ₜ PrimeSpectrum ℤ := schemePointsHomeomorph B _ hS (baseObject B _ hS)
+    let e : Pts X ≃ₜ PrimeSpectrum ℤ := schemePointsHomeomorph B _ hS (terminalObj B _ hS)
     let T := e ⁻¹' PrimeSpectrum.zeroLocus {2}
     T ≠ Set.univ ∧ (∃ E : DqcZ X T, ¬ IsZero E) ∧ IsWeaklyApproximable.{0} (DqcZ X T) ∧
       IsCoherent.{0} (DqcZ X T) := by

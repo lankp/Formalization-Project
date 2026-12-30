@@ -543,7 +543,7 @@ private def derivedQuasicoherentRestrictCompιIso :
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory ⋙
         (modulesRestrict U).mapDerivedCategory :=
   DCAG.DerivedGlueing.mapDerivedCategoryCompIso _ _ ≪≫
-    DCAG.DerivedGlueing.mapDerivedCategoryCongr (quasicoherentRestrictCompι U) ≪≫
+    Functor.mapDerivedCategoryCongr (quasicoherentRestrictCompι U) ≪≫
     (DCAG.DerivedGlueing.mapDerivedCategoryCompIso _ _).symm
 
 /-- **The derived coherator commutes with derived direct image from an open subscheme.** Both

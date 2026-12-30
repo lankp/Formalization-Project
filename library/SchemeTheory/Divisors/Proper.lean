@@ -53,9 +53,9 @@ is definitional but not syntactic. Rewriting across that boundary fails with the
 crossed therefore finish with `exact` and with `rfl`, both of which check at default
 transparency.
 
-Tag 02NS is *not* placed here. It asserts that the blowup in an ideal sheaf of finite type is a
-**projective** morphism, through a closed immersion into `𝐏(ℐ)`; properness is a consequence of
-that and not the statement, so claiming the tag would weaken it.
+Tag 02NS asserts more, that the blowup in an ideal sheaf of finite type is a **projective**
+morphism, through a closed immersion into `𝐏(ℐ)`; it is
+`AlgebraicGeometry.isProjective_blowUpToBase`.
 
 ## References
 

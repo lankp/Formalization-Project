@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.SheavesOfModules.Invertible
 public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedSymmetry
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPower
 
 /-!
 # Integer tensor powers of an invertible sheaf of modules
@@ -105,21 +106,9 @@ namespace DCAG.SheafOfModules.Invertible
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
-
-/-- Symmetry of the tensor product identifies tensoring on the left, the convention of Tag
-01CS, with tensoring on the right, the convention of Tag 01CU. -/
-noncomputable def tensorLeftIsoTensorRight
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
-    (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj L ≅
-      (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L := by
-  letI := DCAG.hasSheafCompose_forget₂_commRingCat.{w, v, u} J
-  exact (DCAG.SheafOfModules.TensorRaised.tensorRightRaisedIso.{u, v, w, w}
-    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩ L).symm
 
 /-- Tensoring on the right by an invertible sheaf is an equivalence. -/
 noncomputable instance tensorRightFunctor_isEquivalence
@@ -132,7 +121,7 @@ noncomputable instance tensorRightFunctor_isEquivalence
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj
         L).IsEquivalence :=
     DCAG.SheafOfModules.tensorLeftFunctor_isEquivalence O hO L
-  exact Functor.isEquivalence_of_iso (tensorLeftIsoTensorRight O hO L)
+  exact Functor.isEquivalence_of_iso (TensorPower.tensorLeftIsoTensorRight O hO L)
 
 /-- The autoequivalence obtained by tensoring on the right by `L` an integer number of times.
 Negative powers use its chosen quasi-inverse. -/
@@ -165,36 +154,17 @@ theorem tensorPower_zero
     tensorPower O hO L 0 = SheafOfModules.unit
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) := rfl
 
-/-- Iterating an autoequivalence commutes with applying it once more. The comparison is the
-identity after reassociating the recursive iteration. -/
-noncomputable def powNatSuccIso
-    {A : Type u} [Category.{v} A] (e : A ≌ A) :
-    (n : ℕ) → (M : A) →
-      e.functor.obj ((e.powNat n).functor.obj M) ≅ (e.powNat (n + 1)).functor.obj M
-  | 0, _ => Iso.refl _
-  | 1, _ => Iso.refl _
-  | n + 2, M => powNatSuccIso e (n + 1) (e.functor.obj M)
-
-/-- Cancellation of the first inverse iterate by the original equivalence. -/
-noncomputable def powNatInverseSuccIso
-    {A : Type u} [Category.{v} A] (e : A ≌ A) :
-    (n : ℕ) → (M : A) →
-      e.functor.obj ((e.symm.powNat (n + 1)).functor.obj M) ≅ (e.symm.powNat n).functor.obj M
-  | 0, M => e.counitIso.app M
-  | 1, M => e.counitIso.app (e.inverse.obj M)
-  | n + 2, M => powNatInverseSuccIso e (n + 1) (e.inverse.obj M)
-
 /-- The successor comparison for integer iterates of an autoequivalence. For negative
 exponents the step is the counit of the equivalence. -/
 noncomputable def powSuccIso
     {A : Type u} [Category.{v} A] (e : A ≌ A) (n : ℤ) (M : A) :
     e.functor.obj ((e ^ n).functor.obj M) ≅ (e ^ (n + 1)).functor.obj M := by
   cases n with
-  | ofNat k => exact powNatSuccIso e k M
+  | ofNat k => exact Equivalence.powNatSuccIso e k M
   | negSucc k =>
       cases k with
       | zero => exact e.counitIso.app M
-      | succ k => exact powNatInverseSuccIso e (k + 1) M
+      | succ k => exact Equivalence.powNatInverseSuccIso e (k + 1) M
 
 /-- `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}`: one more application of the right-tensor autoequivalence,
 or its counit in negative degree. -/
@@ -278,7 +248,7 @@ noncomputable def tensorProductBifunctor :
       (PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj)
         := by
     change MonoidalCategory
-      (PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+      (PresheafOfModules.{w} (ringPresheaf O))
     infer_instance
   exact Functor.prod
       (SheafOfModules.forget (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))

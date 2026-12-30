@@ -133,7 +133,8 @@ Then $(M \otimes^{\mathbf L}_R N)_{\mathfrak p}$ is zero if and only if $M_{\mat
 $N_{\mathfrak p}$ is, and otherwise its top degree is the sum of their top degrees
 (`CochainComplex.DerivedTensor.sup_derivedTensor` over the local ring $R_{\mathfrak p}$, with
 AxiomMath's base change isomorphism of Stacks 068I). -/
-theorem derivedLocalization_tensor {M N : DObj R} (hM : DerivedCategory.TStructure.t.minus M)
+theorem derivedLocalization_tensor {M N : TorAmplitudeTriangle.DerivedCat R}
+    (hM : DerivedCategory.TStructure.t.minus M)
     (hN : DerivedCategory.TStructure.t.minus N) (hM' : FGHomology M) (hN' : FGHomology N) :
     (IsZero ((derivedLocalization p.asIdeal).obj
         (((canonicalDerivedTensorProductFunctor R).obj M).obj N)) ↔

@@ -51,6 +51,7 @@ derived direct image, Verdier quotient, fully faithful, étale local ring, compl
 public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing AlgebraicGeometry.BigFppfOver
 
 universe u
@@ -98,7 +99,7 @@ spectrum of the completed ring, by
 theorem full_and_faithful_quotientPush_of_afterCompletion (hX : IsNoetherianSpace X)
     (hf : IsProperHom f) (hY : IsRegularSpace Y) (h : IsStructureUnitIso f) (hZ : IsClosed Z)
     (H : ∀ z ∈ Z, ¬ IsRegularAt B S hS X.1 z →
-      ∃ (U : BigFppfOver B S hS) (b : Space.yonedaSpace B S hS U ⟶ X)
+      ∃ (U : BigFppfOver B S hS) (b : yonedaSpace B S hS U ⟶ X)
         (_ : Space.IsEtale B S hS b.hom) (t : (toScheme B S hS).obj U),
         ptsMap b ((pointsEquivScheme B S hS U).symm t) = z ∧
           HasFullyFaithfulDirectImagesAfterCompletion B S hS 𝒪[U, t]) :
@@ -115,12 +116,12 @@ theorem full_and_faithful_quotientPush_of_afterCompletion (hX : IsNoetherianSpac
 under it has an étale neighbourhood as in Theorem 5.10. -/
 theorem HasFullyFaithfulDirectImagesAt.exists_isEtale (hX : IsNoetherianSpace X)
     {x : GeometricPoint B S hS X.1} (H : HasFullyFaithfulDirectImagesAt x) :
-    ∃ (U : BigFppfOver B S hS) (b : Space.yonedaSpace B S hS U ⟶ X)
+    ∃ (U : BigFppfOver B S hS) (b : yonedaSpace B S hS U ⟶ X)
       (_ : Space.IsEtale B S hS b.hom) (t : (toScheme B S hS).obj U),
       ptsMap b ((pointsEquivScheme B S hS U).symm t) = x.image ∧
         HasFullyFaithfulDirectImagesAfterCompletion B S hS 𝒪[U, t] := by
   obtain ⟨U, b, -, hb, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x.image
-  let a : Space.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
+  let a : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
   have ha : Space.IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 hb
   have hu : ptsMap a ((pointsEquivScheme B S hS U).symm (pointsEquivScheme B S hS U w)) = x.image :=
     (congrArg _ (Equiv.symm_apply_apply _ _)).trans hw

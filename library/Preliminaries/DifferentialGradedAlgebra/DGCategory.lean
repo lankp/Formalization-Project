@@ -150,6 +150,7 @@ private def d'Hom {x y : A.Obj} {m n : ℤ} (e : m + 1 = n) : A.Hom x y m →+ A
 
 /-- A closed degree-`0` morphism, i.e. a cocycle; these are the morphisms of
 `Comp A`. -/
+@[stacks 09L7 "category of complexes"]
 abbrev Cocycle (x y : A.Obj) : Type _ := { f : A.Hom x y 0 // A.d f = 0 }
 
 /-- The composite of two cocycles, again a cocycle. -/
@@ -184,11 +185,13 @@ lemma comp_dboundary_left {x y z : A.Obj} (f : A.Hom x y 0) (hf : A.d f = 0) (h 
 /-- **Definition 3.1 (Tag 09L7).**  The *category of complexes* `Comp A`: the
 objects are those of `A`, the morphisms `x ⟶ y` are the closed degree-`0`
 morphisms (cocycles), with composition and identities inherited from `A`. -/
+@[stacks 09L7 "category of complexes"]
 def Comp (A : DGCategory R) : Type _ := A.Obj
 
 /-- The category structure on `Comp A`: morphisms are cocycles, composed by
 `DGCategory.compCocycle`, with the identities of `A`. -/
-@[sga "4½ Etat_0 1.2.1" "more general"]
+@[sga "4½ Etat_0 1.2.1" "more general",
+  stacks 09L7 "category of complexes"]
 instance instCategoryComp : Category (A.Comp) where
   Hom x y := A.Cocycle (x : A.Obj) (y : A.Obj)
   id x := ⟨A.id x, A.d_id x⟩
@@ -255,11 +258,13 @@ lemma compCocycle_homotopic_left {x y z : A.Obj} {g₁ g₂ : A.Cocycle y z} (f 
 /-- **Definition 3.2 (Tag 09L7).**  The *homotopy category* `K A`: the objects
 are those of `A`, and `Hom x y = H^0(Hom_A(x, y))`, i.e. cocycles modulo
 homotopy. -/
-@[sga "4½ Etat_0 1.2.2"]
+@[sga "4½ Etat_0 1.2.2",
+  stacks 09L7 "homotopy category"]
 def K (A : DGCategory R) : Type _ := A.Obj
 
 /-- Morphisms of `K A` are homotopy classes of cocycles. -/
-@[sga "4 XVII 2.2.8" "absolute (non-fibered)"]
+@[sga "4 XVII 2.2.8" "absolute (non-fibered)",
+  stacks 09L7 "homotopy category"]
 abbrev HomotopyClass (x y : A.Obj) : Type _ := Quotient (A.homotopySetoid x y)
 
 /-- Composition of homotopy classes, well-defined by
@@ -274,7 +279,8 @@ def compK {x y z : A.Obj} (g : A.HomotopyClass y z) (f : A.HomotopyClass x y) :
 
 /-- The category structure on `K A`: morphisms are homotopy classes of cocycles, composed by
 `DGCategory.compK`, with the classes of the identities of `A`. -/
-@[sga "4½ Etat_0 1.2.2" "more general"]
+@[sga "4½ Etat_0 1.2.2" "more general",
+  stacks 09L7 "homotopy category"]
 instance instCategoryK : Category (A.K) where
   Hom x y := A.HomotopyClass (x : A.Obj) (y : A.Obj)
   id x := Quotient.mk _ ⟨A.id x, A.d_id x⟩

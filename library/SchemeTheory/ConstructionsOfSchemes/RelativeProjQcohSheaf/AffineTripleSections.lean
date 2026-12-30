@@ -82,7 +82,6 @@ open DCAG.AlgebraicGeometry.ProjChartFromRatios (VeroneseSections)
 open DCAG.AlgebraicGeometry.ProjTripleStructureMorphism (degreeZeroHom unitGlobal)
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u
 

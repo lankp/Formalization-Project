@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.SheavesOfModules.Invertible
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The two spellings of invertibility of a sheaf of modules agree
@@ -52,7 +53,7 @@ namespace DCAG.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
   (F : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) ⥤
     SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))

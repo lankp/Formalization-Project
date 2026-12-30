@@ -95,7 +95,6 @@ schemes, on opens of the one scheme `X` so that they can be glued.
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.AlgebraicGeometry.RelativeProj
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 

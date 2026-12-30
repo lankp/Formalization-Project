@@ -56,7 +56,7 @@ sum of the family is then a single perfect generator.
 Compactness is meaningful only at the locally small model
 `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, where direct sums indexed by the morphism
 universe exist; the generator is consumed at `CategoryTheory.HasDerivedCategory.standard`. It is
-carried across by the comparison equivalence `DCAG.DerivedModel.modelEquiv`, which commutes
+carried across by the comparison equivalence `DCAG.Perfect.derivedEquivalence`, which commutes
 with the shift (`DCAG.Perfect.derivedEquivalenceCommShift`); perfectness and
 quasi-coherence of cohomology, both conditions on a representing complex, are carried by
 `DCAG.DerivedModel.modelCompQIso`.
@@ -233,7 +233,7 @@ with quasi-coherent cohomology receiving no nonzero morphism from any shift of `
 
 `G` is the direct sum of the finite family of perfect generators of
 `DCAG.Duality.QcqsPerfect.exists_finite_perfect_generators`, carried from the locally small
-model to the standard one by `DCAG.DerivedModel.modelEquiv`; perfect objects are closed
+model to the standard one by `DCAG.Perfect.derivedEquivalence`; perfect objects are closed
 under finite direct sums. -/
 theorem exists_isPerfect_generator_modules (X : Scheme.{u}) [CompactSpace X]
     [QuasiSeparatedSpace X] :
@@ -244,7 +244,8 @@ theorem exists_isPerfect_generator_modules (X : Scheme.{u}) [CompactSpace X]
         (∀ (n : ℤ) (f : G⟦n⟧ ⟶ K), f = 0) → IsZero K := by
   obtain ⟨ι, hι, E, hEp, hEgen⟩ := DCAG.Duality.QcqsPerfect.exists_finite_perfect_generators X
   let := Fintype.ofFinite ι
-  let e := modelEquiv (Scheme.Modules.hasDerivedCategory X) (HasDerivedCategory.standard X.Modules)
+  let e := Perfect.derivedEquivalence (Scheme.Modules.hasDerivedCategory X)
+      (HasDerivedCategory.standard X.Modules)
   let : e.functor.CommShift ℤ := DCAG.Perfect.derivedEquivalenceCommShift _ _
   let F : ι → DerivedCategory X.Modules := fun i => e.functor.obj (E i)
   have hF : ∀ i, DCAG.Cohomology.PerfectComplexes.IsPerfect.{u, u, u + 1}

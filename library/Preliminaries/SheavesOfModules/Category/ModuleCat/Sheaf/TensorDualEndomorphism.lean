@@ -105,8 +105,8 @@ indexed by the objects of that site, so for `F G : PresheafOfModules.{t}` the in
 Tag 03EM lands in `PresheafOfModules.{max u v t}`. For `SheafHom(F, G)` to be an object of the
 *same* category as `F` and `G` — which it must be, in order to form `F ⊗ F^∨` and to state
 `F ⊗ F^∨ ⟶ SheafHom(F, F)` at all — one therefore needs `max u v ≤ t`. Indeed, at a free
-module universe `t` the statement `internalHom 𝒪 F G : PresheafOfModules.{t} (Oforget 𝒪)` is
-rejected with `failed to solve universe constraint t =?= max (max u v) t`, while the same
+module universe `t` the statement `internalHom 𝒪 F G : PresheafOfModules.{t} (DCAG.ringPresheaf 𝒪)`
+is rejected with `failed to solve universe constraint t =?= max (max u v) t`, while the same
 statement at `max u v t` elaborates. This is universe-lesson **case 2**: the module universe
 indexes something whose target universe is computed from it.
 
@@ -172,7 +172,7 @@ section RankOne
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   {F : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)}
 
 attribute [local instance] commRingStructureSheafObj moduleStructureSheafObj
@@ -366,7 +366,7 @@ lemma endPresheaf_tmul (F : SheafOfModules.{max u v}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
     (U : Cᵒᵖ) (f : F.val.obj U) (lam : (dualSheaf 𝒪 h𝒪 F).val.obj U) :
     ((endPresheaf 𝒪 h𝒪 F).app U).hom
-        (f ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj U] lam) =
+        (f ⊗ₜ[(ringPresheaf 𝒪).obj U] lam) =
       rankOneSection 𝒪 h𝒪 (U := U.unop) f lam := rfl
 
 /-- The value of a section of `SheafHom(F, F)` over `U` on a section of `F` over `U`. -/
@@ -473,7 +473,7 @@ private lemma endPresheaf_app_sum_endEval_tmul (b : FiniteDualBasis 𝒪 h𝒪 F
     (a : (sheafHom 𝒪 h𝒪 F F).val.obj (op U)) :
     ((endPresheaf 𝒪 h𝒪 F).app (op U)).hom
         (∑ i, endEval 𝒪 h𝒪 a (b.e i)
-          ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj (op U)]
+          ⊗ₜ[(ringPresheaf 𝒪).obj (op U)]
           b.lam i) = a := by
   refine (map_sum ((endPresheaf 𝒪 h𝒪 F).app (op U)).hom _ Finset.univ).trans ?_
   refine sum_eq_of_span 𝒪 h𝒪 b a _ fun V g i => ?_
@@ -492,7 +492,7 @@ private lemma sum_endEval_endPresheaf_app_tmul (b : FiniteDualBasis 𝒪 h𝒪 F
   induction t using TensorProduct.inductionOn with
   | tmul f l =>
     have hev : ∀ i, endEval 𝒪 h𝒪 (((endPresheaf 𝒪 h𝒪 F).app (op U)).hom
-        (f ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj (op U)] l))
+        (f ⊗ₜ[(ringPresheaf 𝒪).obj (op U)] l))
           (b.e i) =
           dualEval l (b.e i) • f := by
       intro i
@@ -665,7 +665,7 @@ theorem tensorDualToEndomorphism_toTensorSheafSection
     (f : F.val.obj U) (lam : (dualSheaf 𝒪 h𝒪 F).val.obj U) :
     ((tensorDualToEndomorphism 𝒪 h𝒪 F).val.app U).hom
         (toTensorSheafSection 𝒪 h𝒪 F (dualSheaf 𝒪 h𝒪 F) U
-          (f ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj U] lam)) =
+          (f ⊗ₜ[(ringPresheaf 𝒪).obj U] lam)) =
       rankOneSection 𝒪 h𝒪 (U := U.unop) f lam :=
   (PresheafOfModules.comp_app_apply _ _ U _).symm.trans
     (PresheafOfModules.hom_congr_apply' (unit_comp_tensorDualToEndomorphism_val 𝒪 h𝒪 F) U _)
@@ -758,7 +758,7 @@ theorem coevaluation_app_one_eq_sum_of_dualBasis
     ((coevaluation 𝒪 h𝒪 F hX b).val.app (op U)).hom
         (1 : (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U)) =
       ∑ i : I', toTensorSheafSection 𝒪 h𝒪 F (dualSheaf 𝒪 h𝒪 F) (op U)
-        (c.e i ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj (op U)]
+        (c.e i ⊗ₜ[(ringPresheaf 𝒪).obj (op U)]
           c.lam i) := by
   have hval : IsIso (tensorDualToEndomorphism 𝒪 h𝒪 F).val :=
     @Functor.map_isIso _ _ _ _ _ _
@@ -781,7 +781,7 @@ theorem coevaluation_app_one_eq_sum_of_dualBasis
   -- by the dual-basis identity.
   have hsum : ((tensorDualToEndomorphism 𝒪 h𝒪 F).val.app (op U)).hom
       (∑ i : I', toTensorSheafSection 𝒪 h𝒪 F (dualSheaf 𝒪 h𝒪 F) (op U)
-        (c.e i ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj (op U)]
+        (c.e i ⊗ₜ[(ringPresheaf 𝒪).obj (op U)]
           c.lam i)) =
         𝟙 ((restrFun 𝒪 U).obj F.val) := by
     refine (map_sum ((tensorDualToEndomorphism 𝒪 h𝒪 F).val.app (op U)).hom _ Finset.univ).trans ?_

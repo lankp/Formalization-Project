@@ -51,7 +51,8 @@ namespace RingedSpaceModuleAdjunction
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-- **Pullback of sheaves of modules along a morphism of ringed spaces preserves all colimits.** -/
-@[sga "4 IV 13.6" "ringed spaces, u*"]
+@[sga "4 IV 13.6" "ringed spaces, u*",
+  stacks 01AJ "(2)"]
 theorem preservesColimits_modulePullback : PreservesColimits (modulePullback f) :=
   (modulePullbackPushforwardAdjunction f).leftAdjoint_preservesColimits
 

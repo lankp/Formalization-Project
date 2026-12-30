@@ -89,6 +89,7 @@ whence `Dualizing.isIso_derivedHomothety_of_injectiveRepresentative` and
 @[expose] public noncomputable section
 
 open CategoryTheory
+open CochainComplex.KFlatHomotopyTensor (C)
 
 namespace DCAG.DerivedHom
 
@@ -501,17 +502,17 @@ exactly the statement that this chain map is a quasi-isomorphism. This is what t
 condition of [stacks 0A7B] is about: for `ω` a dualizing complex and `L = I` that chain map is
 the scalar homothety `A[0] ⟶ Hom•(I, I)`. -/
 public theorem isIso_derivedHomothety_of_quasiIso
-    (ω : DerivedCategory (ModuleCat.{u₃} R)) (L I : Model.Complex R) (hL : L.KFlat)
+    (ω : DerivedCategory (ModuleCat.{u₃} R)) (L I : C R) (hL : L.KFlat)
     [I.IsKInjective] (f : L ⟶ I)
     (iL : DerivedCategory.Q.obj L ≅ ω) (iI : DerivedCategory.Q.obj I ≅ ω)
     (hf : DerivedCategory.Q.map f = iL.hom ≫ iI.inv)
-    (hq : QuasiIso (DCAG.HomComplex.TensorHomMap.Phi R (𝟙_ (Model.Complex R)) L ≫
-      DCAG.HomComplex.TensorHomMap.postcomp R L (𝟙_ (Model.Complex R) ⊗ L) I ((λ_ L).hom ≫ f))) :
+    (hq : QuasiIso (DCAG.HomComplex.TensorHomMap.Phi R (𝟙_ (C R)) L ≫
+      DCAG.HomComplex.TensorHomMap.postcomp R L (𝟙_ (C R) ⊗ L) I ((λ_ L).hom ≫ f))) :
     IsIso (derivedHomothety d.toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (Model.Complex R))) d.tensorUnitLeft ω) := by
-  have hQ : IsIso (DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.Phi R (𝟙_ (Model.Complex
+      (DerivedCategory.Q.obj (𝟙_ (C R))) d.tensorUnitLeft ω) := by
+  have hQ : IsIso (DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.Phi R (𝟙_ (C
     R)) L ≫
-      DCAG.HomComplex.TensorHomMap.postcomp R L (𝟙_ (Model.Complex R) ⊗ L) I ((λ_ L).hom ≫ f))) :=
+      DCAG.HomComplex.TensorHomMap.postcomp R L (𝟙_ (C R) ⊗ L) I ((λ_ L).hom ≫ f))) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 hq
   have hinv : IsIso (d.homIso L I).inv := inferInstance
   have hmodel : IsIso ((d.homZeroEquiv (DerivedCategory.Q.obj L)
@@ -519,7 +520,7 @@ public theorem isIso_derivedHomothety_of_quasiIso
     rw [d.homZeroEquiv_symm_map L I hL f]
     infer_instance
   refine isIso_derivedHomothety_of_isIso_homEquiv_symm d.toDerivedHomAdjunction
-    (DerivedCategory.Q.obj (𝟙_ (Model.Complex R))) d.tensorUnitLeft
+    (DerivedCategory.Q.obj (𝟙_ (C R))) d.tensorUnitLeft
     (fun g => d.tensorUnitLeft_naturality g) iL iI ?_
   rw [← hf]
   exact hmodel
@@ -655,7 +656,7 @@ public theorem isIso_dualizingBidualityMor_of_ulift
     (ω K : DerivedCategory (ModuleCat.{max u v} A))
     (hone : IsIso (derivedHomothety
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (Model.Complex (ULift.{v} A))))
+      (DerivedCategory.Q.obj (𝟙_ (C (ULift.{v} A))))
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).tensorUnitLeft
       ((derivedScalarEquivalence.{u, v} A).inverse.obj ω)))
     (hcurry : IsIso ((derivedHomAdjunctionULift.{u, v, max u v + 1}
@@ -678,7 +679,7 @@ public theorem isIso_dualizingBidualityMor_of_truncLE_pseudoCoherent
     (ω K : DerivedCategory (ModuleCat.{max u v} A))
     (hone : IsIso (derivedHomothety
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (Model.Complex (ULift.{v} A))))
+      (DerivedCategory.Q.obj (𝟙_ (C (ULift.{v} A))))
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).tensorUnitLeft
       ((derivedScalarEquivalence.{u, v} A).inverse.obj ω)))
     (hω : DCAG.InjectiveDimension.HasFiniteInjectiveDimension

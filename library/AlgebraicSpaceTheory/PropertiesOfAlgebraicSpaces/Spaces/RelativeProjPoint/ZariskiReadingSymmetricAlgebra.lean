@@ -78,6 +78,7 @@ quasi-coherent module being a sheaf on the affine étale charts.
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 

@@ -569,7 +569,7 @@ Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedBifunctorRightIso	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedToDerivedRight	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedToDerivedRightFac	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.homotopyBifunctorIso	-	read
+Preliminaries.MoreOnAlgebra.KFlat.BifunctorComparisonOneVariable	def	interior	CochainComplex.KFlatBifunctor.homotopyComparisonIso	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.homotopyToDerivedRight	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.homotopyToDerivedRightIso	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.totalComplexQhIso	-	read
@@ -620,7 +620,7 @@ Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor	def	interface	RingThe
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.DerivedTensorProduct.mk	-	read
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.KoszulBraiding.mk	-	read
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.SymmetricDerivedTensorProduct.mk	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.DObj	-	read
+Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle	def	interface	DCAG.TorAmplitudeTriangle.DerivedCat	-	read
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.DerivedTensorProduct.commShift₂	-	listed
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.DerivedTensorProduct.tensor	-	read
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.canonicalDerivedTensorProduct	-	read

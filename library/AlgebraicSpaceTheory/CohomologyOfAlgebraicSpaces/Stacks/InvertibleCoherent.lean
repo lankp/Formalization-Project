@@ -289,7 +289,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- **An invertible sheaf of modules on a site with sheafification is of finite presentation on
 that site**, in the sense of Stacks 03DL(7). -/
 theorem isFinitePresentationOnSite_of_isInvertible
-    (hO : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf O))
+    (hO : Presheaf.IsSheaf J (ringPresheaf O))
     (L : _root_.SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     (hL : IsInvertible O hO L) :
     L.IsFinitePresentationOnSite := by

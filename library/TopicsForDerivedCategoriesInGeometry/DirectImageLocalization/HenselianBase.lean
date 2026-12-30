@@ -42,6 +42,7 @@ strict henselization, derived direct image, Verdier quotient, fully faithful
 public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.PullbackData
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing AlgebraicGeometry.BigFppfOver
 
 universe u
@@ -63,13 +64,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   [IsNoetherianRing A] [Algebra R A]
   {T T' : BigFppfOver B S hS} {c : T' ⟶ T} {e : (toScheme B S hS).obj T ≅ Spec (.of R)}
   {e' : (toScheme B S hS).obj T' ≅ Spec (.of A)} {Y : AlgebraicSpaces B S hS}
-  {f : Y ⟶ Space.yonedaSpace B S hS T}
-  {x : Pts (Space.yonedaSpace B S hS T)} {x' : Pts (Space.yonedaSpace B S hS T')}
+  {f : Y ⟶ yonedaSpace B S hS T}
+  {x : Pts (yonedaSpace B S hS T)} {x' : Pts (yonedaSpace B S hS T')}
 
 /-- The spectrum of a local ring has a closed point. -/
 theorem exists_isClosedPt {R : Type u} [CommRing R] [IsLocalRing R] {T : BigFppfOver B S hS}
     (e : (toScheme B S hS).obj T ≅ Spec (.of R)) :
-    ∃ x : Pts (Space.yonedaSpace B S hS T), IsClosedPt x := by
+    ∃ x : Pts (yonedaSpace B S hS T), IsClosedPt x := by
   let θ := (schemePointsHomeomorph B S hS T).trans e.schemeIsoToHomeo
   refine ⟨θ.symm (closedPoint R), ?_⟩
   have h := (isClosed_singleton_closedPoint R).preimage θ.continuous
@@ -155,8 +156,8 @@ theorem full_and_faithful_quotientPush_of_isStagesColimit [∀ j, IsLocalRing (C
     (hc : (toScheme B S hS).map c ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (hf : IsProperHom f) (h : IsStructureUnitIso f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     (H : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :
@@ -172,7 +173,7 @@ theorem full_and_faithful_quotientPush_of_isStagesColimit [∀ j, IsLocalRing (C
   let Sys := spectraSystem e e' hc hC map map_comp φ fun i j h ↦ AlgHom.ext (hφ.ι_trans i j h)
   have (j : J) : IsNoetherianRing (C j) := IsNoetherianRing.of_finite R (C j)
   have hc' (j) := toScheme_map_specAlgHom e (hC j)
-  obtain ⟨y, hy⟩ : ∃ y : ∀ j, Pts (Space.yonedaSpace B S hS (specAlg e (C j) (hC j))),
+  obtain ⟨y, hy⟩ : ∃ y : ∀ j, Pts (yonedaSpace B S hS (specAlg e (C j) (hC j))),
       ∀ j, IsClosedPt (y j) := ⟨_, fun j ↦ (exists_isClosedPt (specAlgIso e (hC j))).choose_spec⟩
   have hq (j) := dbCohSupported_le_inverseImage_pull_fst (f := f) (hc' j) (hm j) hf hx (hy j)
   obtain ⟨j, D, γ, β, hD, ⟨d⟩, hγβ⟩ := exists_comp_eq_pull_toBase_map_spectraSystem hC map map_id
@@ -197,8 +198,8 @@ end
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {T T' : BigFppfOver B S hS} {c : T' ⟶ T} {Y : AlgebraicSpaces B S hS}
-  {f : Y ⟶ Space.yonedaSpace B S hS T}
-  {x : Pts (Space.yonedaSpace B S hS T)} {x' : Pts (Space.yonedaSpace B S hS T')}
+  {f : Y ⟶ yonedaSpace B S hS T}
+  {x : Pts (yonedaSpace B S hS T)} {x' : Pts (yonedaSpace B S hS T')}
 
 /-- **Lemma 5.5** (`lem:completion-henselian`): let `R` be a henselian Noetherian local ring, `A` a
 strict henselization of `R`, and `f : Y ⟶ Spec R` a proper morphism with `𝒪 ≅ Rf_*𝒪_Y`.  If `Φ` is
@@ -225,8 +226,8 @@ theorem full_and_faithful_quotientPush_of_isHenselization {R A : Type u} [CommRi
     (hc : (toScheme B S hS).map c ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (hf : IsProperHom f) (h : IsStructureUnitIso f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     (H : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :

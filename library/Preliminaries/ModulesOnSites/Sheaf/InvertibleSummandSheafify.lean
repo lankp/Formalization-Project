@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Invertible modules are locally direct summands of finite free modules
@@ -104,6 +105,7 @@ the site.
 @[expose] public section
 
 open CategoryTheory Limits Opposite MonoidalCategory
+open DCAG (ringPresheaf)
 
 open scoped TensorProduct
 
@@ -141,20 +143,20 @@ section Pairing
 
 variable [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   {O : Cᵒᵖ ⥤ CommRingCat.{w}} {hO : Presheaf.IsSheaf J
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)}
+    (ringPresheaf O)}
 
 /-- An invertible sheaf of modules admits a locally bijective pairing with some presheaf of
 modules. -/
 theorem exists_locallyBijective_pairing
-    {Lp : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp : PresheafOfModules.{w} (ringPresheaf
       O)}
     (hLp : Presheaf.IsSheaf J Lp.presheaf)
     (hL : IsInvertible O hO (⟨Lp, hLp⟩ : SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))) :
-    ∃ (Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    ∃ (Np : PresheafOfModules.{w} (ringPresheaf
       O))
       (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-        (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))),
+        (ringPresheaf O))),
       PresheafOfModules.IsLocallySurjective J ψ ∧
         PresheafOfModules.IsLocallyInjective J ψ := by
   obtain ⟨F, hF, ⟨a⟩⟩ := hL.exists_tensorFunctor
@@ -197,7 +199,7 @@ section Slice
 variable {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
 lemma isLocallySurjective_sliceFunctor_map (V : C)
-    {Lp Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp Np : PresheafOfModules.{w} (ringPresheaf
       O)} (ψ : Lp ⟶ Np)
     [PresheafOfModules.IsLocallySurjective J ψ] :
     PresheafOfModules.IsLocallySurjective (J.over V) ((sliceFunctor (O := O) V).map ψ) :=
@@ -205,7 +207,7 @@ lemma isLocallySurjective_sliceFunctor_map (V : C)
     ((PresheafOfModules.toPresheaf _).map ψ)
 
 lemma isLocallyInjective_sliceFunctor_map (V : C)
-    {Lp Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp Np : PresheafOfModules.{w} (ringPresheaf
       O)} (ψ : Lp ⟶ Np)
     [PresheafOfModules.IsLocallyInjective J ψ] :
     PresheafOfModules.IsLocallyInjective (J.over V) ((sliceFunctor (O := O) V).map ψ) :=
@@ -214,22 +216,22 @@ lemma isLocallyInjective_sliceFunctor_map (V : C)
 
 /-- The restriction of a pairing `Lp ⊗ Np ⟶ O` to a slice site. -/
 noncomputable def slicePairing (V : C)
-    {Lp Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp Np : PresheafOfModules.{w} (ringPresheaf
       O)}
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))) :
+      (ringPresheaf O))) :
     (sliceFunctor (O := O) V).obj Lp ⊗ (sliceFunctor (O := O) V).obj Np ⟶
       𝟙_ (PresheafOfModules.{w}
-        (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf ((Over.forget V).op ⋙ O)))
+        (ringPresheaf ((Over.forget V).op ⋙ O)))
           :=
   (Functor.Monoidal.μIso (sliceFunctor (O := O) V) Lp Np).hom ≫
     (sliceFunctor (O := O) V).map ψ ≫ (Functor.Monoidal.εIso (sliceFunctor (O := O) V)).inv
 
 instance isLocallySurjective_slicePairing (V : C)
-    {Lp Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp Np : PresheafOfModules.{w} (ringPresheaf
       O)}
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     [PresheafOfModules.IsLocallySurjective J ψ] :
     PresheafOfModules.IsLocallySurjective (J.over V) (slicePairing V ψ) := by
   have h := isLocallySurjective_sliceFunctor_map (J := J) (O := O) V ψ
@@ -238,10 +240,10 @@ instance isLocallySurjective_slicePairing (V : C)
   infer_instance
 
 instance isLocallyInjective_slicePairing (V : C)
-    {Lp Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp Np : PresheafOfModules.{w} (ringPresheaf
       O)}
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     [PresheafOfModules.IsLocallyInjective J ψ] :
     PresheafOfModules.IsLocallyInjective (J.over V) (slicePairing V ψ) := by
   have h := isLocallyInjective_sliceFunctor_map (J := J) (O := O) V ψ
@@ -252,7 +254,7 @@ instance isLocallyInjective_slicePairing (V : C)
 /-- A section over `V` of a presheaf of modules is a global section of its restriction to the
 slice site over `V`. -/
 noncomputable def sliceSection (V : C)
-    {Lp : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp : PresheafOfModules.{w} (ringPresheaf
       O)} (a : Lp.obj (op V)) :
     ((sliceFunctor (O := O) V).obj Lp).sections :=
   PresheafOfModules.sectionsMk (fun W => Lp.map (W.unop.hom).op a) (fun {W W'} f => by
@@ -261,7 +263,7 @@ noncomputable def sliceSection (V : C)
 
 @[simp]
 lemma sliceSection_eval (V : C)
-    {Lp : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp : PresheafOfModules.{w} (ringPresheaf
       O)} (a : Lp.obj (op V))
     (W : (Over V)ᵒᵖ) :
     (sliceSection V a).eval W = Lp.map (W.unop.hom).op a := rfl

@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Mathlib.FieldTheory.RatFunc.Basic
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-! # Multivariate rational functions -/
 
@@ -15,7 +16,8 @@ public import Mathlib.FieldTheory.RatFunc.Basic
 /-- **Stacks 030E** (part 2).
 The field of multivariate rational functions in the variables indexed by `σ` over `R`,
 defined as the fraction ring of the multivariate polynomial ring `MvPolynomial σ R`. -/
-@[stacks 030E "2"]
+@[stacks 030E "2",
+  ega "0 21.9.7"]
 abbrev MvRatFunc (σ R : Type*) [CommRing R] : Type _ :=
   FractionRing (MvPolynomial σ R)
 

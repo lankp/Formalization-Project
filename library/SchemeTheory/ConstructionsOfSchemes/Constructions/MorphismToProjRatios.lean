@@ -9,6 +9,7 @@ module
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjFromSections
 public import SchemeTheory.ConstructionsOfSchemes.ProjGlobalSectionsAppTop.Basic
 public import SchemeTheory.PropertiesOfSchemes.TensorPowerTrivialize.Power
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The ratios `ψ(a)/ψ(f)^n`, and the chart they build
@@ -137,7 +138,6 @@ every statement here.
 
 open CategoryTheory AlgebraicGeometry Opposite MonoidalCategory
 open DCAG.SheafOfModules.TensorSheafification
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.GradedSections (powSections mul mulMap powCongr)
 open DCAG.SectionProduct (globalSection)
 open DCAG.TensorPowerTrivialize (resTop trivEquiv)
@@ -172,26 +172,27 @@ def resTopHom (M : Y.Modules) (V : Y.Opens) : Γ(M, ⊤) →+ Γ(M, V) :=
 /-- A global section of a tensor power, read as a morphism out of the monoidal unit. This is the
 inverse of `DCAG.SectionProduct.globalSection`, and the two are the carrier bridge between the
 sections spelling used here and the `DCAG.GradedSections` spelling of the imported facts. -/
-def secOf {n : ℕ} (s : Γ(natTensorPow L n, ⊤)) : powSections L n :=
-  (DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv Y (natTensorPow L n)).symm s
+def secOf {n : ℕ} (s : Γ(MonoidalCategory.tensorPow L n, ⊤)) : powSections L n :=
+  (DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv Y (MonoidalCategory.tensorPow L n)).symm s
 
 /-- The map `DCAG.SectionProduct.globalSection` is a left inverse of `secOf`. -/
-@[simp] theorem globalSection_secOf {n : ℕ} (s : Γ(natTensorPow L n, ⊤)) :
-    globalSection Y (natTensorPow L n) (secOf L s) = s :=
+@[simp] theorem globalSection_secOf {n : ℕ} (s : Γ(MonoidalCategory.tensorPow L n, ⊤)) :
+    globalSection Y (MonoidalCategory.tensorPow L n) (secOf L s) = s :=
   (DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv Y
-    (natTensorPow L n)).apply_symm_apply s
+    (MonoidalCategory.tensorPow L n)).apply_symm_apply s
 
 /-- The map `secOf` is a left inverse of `DCAG.SectionProduct.globalSection`. -/
 @[simp] theorem secOf_globalSection {n : ℕ} (s : powSections L n) :
-    secOf L (globalSection Y (natTensorPow L n) s) = s :=
+    secOf L (globalSection Y (MonoidalCategory.tensorPow L n) s) = s :=
   (DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv Y
-    (natTensorPow L n)).symm_apply_apply s
+    (MonoidalCategory.tensorPow L n)).symm_apply_apply s
 
 /-- **The product of two global sections of tensor powers, on honest sections**: multiplication by
 the first factor, which is a morphism of sheaves of modules and so acts on sections over every
 open, applied to the second. The degree is `n + m` on the nose. -/
-def mulSections {n m : ℕ} (s : Γ(natTensorPow L n, ⊤)) (t : Γ(natTensorPow L m, ⊤)) :
-    Γ(natTensorPow L (n + m), ⊤) :=
+def mulSections {n m : ℕ} (s : Γ(MonoidalCategory.tensorPow L n, ⊤))
+    (t : Γ(MonoidalCategory.tensorPow L m, ⊤)) :
+    Γ(MonoidalCategory.tensorPow L (n + m), ⊤) :=
   (mulMap (secOf L s) m).app ⊤ t
 
 /-- The product on honest sections is the product of the section ring of [Stacks, Tag 01CV]. -/
@@ -201,20 +202,22 @@ theorem mulSections_globalSection {n m : ℕ} (s : powSections L n) (t : powSect
   rw [DCAG.SectionProduct.globalSection_mul, mulSections, secOf_globalSection]
 
 /-- **The product restricts to multiplication by the first factor**, over any open. -/
-theorem resTop_mulSections {n m : ℕ} (s : Γ(natTensorPow L n, ⊤)) (t : Γ(natTensorPow L m, ⊤))
+theorem resTop_mulSections {n m : ℕ} (s : Γ(MonoidalCategory.tensorPow L n, ⊤))
+    (t : Γ(MonoidalCategory.tensorPow L m, ⊤))
     (V : Y.Opens) :
-    resTop (natTensorPow L (n + m)) (mulSections L s t) V
-      = (mulMap (secOf L s) m).app V (resTop (natTensorPow L m) t V) :=
+    resTop (MonoidalCategory.tensorPow L (n + m)) (mulSections L s t) V
+      = (mulMap (secOf L s) m).app V (resTop (MonoidalCategory.tensorPow L m) t V) :=
   DCAG.TensorPowerTrivialize.resTop_app _ _ _
 
 variable [DCAG.Ample.IsInvertibleModule Y L]
 
 /-- **`Y_{st} = Y_s ⊓ Y_t`** on honest sections: `DCAG.SectionProduct.nonvanishingOpen_mul`
 through the carrier bridge. -/
-theorem nonvanishingOpen_mulSections {n m : ℕ} (s : Γ(natTensorPow L n, ⊤))
-    (t : Γ(natTensorPow L m, ⊤)) :
-    nonvanishingOpen Y (natTensorPow L (n + m)) (mulSections L s t)
-      = nonvanishingOpen Y (natTensorPow L n) s ⊓ nonvanishingOpen Y (natTensorPow L m) t := by
+theorem nonvanishingOpen_mulSections {n m : ℕ} (s : Γ(MonoidalCategory.tensorPow L n, ⊤))
+    (t : Γ(MonoidalCategory.tensorPow L m, ⊤)) :
+    nonvanishingOpen Y (MonoidalCategory.tensorPow L (n + m)) (mulSections L s t)
+      = nonvanishingOpen Y (MonoidalCategory.tensorPow L n) s ⊓ nonvanishingOpen Y
+          (MonoidalCategory.tensorPow L m) t := by
   have h := DCAG.SectionProduct.nonvanishingOpen_mul L n m (secOf L s) (secOf L t)
   rwa [← mulSections_globalSection, globalSection_secOf, globalSection_secOf] at h
 
@@ -222,7 +225,8 @@ theorem nonvanishingOpen_mulSections {n m : ℕ} (s : Γ(natTensorPow L n, ⊤))
 `DCAG.GradedSections.powCongr` that the grading forces. The braiding of an invertible module
 with itself is trivial (`DCAG.SectionRingGeometric.schemeHasTrivialSelfBraiding`), which is
 what `DCAG.GradedSections.mul_comm'` needs. -/
-theorem mulSections_comm {n m : ℕ} (s : Γ(natTensorPow L n, ⊤)) (t : Γ(natTensorPow L m, ⊤)) :
+theorem mulSections_comm {n m : ℕ} (s : Γ(MonoidalCategory.tensorPow L n, ⊤))
+    (t : Γ(MonoidalCategory.tensorPow L m, ⊤)) :
     (powCongr L (Nat.add_comm n m)).app ⊤ (mulSections L s t) = mulSections L t s := by
   rw [← globalSection_secOf L s, ← globalSection_secOf L t, mulSections_globalSection,
     mulSections_globalSection, ← DCAG.SectionProduct.globalSection_comp,
@@ -232,26 +236,28 @@ omit [DCAG.Ample.IsInvertibleModule Y L] in
 /-- **The ratio is multiplicative in the second factor.** If the restriction of `t` is `y` times
 the restriction of `u`, then the same holds for the products with a fixed `s`. One application of
 `Scheme.Modules.Hom.app_smul`: multiplication by `s` is a morphism of sheaves of modules. -/
-theorem resTop_mulSections_smul_right {n m : ℕ} (s : Γ(natTensorPow L n, ⊤))
-    {t u : Γ(natTensorPow L m, ⊤)} {V : Y.Opens} {y : Γ(Y, V)}
-    (h : resTop (natTensorPow L m) t V = y • resTop (natTensorPow L m) u V) :
-    resTop (natTensorPow L (n + m)) (mulSections L s t) V
-      = y • resTop (natTensorPow L (n + m)) (mulSections L s u) V := by
+theorem resTop_mulSections_smul_right {n m : ℕ} (s : Γ(MonoidalCategory.tensorPow L n, ⊤))
+    {t u : Γ(MonoidalCategory.tensorPow L m, ⊤)} {V : Y.Opens} {y : Γ(Y, V)}
+    (h : resTop (MonoidalCategory.tensorPow L m) t V = y • resTop (MonoidalCategory.tensorPow L m) u
+        V) :
+    resTop (MonoidalCategory.tensorPow L (n + m)) (mulSections L s t) V
+      = y • resTop (MonoidalCategory.tensorPow L (n + m)) (mulSections L s u) V := by
   rw [resTop_mulSections, resTop_mulSections, h, Scheme.Modules.Hom.app_smul]
 
 /-- **The ratio is multiplicative in the first factor.** The companion of
 `resTop_mulSections_smul_right`, obtained from it by commuting the product; this is the only place
 `DCAG.GradedSections.mul_comm'` is used, and the transport it introduces is `Γ(Y, V)`-linear, so
 it passes the scalar through. -/
-theorem resTop_mulSections_smul_left {n m : ℕ} {s u : Γ(natTensorPow L n, ⊤)}
-    (t : Γ(natTensorPow L m, ⊤)) {V : Y.Opens} {x : Γ(Y, V)}
-    (h : resTop (natTensorPow L n) s V = x • resTop (natTensorPow L n) u V) :
-    resTop (natTensorPow L (n + m)) (mulSections L s t) V
-      = x • resTop (natTensorPow L (n + m)) (mulSections L u t) V := by
-  have key : ∀ v : Γ(natTensorPow L n, ⊤),
-      resTop (natTensorPow L (n + m)) (mulSections L v t) V
+theorem resTop_mulSections_smul_left {n m : ℕ} {s u : Γ(MonoidalCategory.tensorPow L n, ⊤)}
+    (t : Γ(MonoidalCategory.tensorPow L m, ⊤)) {V : Y.Opens} {x : Γ(Y, V)}
+    (h : resTop (MonoidalCategory.tensorPow L n) s V = x • resTop (MonoidalCategory.tensorPow L n) u
+        V) :
+    resTop (MonoidalCategory.tensorPow L (n + m)) (mulSections L s t) V
+      = x • resTop (MonoidalCategory.tensorPow L (n + m)) (mulSections L u t) V := by
+  have key : ∀ v : Γ(MonoidalCategory.tensorPow L n, ⊤),
+      resTop (MonoidalCategory.tensorPow L (n + m)) (mulSections L v t) V
         = (powCongr L (Nat.add_comm m n)).app V
-            (resTop (natTensorPow L (m + n)) (mulSections L t v) V) := fun v => by
+            (resTop (MonoidalCategory.tensorPow L (m + n)) (mulSections L t v) V) := fun v => by
     rw [← DCAG.TensorPowerTrivialize.resTop_app, mulSections_comm]
   rw [key s, key u, resTop_mulSections_smul_right L t h, Scheme.Modules.Hom.app_smul]
 
@@ -271,7 +277,7 @@ module's implementation notes. -/
 structure VeroneseSections (𝒜 : ℕ → σ) [GradedRing 𝒜] (d : ℕ) {Y : Scheme.{u}}
     (L : Y.Modules) where
   /-- The degree-`n` component, a map `𝒜 (n * d) →+ Γ(L ^⊗ n, ⊤)`. -/
-  toFun : ∀ n : ℕ, 𝒜 (n * d) →+ Γ(natTensorPow L n, ⊤)
+  toFun : ∀ n : ℕ, 𝒜 (n * d) →+ Γ(MonoidalCategory.tensorPow L n, ⊤)
   /-- Multiplicativity across degrees. -/
   map_mul : ∀ (n m : ℕ) (a : 𝒜 (n * d)) (b : 𝒜 (m * d)) (ab : 𝒜 ((n + m) * d)),
     (ab : A) = (a : A) * (b : A) → toFun (n + m) ab = mulSections L (toFun n a) (toFun m b)
@@ -284,7 +290,7 @@ variable {𝒜 : ℕ → σ} [GradedRing 𝒜] {d : ℕ} {Y : Scheme.{u}} {L : Y
 /-- **The `n`-th power `s ^ n` of the trivializing section `s = ψ(f)`**, defined as `ψ(f ^ n)`.
 See the module's implementation notes for why it is defined this way rather than as an iterated
 product on the sheaf side. -/
-def pow (hf : f ∈ 𝒜 d) (n : ℕ) : Γ(natTensorPow L n, ⊤) :=
+def pow (hf : f ∈ 𝒜 d) (n : ℕ) : Γ(MonoidalCategory.tensorPow L n, ⊤) :=
   ψ.toFun n ⟨f ^ n, DCAG.MorphismToProj.HomogeneousRatios.pow_mem hf n⟩
 
 /-- The value of `ψ` on any element of degree `nd` whose underlying element is `f ^ n` is the
@@ -306,8 +312,8 @@ nonvanishing wherever the section is, so a single open inside `Y_s` is inside th
 open of every power at once. Induction off `nonvanishingOpen_mulSections`, with `n = 0` discharged
 by the same step as every other degree, applied to `s = ψ(1) · s`. -/
 theorem le_nonvanishingOpen_pow (hf : f ∈ 𝒜 d) (n : ℕ) :
-    nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hf 1)
-      ≤ nonvanishingOpen Y (natTensorPow L n) (ψ.pow hf n) := by
+    nonvanishingOpen Y (MonoidalCategory.tensorPow L 1) (ψ.pow hf 1)
+      ≤ nonvanishingOpen Y (MonoidalCategory.tensorPow L n) (ψ.pow hf n) := by
   induction n with
   | zero =>
       have h := nonvanishingOpen_mulSections L (ψ.pow hf 0) (ψ.pow hf 1)
@@ -324,44 +330,46 @@ theorem le_nonvanishingOpen_pow (hf : f ∈ 𝒜 d) (n : ℕ) :
 section Ratio
 
 variable (hf : f ∈ 𝒜 d) {W : Y.Opens}
-  (hW : W ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hf 1))
+  (hW : W ≤ nonvanishingOpen Y (MonoidalCategory.tensorPow L 1) (ψ.pow hf 1))
 
 include hW
 
 /-- Every power of the trivializing section is nonvanishing on `W`. -/
 theorem le_nonvanishingOpen (n : ℕ) :
-    W ≤ nonvanishingOpen Y (natTensorPow L n) (ψ.pow hf n) :=
+    W ≤ nonvanishingOpen Y (MonoidalCategory.tensorPow L n) (ψ.pow hf n) :=
   hW.trans (ψ.le_nonvanishingOpen_pow hf n)
 
 /-- **The ratio `x / s ^ n`** of a global section of `L ^⊗ n` by the `n`-th power of the
 trivializing section, over an open `W` inside `Y_s`. This is division by a nonvanishing section,
 the trivialization clause of [Stacks, Tag 01CY]. -/
-def ratio (n : ℕ) (x : Γ(natTensorPow L n, ⊤)) : Γ(Y, W) :=
-  (trivEquiv (natTensorPow L n) (ψ.pow hf n)
-    (ψ.le_nonvanishingOpen hf hW n)).symm (resTop (natTensorPow L n) x W)
+def ratio (n : ℕ) (x : Γ(MonoidalCategory.tensorPow L n, ⊤)) : Γ(Y, W) :=
+  (trivEquiv (MonoidalCategory.tensorPow L n) (ψ.pow hf n)
+    (ψ.le_nonvanishingOpen hf hW n)).symm (resTop (MonoidalCategory.tensorPow L n) x W)
 
 /-- The ratio, as an additive map. -/
-def ratioHom (n : ℕ) : Γ(natTensorPow L n, ⊤) →+ Γ(Y, W) :=
-  ((trivEquiv (natTensorPow L n) (ψ.pow hf n)
-    (ψ.le_nonvanishingOpen hf hW n)).symm.toAddMonoidHom).comp (resTopHom (natTensorPow L n) W)
+def ratioHom (n : ℕ) : Γ(MonoidalCategory.tensorPow L n, ⊤) →+ Γ(Y, W) :=
+  ((trivEquiv (MonoidalCategory.tensorPow L n) (ψ.pow hf n)
+    (ψ.le_nonvanishingOpen hf hW n)).symm.toAddMonoidHom).comp
+        (resTopHom (MonoidalCategory.tensorPow L n) W)
 
 /-- The map `ratioHom` sends a global section `x` of `L ^⊗ n` to the ratio `x / s ^ n`. -/
-@[simp] theorem ratioHom_apply (n : ℕ) (x : Γ(natTensorPow L n, ⊤)) :
+@[simp] theorem ratioHom_apply (n : ℕ) (x : Γ(MonoidalCategory.tensorPow L n, ⊤)) :
     ψ.ratioHom hf hW n x = ψ.ratio hf hW n x := rfl
 
 /-- **The identity that defines the ratio**: `x|_W = (x / s^n) · (s^n)|_W`. -/
-theorem resTop_eq_ratio_smul (n : ℕ) (x : Γ(natTensorPow L n, ⊤)) :
-    resTop (natTensorPow L n) x W
-      = ψ.ratio hf hW n x • resTop (natTensorPow L n) (ψ.pow hf n) W :=
-  (DCAG.TensorPowerTrivialize.trivEquiv_symm_smul (natTensorPow L n) (ψ.pow hf n)
-    (ψ.le_nonvanishingOpen hf hW n) (resTop (natTensorPow L n) x W)).symm
+theorem resTop_eq_ratio_smul (n : ℕ) (x : Γ(MonoidalCategory.tensorPow L n, ⊤)) :
+    resTop (MonoidalCategory.tensorPow L n) x W
+      = ψ.ratio hf hW n x • resTop (MonoidalCategory.tensorPow L n) (ψ.pow hf n) W :=
+  (DCAG.TensorPowerTrivialize.trivEquiv_symm_smul (MonoidalCategory.tensorPow L n) (ψ.pow hf n)
+    (ψ.le_nonvanishingOpen hf hW n) (resTop (MonoidalCategory.tensorPow L n) x W)).symm
 
 /-- **The ratio is the unique such scalar.** -/
-theorem ratio_eq_of_resTop_eq {n : ℕ} {x : Γ(natTensorPow L n, ⊤)} {c : Γ(Y, W)}
-    (h : resTop (natTensorPow L n) x W = c • resTop (natTensorPow L n) (ψ.pow hf n) W) :
+theorem ratio_eq_of_resTop_eq {n : ℕ} {x : Γ(MonoidalCategory.tensorPow L n, ⊤)} {c : Γ(Y, W)}
+    (h : resTop (MonoidalCategory.tensorPow L n) x W = c • resTop (MonoidalCategory.tensorPow L n)
+        (ψ.pow hf n) W) :
     ψ.ratio hf hW n x = c := by
   rw [ratio, h]
-  exact (trivEquiv (natTensorPow L n) (ψ.pow hf n)
+  exact (trivEquiv (MonoidalCategory.tensorPow L n) (ψ.pow hf n)
     (ψ.le_nonvanishingOpen hf hW n)).symm_apply_apply c
 
 /-- The ratio of a power by itself is `1`. This is what makes `map_one` and `map_den` of the
@@ -373,11 +381,12 @@ homogeneous ratios below hold. -/
 restriction of the ratio computed over `W`. This is the compatibility that makes the charts of
 [Stacks, Tag 01N8] glue: on the overlap `Y_s ⊓ Y_{s'}` the two charts are built from restrictions
 of one and the same family of ratios. -/
-theorem ratio_res {W' : Y.Opens} (h : W' ≤ W) (n : ℕ) (x : Γ(natTensorPow L n, ⊤)) :
+theorem ratio_res {W' : Y.Opens} (h : W' ≤ W) (n : ℕ) (x : Γ(MonoidalCategory.tensorPow L n, ⊤)) :
     Y.presheaf.map (homOfLE h).op (ψ.ratio hf hW n x) = ψ.ratio hf (h.trans hW) n x := by
   refine (ψ.ratio_eq_of_resTop_eq hf (h.trans hW) ?_).symm
-  have h0 := congrArg (fun z : Γ(natTensorPow L n, W) =>
-    (natTensorPow L n).presheaf.map (homOfLE h).op z) (ψ.resTop_eq_ratio_smul hf hW n x)
+  have h0 := congrArg (fun z : Γ(MonoidalCategory.tensorPow L n, W) =>
+    (MonoidalCategory.tensorPow L n).presheaf.map (homOfLE h).op z)
+        (ψ.resTop_eq_ratio_smul hf hW n x)
   rwa [DCAG.TensorPowerTrivialize.res_resTop,
     DCAG.TensorPowerTrivialize.map_smul_resTop] at h0
 
@@ -417,10 +426,10 @@ def homogeneousRatios : DCAG.MorphismToProj.HomogeneousRatios 𝒜 hf ↥Γ(Y, W
 on the fraction `a / f ^ n`. -/
 theorem resTop_eq_lift_smul (hd : 0 < d) (n : ℕ) (x : A) (hx : x ∈ 𝒜 (n • d)) (a : 𝒜 (n * d))
     (ha : (a : A) = x) :
-    resTop (natTensorPow L n) (ψ.toFun n a) W
+    resTop (MonoidalCategory.tensorPow L n) (ψ.toFun n a) W
       = (ψ.homogeneousRatios hf hW).lift hd
           (HomogeneousLocalization.Away.mk 𝒜 hf n x hx)
-        • resTop (natTensorPow L n) (ψ.pow hf n) W := by
+        • resTop (MonoidalCategory.tensorPow L n) (ψ.pow hf n) W := by
   rw [(ψ.homogeneousRatios hf hW).lift_mk hd n x hx a ha]
   exact ψ.resTop_eq_ratio_smul hf hW n (ψ.toFun n a)
 

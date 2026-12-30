@@ -9,6 +9,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHomVariance
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Internal Hom out of a tensor product of presheaves of modules
@@ -85,18 +86,19 @@ universe v u w
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v w})
 
 /-- Iterated restriction of a section. -/
-theorem restrictₛₗ_comp_apply (M : _root_.PresheafOfModules.{max u v w} (Oforget O)) {X Y Z : Cᵒᵖ}
+theorem restrictₛₗ_comp_apply (M : _root_.PresheafOfModules.{max u v w} (ringPresheaf O))
+    {X Y Z : Cᵒᵖ}
     (i : X ⟶ Y) (j : Y ⟶ Z) (x : M.obj X) :
     M.restrictₛₗ (i ≫ j) x = M.restrictₛₗ j (M.restrictₛₗ i x) :=
   M.map_comp_apply i j x
 
 /-- Restriction of a section is semilinear for the `CommRingCat`-valued structure presheaf. -/
-theorem restrictₛₗ_smul (M : _root_.PresheafOfModules.{max u v w} (Oforget O)) {X Y : Cᵒᵖ}
+theorem restrictₛₗ_smul (M : _root_.PresheafOfModules.{max u v w} (ringPresheaf O)) {X Y : Cᵒᵖ}
     (f : X ⟶ Y) (r : O.obj X) (m : M.obj X) :
     M.restrictₛₗ f (r • m) = (O.map f).hom r • M.restrictₛₗ f m :=
   M.map_smul f r m
 
-variable (M N : _root_.PresheafOfModules.{max u v w} (Oforget O))
+variable (M N : _root_.PresheafOfModules.{max u v w} (ringPresheaf O))
 
 /-- A section of `M` over `W`, read as a section of `M|_U` over `h : W ⟶ U`. -/
 noncomputable def restrSection (U : C) {W : C} (h : W ⟶ U) (x : M.obj (op W)) :
@@ -120,7 +122,7 @@ noncomputable def ofRestrHom (U : C) (V : (Over U)ᵒᵖ)
     (((restrFun O U).obj N).obj V).isAddCommGroup
   ConcreteCategory.ofHom (C := ModuleCat ((ORestr O U).obj V)) b
 
-variable (F G H : _root_.PresheafOfModules.{max u v w} (Oforget O)) (U : C)
+variable (F G H : _root_.PresheafOfModules.{max u v w} (ringPresheaf O)) (U : C)
 
 /-- A slice-level morphism out of a restricted tensor product, retyped at `h : W ⟶ U` as a
 linear map on the honest tensor product of the plain sections over `W`. -/
@@ -241,7 +243,7 @@ noncomputable def evalAtIdLinear (S : C) :
     change fRestr O S r (op (Over.mk (𝟙 S))) •
       ((α.app (op (Over.mk (𝟙 S)))).hom (restrSection O G S (𝟙 S) y) : H.obj (op S)) = _
     have hr : fRestr O S r (op (Over.mk (𝟙 S))) = r := by
-      change ((Oforget O).map (𝟙 (op S))).hom r = r
+      change ((ringPresheaf O).map (𝟙 (op S))).hom r = r
       rw [CategoryTheory.Functor.map_id]
       rfl
     rw [hr]
@@ -261,21 +263,21 @@ theorem restrMorphism_nat {S : C} (α : (restrFun O S).obj G ⟶ (restrFun O S).
       (restrSection O G S q y))
 
 /-- Restriction along an identity is the identity. -/
-theorem restrictₛₗ_id (M : _root_.PresheafOfModules.{max u v w} (Oforget O)) {X : Cᵒᵖ}
+theorem restrictₛₗ_id (M : _root_.PresheafOfModules.{max u v w} (ringPresheaf O)) {X : Cᵒᵖ}
     (x : M.obj X) :
     M.restrictₛₗ (𝟙 X) x = x := by
   simp only [_root_.PresheafOfModules.restrictₛₗ_apply]
   exact congrFun (congrArg (fun f ↦ (ModuleCat.Hom.hom f).toFun) (M.map_id X)) x
 
 /-- Generic: applying a re-indexed internal-Hom section. -/
-theorem homRestr_app_apply (M N : _root_.PresheafOfModules.{max u v w} (Oforget O))
+theorem homRestr_app_apply (M N : _root_.PresheafOfModules.{max u v w} (ringPresheaf O))
     {T S : C} (k : T ⟶ S) (φ : (restrFun O S).obj M ⟶ (restrFun O S).obj N)
     (V : (Over T)ᵒᵖ) (w : ((restrFun O T).obj M).obj V) :
     ((homRestr O M N k φ).app V).hom w =
       (φ.app (op (Over.mk (V.unop.hom ≫ k)))).hom w := rfl
 
 /-- Naturality of a morphism of presheaves of modules, in terms of `restrictₛₗ`. -/
-theorem naturality_restrictₛₗ {M₁ M₂ : _root_.PresheafOfModules.{max u v w} (Oforget O)}
+theorem naturality_restrictₛₗ {M₁ M₂ : _root_.PresheafOfModules.{max u v w} (ringPresheaf O)}
     (f : M₁ ⟶ M₂) {X Y : Cᵒᵖ} (g : X ⟶ Y) (x : M₁.obj X) :
     f.app Y (M₁.restrictₛₗ g x) = M₂.restrictₛₗ g (f.app X x) :=
   _root_.PresheafOfModules.naturality_apply f g x

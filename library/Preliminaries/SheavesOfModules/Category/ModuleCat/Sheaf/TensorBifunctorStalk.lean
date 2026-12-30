@@ -11,6 +11,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOnSpaces.RingedSpace.OfSheaf
 
 /-!
 # The stalk of a tensor product of sheaves of modules, for the tensor bifunctor
@@ -32,8 +33,8 @@ notes for what the transport actually costs, which is not nothing.
 
 ## Main definitions
 
-* `PresheafOfModules.ringedSpaceOfSheaf`: a space together with a sheaf of commutative rings on
-  it, read as an `AlgebraicGeometry.RingedSpace`. This is the packaging
+* `AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf`: a space together with a sheaf of
+  commutative rings on it, read as an `AlgebraicGeometry.RingedSpace`. This is the packaging
   `Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace` states its
   results over.
 * `PresheafOfModules.tensorSheafVal`: the tensor product sheaf
@@ -163,6 +164,7 @@ so no import cycle is created by a consumer of this file.
 @[expose] public section
 
 open CategoryTheory Opposite CategoryTheory.Sheaf TopologicalSpace
+open AlgebraicGeometry.SheafOfModules (ringedSpaceOfSheaf)
 open scoped TensorProduct
 
 universe u
@@ -170,12 +172,6 @@ universe u
 namespace PresheafOfModules
 
 variable {X : TopCat.{u}} (Osharp : Sheaf (Opens.grothendieckTopology ↥X) CommRingCat.{u})
-
-/-- A space with a sheaf of commutative rings, read as a ringed space. -/
-@[reducible] noncomputable def ringedSpaceOfSheaf : AlgebraicGeometry.RingedSpace.{u, u} where
-  carrier := X
-  presheaf := Osharp.obj
-  IsSheaf := Osharp.property
 
 variable (F G : SheafOfModules.{u} (toRingCat (Opens.grothendieckTopology ↥X) Osharp)) (x : ↥X)
 

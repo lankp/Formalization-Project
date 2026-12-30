@@ -61,7 +61,7 @@ def chartModelTildeIso {A : Type u} [CommRing A] (hA : B.Contains (Spec (CommRin
         ).mapDerivedCategory.obj (DerivedCategory.Q.obj P) ≅
       DerivedCategory.Q.obj
         (((tilde.functor (CommRingCat.of A)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
-  ((DCAG.DerivedGlueing.mapDerivedCategoryCongr
+  ((Functor.mapDerivedCategoryCongr
       ((Functor.rightUnitor (tilde.functor (CommRingCat.of A))).symm ≪≫
         Functor.isoWhiskerLeft (tilde.functor (CommRingCat.of A))
           Scheme.Modules.restrictFunctorId.symm)).app _).symm ≪≫

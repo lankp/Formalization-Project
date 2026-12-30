@@ -58,7 +58,8 @@ duality, vector space, derived category, field, affine algebraic space
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry (yonedaSpace)
+open AlgebraicGeometry.Space
 
 namespace DCAG.Invariance
 

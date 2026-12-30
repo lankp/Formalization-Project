@@ -12,6 +12,7 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMa
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
 public import Preliminaries.CohomologyOnSites.InternalHom.EssentiallySmallInternalHom
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The tensor–Hom adjunction for the internal Hom on an essentially small ringed site
@@ -64,6 +65,7 @@ sectionwise (`internalHomSheafSmallSectionEquiv`).
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite MonoidalCategory
+open DCAG (ringPresheaf)
 open DCAG.PresheafOfModules.InternalHom
 
 universe u v w
@@ -76,7 +78,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{w})
 
 /-- Global currying is natural in the target. -/
-theorem curryGlobalMap_comp (F G H H' : _root_.PresheafOfModules.{w} (Oforget O))
+theorem curryGlobalMap_comp (F G H H' : _root_.PresheafOfModules.{w} (ringPresheaf O))
     (b : F ⊗ G ⟶ H) (h : H ⟶ H') (U : C) (x : F.obj (op U)) :
     AnyUniverse.curryGlobalMap O F G H' (b ≫ h) U x =
       AnyUniverse.curryGlobalMap O F G H b U x ≫ (restrFun O U).map h :=
@@ -329,12 +331,12 @@ def internalHomSheafSmallAdjunction
   Adjunction.mkOfHomEquiv
     { homEquiv := fun Z K ↦
         ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).homEquiv
-          ((valOf X Z ⊗ valOf X L : PresheafOfModules (Oforget X.O.obj))) K).trans
+          ((valOf X Z ⊗ valOf X L : PresheafOfModules (ringPresheaf X.O.obj))) K).trans
           (internalHomSheafSmallTensorHomEquiv X Z L K)
       homEquiv_naturality_left_symm := by
         intro Z₁ Z₂ K f g
         exact (congrArg ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).homEquiv
-            ((valOf X Z₁ ⊗ valOf X L : PresheafOfModules (Oforget X.O.obj))) K).symm
+            ((valOf X Z₁ ⊗ valOf X L : PresheafOfModules (ringPresheaf X.O.obj))) K).symm
             (internalHomSheafSmallUncurry_comp X Z₂ L K f g)).trans
           ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).homEquiv_naturality_left_symm
             (homOf X f ▷ valOf X L) (internalHomSheafSmallUncurry X Z₂ L K g))
@@ -352,13 +354,14 @@ theorem internalHomSheafSmallAdjunction_counit_app_val_app
     (((internalHomSheafSmallAdjunction X L).counit.app K).val.app (op U)).hom
         ((((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app
           ((valOf X (internalHomSheafSmall X L K) ⊗ valOf X L :
-            PresheafOfModules (Oforget X.O.obj)))).app (op U)).hom (φ ⊗ₜ l)) =
+            PresheafOfModules (ringPresheaf X.O.obj)))).app (op U)).hom (φ ⊗ₜ l)) =
       AnyUniverse.sectionOfRestr X.O.obj (valOf X K) U (𝟙 U)
         (((internalHomSheafSmallSectionEquiv X L K U φ).app (op (Over.mk (𝟙 U)))).hom
           (AnyUniverse.restrSection X.O.obj (valOf X L) U (𝟙 U) l)) := by
   have h := ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).homEquiv_unit
     (f := ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).homEquiv
-      ((valOf X (internalHomSheafSmall X L K) ⊗ valOf X L : PresheafOfModules (Oforget X.O.obj)))
+      ((valOf X (internalHomSheafSmall X L K) ⊗ valOf X L : PresheafOfModules
+          (ringPresheaf X.O.obj)))
         K).symm
           (internalHomSheafSmallUncurry X (internalHomSheafSmall X L K) L K (𝟙 _)))).symm.trans
     (Equiv.apply_symm_apply _ _)
@@ -375,17 +378,17 @@ theorem internalHomSheafSmallAdjunction_homEquiv_app
             (AnyUniverse.restrSection X.O.obj (valOf X L) U q y)) =
       (g.val.app (op T)).hom
         ((((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app
-          ((valOf X Z ⊗ valOf X L : PresheafOfModules (Oforget X.O.obj)))).app (op T)).hom
+          ((valOf X Z ⊗ valOf X L : PresheafOfModules (ringPresheaf X.O.obj)))).app (op T)).hom
             ((valOf X Z).restrictₛₗ q.op z ⊗ₜ y)) := by
   have h0 : (internalHomSheafSmallAdjunction X L).homEquiv Z K g =
       internalHomSheafSmallCurry X Z L K
       ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).homEquiv
-        ((valOf X Z ⊗ valOf X L : PresheafOfModules (Oforget X.O.obj))) K g) := by
+        ((valOf X Z ⊗ valOf X L : PresheafOfModules (ringPresheaf X.O.obj))) K g) := by
     unfold internalHomSheafSmallAdjunction
     rw [Adjunction.mkOfHomEquiv_homEquiv]
     rfl
   have h1 := (DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).homEquiv_unit
-    (X := (valOf X Z ⊗ valOf X L : PresheafOfModules (Oforget X.O.obj))) (Y := K) (f := g)
+    (X := (valOf X Z ⊗ valOf X L : PresheafOfModules (ringPresheaf X.O.obj))) (Y := K) (f := g)
   refine (congrArg (fun α ↦ AnyUniverse.sectionOfRestr X.O.obj (valOf X K) U q
     (((internalHomSheafSmallSectionEquiv X L K U
       (internalHomSheafSmallApplyLinear X Z L K α U z)).app
@@ -394,7 +397,7 @@ theorem internalHomSheafSmallAdjunction_homEquiv_app
     ((α.app (op (Over.mk q))).hom (AnyUniverse.restrSection X.O.obj (valOf X L) U q y)))
       (internalHomSheafSmallSectionEquiv_curry X Z L K
         ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).homEquiv
-          ((valOf X Z ⊗ valOf X L : PresheafOfModules (Oforget X.O.obj))) K g) U z)).trans ?_
+          ((valOf X Z ⊗ valOf X L : PresheafOfModules (ringPresheaf X.O.obj))) K g) U z)).trans ?_
   refine (AnyUniverse.curryGlobalMap_apply X.O.obj (valOf X Z) (valOf X L) (valOf X K) _ U z q
     y).trans ?_
   exact congrArg (fun c ↦ (c.app (op T)).hom ((valOf X Z).restrictₛₗ q.op z ⊗ₜ y)) h1

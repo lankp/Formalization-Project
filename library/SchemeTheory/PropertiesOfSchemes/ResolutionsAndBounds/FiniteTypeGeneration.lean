@@ -295,7 +295,7 @@ noncomputable def generatingSectionsOfIsAffine [IsAffine Y] (N : Y.Modules)
   refine DCAG.AlgebraicGeometry.CoherenceCriteria.generatingSectionsOfEquivalence
     (DCAG.AlgebraicGeometry.CoherenceCriteria.restrictEquiv Y.isoSpec)
     (DCAG.AlgebraicGeometry.CoherenceCriteria.freeInverseIso _
-      (fun I => DCAG.AlgebraicGeometry.CoherenceCriteria.restrictFreeIso Y.isoSpec.inv I))
+      (fun I => restrictFunctor_obj_free_iso Y.isoSpec.inv I))
     (GeneratingSections.equivOfIso (@asIso _ _ _ _ _ hiso)
       (DCAG.AlgebraicGeometry.CoherentTFAE.tildeGeneratingSections _ id (by simp)))
 

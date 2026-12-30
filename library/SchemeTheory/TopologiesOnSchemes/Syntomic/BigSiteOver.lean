@@ -47,12 +47,14 @@ namespace AlgebraicGeometry
 variable (B : BigSyntomicSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The big syntomic category over `S` is the slice of the chosen big syntomic category at `S`. -/
-@[stacks 03X3 "part (1), category"]
+@[stacks 03X3 "part (1), category",
+  stacks 03XB "big syntomic category"]
 public abbrev BigSyntomicOver := Over (B.obj S hS)
 
 namespace BigSyntomicOver
 
 /-- The localized Grothendieck topology of the big syntomic site. -/
+@[stacks 03XB "big syntomic topology"]
 public abbrev topology : GrothendieckTopology (BigSyntomicOver B S hS) :=
   B.topology.over (B.obj S hS)
 

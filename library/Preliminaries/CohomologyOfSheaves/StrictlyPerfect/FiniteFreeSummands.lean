@@ -300,7 +300,8 @@ theorem isDirectSummandOfFiniteFree_biprod {A B : OXMod.{u, w} X}
 /-- A cochain complex `E` of `O_X`-modules is *strictly perfect* if it is bounded (only
 finitely many terms are nonzero) and each term is a direct summand of a finite free
 `O_X`-module. -/
-@[sga "6 I 2.1" "special case", sga "6 I 7.1.1" "special case"]
+@[sga "6 I 2.1" "special case", sga "6 I 7.1.1" "special case",
+  stacks 08C4]
 structure IsStrictlyPerfect {X : AlgebraicGeometry.RingedSpace.{u, v}}
     (E : CochainComplex (OXMod.{u, w} X) ℤ) : Prop where
   /-- Boundedness: only finitely many terms of the complex are nonzero. -/

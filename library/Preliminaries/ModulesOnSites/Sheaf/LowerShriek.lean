@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackContinuousUnivLE
 import Preliminaries.Tags.StacksAttribute
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Lower shriek for modules
@@ -62,6 +63,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   (u : C ⥤ D) [u.IsContinuous J K] (O : Sheaf K RingCat.{r})
 
 /-- `O_C = g^{-1} O_D`, the restriction along `u` of a sheaf of rings on the target site. -/
+@[sga "4 IV 14.1" "partial"]
 abbrev inverseImageRing : Sheaf J RingCat.{r} :=
   (u.sheafPushforwardContinuous RingCat.{r} J K).obj O
 

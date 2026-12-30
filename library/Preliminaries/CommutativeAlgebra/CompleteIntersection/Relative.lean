@@ -459,10 +459,10 @@ private theorem relativeDimensionAt_le_of_ringKrullDim_fiber_eq {R S : Type*} [C
     (hqp : q.under R = p) {d : WithBot ℕ∞} (hd : ringKrullDim (p.Fiber S) = d) :
     Algebra.relativeDimensionAt R q ≤ d := by
   obtain ⟨Q, hQp, hQ⟩ := Ideal.Fiber.exists_comap_includeRight_eq q p hqp
-  rw [Algebra.relativeDimensionAt_eq_localKrullDim q p hqp Q hQ, ← hd,
+  rw [Algebra.relativeDimensionAt_eq_topologicalKrullDimAt q p hqp Q hQ, ← hd,
     ← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
-    TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
-  exact le_iSup (TopologicalSpace.localKrullDim (PrimeSpectrum (p.Fiber S))) ⟨Q, hQp⟩
+    TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
+  exact le_iSup (topologicalKrullDimAt (PrimeSpectrum (p.Fiber S))) ⟨Q, hQp⟩
 
 /-- The contraction of a prime of the fibre `p.Fiber S` to `S`, and then to `R`, is `p`. -/
 private theorem under_comap_includeRight {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
@@ -481,12 +481,13 @@ theorem Algebra.ringKrullDim_fiber_away_le_of_relativeDimensionAt_le {R S : Type
     (hN : ∀ (q : Ideal S) [q.IsPrime], g ∉ q → Algebra.relativeDimensionAt R q ≤ N)
     (p : Ideal R) [p.IsPrime] : ringKrullDim (p.Fiber (Localization.Away g)) ≤ N := by
   rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
-    TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+    TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun x ↦ ?_
   have hloc := Algebra.relativeDimensionAt_comap_eq (R := R) g (Localization.Away g)
     (x.asIdeal.comap (Algebra.TensorProduct.includeRight :
       Localization.Away g →ₐ[R] p.Fiber (Localization.Away g)))
-  rw [← Algebra.relativeDimensionAt_eq_localKrullDim _ p (under_comap_includeRight p x.asIdeal)
+  rw [← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt _ p
+    (under_comap_includeRight p x.asIdeal)
     x.asIdeal rfl, ← hloc]
   refine hN _ fun hg ↦ ?_
   exact x.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem x.asIdeal hg

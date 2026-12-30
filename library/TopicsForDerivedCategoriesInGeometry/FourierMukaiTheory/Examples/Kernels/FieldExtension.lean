@@ -130,7 +130,7 @@ theorem extensionTransformSg_projectiveSpaceObject (r : ℕ) :
     let h₀ := isZero_zero (D B S hS (pullback f f))
     ∃ (hf : IsProperHom f) (hfl : IsFlatHom f) (hK : DbCoh _ (diagKernel f))
       (h₁ : IsRelPerfOverFst f f (diagKernel f)) (h₂ : IsRelPerfOverSnd f f (diagKernel f)),
-      (∃ A : Dsg (Space.yonedaSpace B S hS (projectiveBundleObject (dualNumberObject hS hk σ)
+      (∃ A : Dsg (yonedaSpace B S hS (projectiveBundleObject (dualNumberObject hS hk σ)
         (freeBundle hS hk σ r))), ¬ IsZero A) ∧
       ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
         (extensionTransformSg hk σ f f hf hfl hf hfl hK h₁ h₂

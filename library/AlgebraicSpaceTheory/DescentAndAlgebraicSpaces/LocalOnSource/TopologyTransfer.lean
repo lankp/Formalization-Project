@@ -127,6 +127,7 @@ universe `u` of the schemes, as in `AlgebraicGeometry.Space.Topology.precoverage
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 
 universe u v
 
@@ -251,11 +252,11 @@ theorem Topology.isCovering_baseChange_of_chart (τ : Topology)
     (hcover : τ.IsCovering B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
-      (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U) (projZ : ∀ i, Ai i ⟶ Zi i),
+      (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U) (projZ : ∀ i, Ai i ⟶ Zi i),
         τ.IsCovering B S hS (fun i => (Ai i).obj) (fun i => (qi i).hom) ∧
         ∀ i, IsPullback (qi i) (projZ i)
-          (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i) := by
-  let au : representedAlgebraicSpace B S hS U ⟶ X := ObjectProperty.homMk a
+          (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi i) := by
+  let au : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk a
   exact ⟨fun i => AlgebraicSpaces.fiberProduct B S hS au (gi i),
     fun i => ObjectProperty.homMk (Limits.pullback.fst au.hom (gi i).hom),
     fun i => ObjectProperty.homMk (Limits.pullback.snd au.hom (gi i).hom),

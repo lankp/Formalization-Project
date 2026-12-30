@@ -165,10 +165,11 @@ private lemma local_dimension_components_core (k : Type u) [Field k] (X : Scheme
         (RingHom.FiniteType.of_surjective _
           (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv.surjective))
   have : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing k R
-  have hOT := PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k y
-  have hlocalEq : topologicalKrullDimAt X x = localKrullDim (PrimeSpectrum R) y := by
-    rw [← hxy, i.isOpenEmbedding.topologicalKrullDimAt_eq y]
-    exact topologicalKrullDimAt_eq_localKrullDim _ _
+  have hOT := PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height
+    k y
+  have hlocalEq : topologicalKrullDimAt X x = topologicalKrullDimAt (PrimeSpectrum R) y := by
+    rw [← hxy]
+    exact i.isOpenEmbedding.topologicalKrullDimAt_eq y
   have hcompEq :
       (⨆ W ∈ {W ∈ irreducibleComponents (Spec R) | y ∈ W}, topologicalKrullDim W) =
         ⨆ Z ∈ {Z ∈ irreducibleComponents X | x ∈ Z}, topologicalKrullDim Z := by
@@ -215,8 +216,8 @@ theorem topologicalKrullDimAt_eq_topologicalKrullDim_of_equidimensional (k : Typ
       exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt k X q y
     exact hWdim.symm.trans (he W hW Z hZ)
   have hglobal : topologicalKrullDim X = topologicalKrullDim Z := by
-    rw [topologicalKrullDim_eq_iSup_localKrullDim]
-    simp_rw [← topologicalKrullDimAt_eq_localKrullDim, hconstant]
+    rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
+    simp_rw [hconstant]
     exact le_antisymm (iSup_le fun _ ↦ le_rfl) (le_iSup_of_le x le_rfl)
   exact hZdim.symm.trans hglobal.symm
 

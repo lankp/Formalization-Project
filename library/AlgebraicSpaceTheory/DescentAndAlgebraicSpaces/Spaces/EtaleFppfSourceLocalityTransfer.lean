@@ -102,6 +102,7 @@ These are **Chapter 74 results** (Descent on Spaces).
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 
 namespace AlgebraicGeometry.Space
 
@@ -115,8 +116,6 @@ local instance : HasLimitsOfSize.{u, u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) 
 local instance : HasLimitsOfSize.{0, 0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
 local instance (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
   HasLimitsOfSize.has_limits_of_shape _
-local instance : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
 /-! ### The topology-free core of Stacks 06ER -/
 
 section CoveringTransfer
@@ -133,11 +132,11 @@ variable (τ : Topology) (K : Precoverage Scheme.{u})
     Topology.IsCovering τ B S hS (fun j => (Zi j).1) (fun j => (gi j).hom) →
     ∀ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1),
       ∃ (Ai : J → AlgebraicSpaces B S hS)
-        (qi : ∀ j, Ai j ⟶ representedAlgebraicSpace B S hS U)
+        (qi : ∀ j, Ai j ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
         (projZ : ∀ j, Ai j ⟶ Zi j),
           Topology.IsCovering τ B S hS (fun j => (Ai j).1) (fun j => (qi j).hom) ∧
           (∀ j, IsPullback (qi j) (projZ j)
-            (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi j)))
+            (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi j)))
   (hatlasComp : ∀ {J : Type v} (Z : J → AlgebraicSpaces B S hS)
     (V : AlgebraicSpaces B S hS) (g : ∀ j, Z j ⟶ V),
     Topology.IsCovering τ B S hS (fun j => (Z j).1) (fun j => (g j).hom) →
@@ -159,11 +158,11 @@ theorem exists_atlas_cover_of_coveringTransfer {I : Type v} {X : AlgebraicSpaces
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
     (hcover : Topology.IsCovering τ B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
-    ∃ (Ai : I → AlgebraicSpaces B S hS) (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
+    ∃ (Ai : I → AlgebraicSpaces B S hS) (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i) (Wi : I → BigFppfOver B S hS)
       (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).1),
       (∀ i, IsPullback (qi i) (projZ i)
-        (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) ∧
+        (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi i)) ∧
       (∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf (wi i)) ∧
       (∀ i, (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -306,11 +305,11 @@ theorem isLocalAtSource_of_schemes_of_coveringTransfer
       Topology.IsCovering τ B S hS (fun j => (Zi j).1) (fun j => (gi j).hom) →
       ∀ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1),
         ∃ (Ai : J → AlgebraicSpaces B S hS)
-          (qi : ∀ j, Ai j ⟶ representedAlgebraicSpace B S hS U)
+          (qi : ∀ j, Ai j ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
           (projZ : ∀ j, Ai j ⟶ Zi j),
             Topology.IsCovering τ B S hS (fun j => (Ai j).1) (fun j => (qi j).hom) ∧
             (∀ j, IsPullback (qi j) (projZ j)
-              (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi j)))
+              (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi j)))
     (hatlasComp : ∀ {J : Type v} (Z : J → AlgebraicSpaces B S hS)
       (V : AlgebraicSpaces B S hS) (g : ∀ j, Z j ⟶ V),
       Topology.IsCovering τ B S hS (fun j => (Z j).1) (fun j => (g j).hom) →
@@ -362,12 +361,12 @@ private theorem exists_fiberProduct_jointly_surjective
     (hsurj : (⋃ i, Set.range (pointsMap B S hS (Zi i).1 (gi i).hom)) = Set.univ)
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
-      (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
+      (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
         (∀ i, IsPullback (qi i) (projZ i)
-          (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) ∧
+          (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi i)) ∧
         (⋃ i, Set.range (pointsMap B S hS (Ai i).1 (qi i).hom)) = Set.univ := by
-  let Uobj := representedAlgebraicSpace B S hS U
+  let Uobj := AlgebraicGeometry.yonedaSpace B S hS U
   let au : Uobj ⟶ X := ObjectProperty.homMk a
   have hpb : ∀ i, IsPullback (ObjectProperty.homMk (pullback.snd (gi i).hom au.hom) : _ ⟶ Uobj)
       (ObjectProperty.homMk (pullback.fst (gi i).hom au.hom) :
@@ -433,15 +432,16 @@ theorem isEtaleCovering_baseChange_of_chart
     (hcover : Topology.IsCovering .etale B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
-      (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
+      (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
         Topology.IsCovering .etale B S hS (fun i => (Ai i).1) (fun i => (qi i).hom) ∧
         (∀ i, IsPullback (qi i) (projZ i)
-          (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) := by
+          (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi i)) := by
   obtain ⟨Ai, qi, projZ, hpb, hsurj⟩ := exists_fiberProduct_jointly_surjective B S hS Zi gi
     hcover.2.2.jointly_surjective U a
-  exact ⟨Ai, qi, projZ, ⟨(representedAlgebraicSpace B S hS U).property, fun i => (Ai i).property,
-    (representedAlgebraicSpace B S hS U).property, fun i => (Ai i).property,
+  exact ⟨Ai, qi, projZ, ⟨(AlgebraicGeometry.yonedaSpace B S hS U).property, fun i =>
+      (Ai i).property,
+    (AlgebraicGeometry.yonedaSpace B S hS U).property, fun i => (Ai i).property,
     fun i => isEtale_of_isPullback B S hS (projZ i) (qi i) (gi i) _ (hpb i).flip
       (hcover.2.2.etale i), hsurj⟩, hpb⟩
 
@@ -530,15 +530,16 @@ theorem isFppfCovering_baseChange_of_chart
     (hcover : Topology.IsCovering .fppf B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
-      (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
+      (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
         Topology.IsCovering .fppf B S hS (fun i => (Ai i).1) (fun i => (qi i).hom) ∧
         (∀ i, IsPullback (qi i) (projZ i)
-          (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) := by
+          (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi i)) := by
   obtain ⟨Ai, qi, projZ, hpb, hsurj⟩ := exists_fiberProduct_jointly_surjective B S hS Zi gi
     hcover.2.2.jointly_surjective U a
-  exact ⟨Ai, qi, projZ, ⟨(representedAlgebraicSpace B S hS U).property, fun i => (Ai i).property,
-    (representedAlgebraicSpace B S hS U).property, fun i => (Ai i).property,
+  exact ⟨Ai, qi, projZ, ⟨(AlgebraicGeometry.yonedaSpace B S hS U).property, fun i =>
+      (Ai i).property,
+    (AlgebraicGeometry.yonedaSpace B S hS U).property, fun i => (Ai i).property,
     fun i => (isFlat_isStableUnderBaseChange B S hS).of_isPullback (hpb i).flip
       (hcover.2.2.flat i),
     fun i => (isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback

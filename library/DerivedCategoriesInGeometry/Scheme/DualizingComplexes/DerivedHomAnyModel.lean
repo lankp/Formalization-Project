@@ -20,6 +20,7 @@ public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
 public import Preliminaries.MoreOnAlgebra.KInjective.ChangeOfRings
 public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
+public import Preliminaries.Injectives.GabrielPopescu
 
 /-!
 # Derived Hom along a ring homomorphism, for an arbitrary chosen derived category
@@ -64,10 +65,10 @@ recovers by supplying `HasDerivedCategory.standard`.
 ## Implementation notes
 
 The category-theoretic ingredients of the proof — `Dualizing.homotopyAdjunction`,
-`Dualizing.coneOfInvertedMorphisms`, `Dualizing.coneOfInvertedMorphisms_isLeftDerivedValueAt`,
+`DCAG.Injectives.coneOfInvertedMorphisms`, `Dualizing.coneOfInvertedMorphisms_isLeftDerivedValueAt`,
 `Dualizing.coconeOfTerminalUnder_isRightDerivedValueAt` and
-`Dualizing.isTerminalUnderKInjective` — quantify over the chosen derived category wherever they
-mention one at all, so they are model-free already and are imported from `TrivialDuality.lean`
+`DCAG.Injectives.isTerminalUnderKInjective` — quantify over the chosen derived category wherever
+they mention one at all, so they are model-free already and are imported from `TrivialDuality.lean`
 rather than restated here.
 
 ## References
@@ -191,7 +192,7 @@ theorem restrictScalarsDerived_adj_derivedHom (f : A →+* B) :
     let qh := (HomotopyCategory.quotient AMod (ComplexShape.up ℤ)).map q
     have hqh : W qh := (HomotopyCategory.quotient_map_mem_quasiIso_iff q).2 hq
     let t₀ : W.Under ⊤ _ := MorphismProperty.Under.mk ⊤ qh hqh
-    let ht := isTerminalUnderKInjective I qh hqh
+    let ht := DCAG.Injectives.isTerminalUnderKInjective I qh hqh
     let c := Limits.coconeOfDiagramTerminal ht
       (MorphismProperty.Under.forget W ⊤ _ ⋙ Under.forget _ ⋙ F ⋙ Q')
     have : IsIso (β.app t₀.right) := hPoint.2 Q RF β I hI

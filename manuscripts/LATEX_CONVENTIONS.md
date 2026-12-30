@@ -66,7 +66,7 @@ Project is `StacksProject`.
 
 - Named operators use `\operatorname{...}`: `\operatorname{Hom}`, `\operatorname{Supp}`,
   `\operatorname{Perf}`, `\operatorname{Spec}`, `D_{\operatorname{qc}}`, `D^b_{\operatorname{coh}}`.
-- Internal Homs: on $D_{\operatorname{qc}}$, `\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}`;
+- Internal Homs: on $D_{\mathrm{qc}}$, `\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}`;
   on $D$, `\operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}`.
 - Always brace font commands: `\mathbf{L}`, `\mathcal{O}_X`, `\mathcal{S}`, `\mathfrak{m}` (not
   `\mathbf L`, `\mathcal O`, `\mathcal S`, `\mathfrak m`).

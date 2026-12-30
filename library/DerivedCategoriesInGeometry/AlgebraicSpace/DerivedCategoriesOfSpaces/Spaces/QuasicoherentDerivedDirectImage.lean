@@ -222,6 +222,7 @@ instance derivedModulePushforward_isTriangulated (f : X ⟶ Y) :
 /-- Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism
 of algebraic spaces over `S`.  Then the derived direct image `Rf_*` carries `D_QCoh(𝒪_X)` into
 `D_QCoh(𝒪_Y)`. -/
+@[stacks 08FA "part (1)"]
 theorem qcohDerived_derivedModulePushforward_obj (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : QcohDerived B S hS X E) :

@@ -46,6 +46,7 @@ perfect complex, closed fibre, local ring, algebraic space
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.Perfectness
 
@@ -105,8 +106,8 @@ theorem perf_iff_perf_pull_closedFibre {R : Type u} [CommRing R]
     (e₀ : (BigFppfOver.toScheme B S hS).obj T₀ ≅ Spec (.of (IsLocalRing.ResidueField R)))
     (i : T₀ ⟶ T) (hi : (BigFppfOver.toScheme B S hS).map i ≫ e.hom =
       e₀.hom ≫ Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))
-    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ Space.yonedaSpace B S hS T} {i' : Y' ⟶ Y}
-    {f' : Y' ⟶ Space.yonedaSpace B S hS T₀} (sq : IsPullback i' f' f (representedSpaceMap B S hS i))
+    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ yonedaSpace B S hS T} {i' : Y' ⟶ Y}
+    {f' : Y' ⟶ yonedaSpace B S hS T₀} (sq : IsPullback i' f' f (representedSpaceMap B S hS i))
     (hf : IsProperHom f) {E : D B S hS Y} (hE : DbCoh Y E) :
     Perf Y E ↔ Perf Y' ((pull i').obj E) :=
   have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj T) := IsNoetherian.of_iso e
@@ -161,13 +162,13 @@ theorem perf_pull_fst_of_commonPoint (hf : IsProperHom f)
     (e₀ : (BigFppfOver.toScheme B S hS).obj T₀ ≅ Spec (.of (IsLocalRing.ResidueField R)))
     (i : T₀ ⟶ T) (hi : (BigFppfOver.toScheme B S hS).map i ≫ e.hom =
       e₀.hom ≫ Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))
-    {a : T₁ ⟶ S'} {b : Space.yonedaSpace B S hS T ⟶ S'} {Z : AlgebraicSpaces B S hS} (z₁ : Z ⟶ T₁)
-    (z₂ : Z ⟶ Space.yonedaSpace B S hS T₀) (w : z₁ ≫ a = z₂ ≫ representedSpaceMap B S hS i ≫ b)
+    {a : T₁ ⟶ S'} {b : yonedaSpace B S hS T ⟶ S'} {Z : AlgebraicSpaces B S hS} (z₁ : Z ⟶ T₁)
+    (z₂ : Z ⟶ yonedaSpace B S hS T₀) (w : z₁ ≫ a = z₂ ≫ representedSpaceMap B S hS i ≫ b)
     (hZN : IsNoetherianSpace Z) (hz : IsFlatHom z₂) (hz' : IsSurjective B S hS z₂.hom)
     {C : D B S hS Y} (hC : Dqc Y C) (hCb : DbCoh _ ((pull (pullback.fst f b)).obj C))
     (h : Perf _ ((pull (pullback.fst f a)).obj C)) :
     Perf _ ((pull (pullback.fst f b)).obj C) := by
-  have hT₀ : IsNoetherianSpace (Space.yonedaSpace B S hS T₀) := by
+  have hT₀ : IsNoetherianSpace (yonedaSpace B S hS T₀) := by
     have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀) := IsNoetherian.of_iso e₀
     exact DCAG.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian T₀
   -- `C` is perfect over `Z`, hence over the closed point of `Spec R`

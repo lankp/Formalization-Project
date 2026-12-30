@@ -99,7 +99,7 @@ Given Tag 01PW the premise follows: `X_t ⊓ X_s` is the basic open of `g`, beca
 `L ^⊗ d` on `X_s` (`DCAG.NonvanishingTrivialize.bijective_smul`), and `X_{t · s} = X_t ⊓ X_s`
 by `DCAG.SectionProduct.nonvanishingOpen_mul`, so `t · s` is the global section the premise
 asks for. One piece of bookkeeping is owed there and is not done here: that product lemma is
-stated over `DCAG.TensorPowers.natTensorPow` and the sections of the graded ring, while
+stated over `CategoryTheory.MonoidalCategory.tensorPow` and the sections of the graded ring, while
 ampleness is stated over `DCAG.Ample.tensorPowModule`, so the transfer goes through
 `DCAG.PowerFamilyBridge`. Tag 01PW itself has no attachment anywhere in either tree, and its
 proof is a finite-affine-cover gluing argument rather than anything about `Proj`.

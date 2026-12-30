@@ -8,6 +8,8 @@ module
 
 public import Mathlib.Topology.Sheaves.Sheafify
 public import Preliminaries.SheavesOfModules.SectionRingGeometric.GlobalSections
+public import Preliminaries.Categories.Monoidal.TensorPow
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Surjectivity on stalks, and multiplication by a global section
@@ -71,6 +73,7 @@ is.
 
 open CategoryTheory Category AlgebraicGeometry Opposite MonoidalCategory
   DCAG.SheafOfModules.TensorSheafification
+open DCAG (ringPresheaf)
 open TopologicalSpace
 open scoped TensorProduct
 
@@ -82,7 +85,7 @@ variable {X : Scheme.{u}}
 
 /-- The sheaf condition on the structure presheaf of rings of a scheme. -/
 abbrev hStruct (X : Scheme.{u}) : Presheaf.IsSheaf (Opens.grothendieckTopology ↥X)
-    (structureRingPresheaf X.presheaf) :=
+    (ringPresheaf X.presheaf) :=
   DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X
 
 /-! ### Germs and stalk maps for presheaves of modules -/
@@ -98,14 +101,14 @@ noncomputable def pstalkHom {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (
     TopCat.Presheaf.stalk (C := Ab.{u}) P.presheaf x →+
       TopCat.Presheaf.stalk (C := Ab.{u}) Q.presheaf x :=
   ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map
-    ((PresheafOfModules.toPresheaf (structureRingPresheaf X.presheaf)).map φ)).hom
+    ((PresheafOfModules.toPresheaf (ringPresheaf X.presheaf)).map φ)).hom
 
 /-- The stalk map of `φ` sends the germ of a section `t` to the germ of `φ.app (op U) t`. -/
 theorem pstalkHom_pgerm {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q) (x : X)
     (U : X.Opens) (hx : x ∈ U) (t : P.obj (op U)) :
     pstalkHom φ x (pgerm P U x hx t) = pgerm Q U x hx (φ.app (op U) t) :=
   TopCat.Presheaf.stalkFunctor_map_germ_apply U x hx
-    ((PresheafOfModules.toPresheaf (structureRingPresheaf X.presheaf)).map φ) t
+    ((PresheafOfModules.toPresheaf (ringPresheaf X.presheaf)).map φ) t
 
 /-- Every element of a stalk of a presheaf of modules is the germ of a section. -/
 theorem exists_pgerm_eq (P : PresheafOfModulesOfCommRing.{u} X.presheaf) {x : X}
@@ -158,11 +161,11 @@ the sections. -/
 theorem pgerm_tmul_res (A Q : PresheafOfModulesOfCommRing.{u} X.presheaf) {U W : X.Opens}
     (i : W ⟶ U) (x : X) (hxW : x ∈ W) (a : A.obj (op U)) (q : Q.obj (op U)) :
     pgerm (PresheafOfModules.tensorObj A Q) W x hxW
-        (A.map i.op a ⊗ₜ[(structureRingPresheaf X.presheaf).obj (op W)] Q.map i.op q) =
+        (A.map i.op a ⊗ₜ[(ringPresheaf X.presheaf).obj (op W)] Q.map i.op q) =
       pgerm (PresheafOfModules.tensorObj A Q) U x (leOfHom i hxW)
-        (a ⊗ₜ[(structureRingPresheaf X.presheaf).obj (op U)] q) :=
+        (a ⊗ₜ[(ringPresheaf X.presheaf).obj (op U)] q) :=
   pgerm_res (PresheafOfModules.tensorObj A Q) i x hxW
-    (a ⊗ₜ[(structureRingPresheaf X.presheaf).obj (op U)] q)
+    (a ⊗ₜ[(ringPresheaf X.presheaf).obj (op U)] q)
 
 /-- The stalk map of `PresheafOfModules.tensorHom (𝟙 A) φ` on the germ of `a ⊗ₜ p` is the germ of
 `a ⊗ₜ φ.app (op W) p`. -/
@@ -171,9 +174,9 @@ theorem pstalkHom_whiskerLeft_pgerm_tmul (A : PresheafOfModulesOfCommRing.{u} X.
     (hxW : x ∈ W) (a : A.obj (op W)) (p : P.obj (op W)) :
     pstalkHom (PresheafOfModules.tensorHom (𝟙 A) φ) x
         (pgerm (PresheafOfModules.tensorObj A P) W x hxW
-          (a ⊗ₜ[(structureRingPresheaf X.presheaf).obj (op W)] p)) =
+          (a ⊗ₜ[(ringPresheaf X.presheaf).obj (op W)] p)) =
       pgerm (PresheafOfModules.tensorObj A Q) W x hxW
-        (a ⊗ₜ[(structureRingPresheaf X.presheaf).obj (op W)] φ.app (op W) p) :=
+        (a ⊗ₜ[(ringPresheaf X.presheaf).obj (op W)] φ.app (op W) p) :=
   pstalkHom_pgerm (PresheafOfModules.tensorHom (𝟙 A) φ) x W hxW _
 
 /-- **Tensoring on the left preserves surjectivity on stalks, at the presheaf level.** -/
@@ -191,10 +194,10 @@ theorem pstalkHom_whiskerLeft_surjective (A : PresheafOfModulesOfCommRing.{u} X.
     obtain ⟨W, hxW, i₁, i₂, heq⟩ := pgerm_eq_exists Q x hxU₁ hxU (φ.app (op U₁) p) q
       ((pstalkHom_pgerm φ x U₁ hxU₁ p).symm.trans hξ)
     refine ⟨pgerm (PresheafOfModules.tensorObj A P) W x hxW
-      (A.map i₂.op a ⊗ₜ[(structureRingPresheaf X.presheaf).obj (op W)] P.map i₁.op p), ?_⟩
+      (A.map i₂.op a ⊗ₜ[(ringPresheaf X.presheaf).obj (op W)] P.map i₁.op p), ?_⟩
     refine (pstalkHom_whiskerLeft_pgerm_tmul A φ x W hxW _ _).trans ?_
     refine Eq.trans (congrArg (fun z => pgerm (PresheafOfModules.tensorObj A Q) W x hxW
-      (A.map i₂.op a ⊗ₜ[(structureRingPresheaf X.presheaf).obj (op W)] z)) ?_)
+      (A.map i₂.op a ⊗ₜ[(ringPresheaf X.presheaf).obj (op W)] z)) ?_)
       (pgerm_tmul_res A Q i₂ x hxW a q)
     exact (PresheafOfModules.naturality_apply φ i₁.op p).trans heq
   | add w w' hw hw' =>
@@ -205,13 +208,13 @@ theorem pstalkHom_whiskerLeft_surjective (A : PresheafOfModulesOfCommRing.{u} X.
 /-- **The sheafification unit is bijective on stalks.** -/
 theorem pstalkHom_toSheafify_bijective (P : PresheafOfModulesOfCommRing.{u} X.presheaf) (x : X) :
     Function.Bijective (pstalkHom (toSheafify X.presheaf (hStruct X) P) x) := by
-  have h1 : (PresheafOfModules.toPresheaf (structureRingPresheaf X.presheaf)).map
+  have h1 : (PresheafOfModules.toPresheaf (ringPresheaf X.presheaf)).map
       (toSheafify X.presheaf (hStruct X) P) =
       CategoryTheory.toSheafify (Opens.grothendieckTopology ↥X) P.presheaf :=
     PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app
       (𝟙 (structureSheaf X.presheaf (hStruct X)).obj) P
   have hiso : IsIso ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf X.presheaf)).map
+      ((PresheafOfModules.toPresheaf (ringPresheaf X.presheaf)).map
         (toSheafify X.presheaf (hStruct X) P))) := by
     rw [h1]
     exact TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x Ab.{u} P.presheaf
@@ -359,7 +362,7 @@ section MulMap
 attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] MonoidalCategory.tensorPow
 
 /-- **Multiplication by a section is surjective on the stalk at every point where the section
 is.** -/

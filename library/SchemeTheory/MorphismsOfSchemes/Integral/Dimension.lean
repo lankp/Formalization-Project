@@ -55,14 +55,14 @@ private lemma topologicalKrullDim_affineOpen_eq_ringKrullDim {X : Scheme.{u}}
 lemma topologicalKrullDim_le_of_isIntegralHom {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIntegralHom f] :
     topologicalKrullDim X ≤ topologicalKrullDim Y := by
-  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun x ↦ ?_
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   let V : X.Opens := f ⁻¹ᵁ U
   calc
-    TopologicalSpace.localKrullDim X x ≤ topologicalKrullDim (↥V) :=
-      iInf_le_of_le V (iInf_le_of_le V.2 (iInf_le _ hxU))
+    topologicalKrullDimAt X x ≤ topologicalKrullDim (↥V) :=
+      topologicalKrullDimAt_le_of_isOpen V.2 hxU
     _ ≤ topologicalKrullDim (↥U) := by
       rw [topologicalKrullDim_affineOpen_eq_ringKrullDim V (hU.preimage f),
         topologicalKrullDim_affineOpen_eq_ringKrullDim U hU]

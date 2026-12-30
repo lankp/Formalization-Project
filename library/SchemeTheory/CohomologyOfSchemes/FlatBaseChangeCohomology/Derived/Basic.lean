@@ -64,8 +64,7 @@ namespace DCAG.AlgebraicGeometry.FlatBaseChangeDerived
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local instance] DCAG.DerivedIndexing.commShiftRightDerivedFunctorPlus
-  DCAG.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
+attribute [local instance] DCAG.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
 
 /-- Sheaves of modules on a ringed space form an abelian category. -/
 @[instance_reducible] local instance abelianModules (Z : RingedSpace.{u, u}) :

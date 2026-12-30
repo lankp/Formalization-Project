@@ -95,6 +95,7 @@ points of an algebraic space are not known to form a `u`-small family and
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry.SheafOfModules (IsFlat)
 
 attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
 
@@ -397,7 +398,7 @@ theorem isFlatMapULift_iff_forall_isFlatModuleStalk {t : Type*} (p : t → J.Poi
   let : J.WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
     wEqualsLocallyBijective_addCommGrpCat.{u + 1, u + 1, u} J
   have h : AlgebraicGeometry.SheafOfModules.IsFlatMapULift.{u, u + 1, u} g ↔
-      DCAG.SheafOfModules.IsFlat
+      IsFlat
         (ringMapAsModule.{u + 1, u, u + 1} ((sheafULift.{u, u + 1, u} J).map g)) := Iff.rfl
   exact h.trans (isFlat_iff_forall_isFlatModuleStalk_of_weakSheafify p hp _ _)
 

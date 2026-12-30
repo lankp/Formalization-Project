@@ -32,7 +32,8 @@ the cohomology at `y` of an object of $D_{\mathrm{qc}}(Y)$ is read on its pullba
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry (yonedaSpace)
+open AlgebraicGeometry.Space
 
 namespace DCAG.AlgebraicSpace
 

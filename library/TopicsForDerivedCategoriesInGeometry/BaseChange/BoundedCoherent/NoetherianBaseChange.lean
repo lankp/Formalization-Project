@@ -49,7 +49,8 @@ along `t`.  Let `K ∈ D_qc(Y₁ ×_S Y₂)` be relatively perfect over `Y₁` (
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry (yonedaSpace)
+open AlgebraicGeometry.Space
 
 namespace DCAG.BaseChange
 

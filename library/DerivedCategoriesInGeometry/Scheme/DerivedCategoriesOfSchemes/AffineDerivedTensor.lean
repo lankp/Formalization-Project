@@ -90,7 +90,7 @@ in the total complex because it is a left adjoint.
 
 **Two models of `D(R)` meet here, and that is why the comparison is objectwise.** The derived
 tensor product of `R`-modules, `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct`, is
-stated at the *standard* model: its carrier `CochainComplex.DerivedTensor.DObj` elaborates to
+stated at the *standard* model: its carrier `DCAG.TorAmplitudeTriangle.DerivedCat` elaborates to
 `DerivedCategory.{u + 1, u, u + 1} (ModuleCat.{u} R)`, as one sees from the universes of
 `canonicalDerivedTensorProductFunctor`, whose type is
 `Functor.{u + 1, u + 1, u + 1, u + 1} (DObj R) _`. The derived tensor product of sheaves,

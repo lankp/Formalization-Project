@@ -102,6 +102,7 @@ isomorphism of Stacks 021U, and Stacks 0CTA concludes about the comparison morph
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 
 universe u v
 
@@ -269,17 +270,6 @@ private lemma isPullback_productChartFibre
         exact hQz.lift_snd _ _ _
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_torIndependenceFlatBaseChange :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_torIndependenceFlatBaseChange
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_torIndependenceFlatBaseChange B S hS).has_limit _
 
 /-- Discrete limits of presheaves on the big fppf site, given directly: instance search for them
 times out under Lean v4.35.0. -/
@@ -504,7 +494,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
   -- a surjective étale chart of `B'`
   obtain ⟨W₀, w, hwS, hwE⟩ := B'.2.exists_atlas
   have hwEtale : IsEtale B S hS w := (isEtale_iff_presheaf_of_yoneda B S hS w).2 hwE
-  let Ws : AlgebraicSpaces B S hS := representedAlgebraicSpace B S hS W₀
+  let Ws : AlgebraicSpaces B S hS := AlgebraicGeometry.yonedaSpace B S hS W₀
   let ws : Ws ⟶ B' := ObjectProperty.homMk w
   -- charts of the three base changes of the diagram to `W₀`
   let Qx := AlgebraicSpaces.fiberProduct B S hS x ws
@@ -535,8 +525,8 @@ public theorem torIndependent_baseChange_product_of_isFlat
   have hxsite : yoneda.map xsite = u ≫ qxW.hom := yoneda.map_preimage _
   have hysite : yoneda.map ysite = v ≫ qyW.hom := yoneda.map_preimage _
   have hssite : yoneda.map ssite = k ≫ qbW.hom := yoneda.map_preimage _
-  let Us : AlgebraicSpaces B S hS := representedAlgebraicSpace B S hS U₀
-  let Vs : AlgebraicSpaces B S hS := representedAlgebraicSpace B S hS V₀
+  let Us : AlgebraicSpaces B S hS := AlgebraicGeometry.yonedaSpace B S hS U₀
+  let Vs : AlgebraicSpaces B S hS := AlgebraicGeometry.yonedaSpace B S hS V₀
   let uX : Us ⟶ X' := ObjectProperty.homMk (u ≫ qxX.hom)
   let vSpace : Vs ⟶ Qy := ObjectProperty.homMk v
   have huXhom : uX.hom = u ≫ qxX.hom := rfl
@@ -907,7 +897,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
   obtain ⟨hcChartEtale, hcChartSurj⟩ :=
     isEtale_isSurjective_productChart B S hS sqP' hcPB' hcChartX hcChartY hwE hwS huE huS
       hvE hvS
-  let Cs : AlgebraicSpaces B S hS := representedAlgebraicSpace B S hS C
+  let Cs : AlgebraicSpaces B S hS := AlgebraicGeometry.yonedaSpace B S hS C
   let cChartSpace : Cs ⟶ P' := ObjectProperty.homMk cChart
   let PU := AlgebraicSpaces.fiberProduct B S hS pp' cChartSpace
   let puP : PU ⟶ P := ObjectProperty.homMk (pullback.fst pp'.hom cChart)

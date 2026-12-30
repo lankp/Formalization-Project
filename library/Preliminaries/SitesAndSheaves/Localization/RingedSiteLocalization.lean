@@ -73,7 +73,8 @@ namespace AlgebraicGeometry.RingedSite
 
 /-- The localization of a ringed site at an object `U`: its underlying site is the slice
 over `U`, and its structure sheaf is the restriction of the original structure sheaf. -/
-@[implicit_reducible]
+@[implicit_reducible,
+  stacks 04IX "localized ringed site"]
 def over (X : RingedSite.{u, v, w}) (U : X.C) : RingedSite.{max u v, v, w} where
   C := Over U
   J := X.J.over U

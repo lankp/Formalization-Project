@@ -43,12 +43,6 @@ to an isomorphism of free modules, along which the retract transports. This is t
 reindexing as `DCAG.SheafOfModules.isDirectSummandOfFiniteFree_of_retract_free`, which cannot
 be reused because it lands in the *global* predicate on a slice rather than in a retract.
 
-Two parallel copies of the flatness notion of Stacks 03ER exist in this repository:
-`DCAG.SheafOfModules.IsFlat`, which Stacks 08FD is stated against, and
-`AlgebraicGeometry.SheafOfModules.IsFlat`, which the ringed-space Tor-amplitude development uses.
-They are the same proposition; `isFlat_iff_stacksIsFlat_sheaf` is that identification, and the
-statement below is given at the second spelling, which is the one its consumers produce.
-
 The universes of the ringed space, its structure sheaf and its modules all coincide. That is
 forced, not chosen: the predicate `DCAG.SheafOfModules.IsLocallyFiniteFreeSummand` is stated at
 `RingedSpace.{u, u}` with modules in `u`, and the sections of the modules in Stacks 08FD live in
@@ -73,15 +67,6 @@ universe u
 
 variable {X : AlgebraicGeometry.RingedSpace.{u, u}}
 
-/-- **The two copies of the flatness predicate of Stacks 03ER for sheaves of modules agree.**
-`AlgebraicGeometry.SheafOfModules.IsFlat` and `DCAG.SheafOfModules.IsFlat` are built from two
-separately declared but definitionally equal tensor functors. -/
-theorem isFlat_iff_stacksIsFlat_sheaf
-    (F : _root_.SheafOfModules.{u} (structureSheafRing X)) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) F ↔
-      IsFlat.{u, u, u, u} (O := X.sheaf) F :=
-  Iff.rfl
-
 /-- **Stacks 08BL at the spelling Stacks 08FD is stated with.** The structure sheaf of rings of
 a ringed space has two definitionally equal spellings, `DCAG.commRingSheafToRingSheaf` of its
 `CommRingCat`-valued structure sheaf and
@@ -90,7 +75,8 @@ cross between them, so the argument is run once at the first and transported to 
 the explicit application below. -/
 private theorem isLocallyFiniteFreeSummand_of_isFlat_ringSheafSpelling
     (F : _root_.SheafOfModules.{u} (commRingSheafToRingSheaf.{u, u, u} X.sheaf))
-    [hfp : F.IsFinitePresentation] (hF : IsFlat.{u, u, u, u} (O := X.sheaf) F) :
+    [hfp : F.IsFinitePresentation] (hF : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
+        (O := X.sheaf) F) :
     IsLocallyFiniteFreeSummand X F := by
   obtain ⟨S, hS, h⟩ := exists_coveringSieve_retract_free X.sheaf F hF ⊤
   intro x
@@ -122,7 +108,7 @@ theorem isLocallyFiniteFreeSummand_of_isFlat_of_isFinitePresentation
     (hF : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) F) :
     IsLocallyFiniteFreeSummand X F :=
   isLocallyFiniteFreeSummand_of_isFlat_ringSheafSpelling F (hfp := hfp₀)
-    ((isFlat_iff_stacksIsFlat_sheaf F).1 hF)
+    hF
 
 end DCAG.SheafOfModules
 

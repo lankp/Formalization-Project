@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQuadrupleBijection
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # [Stacks, Tag 01NU]: the functor `F_d` is represented by `U_d`
@@ -109,6 +110,7 @@ relative statement is the glueing problem described in the "What is not here" se
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TopologicalSpace
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry DCAG.RingedSpace
 open AlgebraicGeometry.Proj (degreeOpen)
 open DCAG.AlgebraicGeometry.CoherentMulSections (powCompare powCompare_hom_app_inv_app
@@ -119,7 +121,6 @@ open DCAG.AlgebraicGeometry.ProjChartRatioPullback (pullSection pullbackNatTenso
   top_le_preimage_top)
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u
 
@@ -172,17 +173,17 @@ variable {T' T S : Scheme.{u}} {f : T ⟶ S} {B : SheafGradedAlgebra S} {d : ℕ
 /-- **The pullback of a global section of `L ^⊗ n`, in the unit spelling.**
 `DCAG.AlgebraicGeometry.ProjChartRatioPullback.pullSection` is the unit image of the section
 read through the comparison `(g^*L) ^⊗ n ≅ g^*(L ^⊗ n)`. -/
-public theorem pullSection_eq_pullbackUnit (g : T' ⟶ T) (n : ℕ) (w : Γ(natTensorPow L n, ⊤)) :
+public theorem pullSection_eq_pullbackUnit (g : T' ⟶ T) (n : ℕ) (w : Γ(tensorPow L n, ⊤)) :
     pullSection g L n w
       = (pullbackNatTensorPowIso g L n).inv.app ⊤
-          (pullbackUnit (ringedSpaceHom g) (natTensorPow L n : T.Modules)
+          (pullbackUnit (ringedSpaceHom g) (tensorPow L n : T.Modules)
             (op (⊤ : Opens T.toRingedSpace.carrier)) w) :=
   congrArg (fun z => (pullbackNatTensorPowIso g L n).inv.app ⊤ z)
-    (pullbackSectionHom_top_eq_pullbackUnit g (natTensorPow L n) w)
+    (pullbackSectionHom_top_eq_pullbackUnit g (tensorPow L n) w)
 
 /-- `pullPowCompare_eq_powComparePull` read on a global section of `g^*(L ^⊗ n)`. -/
 private theorem powCompare_hom_app_pullbackNatTensorPowIso_inv (g : T' ⟶ T) (n : ℕ)
-    (z : ((Scheme.Modules.pullback g).obj (natTensorPow L n)).val.obj
+    (z : ((Scheme.Modules.pullback g).obj (tensorPow L n)).val.obj
       (op (⊤ : Opens T'.toRingedSpace.carrier))) :
     (powCompare (LaurentPullback.pullbackModule g L) n).hom.app ⊤
         ((pullbackNatTensorPowIso g L n).inv.app ⊤ z)
@@ -192,7 +193,7 @@ private theorem powCompare_hom_app_pullbackNatTensorPowIso_inv (g : T' ⟶ T) (n
   (comp_val_app_apply (pullbackNatTensorPowIso g L n).inv
       (powCompare (LaurentPullback.pullbackModule g L) n).hom
       (op (⊤ : Opens T'.toRingedSpace.carrier)) z).symm.trans
-    ((congrArg (fun φ : (Scheme.Modules.pullback g).obj (natTensorPow L n) ⟶
+    ((congrArg (fun φ : (Scheme.Modules.pullback g).obj (tensorPow L n) ⟶
           (laurent (LaurentPullback.pullbackModule g L)).piece (n : ℤ) =>
         φ.val.app (op (⊤ : Opens T'.toRingedSpace.carrier)) z)
       (pullPowCompare_eq_powComparePull g L n)).trans
@@ -202,10 +203,10 @@ private theorem powCompare_hom_app_pullbackNatTensorPowIso_inv (g : T' ⟶ T) (n
 /-- The unit of `g^* ⊣ g_*` is natural in the module, read on the comparison `L ^⊗ n ≅ L^{⊗ n}`
 of [Stacks, Tag 01CU] and a global section. -/
 private theorem pullbackUnit_app_powCompare_hom (g : T' ⟶ T) (n : ℕ)
-    (w : Γ(natTensorPow L n, ⊤)) :
+    (w : Γ(tensorPow L n, ⊤)) :
     ((Scheme.Modules.pullback g).map (powCompare L n).hom).val.app
         (op (⊤ : Opens T'.toRingedSpace.carrier))
-        (pullbackUnit (ringedSpaceHom g) (natTensorPow L n : T.Modules)
+        (pullbackUnit (ringedSpaceHom g) (tensorPow L n : T.Modules)
           (op (⊤ : Opens T.toRingedSpace.carrier)) w)
       = pullbackUnit (ringedSpaceHom g) ((laurent L).piece (n : ℤ))
           (op (⊤ : Opens T.toRingedSpace.carrier)) ((powCompare L n).hom.app ⊤ w) :=
@@ -227,7 +228,7 @@ public theorem veroneseRaw_pullback (ψ : Twisting f (situationAlgebra B) (d : �
   have hA : (ψ.pullback g).globalSectionHom (n : ℤ) x
       = (powCompare (LaurentPullback.pullbackModule g L) n).hom.app ⊤
           ((pullbackNatTensorPowIso g L n).inv.app ⊤
-            (pullbackUnit (ringedSpaceHom g) (natTensorPow L n : T.Modules)
+            (pullbackUnit (ringedSpaceHom g) (tensorPow L n : T.Modules)
               (op (⊤ : Opens T.toRingedSpace.carrier)) (veroneseRaw ψ n x))) :=
     (Twisting.globalSectionHom_pullback ψ g (n : ℤ) x).trans
       ((congrArg (fun z => (laurentPullback g L (n : ℤ)).val.app

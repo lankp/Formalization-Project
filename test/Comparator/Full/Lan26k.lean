@@ -60,7 +60,7 @@ section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.MonoidalCategory AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 open DCAG.AlgebraicSpace DCAG.Invariance DCAG.RelativelyPerfect
 open DCAG.CategoricalPreliminaries
 open DCAG.IntegralTransform
@@ -157,7 +157,7 @@ theorem lem_transport_duality (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f�
 
 /-- **Lemma 3.2**, by `CochainComplex.DerivedTensor.sup_derivedTensor`. -/
 theorem lem_top_tensor {R : Type u} [CommRing R] [IsLocalRing R]
-    {A B : CochainComplex.DerivedTensor.DObj R} (hA : ¬ IsZero A)
+    {A B : DCAG.TorAmplitudeTriangle.DerivedCat R} (hA : ¬ IsZero A)
     (hA' : DerivedCategory.TStructure.t.minus A) (hB : ¬ IsZero B)
     (hB' : DerivedCategory.TStructure.t.minus B)
     [Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) A.sup).obj A)]

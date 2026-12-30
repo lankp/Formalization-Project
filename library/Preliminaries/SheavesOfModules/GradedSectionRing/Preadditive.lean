@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Biadditivity of the tensor product of sheaves of modules
@@ -126,7 +127,7 @@ universe v u w
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 

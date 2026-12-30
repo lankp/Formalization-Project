@@ -8,7 +8,7 @@ module
 
 public import Preliminaries.SheavesOfModules.GradedSectionRing.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalInduced
-public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerBridgeSuccIso
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerBridge
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerCoherenceUnique
 
 /-!
@@ -76,8 +76,8 @@ and `coherentMulIso_assoc` directly, in the shape of
 through `DCAG.SheafOfModules.TensorPower.coherentMulIso_eq`, which asks for a coherence datum
 in all integer degrees — data the nonnegative powers do not carry. The one identification needed
 beyond the laws is that the two developments of the successor comparison agree at a nonnegative
-exponent, which is `tensorPowerSuccIso_eq_tensorPowerSuccIso`: both are the same recursion on
-the exponent, so it is an induction with `rfl` in each case.
+exponent, which is `tensorPowerSuccIso_eq_tensorPowerSuccIso`: both are the successor comparison
+`DCAG.Equivalence.powNatSuccIso` for the iterates of the same equivalence.
 
 ## References
 
@@ -122,7 +122,7 @@ attribute [local implicit_reducible] DCAG.SheafOfModules.TensorSheafification.st
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
   (L : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
@@ -245,15 +245,6 @@ theorem tensorSheafPowerMulIso_one_right (a : ℕ) :
 
 /-! ### Agreement with the coherent multiplication of Tag 01CU -/
 
--- `DCAG.SheafOfModules.Invertible.powNatSuccIso_eq` -- that the successor comparisons of the
--- library's two developments of the integer tensor powers agree at a non-negative exponent --
--- was proved here and, identically, in
--- `Preliminaries.ModulesOnSites.Sheaf.TensorPowerBridgeSuccIso`.  The two copies had
--- the same full name, so importing both failed.  The canonical copy is the one in that module:
--- it is where the `Equivalence.powNat` vocabulary this lemma bridges is developed, its import
--- closure is 7 modules against this file's 37, and it also carries the integer-exponent
--- versions.  This file now imports it.
-
 /-- **The two developments of the successor comparison of the integer tensor powers agree at a
 non-negative exponent.** The two differ only in the form in which invertibility of `L` is taken;
 `DCAG.SheafOfModules.Invertible.tensorPower_eq_tensorPower` records that the powers themselves
@@ -261,7 +252,7 @@ are the same sheaf. -/
 theorem tensorPowerSuccIso_eq_tensorPowerSuccIso (a : ℕ) :
     tensorPowerSuccIso O hO L (a : ℤ)
       = DCAG.SheafOfModules.TensorPower.tensorPowerSuccIso O hO L (a : ℤ) :=
-  powNatSuccIso_eq _ a _
+  rfl
 
 /-- In degree `(a, 1)` the power-system multiplication is the coherent multiplication of Tag
 01CU: both are the successor comparison read through the identification of the first power

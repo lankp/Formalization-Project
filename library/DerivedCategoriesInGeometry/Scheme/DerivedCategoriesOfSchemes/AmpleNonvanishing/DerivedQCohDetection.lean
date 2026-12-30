@@ -11,6 +11,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Ampl
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.MulSecFormula
 public import SchemeTheory.CohomologyOfSchemes.SectionEpiAffine.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDiagonalEquivalence
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
 # The negative tensor powers of an ample module detect the zero object of `D_QCoh(𝒪_X)`
@@ -73,7 +74,7 @@ section Site
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   {F F' : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)} (G : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
 
@@ -90,7 +91,7 @@ theorem whiskerRight_app_tensorSection {F F' : X.Modules} (g : F ⟶ F') (G : X.
     {U : X.Opens} (m : Γ(F, U)) (n : Γ(G, U)) :
     (g ▷ G).app U (tensorSection F G m n) = tensorSection F' G (g.app U m) n :=
   congrArg (fun α => α.app (op U) (m ⊗ₜ[Γ(X, U)] n))
-    (toTensorSection_comp_whiskerRight_val X.presheaf (schemeSheafCondition X) G g)
+    (toTensorSection_comp_whiskerRight_val X.presheaf (Scheme.ringCatIsSheaf X) G g)
 
 end Scheme
 
@@ -121,11 +122,11 @@ theorem homTensorPowModuleNegOfUnitHom_comp {F F' : X.Modules} (p : ℤ)
       homTensorPowModuleNegOfUnitHom L F' p (g ≫ π ▷ tensorPowModule X L p) := by
   have key : (α_ F (tensorPowModule X L p) (tensorPowModule X L (-p))).hom ≫
       F ◁ (SheafOfModules.tensorPowMulNegIso X.presheaf
-        (DCAG.AmpleGlobalGeneration.sheafCondition X) L p).hom ≫ (ρ_ F).hom ≫ π =
+        (Scheme.ringCatIsSheaf X) L p).hom ≫ (ρ_ F).hom ≫ π =
       (π ▷ tensorPowModule X L p) ▷ tensorPowModule X L (-p) ≫
         (α_ F' (tensorPowModule X L p) (tensorPowModule X L (-p))).hom ≫
           F' ◁ (SheafOfModules.tensorPowMulNegIso X.presheaf
-            (DCAG.AmpleGlobalGeneration.sheafCondition X) L p).hom ≫ (ρ_ F').hom := by
+            (Scheme.ringCatIsSheaf X) L p).hom ≫ (ρ_ F').hom := by
     rw [associator_naturality_left_assoc]
     exact whisker_eq _ (whiskerLeft_comp_rightUnitor_hom_comp _ π)
   simp only [homTensorPowModuleNegOfUnitHom, DCAG.AmpleGlobalGeneration.twistCancelIso,

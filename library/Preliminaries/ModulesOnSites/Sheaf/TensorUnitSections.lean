@@ -15,6 +15,7 @@ public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The unitors of the tensor product sheaf, on local sections
@@ -150,7 +151,7 @@ attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.ringSheaf
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 

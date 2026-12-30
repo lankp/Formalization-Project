@@ -76,7 +76,8 @@ abbrev IsLocallyPrincipal {X : Scheme.{u}} (I : X.IdealSheafData) : Prop :=
 
 /-- **Stacks Project, Tag 01WR (2).** An *effective Cartier divisor* on `S` is a closed
 subscheme `D ⊆ S` whose ideal sheaf `ℐ_D ⊆ 𝒪_S` is an invertible `𝒪_S`-module. -/
-@[stacks 01WR "effective_cartier_divisor", ega "II 8.9.4" "Setup hypothesis"]
+@[stacks 01WR "effective_cartier_divisor", ega "II 8.9.4" "Setup hypothesis",
+  stacks 02AR "effective cartier divisor"]
 abbrev IsEffectiveCartierDivisor {X : Scheme.{u}} (I : X.IdealSheafData) : Prop :=
   AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
     (structureSheafRing X.toRingedSpace).property

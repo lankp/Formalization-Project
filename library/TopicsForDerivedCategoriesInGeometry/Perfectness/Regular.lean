@@ -176,8 +176,8 @@ theorem triangEnvelope_structureObj_eq_dbCoh_yonedaSpace (T : BigFppfOver B S hS
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [IsRegularRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] :
     (ObjectProperty.singleton (IntegralTransform.structureObj
-      (Space.yonedaSpace B S hS T))).triangEnvelope =
-      DbCoh (Space.yonedaSpace B S hS T) :=
+      (yonedaSpace B S hS T))).triangEnvelope =
+      DbCoh (yonedaSpace B S hS T) :=
   triangEnvelope_structureObj_eq_dbCoh (isAffineSpace_yoneda B S hS T inferInstance)
     (hasEtaleLocalProperty_of_representable B S hS _ (fun T : Scheme.{u} ↦ IsRegular T) T
       (Iso.refl _)

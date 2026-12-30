@@ -10,6 +10,7 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartSection
 public import Preliminaries.SheavesOfModules.TensorPowerAssoc.SheafOfModules
 public import Preliminaries.SheavesOfModules.TensorSheafSpellingIso.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionRingProjTheta.PowerCompareAgreement
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The cotensorator of an inverse image, and multiplicativity of the pullback of sections
@@ -20,7 +21,7 @@ says that `j^*` carries a tensor product to a tensor product. This file reads th
 
   `δ_{A,B} : j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B`
 
-for the monoidal structure in which `DCAG.TensorPowers.natTensorPow` and
+for the monoidal structure in which `CategoryTheory.MonoidalCategory.tensorPow` and
 `DCAG.GradedSections.mulMap` are written, proves it natural in both variables, and computes the
 successor step of the comparison of the tensor powers
 `DCAG.AlgebraicGeometry.ProjChartRatioPullback.pullbackNatTensorPowIso` in terms of it. That
@@ -61,8 +62,8 @@ holds in every pair of degrees, with no hypothesis.
 **Which monoidal structure.** Every `⊗`, `▷`, `◁` and `⊗ₘ` below is read in
 `DCAG.SheafInternalHom.schemeMonoidalCategory`, the structure obtained by localizing the
 sectionwise monoidal structure on presheaves of modules along sheafification; this is the structure
-`DCAG.TensorPowers.natTensorPow` and `DCAG.GradedSections.mulMap` are written in. Its tensor
-product is *not* the tensor product sheaf of Stacks Tag 01CA on the nose — not even up to
+`CategoryTheory.MonoidalCategory.tensorPow` and `DCAG.GradedSections.mulMap` are written in. Its
+tensor product is *not* the tensor product sheaf of Stacks Tag 01CA on the nose — not even up to
 definitional equality, the localized tensor product having no reduction to a sheafification — and
 Stacks Tag 01CD is available for the tensor product sheaf. The two are compared by
 `DCAG.AmplePullbackPart1.tensorIsoTensorModules`, whose naturality against the functorial action
@@ -94,7 +95,7 @@ used here only because it sits in a module whose import closure is an order of m
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry
-open DCAG.TensorPowers (natTensorPow)
+open CategoryTheory.MonoidalCategory (tensorPow)
 open DCAG.GradedSections (mulMap)
 open DCAG.AmplePullbackPart1 (tensorIsoTensorModules)
 open DCAG.RelativeVeryAmple (tensorModules pullbackTensorModulesIso pullbackTensorPowModuleIso)
@@ -115,7 +116,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
   PresheafOfModules.toPresheaf PresheafOfModulesOfCommRing.Monoidal.tensorObj
   TopCat.Sheaf TopCat.Presheaf.IsSheaf AlgebraicGeometry.SheafedSpace.sheaf
@@ -185,8 +186,8 @@ theorem pullbackTensorModules_naturality {A A' B B' : Y.Modules} (a : A ⟶ A') 
 /-! ### The cotensorator -/
 
 /-- **The cotensorator of the inverse image**, `j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B`, for the monoidal
-structure the tensor powers `DCAG.TensorPowers.natTensorPow` are read in: the comparison of
-Stacks Tag 01CD, conjugated by `DCAG.AmplePullbackPart1.tensorIsoTensorModules` on the source and
+structure the tensor powers `CategoryTheory.MonoidalCategory.tensorPow` are read in: the comparison
+of Stacks Tag 01CD, conjugated by `DCAG.AmplePullbackPart1.tensorIsoTensorModules` on the source and
 on the target. It is an isomorphism, Tag 01CD's comparison being one, but only the morphism is
 needed below. -/
 def pullbackCotensorator (A B : Y.Modules) :
@@ -241,11 +242,11 @@ theorem pullbackCotensorator_whiskerLeft (A : Y.Modules) {B B' : Y.Modules} (k :
 variable (L : Y.Modules) [IsInvertibleModule Y L]
 
 /-- **The multiplication of the tensor powers of Stacks Tag 01CU in bidegree `(k, 1)`**, typed over
-`DCAG.TensorPowers.natTensorPow` and `DCAG.RelativeVeryAmple.tensorModules`. This is
+`CategoryTheory.MonoidalCategory.tensorPow` and `DCAG.RelativeVeryAmple.tensorModules`. This is
 `DCAG.Ample.tensorPowModuleAddIso`; the target is the `(k+1)`-st power on the nose, the powers
 being an iterated tensor product in nonnegative degree. -/
 def natTensorPowSuccIso (Z : Scheme.{u}) (M : Z.Modules) [IsInvertibleModule Z M] (k : ℕ) :
-    tensorModules Z (natTensorPow M k) (tensorPowModule Z M 1) ≅ natTensorPow M (k + 1) :=
+    tensorModules Z (tensorPow M k) (tensorPowModule Z M 1) ≅ tensorPow M (k + 1) :=
   tensorPowModuleAddIso Z M (k : ℤ) 1
 
 /-- **The normalisation of the multiplication in bidegree `(k, 1)`**: it is the identification
@@ -255,9 +256,9 @@ read through the comparison of the two spellings of the tensor product. This is
 private theorem tensorPowModuleAddIso_one (Z : Scheme.{u}) (M : Z.Modules)
     [IsInvertibleModule Z M] (k : ℕ) :
     tensorPowModuleAddIso Z M (k : ℤ) 1
-      = (tensorIsoTensorModules Z (natTensorPow M k) (tensorPowModule Z M 1)).symm ≪≫
-        whiskerLeftIso (natTensorPow M k) (tensorPowModuleOneIso Z M) :=
-  congrArg (fun z => (tensorIsoTensorModules Z (natTensorPow M k)
+      = (tensorIsoTensorModules Z (tensorPow M k) (tensorPowModule Z M 1)).symm ≪≫
+        whiskerLeftIso (tensorPow M k) (tensorPowModuleOneIso Z M) :=
+  congrArg (fun z => (tensorIsoTensorModules Z (tensorPow M k)
       (tensorPowModule Z M 1)).symm ≪≫ z)
     (AlgebraicGeometry.SheafOfModules.tensorPowAddIso_one_right_natCast Z.presheaf
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf Z) M k)
@@ -266,25 +267,25 @@ private theorem tensorPowModuleAddIso_one (Z : Scheme.{u}) (M : Z.Modules)
 theorem natTensorPowSuccIso_hom (Z : Scheme.{u}) (M : Z.Modules) [IsInvertibleModule Z M]
     (k : ℕ) :
     (natTensorPowSuccIso Z M k).hom
-      = (tensorIsoTensorModules Z (natTensorPow M k) (tensorPowModule Z M 1)).inv ≫
-        (natTensorPow M k ◁ (tensorPowModuleOneIso Z M).hom) :=
+      = (tensorIsoTensorModules Z (tensorPow M k) (tensorPowModule Z M 1)).inv ≫
+        (tensorPow M k ◁ (tensorPowModuleOneIso Z M).hom) :=
   congrArg Iso.hom (tensorPowModuleAddIso_one Z M k)
 
 /-- `natTensorPowSuccIso` in the backward direction. -/
 theorem natTensorPowSuccIso_inv (Z : Scheme.{u}) (M : Z.Modules) [IsInvertibleModule Z M]
     (k : ℕ) :
     (natTensorPowSuccIso Z M k).inv
-      = (natTensorPow M k ◁ (tensorPowModuleOneIso Z M).inv) ≫
-        (tensorIsoTensorModules Z (natTensorPow M k) (tensorPowModule Z M 1)).hom :=
+      = (tensorPow M k ◁ (tensorPowModuleOneIso Z M).inv) ≫
+        (tensorIsoTensorModules Z (tensorPow M k) (tensorPowModule Z M 1)).hom :=
   congrArg Iso.inv (tensorPowModuleAddIso_one Z M k)
 
 /-- **The comparison `j^*(L ^⊗ n) ≅ (j^*L) ^⊗ n`** at the
 `AlgebraicGeometry.Scheme.Modules.pullback` spelling of the inverse image and the
-`DCAG.TensorPowers.natTensorPow` spelling of the powers. This is Stacks Tag 01CD iterated,
-`DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`. -/
+`CategoryTheory.MonoidalCategory.tensorPow` spelling of the powers. This is Stacks Tag 01CD
+iterated, `DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`. -/
 def pullbackPowIso (n : ℕ) :
-    (Scheme.Modules.pullback j).obj (natTensorPow L n) ≅
-      natTensorPow ((Scheme.Modules.pullback j).obj L) n :=
+    (Scheme.Modules.pullback j).obj (tensorPow L n) ≅
+      tensorPow ((Scheme.Modules.pullback j).obj L) n :=
   pullbackTensorPowModuleIso j L n
 
 /-- The comparison of the powers is the inverse of
@@ -328,7 +329,7 @@ occurrence. -/
 private theorem pullbackPowIso_hom_succ_aux (k : ℕ) :
     (pullbackPowIso j L (k + 1)).hom
       = (Scheme.Modules.pullback j).map (natTensorPowSuccIso Y L k).inv ≫
-        (pullbackTensorModules j (natTensorPow L k) (tensorPowModule Y L 1)).hom ≫
+        (pullbackTensorModules j (tensorPow L k) (tensorPowModule Y L 1)).hom ≫
           tensorModulesMap Y' (pullbackPowIso j L k).hom
               ((Scheme.Modules.pullback j).map (tensorPowModuleOneIso Y L).hom ≫
                 (tensorPowModuleOneIso Y' ((Scheme.Modules.pullback j).obj L)).inv) ≫
@@ -347,7 +348,7 @@ private theorem pullbackPowIso_hom_succ_aux (k : ℕ) :
   refine (pullbackPowIso_hom_succ_literal j L k).trans ?_
   rw [hhead]
   exact congrArg (fun z => (Scheme.Modules.pullback j).map (natTensorPowSuccIso Y L k).inv ≫
-      (pullbackTensorModules j (natTensorPow L k) (tensorPowModule Y L 1)).hom ≫
+      (pullbackTensorModules j (tensorPow L k) (tensorPowModule Y L 1)).hom ≫
         tensorModulesMap Y' (pullbackPowIso j L k).hom
             ((Scheme.Modules.pullback j).map (tensorPowModuleOneIso Y L).hom ≫
               (tensorPowModuleOneIso Y' ((Scheme.Modules.pullback j).obj L)).inv) ≫ z) htail
@@ -362,15 +363,15 @@ of Stacks Tag 01CU; by `natTensorPowSuccIso_hom` that multiplication is the iden
 where it cancels against the copy appearing in the recursion. -/
 theorem pullbackPowIso_succ (k : ℕ) :
     (pullbackPowIso j L (k + 1)).hom
-      = pullbackCotensorator j (natTensorPow L k) L ≫
+      = pullbackCotensorator j (tensorPow L k) L ≫
         ((pullbackPowIso j L k).hom ▷ (Scheme.Modules.pullback j).obj L) := by
   rw [pullbackPowIso_hom_succ_aux, natTensorPowSuccIso_inv, natTensorPowSuccIso_hom,
     Functor.map_comp_assoc,
     ← reassoc_of% (tensorIsoTensorModules_inv_naturality Y' (pullbackPowIso j L k).hom
       ((Scheme.Modules.pullback j).map (tensorPowModuleOneIso Y L).hom ≫
         (tensorPowModuleOneIso Y' ((Scheme.Modules.pullback j).obj L)).inv)),
-    ← reassoc_of% (pullbackCotensorator_eq j (natTensorPow L k) (tensorPowModule Y L 1)),
-    reassoc_of% (pullbackCotensorator_whiskerLeft j (natTensorPow L k)
+    ← reassoc_of% (pullbackCotensorator_eq j (tensorPow L k) (tensorPowModule Y L 1)),
+    reassoc_of% (pullbackCotensorator_whiskerLeft j (tensorPow L k)
       (tensorPowModuleOneIso Y L).inv),
     ← MonoidalCategory.id_tensorHom, ← MonoidalCategory.id_tensorHom,
     ← MonoidalCategory.tensorHom_id, MonoidalCategory.tensorHom_comp_tensorHom,
@@ -383,7 +384,7 @@ This is the hypothesis `hsucc` of
 `DCAG.AlgebraicGeometry.ProjChartSectionPullback.pullSection_mulSections_of_succ`. -/
 theorem pullbackNatTensorPowIso_inv_succ (k : ℕ) :
     (pullbackNatTensorPowIso j L (k + 1)).inv
-      = pullbackCotensorator j (natTensorPow L k) L ≫
+      = pullbackCotensorator j (tensorPow L k) L ≫
         ((pullbackNatTensorPowIso j L k).inv ▷ (Scheme.Modules.pullback j).obj L) := by
   rw [← pullbackPowIso_hom, ← pullbackPowIso_hom, pullbackPowIso_succ]
 
@@ -393,8 +394,8 @@ theorem pullbackNatTensorPowIso_inv_succ (k : ℕ) :
 pullbacks**, in every pair of degrees and with no hypothesis. This is what makes the inverse image
 of a datum of graded sections a datum of graded sections again, its multiplicativity clause being
 exactly this. -/
-theorem pullSection_mulSections {n m : ℕ} (s : Γ(natTensorPow L n, ⊤))
-    (t : Γ(natTensorPow L m, ⊤)) :
+theorem pullSection_mulSections {n m : ℕ} (s : Γ(tensorPow L n, ⊤))
+    (t : Γ(tensorPow L m, ⊤)) :
     pullSection j L (n + m) (mulSections L s t)
       = mulSections ((Scheme.Modules.pullback j).obj L) (pullSection j L n s)
           (pullSection j L m t) :=

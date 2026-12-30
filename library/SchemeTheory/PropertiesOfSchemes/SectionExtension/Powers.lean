@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Basic
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Powers of a homogeneous section, and the ratio of two of them
@@ -82,6 +83,7 @@ hypothesis. The two live there rather than here because
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open DCAG.Ample DCAG.NonvanishingOpen
 open DCAG.AmpleFiniteAvoidance
 open DCAG.GradedSections DCAG.SectionProduct
@@ -128,7 +130,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SectionRingGeometric.schemePreadditive
   DCAG.SectionRingGeometric.schemeTensorRightAdditive
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 variable {X : Scheme.{u}} (L : X.Modules)
 
@@ -197,10 +199,10 @@ theorem resTop_globalSection_powSec {d : ℕ} (a s : powSections L d) {U : X.Ope
       -- `powSec L _ (k + 1)` is `mul (powSec L _ k) _` by definition, and the degree
       -- `d * (k + 1)` is the numeral `d * k + d`; restate the goal in that spelling so that the
       -- three identities below, which `DCAG.GradedSections.mul` states at `d * k + d`, rewrite.
-      change resTop U (globalSection X (DCAG.TensorPowers.natTensorPow L (d * k + d))
+      change resTop U (globalSection X (tensorPow L (d * k + d))
               (mul (powSec L s k) s))
             = f ^ (k + 1) • resTop U
-              (globalSection X (DCAG.TensorPowers.natTensorPow L (d * k + d))
+              (globalSection X (tensorPow L (d * k + d))
                 (mul (powSec L a k) a))
       -- the inner factor, reached through commutativity so that the power is the second argument
       have hcomm : ∀ t : powSections L d,

@@ -55,7 +55,9 @@ namespace AlgebraicGeometry.Space
 /-- **Stacks 09RH.** A directed inverse system of quasi-compact and quasi-separated algebraic
 spaces over `S` whose transition morphisms are affine, equipped with a chosen limit cone and a
 chosen index. -/
-@[stacks 09RH]
+@[stacks 09RH,
+  stacks 084R,
+  stacks 0CPY]
 structure DescentSituation (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u})) (I : Type v) [Preorder I] [IsDirected I (· ≤ ·)] where
   /-- The inverse system of functors of points. -/

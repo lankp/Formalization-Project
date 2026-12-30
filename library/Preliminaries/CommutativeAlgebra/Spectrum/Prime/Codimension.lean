@@ -13,7 +13,7 @@ public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.LocalDimension
 
 ## Main results
 
-* `PrimeSpectrum.localKrullDim_comap_add_height_eq_localKrullDim_add_height_comap`: for a surjection
+* `PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq`: for a surjection
   `S' → S` of algebras of finite type over a field and a point `x` of `X = Spec S` with image `x'`
   in `X' = Spec S'`, `dim_{x'} X' - dim_x X = ht(x') - ht(x)`.
 
@@ -57,24 +57,24 @@ namespace PrimeSpectrum
 `k`-algebras, let `x ∈ Spec S` be a point and let `x' = comap f x` be the corresponding point of
 `Spec S'`. Then the dimension of `Spec S'` at `x'` exceeds the dimension of `Spec S` at `x` by
 exactly the amount by which the height of `x'` exceeds the height of `x`. -/
-@[stacks 00P2 "`dim_x X` is `TopologicalSpace.localKrullDim`, Definition 0055 (4), and
+@[stacks 00P2 "`dim_x X` is `topologicalKrullDimAt`, Definition 0055 (4), and
 `height 𝔭` is `Ideal.height`, as in the sibling 00P1; the source's difference of differences is
 stated as the equivalent equality of sums, subtraction in `WithBot ℕ∞` being truncated."]
-public theorem localKrullDim_comap_add_height_eq_localKrullDim_add_height_comap
+public theorem topologicalKrullDimAt_comap_add_height_eq
     (k : Type u) [Field k] {S' : Type v} {S : Type w} [CommRing S'] [CommRing S]
     [Algebra k S'] [Algebra k S] [Algebra.FiniteType k S'] (f : S' →ₐ[k] S)
     (hf : Function.Surjective f) (x : PrimeSpectrum S) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum S') (comap f.toRingHom x) +
+    topologicalKrullDimAt (PrimeSpectrum S') (comap f.toRingHom x) +
         (x.asIdeal.height : WithBot ℕ∞) =
-      TopologicalSpace.localKrullDim (PrimeSpectrum S) x +
+      topologicalKrullDimAt (PrimeSpectrum S) x +
         ((comap f.toRingHom x).asIdeal.height : WithBot ℕ∞) := by
   have : Algebra.FiniteType k S := .of_surjective f hf
   have key : Cardinal.toENat (Algebra.trdeg k (comap f.toRingHom x).asIdeal.ResidueField) =
       Cardinal.toENat (Algebra.trdeg k x.asIdeal.ResidueField) :=
     DCAG.Spectrum.RelativeCodimension.toENat_trdeg_residueField_eq_of_surjectiveOnStalks f
       (RingHom.surjectiveOnStalks_of_surjective hf) _ _ (PrimeSpectrum.comap_asIdeal f.toRingHom x)
-  rw [localKrullDim_eq_height_add_trdeg_residueField k (comap f.toRingHom x),
-    localKrullDim_eq_height_add_trdeg_residueField k x, key]
+  rw [topologicalKrullDimAt_eq_height_add_trdeg_residueField k (comap f.toRingHom x),
+    topologicalKrullDimAt_eq_height_add_trdeg_residueField k x, key]
   push_cast
   abel
 

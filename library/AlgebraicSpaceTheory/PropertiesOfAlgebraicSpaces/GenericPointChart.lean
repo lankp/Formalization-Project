@@ -47,7 +47,8 @@ integral, generic point, residue field, fraction field, algebraic space
 public section
 
 open CategoryTheory AlgebraicGeometry Opposite
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry (yonedaSpace)
+open AlgebraicGeometry.Space
 
 universe u
 

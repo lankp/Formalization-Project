@@ -23,6 +23,7 @@ public import Preliminaries.SheavesOfModules.Colimits
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedHomologyRange
 public import Preliminaries.Topology.Dimension.ClosedSubsetDimension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.StandardModuleCatModel
 
 /-!
 # Vanishing, support and Serre's condition for a dualizing module over a local base
@@ -91,14 +92,9 @@ abbrev moduleStalkAtPoint {X : Scheme.{u}} (F : X.Modules) (x : X) :=
       (R := structureSheafRing X.toRingedSpace)
       F).presheaf x
 
-/-- The derived category of `A`-modules at the standard model of
-`CategoryTheory.HasDerivedCategory.standard`. -/
-abbrev StandardDerivedCategory (A : Type u) [CommRing A] : Type (u + 1) :=
-  @DerivedCategory (ModuleCat.{u} A) _ _ (HasDerivedCategory.standard _)
-
 /-- The degree-`i` cohomology of a complex of `A`-modules in the standard model
-`DCAG.Duality.StandardDerivedCategory`. -/
-abbrev standardHomology {A : Type u} [CommRing A] (L : StandardDerivedCategory A) (i : ℤ) :
+`DCAG.ringDerivedCategory`. -/
+abbrev standardHomology {A : Type u} [CommRing A] (L : ringDerivedCategory A) (i : ℤ) :
     ModuleCat.{u} A :=
   (@DerivedCategory.homologyFunctor (ModuleCat.{u} A) _ _ (HasDerivedCategory.standard _) i).obj L
 
@@ -118,7 +114,7 @@ structure HasNormalizedStalks {X : Scheme.{u}} [IsNoetherian X]
   /-- At every point the derived stalk of `K`, shifted by the dimension of the closure of the
   point, is a normalized dualizing complex over the local ring. -/
   exists_normalized : ∀ x : X,
-    ∃ (L : StandardDerivedCategory (X.presheaf.stalk x)) (e h : ℕ),
+    ∃ (L : ringDerivedCategory (X.presheaf.stalk x)) (e h : ℕ),
       _root_.Dualizing.IsNormalizedDualizingComplex.{u, u} L ∧
         topologicalKrullDim (closure ({x} : Set X)) = (e : WithBot ℕ∞) ∧
           ringKrullDim (X.presheaf.stalk x) = (h : WithBot ℕ∞) ∧ e + h ≤ n ∧

@@ -14,6 +14,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentStac
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductFlatDescent
 
 /-!
 # Morphisms of modules along a limit of base changes of an algebraic space
@@ -206,13 +207,6 @@ theorem productChartConeπ_comp_productChartSpacePairMap (k : Over i₀) :
 end PairMap
 
 /-! ### Fullness -/
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_productModuleLimit
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 end AlgebraicGeometry.Space
 

@@ -281,7 +281,8 @@ theorem derivedAdjunction_unit_fac
 
 /-- The derived counit agrees with the ordinary counit after applying the canonical comparison
 maps. -/
-@[stacks 079W "canonical counit"]
+@[stacks 079W "canonical counit",
+  stacks 0FP1 "the square of the ordinary and the derived counit commutes"]
 theorem derivedAdjunction_counit_fac
     (K : HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :
     (derivedPullback f).map ((derivedPushforwardUnit f).app K) ≫

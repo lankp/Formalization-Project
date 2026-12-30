@@ -222,21 +222,6 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` in this presheaf category exceeds the default budget
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, stated once: instance search for them
-times out at the default heartbeat limit under Mathlib v4.35.0. -/
-local instance hasPullbacks_presheaf_universallyClosed :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- Every cospan of presheaves on `BigFppfOver B S hS` has a limit, found directly from
-`hasPullbacks_presheaf_universallyClosed` ahead of the slower general search. -/
-local instance (priority := high) hasPullback_presheaf_universallyClosed
-    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : P ⟶ R) (b : Q ⟶ R) :
-    HasLimit (cospan a b) :=
-  HasLimitsOfShape.has_limit (cospan a b)
-
 /-! ### Transport of closedness along a commuting square over the target -/
 
 /-- Let `f : X ⟶ Y` and let `D ⟶ Z ⟶ Y` and `D ⟶ V ⟶ Y` be two factorisations of one morphism

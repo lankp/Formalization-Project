@@ -317,7 +317,7 @@ theorem derivedTensorProductFunctorModelIso_hom_app_app_of_kFlat
         (@DerivedCategory.Qh _ _ _
             (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} (Modules R)))
             (DCAG.DerivedModel.shrinkComparisonQhIso (Modules R))
-        (((CochainComplex.KFlatBifunctor.homotopyBifunctorIso
+        (((CochainComplex.KFlatBifunctor.homotopyComparisonIso
             (DCAG.SheafOfModules.Tensor.sheafTensor R)).hom.app K).app L)
         ((@DerivedCategory.quotientCompQhIso _ _ _ (HasDerivedCategory.standard (Modules
             R))).hom.app (CochainComplex.KFlatBifunctor.totalComplex

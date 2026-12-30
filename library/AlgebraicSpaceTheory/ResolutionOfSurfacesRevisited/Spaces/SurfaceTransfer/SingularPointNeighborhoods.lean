@@ -447,8 +447,8 @@ theorem topologicalKrullDim_le_dimension_of_etale {X : (BigFppfOver B S hS)ᵒ�
     topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj U) ≤ dimension B S hS X hX := by
   have hsup : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj U) =
       ⨆ u, topologicalKrullDimAt ((BigFppfOver.toScheme B S hS).obj U) u := by
-    simpa only [TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim] using
-      TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim _
+    exact
+      TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt _
   rw [hsup]
   refine iSup_le fun u => ?_
   rw [← schemePointRepresentative_point B S hS U u, ← dimensionAtPoint_eq_of_etale_chart B S hS X

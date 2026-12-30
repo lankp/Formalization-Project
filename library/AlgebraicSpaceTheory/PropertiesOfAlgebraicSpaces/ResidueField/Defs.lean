@@ -55,7 +55,7 @@ abbrev residueFieldObjectHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme
 /-- The morphism `Spec κ(p) ⟶ T` of a point `p` of a scheme `T`, as a morphism of algebraic
 spaces. -/
 def residueFieldHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
-    Space.yonedaSpace B S hS (residueFieldObject T p) ⟶ Space.yonedaSpace B S hS T :=
+    yonedaSpace B S hS (residueFieldObject T p) ⟶ yonedaSpace B S hS T :=
   representedSpaceMap B S hS
     (Over.homMk ⟨((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField p⟩ rfl)
 

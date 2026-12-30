@@ -9,7 +9,7 @@ module
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtalePresentation
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.QuotientSheafPresentationUnconditional
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidualSpaceAt
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Presentation.Points
@@ -23,6 +23,7 @@ public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
 public import SchemeTheory.GroupoidSchemes.Spaces.QuotientSheafRestriction
 public import SchemeTheory.Schemes.Immersion.Monomorphism
 public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Sheafification
 
 /-!
 # Existence of the residual space at a point (Stacks 06QZ)

@@ -64,7 +64,7 @@ fact about two unrelated local choices.
 **The scalar spellings do not match syntactically, and `rw` is therefore unusable in the
 naturality proof.** A `DCAG.SheafDescent.Trivialization` carries its isomorphisms as
 `LinearEquiv`s whose scalar ring is
-  `(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf).obj (op W)`
+  `(DCAG.ringPresheaf X.presheaf).obj (op W)`
 and whose restriction maps are that functor's, while everything proved about `Γ(M, W)` in this
 repository and in Mathlib is spelled with `X.presheaf` and `Γ(X, W)`. The two agree
 definitionally — the first is the second composed with `forget₂ CommRingCat RingCat` — and not

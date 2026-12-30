@@ -217,20 +217,6 @@ theorem isIso_toRelativeSpecPoints (hf : IsAffineHom B S hS f.hom) :
 
 /-! ### The preimage of an open subspace -/
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance (priority := high) hasPullbacks_presheaf_IntegralFiniteSystemFixedOnOpen
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
-
-/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
-local instance (priority := high) hasPullback_presheaf_IntegralFiniteSystemFixedOnOpen
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### The integral morphism as a limit, unchanged over `V` -/
 
 section Assembly

@@ -35,6 +35,7 @@ restriction to smaller opens.
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 

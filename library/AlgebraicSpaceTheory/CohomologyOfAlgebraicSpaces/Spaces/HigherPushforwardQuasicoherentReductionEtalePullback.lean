@@ -8,6 +8,7 @@ module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentReduction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackInjectives
+public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
 
 /-!
 # The reduction of Stacks 0720 to an affine base, with Stacks 03F3 part (1) supplied

@@ -49,6 +49,7 @@ Euler characteristic, index, closed fibre, completion, local ring
 public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing AlgebraicGeometry.BigFppfOver
 
 universe u
@@ -93,8 +94,8 @@ end Affine
 section Completion
 
 variable {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A] {T : BigFppfOver B S hS}
-  {g : Y ⟶ Space.yonedaSpace B S hS T}
-  {s : Pts (Space.yonedaSpace B S hS T)}
+  {g : Y ⟶ yonedaSpace B S hS T}
+  {s : Pts (yonedaSpace B S hS T)}
 
 /-- A homomorphism from a local ring `A` to a field with kernel the maximal ideal factors through
 the completion of `A`. -/
@@ -109,7 +110,7 @@ private theorem exists_comp_algebraMap_adicCompletion_eq {k : Type u} [Field k] 
 
 /-- The morphism of a representative of a point of a represented space is the morphism of the site
 given by its value. -/
-private theorem representative_hom_eq (r : Representative (Space.yonedaSpace B S hS T)) :
+private theorem representative_hom_eq (r : Representative (yonedaSpace B S hS T)) :
     representedSpaceMap B S hS (T' := r.siteObject B S hS _) (T := T) r.value = r.hom :=
   ObjectProperty.hom_ext _ (yonedaEquiv.eq_symm_apply.2 (yonedaEquiv_yoneda_map _))
 
@@ -118,7 +119,7 @@ completion of `A`. -/
 private theorem exists_comp_specAlgHom_adicCompletion_eq
     (e : (toScheme B S hS).obj T ≅ Spec (.of A))
     (hC : B.Contains (Spec (.of (AdicCompletion (maximalIdeal A) A)))) (hs : IsClosedPt s)
-    {r : Representative (Space.yonedaSpace B S hS T)} (hr : r.Represents s) :
+    {r : Representative (yonedaSpace B S hS T)} (hr : r.Represents s) :
     ∃ d : r.siteObject B S hS _ ⟶ specAlg e (AdicCompletion (maximalIdeal A) A) hC,
       d ≫ specAlgHom e hC = r.value := by
   let φ : CommRingCat.of A ⟶ .of r.carrier := Spec.preimage ((toScheme B S hS).map r.value ≫ e.hom)
@@ -141,9 +142,9 @@ products). -/
 private theorem hasFibreIndexOne_of_adicCompletion (e : (toScheme B S hS).obj T ≅ Spec (.of A))
     (hC : B.Contains (Spec (.of (AdicCompletion (maximalIdeal A) A)))) (hg : IsProperHom g)
     (hs : IsClosedPt s)
-    {s' : Pts (Space.yonedaSpace B S hS (specAlg e (AdicCompletion (maximalIdeal A) A) hC))}
+    {s' : Pts (yonedaSpace B S hS (specAlg e (AdicCompletion (maximalIdeal A) A) hC))}
     (hs' : IsClosedPt s')
-    (h : ∀ r : Representative (Space.yonedaSpace B S hS (specAlg e _ hC)), r.Represents s' →
+    (h : ∀ r : Representative (yonedaSpace B S hS (specAlg e _ hC)), r.Represents s' →
       Mono r.hom.hom → eulerIndex (hk := r.contained) (σ := r.toBase)
         (pullback.snd (pullback.snd g (representedSpaceMap B S hS (specAlgHom e hC))) r.hom) = 1) :
     HasFibreIndexOne g s := by
@@ -152,7 +153,7 @@ private theorem hasFibreIndexOne_of_adicCompletion (e : (toScheme B S hS).obj T 
   obtain ⟨(r : Representative _), hr, hr', -⟩ := isDecentSpace_of_isNoetherianSpace
     (isNoetherian_yoneda_of_isNoetherian T) s
   obtain ⟨d, hd⟩ := exists_comp_specAlgHom_adicCompletion_eq e hC hs hr
-  let r' : Representative (Space.yonedaSpace B S hS (specAlg e _ hC)) := { r with value := d }
+  let r' : Representative (yonedaSpace B S hS (specAlg e _ hC)) := { r with value := d }
   have hrd : r.hom = r'.hom ≫ c := by
     rw [← representative_hom_eq r, ← representative_hom_eq r', ← hd]
     exact (schemeSpaceFunctor B S hS).map_comp d _
@@ -163,7 +164,7 @@ private theorem hasFibreIndexOne_of_adicCompletion (e : (toScheme B S hS).obj T 
   have hrs : r'.Represents s' := (ptsMap_representedSpaceMap_eq_iff (toScheme_map_specAlgHom e hC)
     (AdicCompletion.isNoetherianRing_and_flat_and_map_maximalIdeal_eq A).2.2.1 hs hs' _).1 <| by
       rw [← hr]
-      exact congrArg (fun v ↦ (show Representative (Space.yonedaSpace B S hS T) from
+      exact congrArg (fun v ↦ (show Representative (yonedaSpace B S hS T) from
         { r with value := v }).point) hd
   have h' := h r' hrs hm
   rw [eulerIndex_pullback_snd_pullback_snd hg, ← hrd] at h'

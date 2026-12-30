@@ -15,6 +15,7 @@ public import Mathlib.AlgebraicGeometry.OpenImmersion
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpen
 public import SchemeTheory.ConstructionsOfSchemes.OrderedOpenCover
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjUniversalCompatible
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The comparison `F(Y) ⟶ Mor(Y, Proj(A))` is surjective
@@ -108,6 +109,7 @@ and give the bijection of
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open AlgebraicGeometry.Proj (degreeOpen)
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
@@ -131,7 +133,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj (degreeSection)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.PullbackUnitSection (unitPullbackHom pullbackSectionHom_app)
 open DCAG.TensorPowerTrivialize (resTop)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorSheafSpellingIso (pullbackCompIso pullbackCotensorator_leftUnitor)
 
 universe u w
@@ -146,7 +147,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {d : ℕ} {Y Y' : Scheme.{u}}
@@ -204,25 +205,25 @@ the function being `c` pulled back by `AlgebraicGeometry.Scheme.Hom.appLE`.
 Pulling a section back is semilinear and the comparison of the tensor powers is a morphism of
 `𝒪_{Y'}`-modules, so both the scalar action and the restriction pass through. -/
 theorem resTop_pullSection_eq_smul {L : Y.Modules} [IsInvertibleModule Y L] (h : Y' ⟶ Y) (n : ℕ)
-    (s s' : Γ(natTensorPow L n, ⊤)) {W : Y.Opens} {V : Y'.Opens} (hV : V ≤ h ⁻¹ᵁ W)
+    (s s' : Γ(tensorPow L n, ⊤)) {W : Y.Opens} {V : Y'.Opens} (hV : V ≤ h ⁻¹ᵁ W)
     (c : Γ(Y, W))
-    (hss : resTop (natTensorPow L n) s W = c • resTop (natTensorPow L n) s' W) :
-    resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n) (pullSection h L n s) V
+    (hss : resTop (tensorPow L n) s W = c • resTop (tensorPow L n) s' W) :
+    resTop (tensorPow ((Scheme.Modules.pullback h).obj L) n) (pullSection h L n s) V
       = h.appLE W V hV c
-        • resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n)
+        • resTop (tensorPow ((Scheme.Modules.pullback h).obj L) n)
             (pullSection h L n s') V := by
-  have key : ∀ t : Γ(natTensorPow L n, ⊤),
-      resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n) (pullSection h L n t) V
+  have key : ∀ t : Γ(tensorPow L n, ⊤),
+      resTop (tensorPow ((Scheme.Modules.pullback h).obj L) n) (pullSection h L n t) V
         = (pullbackNatTensorPowIso h L n).inv.app V
-            (pullbackSectionHom h (natTensorPow L n) W V hV
-              (resTop (natTensorPow L n) t W)) := fun t =>
+            (pullbackSectionHom h (tensorPow L n) W V hV
+              (resTop (tensorPow L n) t W)) := fun t =>
     Eq.trans
       (DCAG.TensorPowerTrivialize.resTop_app (pullbackNatTensorPowIso h L n).inv _ V)
       (congrArg (Scheme.Modules.Hom.app (pullbackNatTensorPowIso h L n).inv V)
         (Eq.trans
           (DCAG.AlgebraicGeometry.ProjChartCocycleMatch.resTop_pullbackSectionHom h
-            (natTensorPow L n) ⊤ (top_le_preimage_top h) (by simp) le_top t)
-          (pullbackSectionHom_map h (natTensorPow L n) ⊤ W le_top V hV (by simp) t).symm))
+            (tensorPow L n) ⊤ (top_le_preimage_top h) (by simp) le_top t)
+          (pullbackSectionHom_map h (tensorPow L n) ⊤ W le_top V hV (by simp) t).symm))
   rw [key s, key s', hss, pullbackSectionHom_smul]
   exact Scheme.Modules.Hom.app_smul _ _ _
 
@@ -267,11 +268,11 @@ theorem degreeNPullback {L : Y.Modules} [IsInvertibleModule Y L]
     (f : 𝒜 d) (V : Y'.Opens)
     (hV : V ≤ toProj 𝒜 (h ≫ p.1) ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
     (n : ℕ) (x : A) (hx : x ∈ 𝒜 (n • d)) (a : 𝒜 (n * d)) (hax : (a : A) = x) :
-    resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n)
+    resTop (tensorPow ((Scheme.Modules.pullback h).obj L) n)
         ((pullbackSections 𝒜 ψ h).toFun n a) V
       = (toProj 𝒜 (h ≫ p.1)).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V hV
           ((AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A)).hom (Away.mk 𝒜 f.2 n x hx))
-        • resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n)
+        • resTop (tensorPow ((Scheme.Modules.pullback h).obj L) n)
             ((pullbackSections 𝒜 ψ h).pow f.2 n) V := by
   have hVW : V ≤ h ⁻¹ᵁ (toProj 𝒜 p.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) := hV
   have key := resTop_pullSection_eq_smul h n (ψ.toFun n a) (ψ.pow f.2 n) hVW _
@@ -280,7 +281,7 @@ theorem degreeNPullback {L : Y.Modules} [IsInvertibleModule Y L]
     show (pullbackSections 𝒜 ψ h).pow f.2 n = pullSection h L n (ψ.pow f.2 n) from rfl, key]
   refine congrArg
     (fun z : Γ(Y', V) =>
-      z • resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n)
+      z • resTop (tensorPow ((Scheme.Modules.pullback h).obj L) n)
         (pullSection h L n (ψ.pow f.2 n)) V) ?_
   refine Eq.trans ?_ (appLE_congr (Category.assoc h p.1 (degreeOpen 𝒜 d).ι).symm
     (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V (by exact hV) hV _)

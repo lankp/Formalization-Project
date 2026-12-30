@@ -145,21 +145,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 universe u
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` on presheaves over the big fppf site is expensive
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance AlgebraicGeometry.Space.hasPullbacks_presheaf_universalOpenGroupoidStructure
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high)
-    AlgebraicGeometry.Space.hasPullback_presheaf_universalOpenGroupoidStructure
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace AlgebraicGeometry.Space
 
 section Presheaf

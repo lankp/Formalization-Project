@@ -17,6 +17,8 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedModulePullback
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionFinite
+public import Preliminaries.ModulesOnSites.RestrictionExact.OverExact
 
 /-!
 # Pseudo-coherence on a Noetherian algebraic space

@@ -9,13 +9,14 @@ module
 public import Mathlib.Algebra.DirectSum.Ring
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Preliminaries.SheavesOfModules.TensorPowers.Monoidal
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The graded ring of sections of the tensor powers of an object
 
 Let `C` be a monoidal category and `L` an object of `C`. The "global sections of the `n`-th
 tensor power of `L`" are the morphisms `𝟙_ C ⟶ L ^⊗ n` out of the monoidal unit, where
-`L ^⊗ n` is `DCAG.TensorPowers.natTensorPow L n`, the left-iterated tensor product
+`L ^⊗ n` is `CategoryTheory.MonoidalCategory.tensorPow L n`, the left-iterated tensor product
 `(⋯ ((𝟙_ C ⊗ L) ⊗ L) ⋯) ⊗ L`. This file makes
 `⨁_{n ≥ 0} (𝟙_ C ⟶ L ^⊗ n)`
 into a graded ring, hence into a ring. This is the ring-theoretic content of Stacks Tag 01CV,
@@ -73,8 +74,8 @@ preadditive category need not mention it. Distributivity in the second variable 
 nothing: the product is a composite with `t` on the left, so it is additive in `t` by
 preadditivity of `C` alone.
 
-**Transparency.** `DCAG.TensorPowers.natTensorPow` is a plain `def`, so `L ^⊗ 0` and `𝟙_ C`
-are equal only at default transparency; `rw` and `simp` work on goals mentioning both only
+**Transparency.** `CategoryTheory.MonoidalCategory.tensorPow` is a plain `def`, so `L ^⊗ 0` and
+`𝟙_ C` are equal only at default transparency; `rw` and `simp` work on goals mentioning both only
 inside the section's `attribute [local implicit_reducible]`. The `monoidal` tactic is not
 helped by that attribute — it fails to recognise `natTensorPow L 0` as the unit whatever the
 transparency — which is a second reason the construction above is preferable to one that needs
@@ -109,6 +110,7 @@ nonnegative-degree one by its own convention, and the graded module
 universe v u
 
 open CategoryTheory MonoidalCategory DCAG.TensorPowers
+open CategoryTheory.MonoidalCategory (tensorPow)
 
 open scoped DirectSum
 
@@ -118,18 +120,18 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
 section Defs
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 /-- The degree-`n` piece of the section ring of `L`: the global sections of the `n`-th tensor
 power, read as morphisms out of the monoidal unit. -/
-abbrev powSections (L : C) (n : ℕ) : Type v := 𝟙_ C ⟶ natTensorPow L n
+abbrev powSections (L : C) (n : ℕ) : Type v := 𝟙_ C ⟶ tensorPow L n
 
 /-- **Multiplication by a section, as a morphism of tensor powers.** For a section `s` of the
 `n`-th power this is `s` whiskered on the right by `m` copies of `L`. Its codomain is
 `natTensorPow L (n + m)` on the nose: that power recurses on `m` just as this definition does,
 so no transport and no unitor appear. -/
 def mulMap {L : C} {n : ℕ} (s : powSections L n) :
-    (m : ℕ) → (natTensorPow L m ⟶ natTensorPow L (n + m))
+    (m : ℕ) → (tensorPow L m ⟶ tensorPow L (n + m))
   | 0 => s
   | m + 1 => mulMap s m ▷ L
 
@@ -158,7 +160,7 @@ theorem mul_def {L : C} {n m : ℕ} (s : powSections L n) (t : powSections L m) 
 /-- Multiplication by the unit section is the transport along `0 + m = m`. -/
 theorem mulMap_id {L : C} (m : ℕ) :
     mulMap (𝟙 (𝟙_ C) : powSections L 0) m =
-      eqToHom (congrArg (natTensorPow L) (Nat.zero_add m).symm) := by
+      eqToHom (congrArg (tensorPow L) (Nat.zero_add m).symm) := by
   induction m with
   | zero => rfl
   | succ m ih => rw [mulMap_succ, ih, eqToHom_whiskerRight]
@@ -169,7 +171,7 @@ multiplying by each factor in turn. The inductive step is one application of
 theorem mulMap_mul {L : C} {n m : ℕ} (s : powSections L n) (t : powSections L m) : ∀ k : ℕ,
     mulMap (mul s t) k =
       mulMap t k ≫ mulMap s (m + k) ≫
-        eqToHom (congrArg (natTensorPow L) (Nat.add_assoc n m k).symm)
+        eqToHom (congrArg (tensorPow L) (Nat.add_assoc n m k).symm)
   | 0 => by simp [mul_def]
   | k + 1 => by
       rw [mulMap_succ (mul s t) k, mulMap_mul s t k, mulMap_add_succ s m k, mulMap_succ t k,
@@ -180,7 +182,7 @@ the one place a transport is needed, and `GradedMonoid`'s dependent-pair formula
 and commutativity laws is what forces it. -/
 theorem mk_eq {L : C} {n m : ℕ} (h : n = m) (s : powSections L n) :
     (⟨n, s⟩ : GradedMonoid (powSections L)) =
-      ⟨m, s ≫ eqToHom (congrArg (natTensorPow L) h)⟩ := by
+      ⟨m, s ≫ eqToHom (congrArg (tensorPow L) h)⟩ := by
   subst h; simp
 
 /-- The unit of the graded section ring is the identity of the monoidal unit, in degree `0`. -/
@@ -220,7 +222,7 @@ end Defs
 
 section Preadditive
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 variable [Preadditive C] {L : C} [(tensorRight L).Additive]
 

@@ -57,7 +57,7 @@ abbrev projectiveBundleSiteHom : projectiveBundleObject T ℰ ⟶ T :=
 /-- The projection `P(ℰ) ⟶ T`, as a morphism of algebraic spaces.  An abbreviation, so that it is
 given by a morphism of the site. -/
 abbrev projectiveBundleHom :
-    Space.yonedaSpace B S hS (projectiveBundleObject T ℰ) ⟶ Space.yonedaSpace B S hS T :=
+    yonedaSpace B S hS (projectiveBundleObject T ℰ) ⟶ yonedaSpace B S hS T :=
   representedSpaceMap B S hS (projectiveBundleSiteHom T ℰ)
 
 end DCAG.Examples

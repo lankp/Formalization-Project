@@ -136,7 +136,7 @@ theorem shortExact_map_extendScalarsFSharp
     (T : ShortComplex (SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))))
     (hT : T.ShortExact)
-    (hflat : DCAG.SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f) T.X₃) :
+    (hflat : SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f) T.X₃) :
     (T.map (extendScalarsFSharp f)).ShortExact :=
   DCAG.FlatChangeOfRings.shortExact_map_extendScalars (fSharpCommRingSheaf f) T hT hflat
 
@@ -152,7 +152,7 @@ third term short exact (Stacks 03EX). -/
 theorem shortExact_map_pullbackModules
     (S : ShortComplex (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)))
     (hS : S.ShortExact)
-    (hflat : DCAG.SheafOfModules.IsFlat (O := Y.O) S.X₃) :
+    (hflat : SheafOfModules.IsFlat (O := Y.O) S.X₃) :
     (S.map (f.pullbackModules)).ShortExact :=
   shortExact_map_extendScalarsFSharp f
     (S.map (inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)))

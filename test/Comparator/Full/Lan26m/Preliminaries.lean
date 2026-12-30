@@ -373,8 +373,8 @@ theorem lem_regular_completion
     (e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of R')) (i : T' ⟶ T)
     (hi : (BigFppfOver.toScheme B S hS).map i ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
-    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ Space.yonedaSpace B S hS T} {g : Y' ⟶ Y}
-    {f' : Y' ⟶ Space.yonedaSpace B S hS T'} (sq : IsPullback g f' f (representedSpaceMap B S hS i))
+    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ yonedaSpace B S hS T} {g : Y' ⟶ Y}
+    {f' : Y' ⟶ yonedaSpace B S hS T'} (sq : IsPullback g f' f (representedSpaceMap B S hS i))
     (hf : IsProperHom f) (hY : IsRegularSpace Y) :
     IsRegularSpace Y' ∧ IsNoetherianSpace Y' :=
   DCAG.AlgebraicSpace.isRegularSpace_and_isNoetherianSpace_of_isPullback h e e' i hi sq

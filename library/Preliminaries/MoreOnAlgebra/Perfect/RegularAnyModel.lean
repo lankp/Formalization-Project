@@ -16,7 +16,7 @@ public import Preliminaries.MoreOnAlgebra.Perfect.Regular
 
 `HasDerivedCategory.{w} C` is a chosen localization of `CochainComplex C ℤ` at the
 quasi-isomorphisms, with morphisms in `Type w`. This file shows that the comparison equivalence
-`DCAG.DerivedModel.modelEquiv` of two chosen models identifies their cohomology functors
+`DCAG.Perfect.derivedEquivalence` of two chosen models identifies their cohomology functors
 and the bounds of their canonical t-structures, and deduces the characterisation of perfect
 objects over a regular ring at an arbitrary chosen derived category.
 
@@ -33,6 +33,7 @@ objects over a regular ring at an arbitrary chosen derived category.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits
+open DCAG.Perfect (derivedEquivalence)
 
 universe u v w z
 
@@ -44,13 +45,13 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 functors.** -/
 def modelEquivCompHomologyFunctorIso (h₁ : HasDerivedCategory.{w} C)
     (h₂ : HasDerivedCategory.{z} C) (n : ℤ) :
-    (modelEquiv h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor C _ _ h₂ n ≅
+    (derivedEquivalence h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor C _ _ h₂ n ≅
       @DerivedCategory.homologyFunctor C _ _ h₁ n :=
   letI := h₁
   letI _l₁ : Localization.Lifting (@DerivedCategory.Q C _ _ h₁)
       (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
       (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n)
-      ((modelEquiv h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor C _ _ h₂ n) :=
+      ((derivedEquivalence h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor C _ _ h₂ n) :=
     ⟨(Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight (modelCompQIso h₁ h₂) _ ≪≫
       @DerivedCategory.homologyFunctorFactors C _ _ h₂ n⟩
@@ -63,7 +64,7 @@ def modelEquivCompHomologyFunctorIso (h₁ : HasDerivedCategory.{w} C)
     (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
     (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n)
     (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n)
-    ((modelEquiv h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor C _ _ h₂ n)
+    ((derivedEquivalence h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor C _ _ h₂ n)
     (@DerivedCategory.homologyFunctor C _ _ h₁ n) (Iso.refl _)
 
 end DCAG.DerivedModel

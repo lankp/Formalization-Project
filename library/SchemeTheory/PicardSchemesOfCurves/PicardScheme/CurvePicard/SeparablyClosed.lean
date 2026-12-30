@@ -6,8 +6,8 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.CurvePicard.Representability
 public import SchemeTheory.PicardSchemesOfCurves.Curves.BaseChangeTwistLowCohomology
+public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.CurvePicard.TwistToNormalized
 public import SchemeTheory.Varieties.Geometrically.IrreducibleSeparablyClosed
 
 /-!

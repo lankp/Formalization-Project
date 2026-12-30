@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.AlongARingIsomorphism
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorMonoidalIso
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorScalarLift
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # Extension of scalars commutes with the scalar lift of [stacks 0E1W]
@@ -162,7 +163,7 @@ public theorem extendScalarsLiftNatIso_monoidal_key (X Y : ModuleCat.{max uR uA 
         (restrictScalarsTensorIso
           (ULift.ringEquiv : ULift.{max uR uA v} R ≃+* R) X Y).hom ≫
       (extendScalarsLiftNatIso.{uR, uA, v} f).hom.app
-        (((moduleTensor.{uR, max uA v} R).obj X).obj Y) =
+        (((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) =
     Functor.OplaxMonoidal.δ
         (ModuleCat.extendScalars.{max uR uA v, max uR uA v, max uR uA v}
           (liftRingHom.{uR, uA, v} f))
@@ -181,7 +182,7 @@ public theorem extendScalarsLiftNatIso_monoidal_key (X Y : ModuleCat.{max uR uA 
   apply ext_tensor_hom_ext
   intro x y
   have hcXY := extendScalarsLiftNatIso_hom_app_one_tmul.{uR, uA, v} f
-    (((moduleTensor.{uR, max uA v} R).obj X).obj Y) (x ⊗ₜ[R] y)
+    (((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) (x ⊗ₜ[R] y)
   have hcX := extendScalarsLiftNatIso_hom_app_one_tmul.{uR, uA, v} f X x
   have hcY := extendScalarsLiftNatIso_hom_app_one_tmul.{uR, uA, v} f Y y
   let := f.toAlgebra
@@ -215,7 +216,7 @@ public theorem extendScalarsLiftNatIso_monoidal (X Y : ModuleCat.{max uR uA v} R
           (restrictScalarsTensorIso
             (ULift.ringEquiv : ULift.{max uR uA v} R ≃+* R) X Y).hom ≫
           (extendScalarsLiftNatIso.{uR, uA, v} f).hom.app
-            (((moduleTensor.{uR, max uA v} R).obj X).obj Y) =
+            (((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) =
       ((extendScalarsLiftNatIso.{uR, uA, v} f).hom.app X ⊗ₘ
           (extendScalarsLiftNatIso.{uR, uA, v} f).hom.app Y) ≫
         (restrictScalarsTensorIso

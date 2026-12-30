@@ -70,6 +70,7 @@ variable {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
 
 /-- Restriction of sheaves of modules along `Over.forget U` has a left adjoint, namely
 extension by zero. -/
+@[stacks 03DI "restriction to C/U has a left adjoint"]
 instance sheafRestrictionIsRightAdjoint :
     (SheafOfModules.pushforward.{u} (F := Over.forget U)
       (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))).IsRightAdjoint :=
@@ -229,7 +230,8 @@ lemma extensionByZero_preservesMonomorphisms :
 
 /-- **Stacks 03DJ.** Extension by zero of sheaves of modules along the localization `C/U ⟶ C`
 is exact. -/
-@[stacks 03DJ]
+@[stacks 03DJ,
+  stacks 04IX "extension by zero"]
 theorem extensionByZero_exact :
     exactFunctor _ _ (SheafOfModules.pullback.{u}
       (F := Over.forget U) (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))) := by

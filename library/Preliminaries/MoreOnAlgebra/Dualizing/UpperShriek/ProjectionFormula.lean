@@ -12,6 +12,7 @@ public import Preliminaries.MoreOnAlgebra.KFlat.ScalarBaseChange
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # The projection formula for a ring homomorphism, in the derived category
@@ -105,7 +106,7 @@ lemma derivedTensor_comparison_naturality (R : Type u) [CommRing R]
         (derivedTensor_comparison.{u, v} R K' N' hN').hom =
       (derivedTensor_comparison.{u, v} R K N hN).hom ≫
         DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap f g
-          (moduleTensor.{u, v} R) (ComplexShape.up ℤ)) := by
+          (Tor.moduleTensorBifunctor.{u, v} R) (ComplexShape.up ℤ)) := by
   let D := DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, v, max u v + 1} R
   let EF := (DCAG.DerivedHom.derivedScalarEquivalence.{u, v, max u v + 1} R).functor
   let DU := DCAG.DerivedHom.derivedHomAdjunctionULift.{u, v, max u v + 1} (R := R)
@@ -171,15 +172,17 @@ lemma derivedTensor_comparison_naturality (R : Type u) [CommRing R]
         EF.map (DU.tensorIso K₀' N₀' hN₀').hom =
       EF.map (DU.tensorIso K₀ N₀ hN₀).hom ≫
         EF.map (DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap (EC.map f)
-          (EC.map g) (moduleTensor.{max u v, 0} (ULift.{v} R)) (ComplexShape.up ℤ))) := by
+          (EC.map g) (Tor.moduleTensorBifunctor.{max u v, 0} (ULift.{v} R)) (ComplexShape.up ℤ))) :=
+              by
     rw [← Functor.map_comp, ← Functor.map_comp]
     exact congrArg EF.map (DU.tensorIso_naturality (EC.map f) (EC.map g) hN₀ hN₀')
   have hS4 : EF.map (DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap (EC.map f)
-            (EC.map g) (moduleTensor.{max u v, 0} (ULift.{v} R)) (ComplexShape.up ℤ))) ≫
+            (EC.map g) (Tor.moduleTensorBifunctor.{max u v, 0} (ULift.{v} R)) (ComplexShape.up ℤ)))
+                ≫
         (scalarEquivalenceTensorComplexIso.{u, v} R K' N').hom =
       (scalarEquivalenceTensorComplexIso.{u, v} R K N).hom ≫
         DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap f g
-          (moduleTensor.{u, v} R) (ComplexShape.up ℤ)) :=
+          (Tor.moduleTensorBifunctor.{u, v} R) (ComplexShape.up ℤ)) :=
     scalarEquivalenceTensorComplexIso_naturality.{u, v} R f g
   rw [hdef K N hN hN₀, hdef K' N' hN' hN₀']
   exact (Category.assoc _ _ _).symm.trans

@@ -9,6 +9,7 @@ module
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjUniversal
 public import SchemeTheory.PropertiesOfSchemes.SectionRingProjMorphism.ToSpecZero
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The structure morphism recovered from the degree-zero part of a triple
@@ -72,6 +73,7 @@ ring operations by `rfl`.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open HomogeneousLocalization
 open DCAG.AlgebraicGeometry.MorphismsIntoProj
@@ -82,7 +84,6 @@ open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.SectionProduct (globalSection)
 open DCAG.SectionRingProjMorphism.ToSpecZero (resTop_top unitSec nvOpen_unitSec mul_unitSec)
 open DCAG.TensorPowerTrivialize (resTop trivEquiv)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 
@@ -105,29 +106,29 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 /-- **The unit section `1` of `L^{⊗ 0}`.** The zeroth tensor power of `L` is the monoidal unit of
 `Y.Modules`, that is, the structure sheaf, and this is the global section attached to its
 identity. -/
-abbrev unitGlobal (L : Y.Modules) : Γ(natTensorPow L 0, ⊤) :=
-  globalSection Y (natTensorPow L 0) (unitSec L)
+abbrev unitGlobal (L : Y.Modules) : Γ(tensorPow L 0, ⊤) :=
+  globalSection Y (tensorPow L 0) (unitSec L)
 
 /-- **The unit section vanishes nowhere**, so every open lies inside its nonvanishing open. -/
 theorem le_nonvanishingOpen_unitGlobal (W : Y.Opens) :
-    W ≤ nonvanishingOpen Y (natTensorPow L 0) (unitGlobal L) :=
+    W ≤ nonvanishingOpen Y (tensorPow L 0) (unitGlobal L) :=
   le_top.trans (nvOpen_unitSec L).ge
 
 /-- **Division by the unit section**, the identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)` of [Stacks,
 Tag 01CY] at the nowhere-vanishing section `1`. -/
-abbrev divUnit {W : Y.Opens} (x : Γ(natTensorPow L 0, W)) : Γ(Y, W) :=
-  (trivEquiv (natTensorPow L 0) (unitGlobal L) (le_nonvanishingOpen_unitGlobal W)).symm x
+abbrev divUnit {W : Y.Opens} (x : Γ(tensorPow L 0, W)) : Γ(Y, W) :=
+  (trivEquiv (tensorPow L 0) (unitGlobal L) (le_nonvanishingOpen_unitGlobal W)).symm x
 
 /-- The ratio by the unit section, multiplied back by the unit section, is the section. -/
-theorem divUnit_smul {W : Y.Opens} (x : Γ(natTensorPow L 0, W)) :
-    divUnit x • resTop (natTensorPow L 0) (unitGlobal L) W = x :=
+theorem divUnit_smul {W : Y.Opens} (x : Γ(tensorPow L 0, W)) :
+    divUnit x • resTop (tensorPow L 0) (unitGlobal L) W = x :=
   DCAG.TensorPowerTrivialize.trivEquiv_symm_smul _ _ _ x
 
 /-- The ratio by the unit section is the *only* scalar multiplying the unit section to the given
 section. -/
-theorem divUnit_eq_of_smul {W : Y.Opens} {x : Γ(natTensorPow L 0, W)} {c : Γ(Y, W)}
-    (h : x = c • resTop (natTensorPow L 0) (unitGlobal L) W) : divUnit x = c :=
-  eq_of_smul_restrict_eq (natTensorPow L 0) (unitGlobal L)
+theorem divUnit_eq_of_smul {W : Y.Opens} {x : Γ(tensorPow L 0, W)} {c : Γ(Y, W)}
+    (h : x = c • resTop (tensorPow L 0) (unitGlobal L) W) : divUnit x = c :=
+  eq_of_smul_restrict_eq (tensorPow L 0) (unitGlobal L)
     (le_nonvanishingOpen_unitGlobal W) (divUnit_smul x).symm h
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
@@ -136,10 +137,10 @@ theorem resTop_eq_self {M : Y.Modules} (u : Γ(M, ⊤)) : resTop M u ⊤ = u := 
 
 /-- Division by the unit section sends `0` to `0`. -/
 @[simp] theorem divUnit_zero {W : Y.Opens} :
-    divUnit (0 : Γ(natTensorPow L 0, W)) = 0 := map_zero _
+    divUnit (0 : Γ(tensorPow L 0, W)) = 0 := map_zero _
 
 /-- Division by the unit section is additive. -/
-@[simp] theorem divUnit_add {W : Y.Opens} (x y : Γ(natTensorPow L 0, W)) :
+@[simp] theorem divUnit_add {W : Y.Opens} (x y : Γ(tensorPow L 0, W)) :
     divUnit (x + y) = divUnit x + divUnit y := map_add _ _ _
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
@@ -147,19 +148,19 @@ omit [DCAG.Ample.IsInvertibleModule Y L] in
 powers. -/
 theorem mulSections_unitGlobal_self :
     mulSections L (unitGlobal L) (unitGlobal L) = unitGlobal L := by
-  rw [show unitGlobal L = globalSection Y (natTensorPow L 0) (unitSec L) from rfl,
+  rw [show unitGlobal L = globalSection Y (tensorPow L 0) (unitSec L) from rfl,
     mulSections_globalSection, mul_unitSec]
 
 /-- The defining identity of the ratio by the unit section, over `⊤`. -/
-theorem divUnit_resTop_top (x : Γ(natTensorPow L 0, ⊤)) :
-    resTop (natTensorPow L 0) x ⊤
-      = divUnit x • resTop (natTensorPow L 0) (unitGlobal L) ⊤ := by
+theorem divUnit_resTop_top (x : Γ(tensorPow L 0, ⊤)) :
+    resTop (tensorPow L 0) x ⊤
+      = divUnit x • resTop (tensorPow L 0) (unitGlobal L) ⊤ := by
   rw [resTop_eq_self, resTop_eq_self]
   exact (divUnit_smul x).symm.trans (congrArg _ (resTop_eq_self (unitGlobal L)))
 
 /-- **Division by the unit section is multiplicative**: the product of global sections of
 `L^{⊗ 0}` becomes the product of functions. -/
-theorem divUnit_mulSections (s t : Γ(natTensorPow L 0, ⊤)) :
+theorem divUnit_mulSections (s t : Γ(tensorPow L 0, ⊤)) :
     divUnit (mulSections L s t) = divUnit s * divUnit t := by
   have h1 := resTop_mulSections_smul_right L s (divUnit_resTop_top t)
   have h2 := resTop_mulSections_smul_left L (unitGlobal L) (divUnit_resTop_top s)
@@ -206,7 +207,7 @@ is the ring map times the unit section. -/
 theorem toFun_zero_eq_smul (ψ : VeroneseSections 𝒜 d L)
     (hone : ∀ a : 𝒜 (0 * d), (a : A) = 1 → ψ.toFun 0 a = unitGlobal L) (z : 𝒜 0) :
     ψ.toFun 0 (zeroVeronese 𝒜 d z)
-      = degreeZeroHom 𝒜 ψ hone z • resTop (natTensorPow L 0) (unitGlobal L) ⊤ :=
+      = degreeZeroHom 𝒜 ψ hone z • resTop (tensorPow L 0) (unitGlobal L) ⊤ :=
   (divUnit_smul (ψ.toFun 0 (zeroVeronese 𝒜 d z))).symm
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
@@ -309,17 +310,17 @@ theorem appLE_awayToSection_zero {p : Pair 𝒜 L d} (hp : IsCompatible 𝒜 ψ 
   have hcl := hp.2 f (nonvanishingOpen Y L (psiSection 𝒜 ψ f))
     (preimage_basicOpen_eq 𝒜 hp f).ge 0 (z : A) hz (zeroVeronese 𝒜 d z) rfl
   rw [pow_zero_eq_unitGlobal 𝒜 ψ hone f.2] at hcl
-  have hres : resTop (natTensorPow L 0) (ψ.toFun 0 (zeroVeronese 𝒜 d z))
+  have hres : resTop (tensorPow L 0) (ψ.toFun 0 (zeroVeronese 𝒜 d z))
         (nonvanishingOpen Y L (psiSection 𝒜 ψ f))
       = Y.presheaf.map
             (homOfLE (le_top : nonvanishingOpen Y L (psiSection 𝒜 ψ f) ≤ ⊤)).op
             (degreeZeroHom 𝒜 ψ hone z)
-          • resTop (natTensorPow L 0) (unitGlobal L)
+          • resTop (tensorPow L 0) (unitGlobal L)
               (nonvanishingOpen Y L (psiSection 𝒜 ψ f)) := by
     rw [toFun_zero_eq_smul 𝒜 ψ hone z]
-    exact DCAG.TensorPowerTrivialize.map_smul_resTop (natTensorPow L 0) (unitGlobal L)
+    exact DCAG.TensorPowerTrivialize.map_smul_resTop (tensorPow L 0) (unitGlobal L)
       (homOfLE (le_top : nonvanishingOpen Y L (psiSection 𝒜 ψ f) ≤ ⊤)) _
-  exact eq_of_smul_restrict_eq (natTensorPow L 0) (unitGlobal L)
+  exact eq_of_smul_restrict_eq (tensorPow L 0) (unitGlobal L)
     (le_nonvanishingOpen_unitGlobal _) hcl hres
 
 /-- **The morphism classified by a triple is compatible with the structure morphism of

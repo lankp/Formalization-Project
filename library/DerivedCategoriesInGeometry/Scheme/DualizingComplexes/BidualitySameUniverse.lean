@@ -75,7 +75,7 @@ theorem torAmplitude_derivedHomSelf_of_isDualizingComplex (d : DerivedHomData A)
           (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N))) := by
   have := isIso_derivedHomothety_of_isDualizingComplex d ω hω
   let e := asIso (derivedHomothety d.toDerivedHomAdjunction
-    (DerivedCategory.Q.obj (𝟙_ (Model.Complex A))) d.tensorUnitLeft ω)
+    (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C A))) d.tensorUnitLeft ω)
   refine ⟨0, 0, fun N i hi => ?_⟩
   have hi' : i ≠ 0 := fun h => hi (by simp [h])
   have hten : d.tensor.obj (d.hom.obj (Opposite.op ω, ω),

@@ -348,6 +348,7 @@ lemma localizationAway_isPseudoCoherentFrom_of_boundedFiniteFree
 
 /-- An object of `D(R)` whose cohomology vanishes above degree `m` and is finite in degree `m` is
 `m`-pseudo-coherent. -/
+@[sga "6 I 2.10" "b), special case"]
 lemma isPseudoCoherentFrom_of_finite_top_homology
     {R : Type u} [Ring R] [Small.{v} R]
     (K : DerivedCategory (ModuleCat.{v} R)) (m : ℤ)

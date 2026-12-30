@@ -111,18 +111,13 @@ The target locality that Stacks 06FC needs is the smooth restriction of
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 
 namespace AlgebraicGeometry.Space
 
 universe u v
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-- Pullbacks of presheaves of types on the site, supplied directly: under Mathlib v4.35.0 the
-instance search for `HasPullback` there times out. -/
-local instance (priority := high) hasPullback_presheaf_SmoothSourceLocalityTransfer
-    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) : HasPullback f g :=
-  HasLimitsOfShape.has_limit _
 
 /-- Products of presheaves of types on the site indexed by a small discrete type, supplied
 directly for the same reason. -/
@@ -223,12 +218,12 @@ theorem isSmoothCovering_baseChange_of_chart
     (hcover : Topology.IsCovering .smooth B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
-      (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
+      (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
         Topology.IsCovering .smooth B S hS (fun i => (Ai i).1) (fun i => (qi i).hom) ∧
         (∀ i, IsPullback (qi i) (projZ i)
-          (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) := by
-  let Uobj := representedAlgebraicSpace B S hS U
+          (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi i)) := by
+  let Uobj := AlgebraicGeometry.yonedaSpace B S hS U
   let au : Uobj ⟶ X := ObjectProperty.homMk a
   let Ai : I → AlgebraicSpaces B S hS :=
     fun i => AlgebraicSpaces.fiberProduct B S hS (gi i) au
@@ -293,11 +288,11 @@ private theorem exists_scheme_cover_of_etale_chart
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
-      (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U) (projZ : ∀ i, Ai i ⟶ Zi i)
+      (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U) (projZ : ∀ i, Ai i ⟶ Zi i)
       (Wi : I → BigFppfOver B S hS) (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).1)
       (d : ∀ p : Σ _ : I, PUnit.{v + 1}, Wi p.1 ⟶ U),
         (∀ i, IsPullback (qi i) (projZ i)
-          (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) ∧
+          (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi i)) ∧
         (∀ i, (qi i).hom ≫ a = (projZ i).hom ≫ (gi i).hom) ∧
         (∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf (wi i)) ∧
@@ -320,7 +315,7 @@ private theorem exists_scheme_cover_of_etale_chart
   have hpbw (i : I) : (qi i).hom ≫ a = (projZ i).hom ≫ (gi i).hom :=
     congrArg (fun k => k.hom) (hpb i).w
   have hspaceCover := etale_atlases_comp_isSmoothCovering B S hS Ai
-    (representedAlgebraicSpace B S hS U) qi hAi Wi wi hsurjWi hetaleWi
+    (AlgebraicGeometry.yonedaSpace B S hS U) qi hAi Wi wi hsurjWi hetaleWi
   refine ⟨Ai, qi, projZ, Wi, wi, d, hpb, hpbw, hsurjWi, fun i => ?_, hd, ?_,
     isSmoothCovering_yoneda_of_isCovering B S hS (fun p : Σ _ : I, PUnit.{v + 1} => Wi p.1) U d
       (by simpa only [hd] using hspaceCover)⟩

@@ -73,6 +73,7 @@ instance of this file only.
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace
+attribute [local instance] DCAG.Smooth.isCentralScalarMulOpposite
 open DCAG.Sheaves.RingedSpaceDifferentials
 
 attribute [local instance] DCAG.Smooth.moduleMulOpposite

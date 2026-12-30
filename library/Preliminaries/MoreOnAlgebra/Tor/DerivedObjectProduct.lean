@@ -16,6 +16,7 @@ public import Mathlib.Algebra.Homology.Monoidal
 public import Preliminaries.MoreOnAlgebra.Tor.CrossProduct.System
 public import Preliminaries.MoreOnAlgebra.Tor.CrossProduct.DerivedProductAgreement
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 @[expose] public noncomputable section
 
@@ -69,7 +70,7 @@ variable {R A : Type u} [CommRing R] [CommRing A]
 `R` and of `A` and a model `D` of derived extension of scalars. -/
 public noncomputable def derivedTensorBaseChangeIso (f : R →+* A)
     (D : CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars f)
-    (K L : DObj R) :
+    (K L : DCAG.TorAmplitudeTriangle.DerivedCat R) :
     ((canonicalDerivedTensorProductFunctor A).obj (D.functor.obj K)).obj (D.functor.obj L) ≅
       D.functor.obj (((canonicalDerivedTensorProductFunctor R).obj K).obj L) :=
   (derivedExtensionScalarsTensorIso f (canonicalDerivedTensorProduct R).toGeneral

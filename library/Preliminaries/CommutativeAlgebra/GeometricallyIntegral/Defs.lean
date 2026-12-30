@@ -50,12 +50,12 @@ Let `k` be a field and `S` a `k`-algebra.
 
 * `Algebra.IsGeometricallyIntegral`: every base change of `Spec S ⟶ Spec k` to a field is an
   integral scheme.
-* `GeometricallyIntegral`: `S ⊗[k] k'` is a domain for every field extension `k'/k`.
 * `GeometricallyIrreducible`: `Spec (S ⊗[k] k')` is irreducible for every field extension `k'/k`.
 
 ## Main results
 
-* `Algebra.isGeometricallyIntegral_iff_isDomain_tensorProduct`: the first two notions agree.
+* `Algebra.isGeometricallyIntegral_iff_isDomain_tensorProduct`: this says that `S ⊗[k] k'` is a
+  domain for every field extension `k'/k`.
 * `geometricallyIntegral_iff_irreducible_and_reduced`: `S` is geometrically integral if and only if
   it is geometrically irreducible and geometrically reduced.
 
@@ -118,13 +118,6 @@ open TensorProduct
 
 universe u v w
 
-/-- `S` is *geometrically integral over `k`* if for every field extension `k'/k` the ring
-`S ⊗[k] k'` is an integral domain. This is Stacks tag 05DX. -/
-@[ega "IV 4.6.2" "affine, special case", sga "6 XII 1.2" "special case"]
-def GeometricallyIntegral (k : Type u) [Field k] (S : Type v) [CommRing S] [Algebra k S] :
-    Prop :=
-  ∀ (k' : Type w) [Field k'] [Algebra k k'], IsDomain (S ⊗[k] k')
-
 /-- `S` is *geometrically irreducible over `k`* if for every field extension `k'/k` the
 prime spectrum `Spec(S ⊗[k] k')` is an irreducible topological space (and hence in
 particular nonempty). This is Stacks tag 037L. -/
@@ -160,6 +153,10 @@ private theorem isReduced_tensor_comm_iff (k : Type u) [Field k] (S : Type v) [C
 /-- A `k`-algebra `S` is geometrically integral over `k` if and only if it is both
 geometrically irreducible and geometrically reduced over `k`. This is Stacks tag 05DY.
 
+The left-hand side is the condition of Stacks 05DX for test fields in an arbitrary universe; for
+`k`, `S` and the test fields in one universe it is `Algebra.IsGeometricallyIntegral k S`, by
+`Algebra.isGeometricallyIntegral_iff_isDomain_tensorProduct`.
+
 `GeometricallyReduced` uses the convention `IsReduced (k' ⊗[k] S)` (extension on the
 left). The local statements about `S ⊗[k] k'` (algebra on the left) are interchanged with
 these via the canonical ring isomorphism `Algebra.TensorProduct.comm`. -/
@@ -169,7 +166,7 @@ these via the canonical ring isomorphism `Algebra.TensorProduct.comm`. -/
   sga "3 XIX 2.1" "partial"]
 theorem geometricallyIntegral_iff_irreducible_and_reduced
     (k : Type u) [Field k] (S : Type v) [CommRing S] [Algebra k S] :
-    GeometricallyIntegral.{u, v, w} k S ↔
+    (∀ (k' : Type w) [Field k'] [Algebra k k'], IsDomain (S ⊗[k] k')) ↔
       GeometricallyIrreducible.{u, v, w} k S ∧ GeometricallyReduced.{u, v, w} k S :=
   ⟨fun h ↦ ⟨fun k' _ _ ↦ ((isDomain_iff_irreducibleSpace_and_isReduced _).mp (h k')).1,
       fun k' _ _ ↦ (isReduced_tensor_comm_iff k S k').mp

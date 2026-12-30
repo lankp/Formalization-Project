@@ -127,7 +127,7 @@ def derivedTildeDerivedSheafHomSelfUnitIso {ω : DerivedCategory (ModuleCat.{u} 
   let := derivedMonoidalStructure (Spec R).sheaf
   let d := DCAG.DerivedHom.derivedHomAdjunction (R := (R : Type u))
   let h := Dualizing.derivedHomothety d.toDerivedHomAdjunction
-    (DerivedCategory.Q.obj (𝟙_ (DCAG.DerivedHom.Model.Complex (R : Type u))))
+    (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C (R : Type u))))
     d.tensorUnitLeft ω
   have : IsIso h := Dualizing.isIso_derivedHomothety_of_isDualizingComplex d ω hω
   exact affinePseudoCoherentDerivedSheafHomIso R ω ω

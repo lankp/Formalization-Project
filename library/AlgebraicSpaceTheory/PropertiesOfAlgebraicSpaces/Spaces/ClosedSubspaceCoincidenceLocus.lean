@@ -6,7 +6,8 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.AdmissibleBlowupDominating
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.WeilDivisor
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.SupportChartKer
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocallyPrincipalComplement
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointTopologyEtaleOpen
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented

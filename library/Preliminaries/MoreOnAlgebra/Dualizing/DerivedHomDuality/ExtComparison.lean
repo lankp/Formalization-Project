@@ -86,6 +86,7 @@ this file mentions coproducts, and the standard model is a legitimate derived ca
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory CochainComplex
+open CochainComplex.KFlatHomotopyTensor (C)
 open CochainComplex.HomComplex
 
 namespace DCAG.DerivedHom.ExtComparison
@@ -168,7 +169,7 @@ open DCAG.DerivedHom.HomShift
 
 /-- **Derived Hom is `A`-linear in its source variable**, at a source presented by a cochain
 complex of `ULift A`-modules and a K-injective target. -/
-theorem derivedHom_map_smul_id_left_model (L J : Model.Complex (ULift.{v} A)) [J.IsKInjective]
+theorem derivedHom_map_smul_id_left_model (L J : C (ULift.{v} A)) [J.IsKInjective]
     (a : A) :
     (derivedHomAdjunctionOverRing.{u, v, max u v + 1} A).hom.map
         ((a • 𝟙 ((scalarLocalization.{u, v} A).obj L)).op,
@@ -192,7 +193,7 @@ theorem derivedHom_map_smul_id_left_model (L J : Model.Complex (ULift.{v} A)) [J
 /-- Every object of `D(A)` is the scalar transport of the localization of a cochain complex of
 `ULift A`-modules. -/
 theorem exists_scalarLocalization_iso (K : DerivedCategory (ModuleCat.{max u v} A)) :
-    ∃ L : Model.Complex (ULift.{v} A), Nonempty (K ≅ (scalarLocalization.{u, v} A).obj L) :=
+    ∃ L : C (ULift.{v} A), Nonempty (K ≅ (scalarLocalization.{u, v} A).obj L) :=
   ⟨DerivedCategory.Q.objPreimage ((derivedScalarEquivalence.{u, v} A).inverse.obj K),
     ⟨((derivedScalarEquivalence.{u, v} A).counitIso.app K).symm ≪≫
       (derivedScalarEquivalence.{u, v} A).functor.mapIso
@@ -203,7 +204,7 @@ theorem exists_scalarLocalization_iso (K : DerivedCategory (ModuleCat.{max u v} 
 complex of `ULift A`-modules. -/
 theorem exists_kInjective_scalarLocalization_iso
     (Ω : DerivedCategory (ModuleCat.{max u v} A)) :
-    ∃ J : Model.Complex (ULift.{v} A), J.IsKInjective ∧
+    ∃ J : C (ULift.{v} A), J.IsKInjective ∧
       Nonempty (Ω ≅ (scalarLocalization.{u, v} A).obj J) := by
   obtain ⟨J, hJ, ⟨iJ⟩⟩ :=
     exists_isKInjective_model ((derivedScalarEquivalence.{u, v} A).inverse.obj Ω)
@@ -236,7 +237,7 @@ theorem map_smul_id_of_natIso {S : Type*} [Ring S] {C D : Type*} [Category C] [C
 
 /-- **Derived Hom is `A`-linear in its source variable**, for a K-injective model of the
 target. -/
-theorem dualizingDerivedHomFunctor_map_smul_id_kInjective (J : Model.Complex (ULift.{v} A))
+theorem dualizingDerivedHomFunctor_map_smul_id_kInjective (J : C (ULift.{v} A))
     [J.IsKInjective] (K : DerivedCategory (ModuleCat.{max u v} A)) (a : A) :
     (Dualizing.dualizingDerivedHomFunctor.{u, v} A ((scalarLocalization.{u, v} A).obj J)).map
         (a • 𝟙 K).op =
@@ -273,7 +274,7 @@ def unitIsoSingle :
       (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
         (ModuleCat.of A (ULift.{v} A)) :=
   (uliftModuleEquivalence.{u, max u v, v} A).functor.mapDerivedCategoryFactors.app
-      (𝟙_ (Model.Complex (ULift.{v} A))) ≪≫
+      (𝟙_ (C (ULift.{v} A))) ≪≫
     DerivedCategory.Q.mapIso
       ((HomologicalComplex.singleMapHomologicalComplex
         (uliftModuleEquivalence.{u, max u v, v} A).functor (ComplexShape.up ℤ) 0).app

@@ -41,7 +41,7 @@ separate from the `--spaces` check.
 #check @DCAG.WeakApproximability.exists_recollement_dqcZ_of_isOpenImmersion
 #check @DCAG.WeakApproximability.isIso_edsAdj_unit_counit_and_tExact
 #check @DCAG.WeakApproximability.isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap
-#check @DCAG.WeakApproximability.exists_site_intObject_isAffine_nonempty
+#check @DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj
 #check @DCAG.WeakApproximability.satisfiesStandardWA_of_isElementaryDistinguishedSquare
 #check @DCAG.WeakApproximability.satisfiesStandardWA_of_qcqs
 #check @DCAG.WeakApproximability.locallySmall_D
@@ -421,6 +421,7 @@ separate from the `--spaces` check.
 #check @DCAG.Duality.isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension
 #check @DCAG.Reflexivity.isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
 #check @DCAG.BaseChange.isIso_relativeDualBaseChange
+#check @DCAG.BaseChange.isIso_relativeDualBaseChange_of_isFlat
 #check @DCAG.BaseChange.dbCoh_qcHom_upperTimes_structure
 #check @DCAG.Examples.Elliptic.isEquivalenceOn_transformOver_diagIdeal
 #check @DCAG.Examples.Elliptic.isRelativelyPerfect_fst_snd_diagCone
@@ -483,7 +484,7 @@ separate from the `--spaces` check.
 #print axioms DCAG.WeakApproximability.exists_recollement_dqcZ_of_isOpenImmersion
 #print axioms DCAG.WeakApproximability.isIso_edsAdj_unit_counit_and_tExact
 #print axioms DCAG.WeakApproximability.isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap
-#print axioms DCAG.WeakApproximability.exists_site_intObject_isAffine_nonempty
+#print axioms DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj
 #print axioms
     DCAG.WeakApproximability.satisfiesStandardWA_of_isElementaryDistinguishedSquare
 #print axioms DCAG.WeakApproximability.satisfiesStandardWA_of_qcqs
@@ -869,6 +870,7 @@ separate from the `--spaces` check.
 #print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension
 #print axioms DCAG.Reflexivity.isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
 #print axioms DCAG.BaseChange.isIso_relativeDualBaseChange
+#print axioms DCAG.BaseChange.isIso_relativeDualBaseChange_of_isFlat
 #print axioms DCAG.BaseChange.dbCoh_qcHom_upperTimes_structure
 #print axioms DCAG.Examples.Elliptic.isEquivalenceOn_transformOver_diagIdeal
 #print axioms DCAG.Examples.Elliptic.isRelativelyPerfect_fst_snd_diagCone

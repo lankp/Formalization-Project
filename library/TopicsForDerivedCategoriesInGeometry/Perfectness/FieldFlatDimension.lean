@@ -42,6 +42,7 @@ public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.Perfectness
 
@@ -95,15 +96,15 @@ variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U
 /-- For `U` affine and Noetherian and `E ∈ D^b_coh(U)`, the complex `RΓ(U, E)` is bounded with
 finitely generated cohomology. -/
 private theorem exists_bounds_representedAffineDerivedSections
-    (hU : IsNoetherianSpace (Space.yonedaSpace B S hS U))
-    {E : D B S hS (Space.yonedaSpace B S hS U)} (hE : DbCoh _ E) :
+    (hU : IsNoetherianSpace (yonedaSpace B S hS U))
+    {E : D B S hS (yonedaSpace B S hS U)} (hE : DbCoh _ E) :
     ∃ (a : ℤ) (n : ℕ), ((representedAffineDerivedSections B S hS U).obj E).IsGE a ∧
       ((representedAffineDerivedSections B S hS U).obj E).IsLE (a + n) ∧
       ∀ i, Module.Finite Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
           i).obj ((representedAffineDerivedSections B S hS U).obj E)) := by
   have hcoh := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal
-    (Space.yonedaSpace B S hS U) hU
+    (yonedaSpace B S hS U) hU
     ⟨E, hE.1.2⟩).1 hE.2
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (dbqc_iff E).1 hE.1
   have hz : ∀ i, IsZero ((DerivedCategory.homologyFunctor _ i).obj E) →
@@ -120,17 +121,17 @@ private theorem exists_bounds_representedAffineDerivedSections
 /-- Let `U` be an affine object of the site whose ring of functions is a field.  Then
 `E ⊗^L A ∈ D^b_qc(U)` for every `E ∈ D^b_coh(U)` and every `A ∈ D^b_qc(U)`. -/
 theorem dbqc_tensorObj_of_dbCoh_of_isField
-    (hU : IsNoetherianSpace (Space.yonedaSpace B S hS U))
+    (hU : IsNoetherianSpace (yonedaSpace B S hS U))
     (hk : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
-    {E A : D B S hS (Space.yonedaSpace B S hS U)} (hE : DbCoh _ E) (hA : Dbqc _ A) :
+    {E A : D B S hS (yonedaSpace B S hS U)} (hE : DbCoh _ E) (hA : Dbqc _ A) :
     Dbqc _ (tensorObj E A) := by
   let R := Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
-  have := Dbqc_isTriangulated (Space.yonedaSpace B S hS U)
-  have : (Dbqc (Space.yonedaSpace B S hS U)).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
-  let T := (tensor (Space.yonedaSpace B S hS U)).flip.obj A
+  have := Dbqc_isTriangulated (yonedaSpace B S hS U)
+  have : (Dbqc (yonedaSpace B S hS U)).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
+  let T := (tensor (yonedaSpace B S hS U)).flip.obj A
   let : T.CommShift ℤ := RelativelyQuasiPerfect.instCommShiftTensorFlipObj A
   have : T.IsTriangulated := RelativelyQuasiPerfect.tensorFlipObj_isTriangulated A
-  let Φ : DerivedCategory (ModuleCat.{u} R) ⥤ D B S hS (Space.yonedaSpace B S hS U) :=
+  let Φ : DerivedCategory (ModuleCat.{u} R) ⥤ D B S hS (yonedaSpace B S hS U) :=
     representedAffineDerivedAssociated B S hS U
   let hΦ : Φ.CommShift ℤ :=
     (inferInstance : (representedAffineDerivedAssociated B S hS U).CommShift ℤ)
@@ -140,7 +141,7 @@ theorem dbqc_tensorObj_of_dbCoh_of_isField
     Dbqc _ (T.obj (Φ.obj N))
   have hext : ∀ T' ∈ distTriang (DerivedCategory (ModuleCat.{u} R)),
       Pr T'.obj₁ → Pr T'.obj₃ → Pr T'.obj₂ := fun T' hT' h₁ h₃ ↦
-    (Dbqc (Space.yonedaSpace B S hS U)).ext_of_isTriangulatedClosed₂ _
+    (Dbqc (yonedaSpace B S hS U)).ext_of_isTriangulatedClosed₂ _
       (T.map_distinguished _ (Φ.map_distinguished T' hT')) h₁ h₃
   have hc := isIso_representedAffineDerivedAdjunction_counit_app B S hS U E hE.1.2
   let c : Φ.obj ((representedAffineDerivedSections B S hS U).obj E) ≅ E :=

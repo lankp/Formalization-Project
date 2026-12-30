@@ -7,6 +7,8 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.SheavesOfModules.SectionTensorFormula.Basic
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
 # The monoidal product of `X.Modules` on sections
@@ -111,12 +113,6 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {X : Scheme.{u}}
 
-/-- The sheaf condition on the underlying presheaf of rings of a scheme, in the packaging the
-general file is stated over. -/
-abbrev schemeSheafCondition (X : Scheme.{u}) :
-    Presheaf.IsSheaf (Opens.grothendieckTopology X) (structureRingPresheaf X.presheaf) :=
-  DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X
-
 /-! ### The comparison -/
 
 /-- **The monoidal product of `X.Modules` on sections.** For `F G : X.Modules` and an open `U`,
@@ -132,7 +128,7 @@ sections, by definition, and the comparison is the sheafification unit read in `
 It is **not** an isomorphism; see the module documentation. -/
 def tensorSectionLinear (F G : X.Modules) (U : X.Opens) :
     TensorProduct Γ(X, U) Γ(F, U) Γ(G, U) →ₗ[Γ(X, U)] Γ(F ⊗ G, U) :=
-  ((toTensorSection X.presheaf (schemeSheafCondition X) F G).app (op U)).hom
+  ((toTensorSection X.presheaf (Scheme.ringCatIsSheaf X) F G).app (op U)).hom
 
 /-- **The product of two sections**, i.e. the formula for where a pure tensor goes: the image of
 `m ⊗ₜ n` under `tensorSectionLinear`. -/
@@ -175,7 +171,7 @@ lemma map_tensorSection {V : X.Opens} (i : V ⟶ U) (m : Γ(F, U)) (n : Γ(G, U)
     (F ⊗ G).presheaf.map i.op (tensorSection F G m n) =
       tensorSection F G (F.presheaf.map i.op m) (G.presheaf.map i.op n) :=
   (PresheafOfModules.naturality_apply
-    (toTensorSection X.presheaf (schemeSheafCondition X) F G) i.op (m ⊗ₜ[Γ(X, U)] n)).symm
+    (toTensorSection X.presheaf (Scheme.ringCatIsSheaf X) F G) i.op (m ⊗ₜ[Γ(X, U)] n)).symm
 
 end DCAG.SectionTensorFormula
 

@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.GuitartExact.KanExtension
 public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
 public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Constructor
 public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 
 @[expose] public noncomputable section
 
@@ -37,8 +38,8 @@ the auxiliary object that `W` returns; and the same correction shows the categor
 
 ## Main definitions
 
-* `CategoryTheory.LeftDerivedByResolutions.inclusionLocalizerMorphism`: the inclusion of a class
-  of objects, as a morphism of localizers.
+* `CategoryTheory.Functor.RightAcyclicCriterion.inclusionLocalizerMorphism`: the inclusion of a
+  class of objects, as a morphism of localizers.
 * `CategoryTheory.LeftDerivedByResolutions.inclusionLocalizedFunctor`: the induced functor on the
   localized categories.
 
@@ -88,6 +89,7 @@ below a public result has to be public too.
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
   CategoryTheory.LocalizerMorphism
+open CategoryTheory.Functor.RightAcyclicCriterion (inclusionLocalizerMorphism)
 
 namespace CategoryTheory.LeftDerivedByResolutions
 
@@ -216,13 +218,6 @@ end Abstract
 section Resolutions
 
 variable {C : Type u₁} [Category.{v₁} C]
-
-/-- The inclusion of a class of objects `P` of `C`, as a localizer morphism between the class of
-morphisms of `P` which belong to `W` and `W` itself. -/
-public abbrev inclusionLocalizerMorphism (W : MorphismProperty C) (P : ObjectProperty C) :
-    LocalizerMorphism (W.inverseImage P.ι) W where
-  functor := P.ι
-  map _ _ _ h := h
 
 /-- The inclusion of `P` has left resolutions (`LocalizerMorphism.HasLeftResolutions`) if and only
 if every object of `C` receives a morphism of `W` from an object satisfying `P`. -/

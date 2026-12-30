@@ -58,6 +58,7 @@ of Theorem 5.10.
 public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing AlgebraicGeometry.BigFppfOver
 
 universe u
@@ -107,7 +108,7 @@ private theorem exists_isHenselization_and_contains (R : Type u) [CommRing R] [I
   exact ⟨K, _, _, inferInstance, A, _, _, _, h,
     B.contains_spec_adicCompletion_of_isHenselization hR K A⟩
 
-variable {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+variable {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
 
 /-- **Lemma 2.18 (5)** with the separable closure `K` taken over the residue field of the completion
 of `𝒪_{U,u}`: let `a : U ⟶ X` be an étale morphism from a scheme to a Noetherian algebraic space,
@@ -145,7 +146,7 @@ completion of `𝒪_{U,u}` has property (FF), then `𝒪_{W,w}` has it.  This is
 [Lan26m, Theorem 5.10]. -/
 theorem HasFullyFaithfulDirectImagesAfterCompletion.stalk_of_isEtale (hX : IsNoetherianSpace X)
     (ha : Space.IsEtale B S hS a.hom) (u : (toScheme B S hS).obj U) {W : BigFppfOver B S hS}
-    {b : Space.yonedaSpace B S hS W ⟶ X} (hb : Space.IsEtale B S hS b.hom)
+    {b : yonedaSpace B S hS W ⟶ X} (hb : Space.IsEtale B S hS b.hom)
     (w : (toScheme B S hS).obj W)
     (h : ptsMap a ((pointsEquivScheme B S hS U).symm u) =
       ptsMap b ((pointsEquivScheme B S hS W).symm w))
@@ -207,7 +208,7 @@ theorem exists_ringEquiv_adicCompletion_etaleLocalRing (hX : IsNoetherianSpace X
       Nonempty (AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
         (etaleLocalRing B S hS X.1 x) ≃+* A) := by
   obtain ⟨U, b, -, hb, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x.image
-  let a : Space.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
+  let a : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
   have ha : Space.IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 hb
   obtain ⟨u, hu⟩ : ∃ u, ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image :=
     ⟨pointsEquivScheme B S hS U w, (congrArg _ (Equiv.symm_apply_apply _ _)).trans hw⟩
@@ -239,13 +240,13 @@ theorem HasFullyFaithfulDirectImages.full_and_faithful_quotientPush_stalkHom_com
     {Y : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsProperHom f) (hY : IsRegularSpace Y)
     (h : IsStructureUnitIso f) (ha : Space.IsEtale B S hS a.hom) {u : (toScheme B S hS).obj U}
     (H : HasFullyFaithfulDirectImages B S hS 𝒪[U, u])
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS (stalkObject U u)))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS (stalkObject U u)))
     (hp : IsProperHom (pullback.snd f (stalkHom U u ≫ a)))
-    {x : Pts (Space.yonedaSpace B S hS (stalkObject U u))} (hx : IsClosedPt x) :
+    {x : Pts (yonedaSpace B S hS (stalkObject U u))} (hx : IsClosedPt x) :
     (quotientPush (pullback.snd f (stalkHom U u ≫ a)) hT hp hx).Full ∧
       (quotientPush (pullback.snd f (stalkHom U u ≫ a)) hT hp hx).Faithful :=
   H (Iso.refl _) _ hT hp hx (isRegularSpace_pullback_stalkHom_comp f hY ha u)
-    (h.pullback_snd hf (isFlat_comp B S hS (Space.yonedaSpace B S hS _).2
-      (Space.yonedaSpace B S hS _).2 X.2 _ _ (isFlat_stalkHom U u) (isFlat_of_isEtale B S hS ha)))
+    (h.pullback_snd hf (isFlat_comp B S hS (yonedaSpace B S hS _).2
+      (yonedaSpace B S hS _).2 X.2 _ _ (isFlat_stalkHom U u) (isFlat_of_isEtale B S hS ha)))
 
 end DCAG.DirectImageLocalization

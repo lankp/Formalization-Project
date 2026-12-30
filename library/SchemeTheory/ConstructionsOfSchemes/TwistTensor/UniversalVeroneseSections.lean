@@ -92,7 +92,6 @@ open DCAG.AlgebraicGeometry.MorphismsIntoProj (degreeOpen_le_whereInvertible)
 open DCAG.NonvanishingOpen (nonvanishingOpen coe_nonvanishingOpen)
 open DCAG.PullbackTensorCoherence (tmul tensorHom_tmul)
 open DCAG.RingedSpace (pullbackUnit)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 

@@ -85,7 +85,9 @@ Then `u` defines a morphism of sites `D → C`, in other words `u_s` is exact. -
 @[stacks 00X6 "A continuous functor `u` such that `C` has a final object sent by `u` to a final
   object and has fibre products preserved by `u` defines a morphism of sites; this is the criterion
   under which `u` induces a morphism of topoi with exact pullback.",
-  sga "4 IV 4.9.2" "sufficient condition", sga "4 III 1.3" "5)"]
+  sga "4 IV 4.9.2" "sufficient condition", sga "4 III 1.3" "5)",
+  stacks 03Q2 "a continuous `u` carrying a final object to a final object and preserving fibre
+products has an exact left adjoint `f⁻¹` of `f_*`"]
 theorem isMorphismOfSites_of_isTerminal (u : C ⥤ D) (J : GrothendieckTopology C)
     (K : GrothendieckTopology D) [u.IsContinuous J K] [HasPullbacks C]
     [PreservesLimitsOfShape WalkingCospan u] {X : C} (hX : IsTerminal X)

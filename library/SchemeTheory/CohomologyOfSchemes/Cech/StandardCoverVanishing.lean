@@ -415,7 +415,8 @@ the affine open `U` is covered by the ambient basic opens `X.basicOpen (g i)` at
 finite family `g` of sections over `U` whose basic opens cover `Spec Γ(X, U)`, and Čech
 cohomology is the homology of Mathlib's `cechComplexFunctor` applied to the underlying abelian
 sheaf of `F`. -/
-@[stacks 01X9]
+@[stacks 01X9,
+  stacks 023O "Čech cohomology vanishing"]
 theorem isZero_cechCohomology_of_isStandardOpenCover
     (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent]
     (U : X.Opens) (hU : IsAffineOpen U) {n : ℕ} (g : Fin n → Γ(X, U))

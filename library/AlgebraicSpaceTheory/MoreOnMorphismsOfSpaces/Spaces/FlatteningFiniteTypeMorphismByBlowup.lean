@@ -71,6 +71,7 @@ finitely presented centre `Z` whose points avoid those of `U`, such that the str
 `X` is flat and of finite presentation over `A'`.
 
 See the module documentation for the argument. -/
+@[stacks 087E]
 theorem
     exists_isBlowupAlong_isFlat_isFinitePresentation_strictTransformSpaceToBlowUp_of_isFiniteType
     (hZ : B.Contains (⊤_ Scheme.{u}))

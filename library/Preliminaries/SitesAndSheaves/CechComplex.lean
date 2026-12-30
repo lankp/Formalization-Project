@@ -211,6 +211,8 @@ theorem d_eq (n : ℕ) :
 /-- **The Čech differential, componentwise.** Composed with the projection indexed by
 `y : Fin (n + 2) → ι`, the differential from degree `n` to degree `n + 1` is the alternating
 sum of the restrictions along the face maps `Fin.succAbove i`. -/
+@[stacks 01EE "the components of the Čech differential, for a presheaf with values in a
+preadditive category on a category with finite products"]
 theorem d_comp_π (n : ℕ) (y : Fin (n + 2) → ι) :
     ((cechComplexFunctor U).obj P).d n (n + 1) ≫ π U P (n + 1) y =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •

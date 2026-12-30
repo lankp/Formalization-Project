@@ -62,7 +62,7 @@ chart. Both round trips are instances of that one formula.
 *syntactically* `yoneda.obj T`, since `AlgebraicGeometry.Space.idChart` and
 `AlgebraicGeometry.Space.isTerminal_idChart` are stated there, and a chart's underlying object of
 the site must reduce to `T` for the rewriting in the round trips to be type-correct. So
-`AlgebraicGeometry.Space.representedAlgebraicSpace` is used, which is reducible and documented
+`AlgebraicGeometry.yonedaSpace` is used, which is reducible and documented
 for exactly that property, and not `AlgebraicGeometry.Space.schemeSpace`, which is the same term
 but semireducible.
 
@@ -83,6 +83,7 @@ Nothing here raises a compiler limit or disables a linter.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 
@@ -93,7 +94,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The identity of the algebraic space represented by an object of the site, written so that its
 underlying morphism of presheaves is the identity on the nose. -/
 abbrev reprSpaceId (T : BigFppfOver B S hS) :
-    representedAlgebraicSpace B S hS T ⟶ representedAlgebraicSpace B S hS T :=
+    AlgebraicGeometry.yonedaSpace B S hS T ⟶ AlgebraicGeometry.yonedaSpace B S hS T :=
   ObjectProperty.homMk (𝟙 (yoneda.obj T))
 
 /-! ### Restriction to the identity chart, and its inverse -/
@@ -102,14 +103,14 @@ abbrev reprSpaceId (T : BigFppfOver B S hS) :
 def reprGlobalFunctionsRestriction (T : BigFppfOver B S hS) :
     globalFunctions B S hS (yoneda.obj T) →+*
       Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
-  globalFunctionsChartRestriction B S hS (representedAlgebraicSpace B S hS T) (idChart B S hS T)
+  globalFunctionsChartRestriction B S hS (AlgebraicGeometry.yonedaSpace B S hS T) (idChart B S hS T)
 
 /-- A regular function on `T`, read as a global regular function on `h_T` by pulling it back to
 every étale chart. -/
 def reprGlobalFunctionsSection (T : BigFppfOver B S hS) :
     Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) →+*
       globalFunctions B S hS (yoneda.obj T) :=
-  pullbackToGlobalFunctions B S hS (representedAlgebraicSpace B S hS T) T (reprSpaceId B S hS T)
+  pullbackToGlobalFunctions B S hS (AlgebraicGeometry.yonedaSpace B S hS T) T (reprSpaceId B S hS T)
 
 /-- **The chart formula.** The value at an étale chart `V` of the global function attached to a
 regular function `s` on `T` is the pullback of `s` along the morphism of schemes `V ⟶ T`. -/
@@ -119,7 +120,7 @@ theorem reprGlobalFunctionsSection_val {T : BigFppfOver B S hS}
     (reprGlobalFunctionsSection B S hS T s).val (op V) =
       Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map
         (yoneda.preimage V.obj.hom))) s := by
-  refine (pullbackToGlobalFunctions_apply_chart B S hS (representedAlgebraicSpace B S hS T) T
+  refine (pullbackToGlobalFunctions_apply_chart B S hS (AlgebraicGeometry.yonedaSpace B S hS T) T
     (reprSpaceId B S hS T) V s).trans ?_
   have hcomp : V.obj.hom ≫ (reprSpaceId B S hS T).hom = V.obj.hom := Category.comp_id _
   rw [hcomp]
@@ -132,12 +133,13 @@ morphism to the terminal object of the small étale site. -/
 theorem globalFunctionsChartRestriction_eq_of_idChart {T : BigFppfOver B S hS}
     (V : SmallEtale B S hS (yoneda.obj T))
     (s : globalFunctions B S hS (yoneda.obj T)) :
-    globalFunctionsChartRestriction B S hS (representedAlgebraicSpace B S hS T) V s =
+    globalFunctionsChartRestriction B S hS (AlgebraicGeometry.yonedaSpace B S hS T) V s =
       Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS (yoneda.obj T)).map
           ((isTerminal_idChart B S hS T).from V))))
         (reprGlobalFunctionsRestriction B S hS T s) :=
-  (congrFun (globalFunctionsChartRestriction_naturality B S hS (representedAlgebraicSpace B S hS T)
+  (congrFun (globalFunctionsChartRestriction_naturality B S hS
+      (AlgebraicGeometry.yonedaSpace B S hS T)
     ((isTerminal_idChart B S hS T).from V)) s).symm
 
 /-- The object of the site underlying the unique morphism of charts to the identity chart is the

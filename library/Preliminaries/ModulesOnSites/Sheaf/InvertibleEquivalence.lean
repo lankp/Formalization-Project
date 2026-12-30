@@ -124,7 +124,7 @@ namespace DCAG.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
@@ -196,7 +196,7 @@ theorem isInvertible_iff_monoidalIsInvertible
 section Flat
 
 variable (O : Sheaf J CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf O.obj))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O.obj))
 
 attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
 
@@ -218,7 +218,7 @@ theorem isFlat_of_isInvertible_ringedSite
     [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     (L : SheafOfModules.{w} (TensorSheafification.structureSheaf O.obj hO))
     (hL : IsInvertible O.obj hO L) :
-    IsFlat (O := O) L := by
+    AlgebraicGeometry.SheafOfModules.IsFlat (O := O) L := by
   have : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).obj L).IsEquivalence :=
     (isInvertible_iff_tensorLeftFunctor_isEquivalence _ _ L).mp hL
   exact (exactFunctor _ _).prop_of_iso (sheafTensorRightIsoTensorLeftFunctor O hO L).symm

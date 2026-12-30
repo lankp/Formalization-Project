@@ -72,7 +72,8 @@ public theorem isGorensteinAt_of_flat_of_isGorenstein_fiber
 
 /-- A morphism of schemes with locally Noetherian fibres is Gorenstein if and only if it is flat
 and all of its fibres are Gorenstein schemes. -/
-@[stacks 0C05]
+@[stacks 0C05,
+  stacks 0C16 "(1) iff (2)"]
 public theorem isGorenstein_iff_flat_and_isGorenstein_fiber
     (hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y)) :
     IsGorenstein f hf ↔ Flat f ∧ ∀ y : Y, AlgebraicGeometry.IsGorenstein (f.fiber y) :=

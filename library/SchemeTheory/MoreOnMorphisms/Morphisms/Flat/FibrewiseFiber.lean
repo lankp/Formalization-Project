@@ -91,6 +91,7 @@ of the fibre data with quotients of stalks is the same for both and is
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace
+open DCAG.SheafOfModules (stalkModule)
 open RingedSpaceModuleAdjunction
 
 universe u
@@ -103,16 +104,6 @@ public noncomputable def fiberHom {X Y S : Scheme.{u}} (f : X ⟶ Y)
     (g : Y ⟶ S) (s : S) : (f ≫ g).fiber s ⟶ g.fiber s :=
   Limits.pullback.lift ((f ≫ g).fiberι s ≫ f) ((f ≫ g).fiberToSpecResidueField s)
     ((f ≫ g).fiber_fac s)
-
-/-- The canonical module structure of the stalk of an `𝒪_X`-module over the local ring of the
-ringed space at the point. -/
-@[instance_reducible]
-public noncomputable def stalkModule {X : RingedSpace.{u, u}}
-    (F : SheafOfModules.{u} (structureSheafRing X)) (x : X) :
-    Module (X.presheaf.stalk x)
-      (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x) :=
-  PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-    (R := X.presheaf) F.val x
 
 /-- The composite of `fiberHom f g s` with the fibre inclusion `g.fiberι s` is the fibre
 inclusion of `f ≫ g` followed by `f`. -/
@@ -180,10 +171,10 @@ points. -/
 private theorem finitePresentation_stalk_pointEq {X : Scheme.{u}}
     (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     {x' x : X} (h : x' = x)
-    (hfp : letI := stalkModule F x
+    (hfp : letI := SheafOfModules.stalkModule F x
       Module.FinitePresentation (X.presheaf.stalk x)
         (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x)) :
-    letI := stalkModule F x'
+    letI := SheafOfModules.stalkModule F x'
     Module.FinitePresentation (X.presheaf.stalk x')
       (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x') := by
   cases h
@@ -196,8 +187,8 @@ private lemma flatOverAt_pointEq {X Y : RingedSpace.{u, u}}
   let eR := (Y.presheaf.stalkCongr (.of_eq (congrArg p.hom.base h))).commRingCatIsoToRingEquiv
   let eM := CategoryTheory.Iso.addCommGroupIsoToAddEquiv
     (TopCat.Presheaf.stalkCongr F.val.presheaf (.of_eq h))
-  let _mx := stalkModule F x
-  let _mx' := stalkModule F x'
+  let _mx := SheafOfModules.stalkModule F x
+  let _mx' := SheafOfModules.stalkModule F x'
   let : Module (Y.presheaf.stalk (p.hom.base x'))
       (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x') :=
     Module.compHom _ (p.hom.stalkMap x').hom
@@ -278,10 +269,10 @@ private noncomputable def modulePullbackStalkLinearEquiv
       (f.hom.stalkMap x).hom.toAlgebra
     let : Module (Y.presheaf.stalk (f.hom.base x))
         (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) G'.presheaf (f.hom.base x)) :=
-      stalkModule G (f.hom.base x)
+      SheafOfModules.stalkModule G (f.hom.base x)
     let : Module (X.presheaf.stalk x)
         (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P'.presheaf x) :=
-      stalkModule ((modulePullback f).obj G) x
+      SheafOfModules.stalkModule ((modulePullback f).obj G) x
     ↑(TopCat.Presheaf.stalk P'.presheaf x) ≃ₗ[X.presheaf.stalk x]
       TensorProduct (Y.presheaf.stalk (f.hom.base x)) (X.presheaf.stalk x)
         ↑(TopCat.Presheaf.stalk G'.presheaf (f.hom.base x)) := by
@@ -332,7 +323,7 @@ private theorem flat_quotient_smul_top_of_fiber {X Y S : Scheme.{u}} (f : X ⟶ 
     (hfiberFlat : AlgebraicGeometry.IsFlatOverAt (fiberHom f g (g (f x))).toLRSHom.toShHom
       ((modulePullback ((f ≫ g).fiberι (g (f x))).toLRSHom.toShHom).obj F)
       ((f ≫ g).asFiber x)) :
-    letI := stalkModule F x'
+    letI := SheafOfModules.stalkModule F x'
     letI : Module (Y.presheaf.stalk (f x'))
         (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x') :=
       Module.compHom _ (f.stalkMap x').hom
@@ -359,7 +350,7 @@ private theorem flat_quotient_smul_top_of_fiber {X Y S : Scheme.{u}} (f : X ⟶ 
   let B := Y.presheaf.stalk y
   let A := X.presheaf.stalk x'
   let M := TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x'
-  let : Module A M := stalkModule F x'
+  let : Module A M := SheafOfModules.stalkModule F x'
   let : Algebra B A := (f.stalkMap x').hom.toAlgebra
   let : Module B M := Module.compHom _ (f.stalkMap x').hom
   have : IsScalarTower B A M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
@@ -664,7 +655,7 @@ public theorem isFlatOverBaseAndFiberAt_iff {X Y S : Scheme.{u}}
       let eM := CategoryTheory.Iso.addCommGroupIsoToAddEquiv
         (TopCat.Presheaf.stalkCongr F.val.presheaf (.of_eq hzx))
       exact ⟨eM.symm a, 0, fun he => ha (by simpa using congrArg eM he)⟩
-    let : Module A M := stalkModule F x'
+    let : Module A M := SheafOfModules.stalkModule F x'
     have : Module.FinitePresentation A M :=
       finitePresentation_stalk_pointEq F hzx (DCAG.SheafOfModules.finitePresentation_stalk F x)
     let : Algebra R B := (g.stalkMap y).hom.toAlgebra

@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Category.ULift
 public import Mathlib.CategoryTheory.Localization.Monoidal.Braided
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The monoidal structure on sheaves of modules over a ringed space
@@ -141,7 +142,7 @@ modules, which is what lets the monoidal structure descend to the localization. 
 theorem sheafModuleLocalEquivalences_isMonoidal :
     (sheafModuleLocalEquivalences X).IsMonoidal := by
   have hO : Presheaf.IsSheaf (JX X)
-      (TensorSheafification.structureRingPresheaf X.presheaf) :=
+      (ringPresheaf X.presheaf) :=
     (Presheaf.isSheaf_iff_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)).mp X.IsSheaf
   have hLeft : ∀ {A B : presheafModuleCategory X} (f : A ⟶ B),
       sheafModuleLocalEquivalences X f →

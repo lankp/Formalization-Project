@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/InterfaceDerivedTensorComparisonGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
 -/
 module
 
@@ -115,47 +115,6 @@ def interfaceTensorLifting
     (fun A ↦ NatIso.ofComponents (fun B ↦ T.comparison A.1 B.1 A.2 B.2)
       (fun g ↦ interfaceComparison_naturality_right X T _ g.hom _ _ _))
     (fun f ↦ by ext B; exact interfaceComparison_naturality_left X T f.hom _ _ _)
-
-attribute [local instance] interfaceTensorLifting derivedBifunctorLifting
-
-/-! ### The comparison -/
-
-/-- **The derived tensor bifunctor of `CochainComplex.KFlatBifunctor` is the bifunctor of any
-`DCAG.SheafOfModules.DerivedTensorProduct`.** Both descend the total tensor product of K-flat
-complexes along `DCAG.SheafOfModules.DerivedMonoidalGeneral.kFlatComplexQ` in each variable, so
-the comparison is `CategoryTheory.Localization.lift₂NatIso` of the identity. -/
-def interfaceDerivedBifunctorTensorIso
-    (X : AlgebraicGeometry.RingedSite.{c, u, u})
-    [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [HasDerivedCategory.{d} (Mod X.O)]
-    (T : DCAG.SheafOfModules.DerivedTensorProduct.{c, u, u, d} X) :
-    derivedBifunctor (curriedTensor (Mod X.O)) ≅ T.tensor :=
-  Localization.lift₂NatIso (kFlatComplexQ X.O) (kFlatComplexQ X.O)
-    (kFlatComplexQuasiIso X.O) (kFlatComplexQuasiIso X.O)
-    (kFlatTensorSource X.O) (kFlatTensorSource X.O)
-    (derivedBifunctor (curriedTensor (Mod X.O))) T.tensor (Iso.refl _)
-
-/-- **The comparison, computed on a pair of K-flat complexes**: the one-sided K-flat comparison
-of `derivedBifunctor` followed by the inverse of the K-flat comparison of the given derived
-tensor product. -/
-theorem interfaceDerivedBifunctorTensorIso_hom_app_app
-    (X : AlgebraicGeometry.RingedSite.{c, u, u})
-    [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [HasDerivedCategory.{d} (Mod X.O)]
-    (T : DCAG.SheafOfModules.DerivedTensorProduct.{c, u, u, d} X)
-    (K L : Complexes X.O)
-    (hK : DCAG.SheafOfModules.IsKFlat X.O K) (hL : DCAG.SheafOfModules.IsKFlat X.O L) :
-    ((interfaceDerivedBifunctorTensorIso X T).hom.app (DerivedCategory.Q.obj K)).app
-        (DerivedCategory.Q.obj L) =
-      (comparisonRight (curriedTensor (Mod X.O)) K L hL).hom ≫ (T.comparison K L hK hL).inv := by
-  refine (Localization.lift₂NatTrans_app_app (kFlatComplexQ X.O) (kFlatComplexQ X.O)
-    (kFlatComplexQuasiIso X.O) (kFlatComplexQuasiIso X.O)
-    (kFlatTensorSource X.O) (kFlatTensorSource X.O)
-    (derivedBifunctor (curriedTensor (Mod X.O))) T.tensor (Iso.refl _).hom
-    (⟨K, hK⟩ : (KFlatComplexes X.O).FullSubcategory)
-    (⟨L, hL⟩ : (KFlatComplexes X.O).FullSubcategory)).trans ?_
-  simp only [Iso.refl_hom, NatTrans.id_app, Category.id_comp]
-  rfl
 
 end DCAG.SheafOfModules.DerivedMonoidalGeneral
 

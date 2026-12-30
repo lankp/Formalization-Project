@@ -106,7 +106,8 @@ lemma isIso_stalk_jShriekUnitToUnit (x : X) (hx : x ∈ U) :
     Functor.map_isIso (toAb (resRing U O)) ((jStar U O).map φ)
   have hwhisk : IsIso (Functor.whiskerLeft (TopCat.Presheaf.imF U).op ((toAb O).map φ)) := by
     rw [← toAb_jStar_map U O φ]; exact hab
-  have hw : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (⟨x, hx⟩ : Usp U)).map
+  have hw : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
+      (⟨x, hx⟩ : DCAG.Topology.openSubspace U)).map
       (Functor.whiskerLeft (TopCat.Presheaf.imF U).op ((toAb O).map φ))) :=
     Functor.map_isIso _ _
   exact (TopCat.Presheaf.isIso_stalkFunctor_map_whiskerLeft_iff U _ _

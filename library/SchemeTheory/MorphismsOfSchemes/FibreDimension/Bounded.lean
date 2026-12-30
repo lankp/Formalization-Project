@@ -100,9 +100,8 @@ public theorem exists_topologicalKrullDim_fiber_le
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover U
     (fun n ↦ isOpen_setOf_fiberDimensionAt_le f n) hUcover
   refine ⟨t.sup id, fun y ↦ ?_⟩
-  rw [topologicalKrullDim_eq_iSup_localKrullDim]
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun z ↦ ?_
-  rw [← topologicalKrullDimAt_eq_localKrullDim]
   have hxy : f (f.fiberι y z) = y := by
     simpa [Scheme.Hom.comp_apply] using congrArg (fun q : f.fiber y ⟶ Y ↦ q z) (f.fiber_fac y)
   obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ (f.fiberι y z)))

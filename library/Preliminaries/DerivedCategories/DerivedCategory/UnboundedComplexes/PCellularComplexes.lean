@@ -59,6 +59,7 @@ public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.CanonicalTruncation
 import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncLEResolutions
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 
 /-!
 # `P`-cellular complexes and the comparison of their resolutions
@@ -122,7 +123,8 @@ public def cellular (P : ObjectProperty A) :
 /-- The inclusion of the `P`-cellular objects of `K(A)`, as a localizer morphism for the
 quasi-isomorphisms. -/
 public abbrev cellularLocalizerMorphism (P : ObjectProperty A) :=
-  inclusionLocalizerMorphism (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) (cellular P)
+  Functor.RightAcyclicCriterion.inclusionLocalizerMorphism
+      (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) (cellular P)
 
 /-- **Stacks 06XX**: the resolutions of the canonical truncations `τ_{≤ n} K` can be chosen
 compatibly with the maps `τ_{≤ n} K ⟶ τ_{≤ n + 1} K`, forming a ladder whose stages are bounded

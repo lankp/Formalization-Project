@@ -162,7 +162,7 @@ theorem exists_isBoundedAboveFiniteFree_etaleModulePullback_iso {A : Type u} [Co
           ⟨φK, hφK m, ⟨eφK⟩⟩ εL eεL)
   obtain ⟨P, hP, ⟨eP⟩⟩ := exists_isBoundedAboveFiniteFree_tilde_iso ω hω L eL hL
   exact ⟨P, hP, ⟨eω.symm ≪≫ (representedDerivedAssociatedModule B S hS V).mapIso
-    (eP.symm ≪≫ (DCAG.DerivedGlueing.mapDerivedCategoryCongr
+    (eP.symm ≪≫ (Functor.mapDerivedCategoryCongr
       ((Functor.rightUnitor (tilde.functor (CommRingCat.of A))).symm ≪≫
         Functor.isoWhiskerLeft (tilde.functor (CommRingCat.of A))
           Scheme.Modules.restrictFunctorId.symm)).app _)⟩⟩

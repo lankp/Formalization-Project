@@ -72,18 +72,18 @@ private theorem exists_fiber_point (𝔮 : PrimeSpectrum S)
 
 /-- The relative dimension `dim_𝔮(S/R)` is the local dimension of `Spec (κ(𝔭) ⊗_R S)` at any
 prime of the fibre ring contracting to `𝔮`, where `𝔭 = 𝔮 ∩ R`. -/
-private theorem relativeDimensionAt_eq_localKrullDim (𝔮 : PrimeSpectrum S)
+private theorem relativeDimensionAt_eq_topologicalKrullDimAt (𝔮 : PrimeSpectrum S)
     (h : PrimeSpectrum.comap (algebraMap R S) 𝔮 = 𝔭)
     (q : PrimeSpectrum (𝔭.asIdeal.Fiber S))
     (hq : PrimeSpectrum.comap (algebraMap S (𝔭.asIdeal.Fiber S)) q = 𝔮) :
     Algebra.relativeDimensionAt R 𝔮.asIdeal =
-      TopologicalSpace.localKrullDim (PrimeSpectrum (𝔭.asIdeal.Fiber S)) q := by
+      topologicalKrullDimAt (PrimeSpectrum (𝔭.asIdeal.Fiber S)) q := by
   subst h
   have key : q = PrimeSpectrum.preimageHomeomorphFiber R S _ ⟨𝔮, rfl⟩ :=
     (Homeomorph.symm_apply_eq _).mp
       (Subtype.ext ((coe_preimageHomeomorphFiber_symm_apply R S _ q).trans hq))
   rw [Algebra.relativeDimensionAt,
-    ← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim, key,
+    key,
     ← topologicalKrullDimAt_eq_of_homeomorph]
 
 end Fibre
@@ -93,7 +93,7 @@ of `R'` and let `𝔭 = 𝔭' ∩ R`. A prime `q'` of the fibre ring `κ(𝔭') 
 prime `𝔮'` of `S'` lies above a prime `q` of the fibre ring `κ(𝔭) ⊗_R S` which lies over
 `𝔮' ∩ S`, and `Spec (κ(𝔭) ⊗_R S)` has the same dimension at `q` as `Spec (κ(𝔭') ⊗_{R'} S')`
 has at `q'`. -/
-private theorem exists_fiber_point_localKrullDim_eq (R S R' S' : Type*) [CommRing R]
+private theorem exists_fiber_point_topologicalKrullDimAt_eq (R S R' S' : Type*) [CommRing R]
     [CommRing S] [CommRing R'] [CommRing S'] [Algebra R S] [Algebra R R']
     [Algebra R' S'] [Algebra S S'] [Algebra R S'] [IsScalarTower R R' S']
     [IsScalarTower R S S'] [Algebra.IsPushout R S R' S'] [Algebra.FiniteType R S]
@@ -104,8 +104,8 @@ private theorem exists_fiber_point_localKrullDim_eq (R S R' S' : Type*) [CommRin
     ∃ q : PrimeSpectrum (𝔭.asIdeal.Fiber S),
       PrimeSpectrum.comap (algebraMap S (𝔭.asIdeal.Fiber S)) q =
           PrimeSpectrum.comap (algebraMap S S') 𝔮' ∧
-        TopologicalSpace.localKrullDim (PrimeSpectrum (𝔭.asIdeal.Fiber S)) q =
-          TopologicalSpace.localKrullDim (PrimeSpectrum (𝔭'.asIdeal.Fiber S')) q' := by
+        topologicalKrullDimAt (PrimeSpectrum (𝔭.asIdeal.Fiber S)) q =
+          topologicalKrullDimAt (PrimeSpectrum (𝔭'.asIdeal.Fiber S')) q' := by
   let _ : Algebra 𝔭.asIdeal.ResidueField 𝔭'.asIdeal.ResidueField :=
     (Ideal.ResidueField.map 𝔭.asIdeal 𝔭'.asIdeal (algebraMap R R') h𝔭).toAlgebra
   have : IsScalarTower R 𝔭.asIdeal.ResidueField 𝔭'.asIdeal.ResidueField :=
@@ -152,7 +152,7 @@ private theorem exists_fiber_point_localKrullDim_eq (R S R' S' : Type*) [CommRin
     (Algebra.IsPushout.comp_iff R 𝔭.asIdeal.ResidueField (T := 𝔭'.asIdeal.ResidueField) S
       (𝔭.asIdeal.Fiber S) (T' := 𝔭'.asIdeal.Fiber S')).mp hRK
   refine ⟨PrimeSpectrum.comap (algebraMap (𝔭.asIdeal.Fiber S) (𝔭'.asIdeal.Fiber S')) q', ?_,
-    Algebra.IsPushout.localKrullDim_comap_eq 𝔭.asIdeal.ResidueField 𝔭'.asIdeal.ResidueField
+    Algebra.IsPushout.topologicalKrullDimAt_comap_eq 𝔭.asIdeal.ResidueField 𝔭'.asIdeal.ResidueField
       (𝔭.asIdeal.Fiber S) (𝔭'.asIdeal.Fiber S') q'⟩
   rw [← PrimeSpectrum.comap_comp_apply,
     ← IsScalarTower.algebraMap_eq S (𝔭.asIdeal.Fiber S) (𝔭'.asIdeal.Fiber S'),
@@ -180,10 +180,10 @@ public theorem _root_.Algebra.IsPushout.relativeDimensionAt_comap_eq (R S R' S' 
     rw [← h𝔭', ← PrimeSpectrum.comap_comp_apply, ← PrimeSpectrum.comap_comp_apply,
       ← IsScalarTower.algebraMap_eq, ← IsScalarTower.algebraMap_eq]
   obtain ⟨q', hq'⟩ := exists_fiber_point R' S' 𝔭' 𝔮' h𝔭'
-  obtain ⟨q, hq, hdim⟩ := exists_fiber_point_localKrullDim_eq R S R' S'
+  obtain ⟨q, hq, hdim⟩ := exists_fiber_point_topologicalKrullDimAt_eq R S R' S'
     (PrimeSpectrum.comap (algebraMap R R') 𝔭') 𝔭' rfl 𝔮' q' hq'
-  rw [relativeDimensionAt_eq_localKrullDim R S _ _ h𝔭 q hq,
-    relativeDimensionAt_eq_localKrullDim R' S' 𝔭' 𝔮' h𝔭' q' hq', hdim]
+  rw [relativeDimensionAt_eq_topologicalKrullDimAt R S _ _ h𝔭 q hq,
+    relativeDimensionAt_eq_topologicalKrullDimAt R' S' 𝔭' 𝔮' h𝔭' q' hq', hdim]
 
 end DCAG.RelativeDimension.BaseChange
 

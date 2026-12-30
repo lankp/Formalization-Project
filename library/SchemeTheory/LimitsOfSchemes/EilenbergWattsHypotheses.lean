@@ -118,8 +118,7 @@ section General
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
   [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
 
-attribute [local instance] DCAG.DerivedIndexing.commShiftRightDerivedFunctorPlus
-  DCAG.DerivedIndexing.natTransCommShiftRightDerivedFunctorPlusUnit
+attribute [local instance] DCAG.DerivedIndexing.natTransCommShiftRightDerivedFunctorPlusUnit
   DCAG.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
 
 /-- **One degree of right exactness from one degree of vanishing, for `rightDerived`.** For an

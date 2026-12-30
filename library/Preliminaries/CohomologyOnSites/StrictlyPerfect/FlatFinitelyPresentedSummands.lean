@@ -9,6 +9,7 @@ module
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
 public import Preliminaries.ModulesOnSites.Sheaf.FlatFiniteFreeSummand
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # A flat module of finite presentation is locally a direct summand of a finite free module
@@ -93,7 +94,7 @@ theorem exists_coveringSieve_isDirectSummandOfFiniteFree
     [∀ T : C, (J.over T).WEqualsLocallyBijective AddCommGrpCat.{max v w}]
     (O : Sheaf J CommRingCat.{max v w})
     (F : _root_.SheafOfModules.{max v w} (commRingSheafToRingSheaf O))
-    [F.IsFinitePresentation] (hF : IsFlat F) (U : C) :
+    [F.IsFinitePresentation] (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) (U : C) :
     ∃ S : Sieve U, S ∈ J U ∧ ∀ {V : C} (f : V ⟶ U), S f →
       IsDirectSummandOfFiniteFree ((commRingSheafToRingSheaf O).over V) (F.over V) := by
   obtain ⟨S, hS, h⟩ := exists_coveringSieve_retract_free O F hF U

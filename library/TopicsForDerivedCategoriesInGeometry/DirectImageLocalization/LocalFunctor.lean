@@ -52,6 +52,7 @@ AxiomMath's `AlgebraicGeometry.Space.strictHenselizationSpace X x` is `Spec 𝒪
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
@@ -72,7 +73,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 is a closed subset. -/
 theorem isClosed_singleton_pointsEquivScheme_symm {T : BigFppfOver B S hS}
     {t : (BigFppfOver.toScheme B S hS).obj T} (ht : IsClosed {t}) :
-    IsClosed ({(pointsEquivScheme B S hS T).symm t} : Set (Pts (Space.yonedaSpace B S hS T))) := by
+    IsClosed ({(pointsEquivScheme B S hS T).symm t} : Set (Pts (yonedaSpace B S hS T))) := by
   have h := ht.preimage (schemePointsHomeomorph B S hS T).continuous
   convert h using 1
   exact (Set.ext fun p ↦ (Equiv.eq_symm_apply (pointsEquivScheme B S hS T)))
@@ -146,17 +147,17 @@ end EtaleLocalRing
 
 section LocalRing
 
-variable {T : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS} (f : Y ⟶ Space.yonedaSpace B S hS T)
-  (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T)) (hf : IsProperHom f)
+variable {T : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS} (f : Y ⟶ yonedaSpace B S hS T)
+  (hT : IsNoetherianSpace (yonedaSpace B S hS T)) (hf : IsProperHom f)
   (p : (BigFppfOver.toScheme B S hS).obj T)
 
 include hT in
 /-- The spectrum of a local ring of a Noetherian scheme is Noetherian. -/
 theorem isNoetherianSpace_stalkObject :
-    IsNoetherianSpace (Space.yonedaSpace B S hS (stalkObject T p)) := by
+    IsNoetherianSpace (yonedaSpace B S hS (stalkObject T p)) := by
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T) :=
     (exists_atlas_iff_forall_etale B S hS _ (fun U : Scheme.{u} ↦ IsLocallyNoetherian U)
-      (Space.yonedaSpace B S hS T).2).1 hT.2.2 T (𝟙 _)
+      (yonedaSpace B S hS T).2).1 hT.2.2 T (𝟙 _)
       ((isEtale_iff_presheaf_of_yoneda B S hS _).1 (isEtale_id B S hS _))
   have : AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj (stalkObject T p)) :=
@@ -166,7 +167,7 @@ theorem isNoetherianSpace_stalkObject :
 
 /-- The closed point of `Spec 𝒪_{T,p}` is a closed subset. -/
 theorem isClosed_stalkClosedPoint :
-    IsClosed ({stalkClosedPoint p} : Set (Pts (Space.yonedaSpace B S hS (stalkObject T p)))) :=
+    IsClosed ({stalkClosedPoint p} : Set (Pts (yonedaSpace B S hS (stalkObject T p)))) :=
   isClosed_singleton_pointsEquivScheme_symm (T := stalkObject T p)
     (IsLocalRing.isClosed_singleton_closedPoint _)
 
@@ -179,7 +180,7 @@ $Y \times_X \operatorname{Spec}(\mathcal{O}_{X,x}) \to \operatorname{Spec}(\math
 @[paper Lan26m "def:supported-functor-point" "(schemes)"]
 def quotientPushLocal :
     SupportedQuotient (pullback.snd f (stalkHom T p)) {stalkClosedPoint p} ⥤
-      (DbCohSupported (Space.yonedaSpace B S hS (stalkObject T p))
+      (DbCohSupported (yonedaSpace B S hS (stalkObject T p))
         {stalkClosedPoint p}).FullSubcategory :=
   quotientPush (pullback.snd f (stalkHom T p)) (isNoetherianSpace_stalkObject hT p)
     (isProperHom_snd_and_isNoetherianSpace hf (isNoetherianSpace_stalkObject hT p)).1

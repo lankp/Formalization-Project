@@ -387,7 +387,7 @@ theorem Algebra.Generators.relativeDimensionAt_add_length_eq {R S : Type*} [Comm
   have : IsLocalRing A := IsLocalization.AtPrime.isLocalRing A (Q.comap (algebraMap
     (P.baseChange ((q.comap (algebraMap P.Ring S)).under R).ResidueField).Ring
     (((q.comap (algebraMap P.Ring S)).under R).Fiber S)))
-  have h00P2 := PrimeSpectrum.localKrullDim_add_height_comap_eq_natCard_add_height _
+  have h00P2 := PrimeSpectrum.topologicalKrullDimAt_add_height_comap_eq_natCard_add_height _
     (IsScalarTower.toAlgHom ((q.comap (algebraMap P.Ring S)).under R).ResidueField
       (P.baseChange ((q.comap (algebraMap P.Ring S)).under R).ResidueField).Ring
       (((q.comap (algebraMap P.Ring S)).under R).Fiber S))
@@ -407,7 +407,7 @@ theorem Algebra.Generators.relativeDimensionAt_add_length_eq {R S : Type*} [Comm
     rw [hA, ← hreg, htop] at hfin
     exact hfin rfl
   obtain ⟨d, hd⟩ := ENat.ne_top_iff_exists.mp hQfin
-  rw [Algebra.relativeDimensionAt_eq_localKrullDim q _ hp Q hQ]
+  rw [Algebra.relativeDimensionAt_eq_topologicalKrullDimAt q _ hp Q hQ]
   refine add_eq_of_add_add_eq (d := d) ?_
   have h1 : ((d : ℕ) : WithBot ℕ∞) = (Q.height : WithBot ℕ∞) := by
     rw [← hd]

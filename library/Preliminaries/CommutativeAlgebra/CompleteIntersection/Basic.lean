@@ -318,6 +318,8 @@ theorem lci_transport {A B : Type*} [CommRing A] [CommRing B] [Algebra k A] [Alg
 
 /-- Let `k` be a field, `S` a `k`-algebra and `g ∈ S`. If `S` is a global complete intersection
 over `k`, then so is the localization `S_g`. This is Stacks 00SA (1). -/
+@[stacks 00SA "part (1): a localization of a global complete intersection over a field is a global
+complete intersection over that field"]
 theorem isGlobalCompleteIntersection_localization
     (S : Type*) [CommRing S] [Algebra k S] (g : S)
     (hS : IsGlobalCompleteIntersection k S) :

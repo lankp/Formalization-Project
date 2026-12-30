@@ -70,7 +70,8 @@ complement `1 - e`, so the pair formulation collapses to the familiar one.
 This form needs no `Nontrivial R`: for the zero ring `Spec R` is empty, hence preconnected, and
 the right-hand side holds vacuously. It is `ConnectedSpace` — which bundles nonemptiness — that
 forces the hypothesis, see `connectedSpace_iff_isIdempotentElem`. -/
-@[stacks 00EF "without the nonzero hypothesis, for `PreconnectedSpace`"]
+@[stacks 00EF "without the nonzero hypothesis, for `PreconnectedSpace`",
+  ega "III 7.8.6.1" "affine case Z = Spec R"]
 theorem preconnectedSpace_iff_isIdempotentElem :
     PreconnectedSpace (PrimeSpectrum R) ↔ ∀ e : R, IsIdempotentElem e → e = 0 ∨ e = 1 := by
   rw [preconnectedSpace_iff_mul_eq_zero_add_eq_one]
@@ -84,7 +85,8 @@ nontrivial idempotents.
 The `Nontrivial R` hypothesis is load-bearing and not merely inherited from the tag's wording:
 for the zero ring the right-hand side holds vacuously while `Spec R` is empty, so `ConnectedSpace`
 fails. Dropping it would make the statement false, not weaker. -/
-@[stacks 00EF]
+@[stacks 00EF,
+  ega "III 7.8.6.1" "special case"]
 theorem connectedSpace_iff_isIdempotentElem [Nontrivial R] :
     ConnectedSpace (PrimeSpectrum R) ↔ ∀ e : R, IsIdempotentElem e → e = 0 ∨ e = 1 := by
   rw [← preconnectedSpace_iff_isIdempotentElem]

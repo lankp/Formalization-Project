@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.CategoryTheory.Sites.SheafHom
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 @[expose] public section
 
@@ -45,7 +46,7 @@ multiplication by the restrictions of a section. If `G` is a sheaf, then so is `
 
 The ring `O` is valued in commutative rings, which is needed for multiplication by a section
 to be `O|_U`-linear. The presheaf of rings underlying the modules is
-`Oforget O = O ⋙ forget₂ CommRingCat RingCat`. The ring `O` itself need not be a sheaf.
+`DCAG.ringPresheaf O = O ⋙ forget₂ CommRingCat RingCat`. The ring `O` itself need not be a sheaf.
 
 The four universes, of the objects and morphisms of `C`, of the ring `O` and of the modules `F`
 and `G`, are independent: `presheafHom` places no constraint between the universes of `C` and of
@@ -62,19 +63,16 @@ an `O|_U`-linear morphism via `PresheafOfModules.homMk`.
 -/
 
 open CategoryTheory Opposite
+open DCAG (ringPresheaf)
 
 universe v u t
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat)
 
-/-- The underlying presheaf of (possibly noncommutative) rings of `O`, obtained by
-forgetting commutativity. This is the presheaf of rings consumed by `PresheafOfModules`. -/
-noncomputable abbrev Oforget : Cᵒᵖ ⥤ RingCat := O ⋙ forget₂ CommRingCat RingCat
-
 /-- The restricted presheaf of rings `O|_U` on the slice category `C/U`: the composition of `O`
 with the localization functor `Over.forget U`. -/
 @[sga "3 IV 4.3.17" "special case"]
-noncomputable def ORestr (U : C) : (Over U)ᵒᵖ ⥤ RingCat := (Over.forget U).op ⋙ Oforget O
+noncomputable def ORestr (U : C) : (Over U)ᵒᵖ ⥤ RingCat := (Over.forget U).op ⋙ ringPresheaf O
 
 /-- The restriction functor `PMod(O) ⥤ PMod(O|_U)` sending an `O`-module to its restriction
 `F|_U` on `C/U`. -/
@@ -83,7 +81,7 @@ noncomputable def ORestr (U : C) : (Over U)ᵒᵖ ⥤ RingCat := (Over.forget U)
   sga "4 IV 11.2.2" "special case",
   sga "4 Vbis 1.3.7" "special case"]
 noncomputable def restrFun (U : C) :
-    PresheafOfModules (Oforget O) ⥤ PresheafOfModules (ORestr O U) :=
+    PresheafOfModules (ringPresheaf O) ⥤ PresheafOfModules (ORestr O U) :=
   PresheafOfModules.pushforward (𝟙 (ORestr O U))
 
 /-- For `f : V ⟶ U`, the restricted ring `O|_V` is the pullback of `O|_U` along the
@@ -94,7 +92,7 @@ theorem ORestr_reloc {V U : C} (f : V ⟶ U) :
     have : (Over.map f).op ⋙ (Over.forget U).op = (Over.map f ⋙ Over.forget U).op :=
       Functor.toPrefunctor_injective rfl
     rw [this, Over.mapForget_eq]
-  dsimp only [ORestr, Oforget]
+  dsimp only [ORestr, ringPresheaf]
   rw [← Functor.assoc, ← Functor.assoc, h, Functor.assoc]
 
 /-- The relocalization functor `PMod(O|_U) ⥤ PMod(O|_V)` induced by a morphism `f : V ⟶ U`,
@@ -103,10 +101,10 @@ noncomputable def relocRestr {V U : C} (f : V ⟶ U) :
     PresheafOfModules (ORestr O U) ⥤ PresheafOfModules (ORestr O V) :=
   PresheafOfModules.pushforward (eqToHom (ORestr_reloc O f))
 
-variable (F G : PresheafOfModules.{t} (Oforget O))
+variable (F G : PresheafOfModules.{t} (ringPresheaf O))
 
 /-- Relocalizing `M|_U` along `f : V ⟶ U` gives `M|_V`. -/
-theorem reloc_restr_obj (M : PresheafOfModules (Oforget O)) {V U : C} (f : V ⟶ U) :
+theorem reloc_restr_obj (M : PresheafOfModules (ringPresheaf O)) {V U : C} (f : V ⟶ U) :
     (relocRestr O f).obj ((restrFun O U).obj M) = (restrFun O V).obj M := rfl
 
 /-- The restriction along `f : V ⟶ U` of a morphism `α : F|_U ⟶ G|_U` of `O|_U`-modules, as a
@@ -118,13 +116,13 @@ noncomputable def homRestr {V U : C} (f : V ⟶ U)
 
 /-- The restriction of a section `f ∈ O(U)` to an object `V` of the slice category
 `C/U`, i.e. its image in `O|_U(V) = O(V.left)` under the restriction map of `O`. -/
-noncomputable def fRestr (U : C) (f : (Oforget O).obj (op U)) (V : (Over U)ᵒᵖ) :
+noncomputable def fRestr (U : C) (f : (ringPresheaf O).obj (op U)) (V : (Over U)ᵒᵖ) :
     (ORestr O U).obj V :=
-  ((Oforget O).map (V.unop.hom).op).hom f
+  ((ringPresheaf O).map (V.unop.hom).op).hom f
 
 /-- Multiplication by the restriction of a section `f ∈ O(U)` commutes with the action of
 `O|_U(V)` on `G|_U(V)`. -/
-theorem multEndo_smul_comm (U : C) (f : (Oforget O).obj (op U)) (V : (Over U)ᵒᵖ)
+theorem multEndo_smul_comm (U : C) (f : (ringPresheaf O).obj (op U)) (V : (Over U)ᵒᵖ)
     (r : (ORestr O U).obj V) (x : ((restrFun O U).obj G).obj V) :
     (fRestr O U f V) • r • x = r • (fRestr O U f V) • x := by
   rw [smul_smul, smul_smul]
@@ -135,7 +133,7 @@ theorem multEndo_smul_comm (U : C) (f : (Oforget O).obj (op U)) (V : (Over U)ᵒ
 /-- Multiplication by the restriction of a section `f ∈ O(U)` on `G|_U(V)`, as an
 endomorphism of `O|_U(V)`-modules. Used to define the `O(U)`-module structure on the internal
 hom. -/
-noncomputable def multEndo (U : C) (f : (Oforget O).obj (op U)) (V : (Over U)ᵒᵖ) :
+noncomputable def multEndo (U : C) (f : (ringPresheaf O).obj (op U)) (V : (Over U)ᵒᵖ) :
     ((restrFun O U).obj G).obj V ⟶ ((restrFun O U).obj G).obj V :=
   ModuleCat.homAddEquiv.symm
     { toFun := fun x => (fRestr O U f V) • x
@@ -144,7 +142,7 @@ noncomputable def multEndo (U : C) (f : (Oforget O).obj (op U)) (V : (Over U)ᵒ
 
 /-- Multiplication by a section `f ∈ O(U)` on `G|_U` commutes with the restriction maps
 of `G|_U`. -/
-theorem multEndoHom_naturality (U : C) (f : (Oforget O).obj (op U))
+theorem multEndoHom_naturality (U : C) (f : (ringPresheaf O).obj (op U))
     ⦃X Y : (Over U)ᵒᵖ⦄ (g : X ⟶ Y) :
     ((restrFun O U).obj G).map g ≫
         (ModuleCat.restrictScalars ((ORestr O U).map g).hom).map (multEndo O G U f Y) =
@@ -159,9 +157,9 @@ theorem multEndoHom_naturality (U : C) (f : (Oforget O).obj (op U))
   congr 1
   change (fRestr O U f Y) = ((ORestr O U).map g).hom (fRestr O U f X)
   rw [fRestr, fRestr]
-  change ((Oforget O).map Y.unop.hom.op).hom f
-      = ((Oforget O).map ((Over.forget U).map g.unop).op).hom
-          (((Oforget O).map X.unop.hom.op).hom f)
+  change ((ringPresheaf O).map Y.unop.hom.op).hom f
+      = ((ringPresheaf O).map ((Over.forget U).map g.unop).op).hom
+          (((ringPresheaf O).map X.unop.hom.op).hom f)
   have hcomp : ((Over.forget U).map g.unop) ≫ X.unop.hom = Y.unop.hom := Over.w g.unop
   rw [← hcomp, op_comp, Functor.map_comp]
   rfl
@@ -169,14 +167,14 @@ theorem multEndoHom_naturality (U : C) (f : (Oforget O).obj (op U))
 /-- Multiplication by a section `f ∈ O(U)` on `G|_U`, as an endomorphism of the
 `O|_U`-module `G|_U`. -/
 @[ega "0 5.4.3" "value of O_X → Hom(F"]
-noncomputable def multEndoHom (U : C) (f : (Oforget O).obj (op U)) :
+noncomputable def multEndoHom (U : C) (f : (ringPresheaf O).obj (op U)) :
     (restrFun O U).obj G ⟶ (restrFun O U).obj G where
   app V := multEndo O G U f V
   naturality g := multEndoHom_naturality O G U f g
 
 /-- The scalar multiple of a morphism `α : F|_U ⟶ G|_U` by a section `f ∈ O(U)`: the
 composite of `α` with multiplication by `f` on `G|_U`. -/
-noncomputable def smulHom (U : C) (f : (Oforget O).obj (op U))
+noncomputable def smulHom (U : C) (f : (ringPresheaf O).obj (op U))
     (α : (restrFun O U).obj F ⟶ (restrFun O U).obj G) :
     (restrFun O U).obj F ⟶ (restrFun O U).obj G :=
   α ≫ multEndoHom O G U f
@@ -197,7 +195,7 @@ theorem homModule_one_smul (U : C) (α : (restrFun O U).obj F ⟶ (restrFun O U)
   rw [smulHom, key, Category.comp_id]
 
 /-- Scaling a morphism `F|_U ⟶ G|_U` by `f * g` is scaling by `g` and then by `f`. -/
-theorem homModule_mul_smul (U : C) (f g : (Oforget O).obj (op U))
+theorem homModule_mul_smul (U : C) (f g : (ringPresheaf O).obj (op U))
     (α : (restrFun O U).obj F ⟶ (restrFun O U).obj G) :
     smulHom O F G U (f * g) α = smulHom O F G U f (smulHom O F G U g α) := by
   have keyMult : multEndoHom O G U (f * g)
@@ -209,18 +207,18 @@ theorem homModule_mul_smul (U : C) (f g : (Oforget O).obj (op U))
   rw [smulHom, smulHom, smulHom, Category.assoc, keyMult]
 
 /-- Any scalar multiple of the zero morphism `F|_U ⟶ G|_U` is zero. -/
-theorem homModule_smul_zero (U : C) (f : (Oforget O).obj (op U)) :
+theorem homModule_smul_zero (U : C) (f : (ringPresheaf O).obj (op U)) :
     smulHom O F G U f (0 : (restrFun O U).obj F ⟶ (restrFun O U).obj G) = 0 := by
   rw [smulHom, Limits.zero_comp]
 
 /-- Scaling morphisms `F|_U ⟶ G|_U` by a section `f ∈ O(U)` is additive. -/
-theorem homModule_smul_add (U : C) (f : (Oforget O).obj (op U))
+theorem homModule_smul_add (U : C) (f : (ringPresheaf O).obj (op U))
     (α β : (restrFun O U).obj F ⟶ (restrFun O U).obj G) :
     smulHom O F G U f (α + β) = smulHom O F G U f α + smulHom O F G U f β := by
   rw [smulHom, smulHom, smulHom, Preadditive.add_comp]
 
 /-- Scaling a morphism `F|_U ⟶ G|_U` is additive in the section `f ∈ O(U)`. -/
-theorem homModule_add_smul (U : C) (f g : (Oforget O).obj (op U))
+theorem homModule_add_smul (U : C) (f g : (ringPresheaf O).obj (op U))
     (α : (restrFun O U).obj F ⟶ (restrFun O U).obj G) :
     smulHom O F G U (f + g) α = smulHom O F G U f α + smulHom O F G U g α := by
   have keyAdd : multEndoHom O G U (f + g)
@@ -243,7 +241,7 @@ theorem homModule_zero_smul (U : C) (α : (restrFun O U).obj F ⟶ (restrFun O U
 /-- The `O(U)`-module structure on `Hom_{O|_U}(F|_U, G|_U)`, given by pointwise addition of
 morphisms and the scalar action `smulHom`. -/
 @[reducible, ega "0 4.1.5" "partial"] noncomputable def homModule (U : C) :
-    Module ((Oforget O).obj (op U)) ((restrFun O U).obj F ⟶ (restrFun O U).obj G) where
+    Module ((ringPresheaf O).obj (op U)) ((restrFun O U).obj F ⟶ (restrFun O U).obj G) where
   smul f α := smulHom O F G U f α
   one_smul := homModule_one_smul O F G U
   mul_smul := homModule_mul_smul O F G U
@@ -258,8 +256,8 @@ morphisms and the scalar action `smulHom`. -/
   sga "3 I 3.1.4" "partial",
   sga "3 I 4.6.2" "Value clause",
   sga "3 VIB 11.4" "more general"]
-noncomputable def internalHomObj (U : C) : ModuleCat ((Oforget O).obj (op U)) :=
-  @ModuleCat.of ((Oforget O).obj (op U)) _
+noncomputable def internalHomObj (U : C) : ModuleCat ((ringPresheaf O).obj (op U)) :=
+  @ModuleCat.of ((ringPresheaf O).obj (op U)) _
     ((restrFun O U).obj F ⟶ (restrFun O U).obj G) _ (homModule O F G U)
 
 /-- The restriction map of the internal hom is additive. -/
@@ -278,9 +276,9 @@ theorem internalHomMap_map_add {X Y : Cᵒᵖ} (f : X ⟶ Y)
 /-- The restriction map of the internal hom is semilinear: restricting `smulHom r α` along
 `f` is scaling the restriction of `α` by the restriction of `r`. -/
 theorem internalHomMap_map_smul {X Y : Cᵒᵖ} (f : X ⟶ Y)
-    (r : (Oforget O).obj X) (α : (restrFun O X.unop).obj F ⟶ (restrFun O X.unop).obj G) :
+    (r : (ringPresheaf O).obj X) (α : (restrFun O X.unop).obj F ⟶ (restrFun O X.unop).obj G) :
     homRestr O F G f.unop (smulHom O F G X.unop r α)
-      = smulHom O F G Y.unop (((Oforget O).map f).hom r) (homRestr O F G f.unop α) := by
+      = smulHom O F G Y.unop (((ringPresheaf O).map f).hom r) (homRestr O F G f.unop α) := by
   have hsplit : ∀ (β : (restrFun O X.unop).obj F ⟶ (restrFun O X.unop).obj G)
       (γ : (restrFun O X.unop).obj G ⟶ (restrFun O X.unop).obj G),
       homRestr O F G f.unop (β ≫ γ)
@@ -289,21 +287,21 @@ theorem internalHomMap_map_smul {X Y : Cᵒᵖ} (f : X ⟶ Y)
     rw [homRestr, homRestr, homRestr, Functor.map_comp]
     simp only [Category.assoc, eqToHom_refl, Category.id_comp]
   have keyScalar : ∀ (W : (Over Y.unop)ᵒᵖ),
-      fRestr O Y.unop (((Oforget O).map f).hom r) W
+      fRestr O Y.unop (((ringPresheaf O).map f).hom r) W
         = fRestr O X.unop r ((Over.map f.unop).op.obj W) := by
     intro W
     rw [fRestr, fRestr]
-    change ((Oforget O).map W.unop.hom.op).hom (((Oforget O).map f).hom r)
-        = ((Oforget O).map ((Over.map f.unop).obj W.unop).hom.op).hom r
+    change ((ringPresheaf O).map W.unop.hom.op).hom (((ringPresheaf O).map f).hom r)
+        = ((ringPresheaf O).map ((Over.map f.unop).obj W.unop).hom.op).hom r
     have hcomp : ((Over.map f.unop).obj W.unop).hom = W.unop.hom ≫ f.unop := rfl
     rw [hcomp, op_comp, Functor.map_comp]
     rfl
   have keyMult : homRestr O G G f.unop (multEndoHom O G X.unop r)
-      = multEndoHom O G Y.unop (((Oforget O).map f).hom r) := by
+      = multEndoHom O G Y.unop (((ringPresheaf O).map f).hom r) := by
     refine presheafOfModules_hom_ext_apply fun W x => ?_
     rw [homRestr]
     change (fRestr O X.unop r ((Over.map f.unop).op.obj W)) • x
-        = (fRestr O Y.unop (((Oforget O).map f).hom r) W) • x
+        = (fRestr O Y.unop (((ringPresheaf O).map f).hom r) W) • x
     rw [keyScalar]
   rw [smulHom, smulHom, hsplit, keyMult]
 
@@ -312,7 +310,7 @@ the `O`-semilinear map given by `homRestr`. -/
 @[sga "3 I 3.1.4" "partial"]
 noncomputable def internalHomMap {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     internalHomObj O F G X.unop ⟶
-      (ModuleCat.restrictScalars ((Oforget O).map f).hom).obj (internalHomObj O F G Y.unop) :=
+      (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).obj (internalHomObj O F G Y.unop) :=
   ModuleCat.homAddEquiv.symm
     { toFun := fun α => homRestr O F G f.unop α
       map_add' := fun α β => internalHomMap_map_add O F G f α β
@@ -322,8 +320,8 @@ noncomputable def internalHomMap {X Y : Cᵒᵖ} (f : X ⟶ Y) :
 theorem internalHom_map_id (X : Cᵒᵖ) :
     internalHomMap O F G (𝟙 X) =
       𝟙 (internalHomObj O F G X.unop) ≫
-        (ModuleCat.restrictScalarsId' ((Oforget O).map (𝟙 X)).hom
-          (by rw [(Oforget O).map_id]; rfl)).inv.app (internalHomObj O F G X.unop) := by
+        (ModuleCat.restrictScalarsId' ((ringPresheaf O).map (𝟙 X)).hom
+          (by rw [(ringPresheaf O).map_id]; rfl)).inv.app (internalHomObj O F G X.unop) := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro α
@@ -354,9 +352,9 @@ theorem homRestr_comp {W V U : C} (g : W ⟶ V) (f : V ⟶ U)
 theorem internalHom_map_comp {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z) :
     internalHomMap O F G (f ≫ g) =
       internalHomMap O F G f ≫
-        (ModuleCat.restrictScalars ((Oforget O).map f).hom).map (internalHomMap O F G g) ≫
-          (ModuleCat.restrictScalarsComp' ((Oforget O).map f).hom ((Oforget O).map g).hom
-            ((Oforget O).map (f ≫ g)).hom (by rw [(Oforget O).map_comp]; rfl)).inv.app
+        (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).map (internalHomMap O F G g) ≫
+          (ModuleCat.restrictScalarsComp' ((ringPresheaf O).map f).hom ((ringPresheaf O).map g).hom
+            ((ringPresheaf O).map (f ≫ g)).hom (by rw [(ringPresheaf O).map_comp]; rfl)).inv.app
               (internalHomObj O F G Z.unop) := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
@@ -374,7 +372,7 @@ theorem internalHom_map_comp {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z) :
   sga "3 II 4.2.0.4" "partial",
   sga "3 VIB 11.4" "more general",
   sga "4 IV 12.1" "partial"]
-noncomputable def internalHom : PresheafOfModules (Oforget O) where
+noncomputable def internalHom : PresheafOfModules (ringPresheaf O) where
   obj X := internalHomObj O F G X.unop
   map f := internalHomMap O F G f
   map_id X := internalHom_map_id O F G X

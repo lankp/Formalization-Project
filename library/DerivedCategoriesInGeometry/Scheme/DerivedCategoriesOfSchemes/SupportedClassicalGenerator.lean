@@ -43,7 +43,7 @@ All declarations below are in the namespace `DCAG.Duality.SupportedClassicalGene
 **The model.** Compactness and [Stacks, Tag 09SR] need direct sums indexed by the morphism
 universe, which exist only at the locally small model `SheafOfModules.hasDerivedCategory`; that is
 where the argument runs (`..._locallySmall`). The statements of the remark do not depend on the
-model: `supportedModelEquiv` restricts `DCAG.DerivedModel.modelEquiv` to `D_{QCoh,T}`, it
+model: `supportedModelEquiv` restricts `DCAG.Perfect.derivedEquivalence` to `D_{QCoh,T}`, it
 is triangulated, and it preserves perfectness (`isPerfect_supportedModelEquiv_functor_obj_iff`) and
 weak generators (`isWeakTriangulatedGenerator_singleton_obj_of_isEquivalence`), so both the
 classical generation and the existence are transported to an arbitrary model.
@@ -119,35 +119,35 @@ category at one model has quasi-coherent cohomology supported on `T` exactly whe
 to the other model does, the comparison commuting with cohomology. -/
 theorem quasiCoherentSupported_modelEquiv_functor_obj_iff
     (K : @DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) _ _ h₁) :
-    @quasiCoherentSupported X T h₂ ((modelEquiv h₁ h₂).functor.obj K) ↔
+    @quasiCoherentSupported X T h₂ ((Perfect.derivedEquivalence h₁ h₂).functor.obj K) ↔
       @quasiCoherentSupported X T h₁ K :=
   and_congr (derivedCategoryB_modelEquiv_functor_obj_iff _ h₁ h₂ K)
     (derivedCategoryB_modelEquiv_functor_obj_iff _ h₁ h₂ K)
 
 /-- **The comparison of `D_{QCoh,T}(𝒪_X)` at two models of the derived category**: the
-comparison equivalence `DCAG.DerivedModel.modelEquiv` restricts to the subcategories of
+comparison equivalence `DCAG.Perfect.derivedEquivalence` restricts to the subcategories of
 complexes with quasi-coherent cohomology supported on `T`. -/
 def supportedModelEquiv :
     @QuasiCoherentSupportedDerivedCategory X T h₁ ≌
       @QuasiCoherentSupportedDerivedCategory X T h₂ :=
-  (modelEquiv h₁ h₂).congrFullSubcategory
+  (Perfect.derivedEquivalence h₁ h₂).congrFullSubcategory
     (funext fun K ↦ propext (quasiCoherentSupported_modelEquiv_functor_obj_iff X T h₁ h₂ K))
 
 /-- The functor of `supportedModelEquiv` commutes with the shift. -/
 instance supportedModelEquiv_functor_commShift :
     (supportedModelEquiv X T h₁ h₂).functor.CommShift ℤ :=
   inferInstanceAs (((@quasiCoherentSupported X T h₂).lift
-    ((@quasiCoherentSupported X T h₁).ι ⋙ (modelEquiv h₁ h₂).functor)
+    ((@quasiCoherentSupported X T h₁).ι ⋙ (Perfect.derivedEquivalence h₁ h₂).functor)
     fun K => (quasiCoherentSupported_modelEquiv_functor_obj_iff X T h₁ h₂ K.obj).2 K.2).CommShift ℤ)
 
 /-- The inverse of `supportedModelEquiv` commutes with the shift. -/
 instance supportedModelEquiv_inverse_commShift :
     (supportedModelEquiv X T h₁ h₂).inverse.CommShift ℤ :=
   inferInstanceAs (((@quasiCoherentSupported X T h₁).lift
-    ((@quasiCoherentSupported X T h₂).ι ⋙ (modelEquiv h₁ h₂).inverse)
+    ((@quasiCoherentSupported X T h₂).ι ⋙ (Perfect.derivedEquivalence h₁ h₂).inverse)
     fun K => (quasiCoherentSupported_modelEquiv_functor_obj_iff X T h₁ h₂ _).1
       ((@quasiCoherentSupported X T h₂).prop_of_iso
-        ((modelEquiv h₁ h₂).counitIso.app K.obj).symm K.2)).CommShift ℤ)
+        ((Perfect.derivedEquivalence h₁ h₂).counitIso.app K.obj).symm K.2)).CommShift ℤ)
 
 /-- The functor of `supportedModelEquiv` is triangulated. -/
 theorem supportedModelEquiv_functor_isTriangulated :
@@ -177,7 +177,7 @@ theorem isPerfect_supportedModelEquiv_functor_obj_iff
   let Q₁ := @DerivedCategory.Q (SheafOfModules.{u} X.ringCatSheaf) _ _ h₁
   let e₁ : Q₁.obj (Q₁.objPreimage K.obj) ≅ K.obj := Q₁.objObjPreimageIso K.obj
   let e₂ := (modelCompQIso h₁ h₂).symm.app (Q₁.objPreimage K.obj) ≪≫
-    (modelEquiv h₁ h₂).functor.mapIso e₁
+    (Perfect.derivedEquivalence h₁ h₂).functor.mapIso e₁
   exact (DCAG.Cohomology.PerfectComplexes.isPerfect_iff_of_model h₁ h₂ e₁ e₂).symm
 
 end Model

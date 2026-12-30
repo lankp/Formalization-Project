@@ -61,7 +61,7 @@ attribute [local instance] moduleMulOpposite
 
 /-- The action of the opposite ring on a module over a commutative ring, through
 `DCAG.Smooth.moduleMulOpposite`, is the original action. -/
-instance isCentralScalarMulOpposite (R : Type u) (M : Type u) [CommRing R] [AddCommGroup M]
+local instance isCentralScalarMulOpposite (R : Type u) (M : Type u) [CommRing R] [AddCommGroup M]
     [Module R M] : IsCentralScalar R M :=
   ⟨fun _ _ ↦ rfl⟩
 

@@ -62,6 +62,7 @@ namespace Dualizing
 
 /-- A dualizing complex over a Noetherian local ring is normalized if its derived Hom
 from the residue field is isomorphic to the residue field concentrated in degree zero. -/
+@[stacks 0A7M "the normalization convention `RHom_A(κ, ω_A^•) = κ` in degree zero"]
 def IsNormalizedDualizingComplex {A : Type u} [CommRing A] [IsLocalRing A]
     [IsNoetherianRing A] (K : DerivedCategory (ModuleCat.{max v u} A)) : Prop :=
   IsDualizingComplex K ∧

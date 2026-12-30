@@ -25,7 +25,9 @@ A field extension `K/k` is *purely transcendental* if there exists a set `s ⊆ 
 that is algebraically independent over `k` and generates `K` as a field over `k`.
 Equivalently, `K` is isomorphic to the field of fractions of a polynomial ring
 over `k` on the variables indexed by `s`. -/
-@[stacks_fixed 030E "3", mk_iff]
+@[stacks_fixed 030E "3", mk_iff,
+  sga "3 XIV 2.17",
+  sga "3 XIV 6.1"]
 class PurelyTranscendental (k K : Type*) [Field k] [Field K] [Algebra k K] : Prop where
   exists_basis (k K) : ∃ s : Set K, AlgebraicIndepOn k id s ∧ adjoin k s = ⊤
 

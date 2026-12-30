@@ -2,33 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CompactGeneration/AffineGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicRepresentableComparison
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ModuleMapChartwiseVanishing
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.PicardStackSection
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartDerivedSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QcohDerived
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectSums
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.TerminalChart
+public import Preliminaries.DerivedCategories.CompactObjects.CellStructure
+public import Preliminaries.DerivedCategories.CompactObjects.CompactGenerators
+public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedSerreInducedTStructure
 public import Preliminaries.DerivedCategories.DerivedCategory.HomFromSingle
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.DerivedCategories.DerivedCategory.BoundedSerreInducedTStructure
-public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ModuleMapChartwiseVanishing
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectSums
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.PicardStackSection
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
 public import Preliminaries.DerivedCategories.Duality.CompactGeneration.HomologyDirectSums
 public import Preliminaries.DerivedCategories.LocalizingAdmissible
-public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
-public import Preliminaries.DerivedCategories.CompactObjects.CellStructure
-public import Preliminaries.DerivedCategories.CompactObjects.CompactGenerators
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicRepresentableComparison
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
 
 /-!
 # The structure sheaf generates `D_QCoh` of an affine algebraic space
@@ -456,27 +459,6 @@ theorem isWeakTriangulatedGenerator_unitQuasicoherent (T : SmallEtale B S hS X)
   simpa using congrArg (· ≫ e.hom) h1
 
 /-! ### Affine algebraic spaces -/
-
-variable (B S hS) in
-/-- The étale chart of a presheaf presented by an isomorphism with a representable presheaf. -/
-abbrev chartOfIso {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (T₀ : BigFppfOver B S hS)
-    (i : X ≅ yoneda.obj T₀) : SmallEtale B S hS X :=
-  ⟨CostructuredArrow.mk i.inv, isEtaleChart_of_isIso B S hS T₀ i.inv⟩
-
-/-- The étale chart presented by an isomorphism with a representable presheaf is a final object
-of the small étale site. -/
-def isTerminalChartOfIso {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (T₀ : BigFppfOver B S hS)
-    (i : X ≅ yoneda.obj T₀) : IsTerminal (chartOfIso B S hS T₀ i) :=
-  IsTerminal.ofUniqueHom
-    (fun A => ObjectProperty.homMk (CostructuredArrow.homMk
-      (yoneda.preimage (A.obj.hom ≫ i.hom)) (by simp)))
-    (fun A f => by
-      apply ObjectProperty.hom_ext
-      apply CostructuredArrow.hom_ext
-      apply yoneda.map_injective
-      have hw : yoneda.map f.hom.left ≫ i.inv = A.obj.hom := CostructuredArrow.w f.hom
-      simp only [ObjectProperty.homMk_hom, CostructuredArrow.homMk_left, Functor.map_preimage]
-      rw [← hw, Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
 /-- **`𝒪_X[0]` is a compact generator of `D_QCoh(𝒪_X)` for an affine algebraic space `X`.** -/
 theorem isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent

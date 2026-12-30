@@ -25,18 +25,19 @@ products and structure sheaves preserves and reflects invertible modules.
 public section
 
 open CategoryTheory
+open DCAG (ringPresheaf)
 
 namespace DCAG.SheafOfModules.Picard
 
 universe w v₁ u₁ v₂ u₂
 
-open DCAG.SheafOfModules.TensorSheafification (structureRingPresheaf structureSheaf)
+open DCAG.SheafOfModules.TensorSheafification (structureSheaf)
 
 variable {C₁ : Type u₁} [Category.{v₁} C₁] {J₁ : GrothendieckTopology C₁}
-  (O₁ : C₁ᵒᵖ ⥤ CommRingCat.{w}) (hO₁ : Presheaf.IsSheaf J₁ (structureRingPresheaf O₁))
+  (O₁ : C₁ᵒᵖ ⥤ CommRingCat.{w}) (hO₁ : Presheaf.IsSheaf J₁ (ringPresheaf O₁))
   [J₁.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J₁ AddCommGrpCat.{w}]
   {C₂ : Type u₂} [Category.{v₂} C₂] {J₂ : GrothendieckTopology C₂}
-  (O₂ : C₂ᵒᵖ ⥤ CommRingCat.{w}) (hO₂ : Presheaf.IsSheaf J₂ (structureRingPresheaf O₂))
+  (O₂ : C₂ᵒᵖ ⥤ CommRingCat.{w}) (hO₂ : Presheaf.IsSheaf J₂ (ringPresheaf O₂))
   [J₂.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J₂ AddCommGrpCat.{w}]
 
 /-- An equivalence of categories of modules that commutes with tensor products and structure

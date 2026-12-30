@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorComparisonOneVariable
 
 /-!
 # The one-sided K-flat comparison agrees with the two-sided one
@@ -214,7 +215,7 @@ theorem comparison_hom (K : CochainComplex A ℤ) (L : CochainComplex B ℤ)
             ⟨(HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K, hK⟩).app
           ⟨(HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj L, hL⟩ ≫
         (totalComplexQhIso F K L).hom := by
-  simp only [comparison, totalComplexQhIso, homotopyBifunctorIso, Iso.trans_hom,
+  simp only [comparison, totalComplexQhIso, KFlatBifunctor.homotopyComparisonIso, Iso.trans_hom,
     Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv]
 
 /-- **The one-sided comparison agrees with the two-sided one**, at the level of the

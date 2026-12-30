@@ -13,6 +13,7 @@ public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Invertible modules are locally direct summands of finite free modules
@@ -70,7 +71,7 @@ The maps `coev`, `contract` and `proj` are built from the unitors and whiskering
 monoidal structure on presheaves of modules rather than by hand, which makes their naturality
 automatic and their values on sections definitional. For the Mathlib simp set to apply, the
 indexing ring presheaf must be spelled
-  `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O`, a reducible
+  `DCAG.ringPresheaf O`, a reducible
 abbreviation for `O ⋙ forget₂ CommRingCat RingCat`; spelled as
   `(DCAG.SheafOfModules.TensorSheafification.structureSheaf O
 hO).obj` the monoidal instance has to be transported by hand and no element-level lemma matches.
@@ -103,6 +104,7 @@ above.
 @[expose] public section
 
 open CategoryTheory Limits Opposite MonoidalCategory
+open DCAG (ringPresheaf)
 
 open scoped TensorProduct
 
@@ -203,12 +205,12 @@ theorem isLocallySurjective_of_universal (ψ : K ⟶ A.val)
 section Splitting
 
 variable {O : Cᵒᵖ ⥤ CommRingCat.{w}}
-  {hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)}
+  {hO : Presheaf.IsSheaf J (ringPresheaf O)}
 
 section Pairing
 
 variable (Lp Np : PresheafOfModules.{w}
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (ringPresheaf O))
 
 /-- Tensoring on the right with a global section `t`: `x ↦ x ⊗ t`. -/
 noncomputable def coev (t : Np.sections) : Lp ⟶ Lp ⊗ Np :=
@@ -217,22 +219,22 @@ noncomputable def coev (t : Np.sections) : Lp ⟶ Lp ⊗ Np :=
 /-- Contracting against a global section `s` of `Lp` through the pairing `ψ`. -/
 noncomputable def contract
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     (s : Lp.sections) : Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)) :=
+      (ringPresheaf O)) :=
   (λ_ Np).inv ≫ ((PresheafOfModules.unitHomEquiv Lp).symm s ▷ Np) ≫ ψ
 
 /-- The projection `Lp ⊗ Np ⟶ Lp` built from a global section of `Lp` and the pairing. -/
 noncomputable def proj
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     (s : Lp.sections) : Lp ⊗ Np ⟶ Lp :=
   Lp ◁ contract Lp Np ψ s ≫ (ρ_ Lp).hom
 
 /-- The morphism out of the unit attached to a global section `t` sends `1` to the value of
 `t`. -/
 lemma unitHomEquiv_symm_app_one (M : PresheafOfModules.{w}
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (ringPresheaf O))
     (t : M.sections) (W : Cᵒᵖ) :
     (M.unitHomEquiv.symm t).app W (1 : O.obj W) = t.eval W :=
   congrArg (fun z : M.sections ↦ z.eval W) (M.unitHomEquiv.apply_symm_apply t)
@@ -240,7 +242,7 @@ lemma unitHomEquiv_symm_app_one (M : PresheafOfModules.{w}
 /-- On sections, `contract Lp Np ψ s` is `z ↦ ψ (s ⊗ₜ z)`. -/
 lemma contract_app
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     (s : Lp.sections) (W : Cᵒᵖ) (z : Np.obj W) :
     (contract Lp Np ψ s).app W z = ψ.app W (s.eval W ⊗ₜ z) := by
   rw [show (contract Lp Np ψ s).app W z
@@ -251,7 +253,7 @@ lemma contract_app
 and `t`. -/
 lemma coev_proj_app
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     (s : Lp.sections) (t : Np.sections) (W : Cᵒᵖ) (v : Lp.obj W)
     (c : O.obj W) (hc : ψ.app W (s.eval W ⊗ₜ t.eval W) = c) :
     (coev Lp Np t ≫ proj Lp Np ψ s).app W v = c • v := by
@@ -268,13 +270,13 @@ end Splitting
 section Slice
 
 variable {O : Cᵒᵖ ⥤ CommRingCat.{w}}
-  {hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)}
+  {hO : Presheaf.IsSheaf J (ringPresheaf O)}
 
 /-- Restriction of presheaves of modules to the slice site over an object `V`, as a monoidal
 functor. -/
 noncomputable abbrev sliceFunctor (V : C) :
-    PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O) ⥤
-      PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    PresheafOfModules.{w} (ringPresheaf O) ⥤
+      PresheafOfModules.{w} (ringPresheaf
         ((Over.forget V).op ⋙ O)) :=
   PresheafOfModules.pushforward₀OfCommRingCat.{w} (Over.forget V) O
 

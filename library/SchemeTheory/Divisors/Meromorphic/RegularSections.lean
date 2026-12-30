@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.RingTheory.Regular.IsSMulRegular
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Regular sections of a sheaf of modules
@@ -59,12 +60,13 @@ namespace AlgebraicGeometry
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (DCAG.ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 /-- A global section is regular when multiplication by it gives a monomorphism
 from the structure sheaf to its module sheaf. -/
-@[stacks 01WY]
+@[stacks 01WY,
+  stacks 0843]
 noncomputable abbrev IsRegularSection
     {L : SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)}

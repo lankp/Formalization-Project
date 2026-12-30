@@ -8,12 +8,14 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.UniversalVeroneseSections
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.PullbackUnitSection
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The universal family on `U_d` is compatible with the identity
 
 Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)`, let `d ≥ 1` and let `U_d ⊆ X` be the
 open of Equation 27.12.0.1. [Stacks, Tag 01N9] names `(d, 𝒪_{U_d}(d), ψ^d)` the universal family
+open CategoryTheory.MonoidalCategory (tensorPow)
 of the functor of triples, which asserts in particular that the morphism `U_d ⟶ U_d` classified
 by that family — the one [Stacks, Tag 01N8] attaches to it — is the **identity**.
 
@@ -90,7 +92,6 @@ open DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen (twist theta thetaNat t
 open DCAG.AlgebraicGeometry.ThetaMul (theta_one_eq)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.TensorPowerTrivialize (resTop)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 
@@ -284,15 +285,17 @@ theorem resTop_universalVeroneseSections_eq_smul (f : 𝒮 d)
     (V : (degreeOpen 𝒮 d).toScheme.Opens)
     (hV : V ≤ (degreeOpen 𝒮 d).ι ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒮 (f : S))
     (n : ℕ) (y : S) (hy : y ∈ 𝒮 (n • d)) (a : 𝒮 (n * d)) (hay : (a : S) = y) :
-    resTop (natTensorPow (universalTwist 𝒮 d) n) ((universalVeroneseSections 𝒮 d).toFun n a) V
+    resTop (MonoidalCategory.tensorPow (universalTwist 𝒮 d) n)
+        ((universalVeroneseSections 𝒮 d).toFun n a) V
       = (degreeOpen 𝒮 d).ι.appLE (AlgebraicGeometry.Proj.basicOpen 𝒮 (f : S)) V hV
           ((AlgebraicGeometry.Proj.awayToSection 𝒮 (f : S)).hom (Away.mk 𝒮 f.2 n y hy))
-        • resTop (natTensorPow (universalTwist 𝒮 d) n)
+        • resTop (MonoidalCategory.tensorPow (universalTwist 𝒮 d) n)
             ((universalVeroneseSections 𝒮 d).pow f.2 n) V := by
   have hfn : ((f : S) ^ n) ∈ 𝒮 (n * d) :=
     DCAG.MorphismToProj.HomogeneousRatios.pow_mem f.2 n
   have hT : ∀ c : 𝒮 (n * d),
-      resTop (natTensorPow (universalTwist 𝒮 d) n) ((universalVeroneseSections 𝒮 d).toFun n c) V
+      resTop (MonoidalCategory.tensorPow (universalTwist 𝒮 d) n)
+          ((universalVeroneseSections 𝒮 d).toFun n c) V
         = (thetaNat 𝒮 d n).inv.app V
             (resTop (restrictedTwist 𝒮 (degreeOpen 𝒮 d) ((n * d : ℕ) : ℤ))
               (restrictedDegreeSection 𝒮 (degreeOpen 𝒮 d) (n * d) c) V) := fun c =>

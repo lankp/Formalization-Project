@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedSheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
@@ -14,6 +14,7 @@ public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryTargetNatu
 public import Preliminaries.CohomologyOnSites.Perfect.DualTensorSheafHom
 public import Preliminaries.CohomologyOnSites.Perfect.Duals
 public import Preliminaries.CohomologyOnSites.InternalHom.EvaluationPerfect
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedSheafHom
 
 /-!
 # The derived internal Hom on an algebraic space
@@ -60,18 +61,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-
-/-- **The derived internal Hom** `R𝓗om(-, -)` on `D(𝒪_X)` for an algebraic space `X`,
-contravariant in its first variable: the derived internal Hom of the equi-universe model of the
-small étale ringed site, read through the derived equivalence with the model. -/
-def smallEtaleDerivedSheafHom :
-    (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))ᵒᵖ ⥤
-      DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ⥤
-        DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
-  (smallEtaleModelDerivedEquivalence B S hS X).functor.op ⋙
-    RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2) ⋙
-      (Functor.whiskeringLeft _ _ _).obj (smallEtaleModelDerivedEquivalence B S hS X).functor ⋙
-        (Functor.whiskeringRight _ _ _).obj (smallEtaleModelDerivedEquivalence B S hS X).inverse
 
 /-- `R𝓗om(P, G)` is the derived internal Hom of the model at the images of `P` and `G`, brought
 back along the derived equivalence. -/

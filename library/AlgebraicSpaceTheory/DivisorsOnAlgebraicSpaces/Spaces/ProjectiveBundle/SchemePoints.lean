@@ -53,6 +53,7 @@ quasi-coherent module on the scheme of `T` and on the small étale site of `T`.
 @[expose] public noncomputable section
 
 open CategoryTheory
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.AlgebraicGeometry.RelativeProjBridge DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 open DCAG.AlgebraicGeometry.RelativeProj (relativeProj)
 

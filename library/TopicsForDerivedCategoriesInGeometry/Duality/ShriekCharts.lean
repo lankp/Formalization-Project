@@ -33,7 +33,7 @@ The functor `f^!` is compatible with composition and with étale localization, s
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 namespace DCAG.Duality
 

@@ -114,37 +114,6 @@ section AssociatedPrimes
 
 variable {A M : Type*} [CommRing A] [AddCommGroup M] [Module A M]
 
-/-- The colon ideal of `⊥` by a singleton is the torsion ideal of the element. -/
-private lemma bot_colon_singleton_eq_torsionOf (m : M) :
-    (⊥ : Submodule A M).colon ({m} : Set M) = Ideal.torsionOf A M m := by
-  rw [Submodule.bot_colon', Ideal.annihilator_span_singleton_eq_torsionOf]
-
-/-- The strict associated primes of Stacks 00LA are the associated primes of Stacks 05BY. -/
-private lemma assStacks_eq_assPrimes : assStacks A M = DCAG.AssociatedPrimes.assPrimes A M := by
-  ext p
-  simp only [mem_assStacks_iff, DCAG.AssociatedPrimes.mem_assPrimes_iff]
-  constructor
-  · rintro ⟨hp, m, hm⟩
-    have hm' : (⊥ : Submodule A M).colon ({m} : Set M) = p := by
-      simpa [Submodule.colon_span] using hm
-    exact ⟨hp, m, (bot_colon_singleton_eq_torsionOf m).symm.trans hm'⟩
-  · rintro ⟨hp, m, hm⟩
-    have hm' : (⊥ : Submodule A M).colon ({m} : Set M) = p :=
-      (bot_colon_singleton_eq_torsionOf m).trans hm
-    exact ⟨hp, m, by simpa [Submodule.colon_span] using hm'⟩
-
-/-- Over a Noetherian ring the associated primes of Stacks 05BY are Mathlib's
-`associatedPrimes`. -/
-private lemma assPrimes_eq_associatedPrimes [IsNoetherianRing A] :
-    DCAG.AssociatedPrimes.assPrimes A M = associatedPrimes A M := by
-  ext p
-  rw [DCAG.AssociatedPrimes.mem_assPrimes_iff, AssociatedPrimes.mem_iff, isAssociatedPrime_iff]
-  constructor
-  · rintro ⟨hp, m, hm⟩
-    exact ⟨hp, m, hm.symm.trans (bot_colon_singleton_eq_torsionOf m).symm⟩
-  · rintro ⟨hp, m, hm⟩
-    exact ⟨hp, m, (bot_colon_singleton_eq_torsionOf m).symm.trans hm.symm⟩
-
 /-- The primes of `A` that survive the localization at the regular elements are exactly the
 primes disjoint from the regular elements. -/
 private lemma range_under_localization {T : Type*} [CommRing T] [Algebra A T]
@@ -168,10 +137,8 @@ associated primes over `A ⧸ I`. -/
 private lemma assStacks_quotient_comap (I : Ideal A) [Module (A ⧸ I) M]
     [IsScalarTower A (A ⧸ I) M] :
     assStacks A M =
-      (fun p : Ideal (A ⧸ I) => p.comap (Ideal.Quotient.mk I)) '' assStacks (A ⧸ I) M := by
-  rw [assStacks_eq_assPrimes (A := A), ← DCAG.AssociatedPrimes.image_comap_assPrimes_quotient
-    (I := I),
-    ← assStacks_eq_assPrimes (A := A ⧸ I)]
+      (fun p : Ideal (A ⧸ I) => p.comap (Ideal.Quotient.mk I)) '' assStacks (A ⧸ I) M :=
+  (DCAG.AssociatedPrimes.image_comap_assStacks_quotient I).symm
 
 /-- An element of `A` acts regularly on a module over `A ⧸ I` exactly when its class does. -/
 private lemma isSMulRegular_quotient_iff (I : Ideal A) [Module (A ⧸ I) M]
@@ -190,8 +157,7 @@ include I
 omit [Module A M] [IsScalarTower A (A ⧸ I) M] in
 /-- A finite module over a Noetherian ring has finitely many associated primes. -/
 private lemma assStacks_finite_of_quotient : (assStacks (A ⧸ I) M).Finite := by
-  simpa only [assStacks_eq_assPrimes, assPrimes_eq_associatedPrimes] using
-    associatedPrimes.finite (A ⧸ I) M
+  simpa only [assStacks_eq_associatedPrimes] using associatedPrimes.finite (A ⧸ I) M
 
 /-- A finite module over a Noetherian quotient has finitely many associated primes over `A`. -/
 private lemma assStacks_finite : (assStacks A M).Finite := by
@@ -203,8 +169,7 @@ omit [Module A M] [IsScalarTower A (A ⧸ I) M] [Module.Finite (A ⧸ I) M] in
 private lemma biUnion_assStacks_quotient_eq_compl_regular :
     (⋃ p ∈ assStacks (A ⧸ I) M, (p : Set (A ⧸ I))) =
       (nonZeroSMulDivisors (A ⧸ I) M : Set (A ⧸ I))ᶜ := by
-  simp only [assStacks_eq_assPrimes, assPrimes_eq_associatedPrimes,
-    biUnion_associatedPrimes_eq_compl_regular]
+  simp only [assStacks_eq_associatedPrimes, biUnion_associatedPrimes_eq_compl_regular]
   ext y
   simp [isSMulRegular_iff_mem_nonZeroSMulDivisors]
 

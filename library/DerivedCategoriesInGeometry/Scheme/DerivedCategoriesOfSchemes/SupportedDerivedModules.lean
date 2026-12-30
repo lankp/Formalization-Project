@@ -121,8 +121,8 @@ private def restrictFunctorIsoJStar (U : X.Opens) :
 `U ⊆ X`, the stalk of the `n`-th cohomology sheaf of the restriction of `E` to `U` is the stalk
 at the image of `y` of the `n`-th cohomology sheaf of `E`. -/
 private def stalkDerivedRestrictIso (U : X.Opens) (n : ℤ) (E : DerivedCategory X.Modules)
-    (y : Usp U) :
-    TopCat.Presheaf.stalk (X := Usp U)
+    (y : Topology.openSubspace U) :
+    TopCat.Presheaf.stalk (X := Topology.openSubspace U)
         (((DerivedCategory.homologyFunctor U.toScheme.Modules n).obj
           ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E)).val.presheaf) y ≅
       TopCat.Presheaf.stalk (X := X)

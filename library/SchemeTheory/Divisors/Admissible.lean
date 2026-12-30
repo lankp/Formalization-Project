@@ -51,15 +51,11 @@ it, which is an `abbrev` for the same reason.
 
 Projectivity is *not* part of the definition. Stacks notes after the definition that a
 `U`-admissible blowup is projective, via tag 02NS and the finite-type criterion of tag 01TV; that
-is a consequence of the definition, not part of it. Tag 02NS part (2) IS formalized, as
-`AlgebraicGeometry.isRelativelyAmple_twist_reesSituation` in
-`StacksFrontier/AlgebraicGeometry/Blowup/ReesAlgebra/TwistAmple.lean`, carrying a
-`DCAG.RelativeProj.Situation.TwistTransition 1` hypothesis; it is the projectivity statement
-that is not placed, for the reason given at the end of
-`library/SchemeTheory/Divisors/Proper.lean`. What is recorded here instead is the
-properness statement that file does supply, which takes finite type of the centre as a hypothesis
-rather than deriving it from finite presentation of `I.subschemeι` — the route from tag 01TV is
-not formalized here.
+is a consequence of the definition, not part of it. Tag 02NS part (1) is
+`AlgebraicGeometry.isProjective_blowUpToBase`. What is recorded here is the properness statement
+of `library/SchemeTheory/Divisors/Proper.lean`, which takes finite type of the centre as a
+hypothesis rather than deriving it from finite presentation of `I.subschemeι` — the route from
+tag 01TV is not formalized here.
 
 ## References
 

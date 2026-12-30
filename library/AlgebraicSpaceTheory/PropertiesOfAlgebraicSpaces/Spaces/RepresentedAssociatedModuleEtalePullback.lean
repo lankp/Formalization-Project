@@ -279,7 +279,7 @@ def representedChartDerivedRestrictionCompIso {U W : BigFppfOver B S hS} (φ : y
   haveI := etaleModulePullback_additive.{u, u} B S hS h hχ
   haveI := preservesFiniteLimits_etaleModulePullback B S hS h hχ
   haveI := preservesFiniteColimits_etaleModulePullback B S hS h hχ
-  DCAG.DerivedGlueing.mapDerivedCategoryCongr
+  Functor.mapDerivedCategoryCongr
       ((etaleModulePullbackCompIso B S hS f g hq hφ hχ).symm :
         etaleModulePullback.{u, u} B S hS h hχ ≅ _) ≪≫
     (DCAG.DerivedGlueing.mapDerivedCategoryCompIso

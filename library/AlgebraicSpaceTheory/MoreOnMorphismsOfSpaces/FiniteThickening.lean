@@ -46,7 +46,6 @@ theorem isFinite_of_isThickening_of_isFinite_ι_comp (f : X ⟶ Y) (hf : IsPrope
     {G : Subfunctor X.1} (hG : IsThickening B S hS X G) (hfin : IsFinite B S hS (G.ι ≫ f.hom)) :
     IsFinite B S hS f.hom := by
   have (F₁ F₂ F₃ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (a : F₁ ⟶ F₃) (b : F₂ ⟶ F₃) : HasPullback a b :=
-    have : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
     HasLimitsOfShape.has_limit _
   have h := (isFinite_tfae B S hS X.2 Y.2 f.hom).out 1 3
   refine h.2 ⟨hf, fun p ↦ ?_⟩

@@ -13,6 +13,7 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFor
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftTwo
 
 /-!
 # [Stacks, Tag 08EU] at every shift of the structure sheaf
@@ -170,14 +171,6 @@ variable (Z : RingedSpace.{u, u})
   [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The derived tensor product of a ringed space commutes with the shifts in both variables.**
-This is `DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int` ([Stacks, Tag
-06YU]) at the structure sheaf of the space, seated by hand because that datum is a `def`, not an
-instance. -/
-@[instance_reducible]
-def derivedTensorCommShift₂ : (derivedTensorProductFunctor Z.sheaf).CommShift₂Int :=
-  DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int Z.sheaf
-
 /-- **Tensoring on the right by a shift of the structure sheaf is an equivalence of `D(𝒪_Z)`.**
 It is isomorphic to the shift by `m`: the right unit constraint of [Stacks, Tag 0FPT] identifies
 `M ⊗^𝐋 𝒪_Z[0]` with `M`, and the commutation of `M ⊗^𝐋 -` with the shift moves the shift out,
@@ -187,7 +180,7 @@ theorem isEquivalence_tensorRight_unitShift (m : ℤ) :
     (DCAG.ProjectionFormula.tensorRightOf
       (Functor.uncurry.obj (derivedTensorProductFunctor Z.sheaf))
       ((singleUnit Z)⟦m⟧)).IsEquivalence :=
-  have := derivedTensorCommShift₂ Z
+  have := DerivedPullbackTensor.derivedTensorCommShift₂Int Z
   Functor.isEquivalence_tensorRightOf_shiftedUnit (derivedTensorProductFunctor Z.sheaf)
     (singleUnit Z) (DCAG.RingedSpace.derivedTensorRightUnitorNatIso Z) m
 

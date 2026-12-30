@@ -45,6 +45,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 import Preliminaries.ModulesOnSites.LocallyRingedSites.LocalUnitConditions
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Invertible modules and locally free modules of rank one on a ringed site
@@ -82,13 +83,13 @@ trivialization.
 
 Two spellings of the structure sheaf of rings. `DCAG.SheafOfModules.Tensor.ringSheaf X.O` has
 as underlying presheaf `X.O.obj` composed with `forget₂ CommRingCat RingCat`, and
-`Oforget X.O.obj` is the reducible abbreviation for that same composition. The sections of a
-sheaf of modules are modules over the first spelling, while the internal Hom of Tag 03EM and
+`DCAG.ringPresheaf X.O.obj` is the reducible abbreviation for that same composition. The sections of
+a sheaf of modules are modules over the first spelling, while the internal Hom of Tag 03EM and
 the slice-site scalars `ORestr` of Tag 03EH are stated at the second, and instance search does
 not cross from one to the other: it unfolds only reducible
 definitions, and neither `Tensor.ringSheaf` nor `ORestr` is one. Both are made to unfold here
 instead, which is what lets every statement below name the sheaf of modules by its canonical
-`L.val` and its scalars by `Oforget X.O.obj`, with no local re-spelling of either and no
+`L.val` and its scalars by `DCAG.ringPresheaf X.O.obj`, with no local re-spelling of either and no
 `map_smul` of its own for a section of the internal Hom.
 
 Local bijectivity of a composite with an isomorphism is a separate matter, and is stated here as
@@ -179,11 +180,11 @@ private noncomputable def dualEvaluation
       (by intros; rfl)
       (by
         intro r x a
-        change (show (Oforget X.O.obj).obj U from (X.O.obj.map (𝟙 U.unop).op).hom r) *
-          (show (Oforget X.O.obj).obj U from
+        change (show (DCAG.ringPresheaf X.O.obj).obj U from (X.O.obj.map (𝟙 U.unop).op).hom r) *
+          (show (DCAG.ringPresheaf X.O.obj).obj U from
             (a.app (Opposite.op (Over.mk (𝟙 U.unop)))).hom x) =
-          (show (Oforget X.O.obj).obj U from r) *
-            (show (Oforget X.O.obj).obj U from
+          (show (DCAG.ringPresheaf X.O.obj).obj U from r) *
+            (show (DCAG.ringPresheaf X.O.obj).obj U from
               (a.app (Opposite.op (Over.mk (𝟙 U.unop)))).hom x)
         simp)) ?_
   intro U V f
@@ -216,16 +217,19 @@ private noncomputable def localDualEquiv
     (e : L.over U ≅ SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)) :
     (internalHom X.O.obj L.val
         (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).val).obj (Opposite.op U)
-      ≃ₗ[(Oforget X.O.obj).obj (Opposite.op U)] (Oforget X.O.obj).obj (Opposite.op U) := by
+      ≃ₗ[(DCAG.ringPresheaf X.O.obj).obj (Opposite.op U)] (DCAG.ringPresheaf X.O.obj).obj
+          (Opposite.op U) := by
   let T : (Over U)ᵒᵖ := Opposite.op (Over.mk (𝟙 U))
   let φ : (internalHom X.O.obj L.val
         (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).val).obj (Opposite.op U)
-      →ₗ[(Oforget X.O.obj).obj (Opposite.op U)] (Oforget X.O.obj).obj (Opposite.op U) :=
-    { toFun := fun a => a.app T (e.inv.val.app T (1 : (Oforget X.O.obj).obj (Opposite.op U)))
+      →ₗ[(DCAG.ringPresheaf X.O.obj).obj (Opposite.op U)] (DCAG.ringPresheaf X.O.obj).obj
+          (Opposite.op U) :=
+    { toFun := fun a => a.app T (e.inv.val.app T
+        (1 : (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U)))
       map_add' := by intros; rfl
       map_smul' := by
         intro r a
-        change (show (Oforget X.O.obj).obj (Opposite.op U) from
+        change (show (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U) from
           (X.O.obj.map (𝟙 U).op).hom r) * _ = _
         simp
         rfl }
@@ -239,19 +243,19 @@ private noncomputable def localDualEquiv
     refine ⟨smulHom X.O.obj L.val
       (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).val U r e.hom.val, ?_⟩
     have he : e.hom.val.app T (e.inv.val.app T
-          (1 : (Oforget X.O.obj).obj (Opposite.op U))) =
-        (1 : (Oforget X.O.obj).obj (Opposite.op U)) :=
+          (1 : (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U))) =
+        (1 : (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U)) :=
       ConcreteCategory.congr_hom
         (congrArg
           (fun f : SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U) ⟶
             SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U) =>
               f.val.app T)
           e.inv_hom_id)
-        (1 : (Oforget X.O.obj).obj (Opposite.op U))
-    change (show (Oforget X.O.obj).obj (Opposite.op U) from
+        (1 : (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U))
+    change (show (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U) from
         (X.O.obj.map (𝟙 U).op).hom r) *
-      (show (Oforget X.O.obj).obj (Opposite.op U) from e.hom.val.app T (e.inv.val.app T
-        (1 : (Oforget X.O.obj).obj (Opposite.op U)))) = r
+      (show (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U) from e.hom.val.app T (e.inv.val.app T
+        (1 : (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U)))) = r
     rw [he]
     simp
 
@@ -261,8 +265,8 @@ private theorem dualEvaluation_bijective
     (e : L.over U ≅ SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)) :
     Function.Bijective ((dualEvaluation X L).app (Opposite.op U)) := by
   let T : (Over U)ᵒᵖ := Opposite.op (Over.mk (𝟙 U))
-  let eL : (L.val.obj (Opposite.op U)) ≃ₗ[(Oforget X.O.obj).obj (Opposite.op U)]
-      (Oforget X.O.obj).obj (Opposite.op U) :=
+  let eL : (L.val.obj (Opposite.op U)) ≃ₗ[(DCAG.ringPresheaf X.O.obj).obj (Opposite.op U)]
+      (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U) :=
     ((SheafOfModules.evaluation ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U) T).mapIso
       e).toLinearEquiv
   let eD := localDualEquiv X L U e
@@ -271,7 +275,7 @@ private theorem dualEvaluation_bijective
     apply TensorProduct.ext
     ext x a
     change a.app T x =
-      (show (Oforget X.O.obj).obj (Opposite.op U) from eL x) * eD a
+      (show (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U) from eL x) * eD a
     have hx : x = eL x • eL.symm 1 := by
       rw [← map_smul]
       simp

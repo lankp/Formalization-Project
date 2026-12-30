@@ -9,6 +9,7 @@ module
 public import Preliminaries.ModulesOnSites.Colimits
 public import Preliminaries.ModulesOnSites.Sheaf.StalkTensorComparison
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # Flatness of sheaves of modules on stalks, under weak sheafification
@@ -47,7 +48,7 @@ theorem isFlat_iff_forall_isFlatModuleStalk_of_weakSheafify {C : Type u} [Catego
     {t : Type*} (p : t → J.Point.{w})
     (hp : (ObjectProperty.ofObj p).IsConservativeFamilyOfPoints) (O : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{w} (commRingSheafToRingSheaf O)) :
-    SheafOfModules.IsFlat F ↔ ∀ i, IsFlatModuleStalk (p i) O F := by
+    AlgebraicGeometry.SheafOfModules.IsFlat F ↔ ∀ i, IsFlatModuleStalk (p i) O F := by
   let : HasSheafify J AddCommGrpCat.{w} :=
     AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
   exact isFlat_iff_forall_isFlatModuleStalk O F p hp

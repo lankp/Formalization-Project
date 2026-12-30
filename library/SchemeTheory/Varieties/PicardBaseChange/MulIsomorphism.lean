@@ -107,7 +107,7 @@ open DCAG.AlgebraicGeometry.ModuleLimits (pullbackTensorIso)
 open AlgebraicGeometry.Scheme.Modules (pullbackUnitIso)
 open DCAG.AlgebraicGeometry.SectionsBaseChange
 open DCAG.AlgebraicGeometry.PicardBaseChange
-open AlgebraicGeometry.SheafOfModules (IsInvertible IsTrivial)
+open AlgebraicGeometry.SheafOfModules (IsInvertible)
 
 universe v u w w₁ w₂ w₃ w₄
 
@@ -117,7 +117,7 @@ namespace DCAG.SheafOfModules.Invertible
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules

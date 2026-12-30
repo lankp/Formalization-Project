@@ -67,10 +67,7 @@ across that equality once and for all in `tensorSheafStalkEquiv`; every other st
 uses only the structure typeclass resolution finds, so that no local module structure ever
 competes with a global one.
 
-Associated primes are taken in the exact-annihilator sense of Stacks 00LA. They are spelled
-here with `Submodule.colon` of a singleton *set* (`exactAssPrimes`), which is the form
-`associatedPrimes.tensorProduct_of_flat` is stated in; `assStacks` is the same set spelled with
-the span of a singleton, and `mem_exactAssPrimes_iff` is the bridge.
+Associated primes are taken in the exact-annihilator sense of Stacks 00LA (`assStacks`).
 
 ## References
 
@@ -87,54 +84,19 @@ namespace AlgebraicGeometry
 
 /-! ### Associated primes in the exact-annihilator form -/
 
-/-- The set of primes that are *exactly* the annihilator of an element of `M`, spelled with
-`Submodule.colon` of a singleton set.
-
-This is `assStacks R M` written in the form `associatedPrimes.tensorProduct_of_flat` uses; see
-`mem_exactAssPrimes_iff`. -/
-private def exactAssPrimes (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M] :
-    Set (Ideal R) :=
-  {p | p.IsPrime ∧ ∃ m : M, (⊥ : Submodule R M).colon {m} = p}
-
-/-- Alias of `AlgebraicGeometry.colon_span_singleton_eq_colon_singleton`. -/
-private alias bot_colon_span_singleton := colon_span_singleton_eq_colon_singleton
-
-private lemma mem_exactAssPrimes_iff
-    {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {p : Ideal R} :
-    p ∈ exactAssPrimes R M ↔ IsAssociatedPrimeStacks R M p := by
-  constructor
-  · rintro ⟨hp, m, hm⟩
-    exact ⟨hp, m, (bot_colon_span_singleton m).trans hm⟩
-  · rintro ⟨hp, m, hm⟩
-    exact ⟨hp, m, (bot_colon_span_singleton m).symm.trans hm⟩
-
-/-- A linear equivalence carries exact-annihilator associated primes of `M` to those of `N`. -/
-private lemma exactAssPrimes_subset_of_linearEquiv
+/-- Linearly equivalent modules have the same associated primes. -/
+private lemma assStacks_eq_of_linearEquiv
     {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) :
-    exactAssPrimes R M ⊆ exactAssPrimes R N := by
-  rintro p ⟨hp, m, hm⟩
-  refine ⟨hp, e m, ?_⟩
-  ext r
-  simp only [Submodule.mem_colon_singleton, Submodule.mem_bot]
-  change (r • e m = 0) ↔ r ∈ p
-  rw [← map_smul, ← map_zero e, e.injective.eq_iff]
-  change (r • m = 0) ↔ r ∈ p
-  rw [← hm]
-  simp only [Submodule.mem_colon_singleton, Submodule.mem_bot]
+    assStacks R M = assStacks R N :=
+  (assStacks_subset_of_injective (f := e.toLinearMap) e.injective).antisymm
+    (assStacks_subset_of_injective (f := e.symm.toLinearMap) e.symm.injective)
 
-private lemma exactAssPrimes_eq_of_linearEquiv
-    {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) :
-    exactAssPrimes R M = exactAssPrimes R N :=
-  (exactAssPrimes_subset_of_linearEquiv e).antisymm
-    (exactAssPrimes_subset_of_linearEquiv e.symm)
-
-private lemma mem_exactAssPrimes_congr
+private lemma mem_assStacks_congr
     {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) {p : Ideal R} :
-    p ∈ exactAssPrimes R M ↔ p ∈ exactAssPrimes R N := by
-  rw [exactAssPrimes_eq_of_linearEquiv e]
+    p ∈ assStacks R M ↔ p ∈ assStacks R N := by
+  rw [assStacks_eq_of_linearEquiv e]
 
 /-! ### The module-theoretic input: Stacks 0312 -/
 
@@ -144,11 +106,11 @@ private lemma exact_associated_primes_tensor_flat_fiber_subset
     {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N] [Module R N]
     [IsScalarTower R S N] [Module.Flat R N]
-    (p : Ideal R) (hp : p ∈ exactAssPrimes R M)
+    (p : Ideal R) (hp : p ∈ assStacks R M)
     (q : Ideal S)
-    (hq : q ∈ exactAssPrimes S
+    (hq : q ∈ assStacks S
       (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))) :
-    q ∈ exactAssPrimes S (N ⊗[R] M) := by
+    q ∈ assStacks S (N ⊗[R] M) := by
   refine (associatedPrimes.tensorProduct_of_flat (R := R) (S := S) (M := M) (N := N)).1 ?_
   simp only [Set.mem_iUnion]
   exact ⟨p, hp, hq⟩
@@ -158,9 +120,9 @@ private lemma exact_associated_primes_tensor_flat_fiber_eq
     {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N] [Module R N]
     [IsScalarTower R S N] [Module.Flat R N] [IsNoetherianRing R] :
-    exactAssPrimes S (N ⊗[R] M) =
+    assStacks S (N ⊗[R] M) =
       ⋃ p ∈ associatedPrimes R M,
-        exactAssPrimes S
+        assStacks S
           (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N))) :=
   (associatedPrimes.tensorProduct_of_flat (R := R) (S := S) (M := M) (N := N)).2 inferInstance
 
@@ -171,7 +133,7 @@ private lemma maximalIdeal_eq_of_maximalIdeal_associated_quotient
     [Algebra R S] [IsLocalHom (algebraMap R S)] [AddCommGroup N] [Module S N]
     [Module R N] [IsScalarTower R S N] [Module.Flat R N]
     (p : Ideal R) (hp : p.IsPrime) (hpmax : p ≤ IsLocalRing.maximalIdeal R)
-    (hq : IsLocalRing.maximalIdeal S ∈ exactAssPrimes S
+    (hq : IsLocalRing.maximalIdeal S ∈ assStacks S
       (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))) :
     p = IsLocalRing.maximalIdeal R := by
   by_contra hne
@@ -179,7 +141,7 @@ private lemma maximalIdeal_eq_of_maximalIdeal_associated_quotient
   have hnot : ¬ IsLocalRing.maximalIdeal R ≤ p := not_le_of_gt hplt
   change ¬ (IsLocalRing.maximalIdeal R : Set R) ⊆ (p : Set R) at hnot
   obtain ⟨r, hrmax, hrp⟩ := Set.not_subset.mp hnot
-  obtain ⟨_, z, hz⟩ := hq
+  obtain ⟨_, z, hz⟩ := mem_assStacks_iff_colon_singleton.mp hq
   let Q := N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N))
   let _ : Module R Q :=
     Submodule.Quotient.module' (R := S) (S := R)
@@ -239,18 +201,19 @@ private lemma maximalIdeal_eq_of_maximalIdeal_associated_quotient
 /-- For a surjective map of local rings, the maximal ideal of the target is an
 exact-annihilator associated prime of a module exactly when the maximal ideal of the source
 is. -/
-private lemma maximalIdeal_mem_exactAssPrimes_surjective_iff
+private lemma maximalIdeal_mem_assStacks_surjective_iff
     {R S M : Type*} [CommRing R] [IsLocalRing R] [CommRing S] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)] [AddCommGroup M] [Module S M] [Module R M]
     [IsScalarTower R S M] (hsurj : Function.Surjective (algebraMap R S)) :
-    IsLocalRing.maximalIdeal S ∈ exactAssPrimes S M ↔
-      IsLocalRing.maximalIdeal R ∈ exactAssPrimes R M := by
+    IsLocalRing.maximalIdeal S ∈ assStacks S M ↔
+      IsLocalRing.maximalIdeal R ∈ assStacks R M := by
   have hcomap (m : M) :
       Ideal.comap (algebraMap R S) ((⊥ : Submodule S M).colon {m}) =
         (⊥ : Submodule R M).colon {m} := by
     ext r
     simp only [Ideal.mem_comap, Submodule.mem_colon_singleton, Submodule.mem_bot]
     rw [IsScalarTower.algebraMap_smul S]
+  rw [mem_assStacks_iff_colon_singleton, mem_assStacks_iff_colon_singleton]
   constructor
   · rintro ⟨_, m, hm⟩
     refine ⟨(IsLocalRing.maximalIdeal.isMaximal R).isPrime, m, ?_⟩
@@ -273,14 +236,14 @@ private lemma maximalIdeal_mem_exactAssPrimes_surjective_iff
 /-- **Stacks 0312** over a Noetherian local base, read at the maximal ideals: the maximal ideal
 of `A` is associated to `M ⊗_R N` exactly when the maximal ideal of `R` is associated to `N`
 and the maximal ideal of `A` is associated to `M / 𝔪_R M`. -/
-private lemma maximalIdeal_mem_exactAssPrimes_tensor_iff
+private lemma maximalIdeal_mem_assStacks_tensor_iff
     {R A M N : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     [CommRing A] [IsLocalRing A] [Algebra R A] [IsLocalHom (algebraMap R A)]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M] [Module.Flat R M]
     [AddCommGroup N] [Module R N] :
-    IsLocalRing.maximalIdeal A ∈ exactAssPrimes A (M ⊗[R] N) ↔
-      IsLocalRing.maximalIdeal R ∈ exactAssPrimes R N ∧
-        IsLocalRing.maximalIdeal A ∈ exactAssPrimes A
+    IsLocalRing.maximalIdeal A ∈ assStacks A (M ⊗[R] N) ↔
+      IsLocalRing.maximalIdeal R ∈ assStacks R N ∧
+        IsLocalRing.maximalIdeal A ∈ assStacks A
           (M ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R A) •
             (⊤ : Submodule A M)) := by
   constructor
@@ -297,10 +260,7 @@ private lemma maximalIdeal_mem_exactAssPrimes_tensor_iff
       maximalIdeal_eq_of_maximalIdeal_associated_quotient p hprime hpmax hq
     subst p
     refine ⟨?_, hq⟩
-    rw [mem_exactAssPrimes_iff]
-    rw [AssociatedPrimes.mem_iff, isAssociatedPrime_iff] at hp
-    obtain ⟨hprime', n, hn⟩ := hp
-    exact ⟨hprime', n, (bot_colon_span_singleton n).trans hn.symm⟩
+    rwa [assStacks_eq_associatedPrimes]
   · rintro ⟨hp, hq⟩
     exact exact_associated_primes_tensor_flat_fiber_subset
       (R := R) (S := A) (M := N) (N := M)
@@ -405,7 +365,7 @@ private lemma mem_associatedPoints_fiber_iff {X S : Scheme.{u}}
     f.asFiber x ∈ DCAG.Divisors.associatedPoints
         ((Scheme.Modules.pullback (f.fiberι (f x))).obj F) ↔
       IsLocalRing.maximalIdeal (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x))) ∈
-        exactAssPrimes (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x)))
+        assStacks (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x)))
           (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf
               (f.fiberι (f x) (f.asFiber x)) ⧸
             (Ideal.map (f.stalkMap (f.fiberι (f x) (f.asFiber x))).hom
@@ -451,9 +411,8 @@ private lemma mem_associatedPoints_fiber_iff {X S : Scheme.{u}}
       ≃ₐ[X.presheaf.stalk (f.fiberι (f x) (f.asFiber x))]
       ((f.fiber (f x)).presheaf.stalk (f.asFiber x)) :=
     AlgEquiv.ofRingEquiv (f := Classical.choose (quotientStalk_bridge f x)) fun a => heR a
-  exact (mem_exactAssPrimes_iff.symm.trans
-    (maximalIdeal_mem_exactAssPrimes_surjective_iff hsurj)).trans
-      (mem_exactAssPrimes_congr (quotientBaseChangeStalkEquiv _ eAlg eL))
+  exact (maximalIdeal_mem_assStacks_surjective_iff hsurj).trans
+    (mem_assStacks_congr (quotientBaseChangeStalkEquiv _ eAlg eL))
 
 /-- **The stalkwise criterion for Stacks 05DB.** A point `x` is associated to
 `F ⊗_{𝒪_X} f^* G` as soon as `f x` is associated to `G` and the corresponding point of the
@@ -501,27 +460,19 @@ private lemma mem_associatedPoints_tensor_criterion {X S : Scheme.{u}}
         TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (f x)) :=
     tensorCancelBaseChangeEquiv
       (tensorSheafStalkEquiv F ((Scheme.Modules.pullback f).obj G) T hT x) eP
-  have hTmem := mem_exactAssPrimes_iff
-    (R := X.presheaf.stalk x)
-    (M := TopCat.Presheaf.stalk (C := Ab.{u}) T.val.presheaf x)
-    (p := IsLocalRing.maximalIdeal (X.presheaf.stalk x))
-  have hassoc := hTmem.symm.trans (mem_exactAssPrimes_congr eT)
-  have hG := mem_exactAssPrimes_iff
-    (R := S.presheaf.stalk (f x))
-    (M := TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (f x))
-    (p := IsLocalRing.maximalIdeal (S.presheaf.stalk (f x)))
+  have hassoc := mem_assStacks_congr eT (p := IsLocalRing.maximalIdeal _)
   have hfib := mem_associatedPoints_fiber_iff f F x
   rw [Scheme.Hom.fiberι_asFiber f x] at hfib
   constructor
   · rintro ⟨hGx, hXx⟩
     exact hassoc.2 (exact_associated_primes_tensor_flat_fiber_subset
-      _ (hG.2 hGx) _ (hfib.1 hXx))
+      _ hGx _ (hfib.1 hXx))
   · intro hnoeth hx
-    have hsplit := (maximalIdeal_mem_exactAssPrimes_tensor_iff
+    have hsplit := (maximalIdeal_mem_assStacks_tensor_iff
       (R := S.presheaf.stalk (f x)) (A := X.presheaf.stalk x)
       (M := TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)
       (N := TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (f x))).1 (hassoc.1 hx)
-    exact ⟨hG.1 hsplit.1, hfib.2 hsplit.2⟩
+    exact ⟨hsplit.1, hfib.2 hsplit.2⟩
 
 /-! ### The main results -/
 

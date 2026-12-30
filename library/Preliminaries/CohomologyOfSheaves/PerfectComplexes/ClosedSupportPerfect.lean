@@ -98,7 +98,7 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace StrictlyPerfect
 open CategoryTheory.Limits
 open RingedSpaceModuleAdjunction
 open CategoryTheory.Pretriangulated ZeroObject ExtensionByZeroModules
-open DCAG.Cohomology.SupportedComplexes (exactFunctorHomologyIso exactFunctorDerivedHomologyIso)
+open DCAG.Cohomology.SupportedComplexes (exactFunctorDerivedHomologyIso)
 
 /- The `open` is restricted to names rather than wholesale: `PushforwardRestriction` also declares
 a `CohomologySupportedOn` of its own, and an unrestricted `open` would shadow the `08DA`-tagged

@@ -130,8 +130,8 @@ theorem topologicalKrullDim_arrows_eq_topologicalKrullDimAt {S : Scheme.{u}}
     (r : G.arrows.left) :
     topologicalKrullDim G.arrows.left = topologicalKrullDimAt G.arrows.left r := by
   have : Nonempty G.arrows.left := ⟨r⟩
-  simp_rw [topologicalKrullDim_eq_iSup_localKrullDim,
-    ← topologicalKrullDimAt_eq_localKrullDim, topologicalKrullDimAt_arrows_eq G e _ r,
+  simp_rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt,
+    topologicalKrullDimAt_arrows_eq G e _ r,
     iSup_const]
 
 /-- **Stacks Project, Tag 04LU.** The arrow scheme of a groupoid scheme whose object scheme is

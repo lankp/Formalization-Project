@@ -12,6 +12,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
 public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Cardinality
 public import Preliminaries.ModulesOnSites.Colimits
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # The equational criterion for flatness: the criterion implies flatness
@@ -63,8 +64,8 @@ preserving finite limits through Mathlib's homology machinery, and that is flatn
 
 ## Implementation notes
 
-The hypotheses are exactly those under which `DCAG.SheafOfModules.IsFlat` is stated, namely
-`J.HasSheafCompose (forget₂ CommRingCat RingCat)`, `HasWeakSheafify J AddCommGrpCat` and
+The hypotheses are exactly those under which `AlgebraicGeometry.SheafOfModules.IsFlat` is stated,
+namely `J.HasSheafCompose (forget₂ CommRingCat RingCat)`, `HasWeakSheafify J AddCommGrpCat` and
 `J.WEqualsLocallyBijective AddCommGrpCat`. No left exactness of sheafification is assumed: the
 abelian structure on sheaves of modules is available at those hypotheses already, as
 `AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules`
@@ -91,6 +92,7 @@ tensor product of modules and the equational criterion require.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
+open AlgebraicGeometry.SheafOfModules.PresheafOfModules (tensorMap)
 
 universe w v u
 
@@ -200,7 +202,8 @@ lemma equalizerSieve_tensor_mem_of_localFiniteRelationFactorizations
       exact Finset.sum_congr rfl fun j _ ↦ smul_smul _ _ _
     rw [Finset.sum_congr rfl fun i (_ : i ∈ Finset.univ) ↦ step i, Finset.sum_comm]
     simp only [← Finset.sum_smul, hB k, zero_smul, Finset.sum_const_zero]
-  change (tensorMap G N g.op) x = (tensorMap G N g.op) 0
+  change (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G N g.op) x =
+      (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G N g.op) 0
   rw [hx, map_zero, map_sum]
   change (∑ i, z' i ⊗ₜ[(ringPresheaf O).obj (op V)]
     (show N.obj (op V) from N.map g.op (s i))) = 0
@@ -236,7 +239,8 @@ lemma isLocallyInjective_tensorRight_map_of_localFiniteRelationFactorizations
     (x' - y') hzero
   apply J.superset_covering _ h
   intro V g hg
-  have hg' : (tensorMap G N g.op).hom (x' - y') = (tensorMap G N g.op).hom 0 := hg
+  have hg' : (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G N g.op).hom (x' - y') =
+      (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G N g.op).hom 0 := hg
   rwa [map_sub, map_zero, sub_eq_zero] at hg'
 
 end Presheaf
@@ -304,7 +308,8 @@ this gives the equivalence of parts (1) and (2) of the source at those universes
 @[stacks 08FC "part (2) implies part (1)"]
 theorem isFlat_of_hasLocalSingleRelationFactorizations_freeUniverse
     (F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O))
-    (hF : HasLocalSingleRelationFactorizations O F) : IsFlat F := by
+    (hF : HasLocalSingleRelationFactorizations O F) : AlgebraicGeometry.SheafOfModules.IsFlat F :=
+        by
   let T : PresheafOfModules.{w} (commRingSheafToRingSheaf O).obj ⥤
       PresheafOfModules.{w} (commRingSheafToRingSheaf O).obj :=
     presheafTensorRight.{v, u, w, w, w} (O := O.obj) F.val

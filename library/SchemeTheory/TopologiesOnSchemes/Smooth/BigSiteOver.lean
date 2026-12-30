@@ -43,12 +43,14 @@ variable (B : BigSmoothSite.{u}) (S : Scheme.{u}) (hS : S.size < B.cutoff)
 public abbrev BigSmoothSite.base : B.category := ⟨S, hS⟩
 
 /-- The big smooth category over `S`: the slice of the chosen big smooth category over `S`. -/
-@[stacks 03X0 "part (1), category"]
+@[stacks 03X0 "part (1), category",
+  stacks 03XB "big smooth category"]
 public abbrev BigSmoothOver := Over (B.base S hS)
 
 namespace BigSmoothOver
 
 /-- The Grothendieck topology of the localized big smooth site over `S`. -/
+@[stacks 03XB "big smooth topology"]
 public abbrev topology : GrothendieckTopology (BigSmoothOver B S hS) :=
   B.grothendieckTopology.over (B.base S hS)
 

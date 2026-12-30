@@ -73,6 +73,7 @@ option.
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Opposite TopologicalSpace
+open DCAG (ringPresheaf)
 open DCAG.AssociatedSheaf
 
 namespace AlgebraicGeometry
@@ -91,7 +92,7 @@ rather than at `(Spec R).ringCatSheaf`, whose underlying presheaf is only defini
 same one. -/
 theorem isSheaf_specStructureRingPresheaf (R : CommRingCat.{u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology ↥(Spec R))
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (Spec R).presheaf) :=
+      (ringPresheaf (Spec R).presheaf) :=
   (Spec R).ringCatSheaf.2
 
 /-- The structure sheaf of `Spec R` as a sheaf of commutative rings: the coefficient sheaf of the
@@ -104,7 +105,7 @@ abbrev specRingSheaf (R : CommRingCat.{u}) :
 /-- The sectionwise tensor product of two sheaves of modules on `Spec R`, as a presheaf of
 modules over the structure presheaf of `Spec R`. -/
 abbrev specTensorPresheaf (R : CommRingCat.{u}) (F G : (Spec R).Modules) :
-    PresheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (Spec
+    PresheafOfModules.{u} (ringPresheaf (Spec
       R).presheaf) :=
   (PresheafOfModules.tensorObj (O := (Spec R).presheaf) (F.val) (G.val))
 
@@ -117,7 +118,7 @@ abbrev specTensorSheaf (R : CommRingCat.{u}) (F G : (Spec R).Modules) : (Spec R)
 /-- The sheafification unit is natural: sheafifying a morphism and then taking the unit agrees
 with taking the unit and then applying the sheafified morphism. -/
 private lemma sheafify_map_apply (X : RingedSpace.{u, u})
-    (P Q : PresheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    (P Q : PresheafOfModules.{u} (ringPresheaf
       X.presheaf))
     (f : P ⟶ Q) (U : (Opens X)ᵒᵖ) (x : P.obj U) :
     (((DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf
@@ -160,7 +161,7 @@ private lemma sheafificationIso_hom_app_unit_apply (R : CommRingCat.{u})
 /-- The monoidal tensor of two presheaf morphisms acts on a pure tensor factorwise. -/
 private lemma tensorHom_tmul (X : RingedSpace.{u, u})
     {F F' G G' : PresheafOfModules.{u}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf)}
+      (ringPresheaf X.presheaf)}
     (f : F ⟶ F') (g : G ⟶ G') (U : (Opens X)ᵒᵖ) (x : F.obj U) (y : G.obj U) :
     ((PresheafOfModulesOfCommRing.Monoidal.tensorHom (R := X.presheaf) f g).app U)
       (TensorProduct.tmul (X.presheaf.obj U) x y) =

@@ -30,6 +30,8 @@ public import Preliminaries.CohomologyOnSites.PseudoCoherent.Summands
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackPerfect
 public import Preliminaries.CohomologyOnSites.Perfect.DistinguishedTrianglesGeneral
 public import Preliminaries.CohomologyOnSites.Perfect.PseudoCoherenceGeneral
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveQuasicoherentPushforward
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
 
 /-!
 # Approximation by perfect complexes on an algebraic space with a final affine chart

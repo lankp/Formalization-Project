@@ -388,15 +388,14 @@ open CochainComplex HomComplex
 set_option backward.isDefEq.respectTransparency false
 
 variable (R : Type u) [CommRing R]
-/-- The cochain complexes used for the concrete models. -/
-abbrev Complex := CochainComplex (ModuleCat.{u} R) ℤ
 /-- The full subcategory of K-flat tensor representatives. -/
-abbrev KFlatComplexes : ObjectProperty (Complex R) := fun K => K.KFlat
+abbrev KFlatComplexes : ObjectProperty (KFlatHomotopyTensor.C R) := fun K => K.KFlat
 /-- The full subcategory of K-injective target representatives. -/
-abbrev KInjectiveComplexes : ObjectProperty (Complex R) := fun K => K.IsKInjective
+abbrev KInjectiveComplexes : ObjectProperty (KFlatHomotopyTensor.C R) := fun K => K.IsKInjective
 
 /-- The ordinary Hom-complex bifunctor, with the pre/postcomposition maps of 0A62. -/
-def homComplexFunctor : (Complex R)ᵒᵖ × Complex R ⥤ Complex R where
+def homComplexFunctor : (KFlatHomotopyTensor.C R)ᵒᵖ × KFlatHomotopyTensor.C R ⥤
+    KFlatHomotopyTensor.C R where
   obj X := HomComplexR R X.1.unop X.2
   map {X Y} f := DCAG.HomComplex.TensorHomMap.precomp R Y.1.unop X.1.unop X.2 f.1.unop ≫
     DCAG.HomComplex.TensorHomMap.postcomp R Y.1.unop X.2 Y.2 f.2
@@ -429,20 +428,20 @@ def homComplexFunctor : (Complex R)ᵒᵖ × Complex R ⥤ Complex R where
 
 variable [HasDerivedCategory.{w} (ModuleCat.{u} R)]
 /-- The ordinary total tensor product on model representatives, followed by localization. -/
-abbrev tensorToDerived := ((𝟭 (Complex R)).prod (KFlatComplexes R).ι) ⋙
-  tensor (Complex R) ⋙ DerivedCategory.Q
+abbrev tensorToDerived := ((𝟭 (KFlatHomotopyTensor.C R)).prod (KFlatComplexes R).ι) ⋙
+  tensor (KFlatHomotopyTensor.C R) ⋙ DerivedCategory.Q
 /-- Localization of an arbitrary complex and a K-flat second complex. -/
 abbrev tensorSource := (DerivedCategory.Q (C := ModuleCat.{u} R)).prod
   ((KFlatComplexes R).ι ⋙ DerivedCategory.Q)
 /-- The ordinary Hom complex on model representatives, followed by localization. -/
-abbrev homToDerived := ((𝟭 (Complex R)ᵒᵖ).prod (KInjectiveComplexes R).ι) ⋙
+abbrev homToDerived := ((𝟭 (KFlatHomotopyTensor.C R)ᵒᵖ).prod (KInjectiveComplexes R).ι) ⋙
   homComplexFunctor R ⋙ DerivedCategory.Q
 /-- Localization of an arbitrary source complex and a K-injective target. -/
 abbrev homSource := (DerivedCategory.Q (C := ModuleCat.{u} R)).op.prod
   ((KInjectiveComplexes R).ι ⋙ DerivedCategory.Q)
 
 /-- The signed symmetry of the ordinary total tensor product. -/
-def complexSwap (K L : Complex R) : K ⊗ L ≅ L ⊗ K := by
+def complexSwap (K L : KFlatHomotopyTensor.C R) : K ⊗ L ≅ L ⊗ K := by
   letI := CochainComplex.Koszul.koszulSymmetric R
   exact β_ K L
 
@@ -603,16 +602,17 @@ namespace DerivedHomData
 set_option backward.isDefEq.respectTransparency false
 variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)] (d : DerivedHomData R)
 /-- The component of the natural tensor comparison at a K-flat second representative. -/
-def tensorIso (K L : Model.Complex R) (hL : L.KFlat) :
+def tensorIso (K L : CochainComplex.KFlatHomotopyTensor.C R) (hL : L.KFlat) :
     d.tensor.obj (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L) ≅
       DerivedCategory.Q.obj (K ⊗ L) := d.tensorComparison.app (K, ⟨L, hL⟩)
 /-- The component of the natural Hom comparison at a K-injective target. -/
-def homIso (L I : Model.Complex R) [I.IsKInjective] :
+def homIso (L I : CochainComplex.KFlatHomotopyTensor.C R) [I.IsKInjective] :
     d.hom.obj (Opposite.op (DerivedCategory.Q.obj L), DerivedCategory.Q.obj I) ≅
       DerivedCategory.Q.obj (CochainComplex.HomComplexR R L I) :=
   d.homComparison.app (Opposite.op L, ⟨I, inferInstance⟩)
 /-- The tensor comparison is natural in both chain maps. -/
-theorem tensorIso_naturality {K K' L L' : Model.Complex R} (f : K ⟶ K') (g : L ⟶ L')
+theorem tensorIso_naturality {K K' L L' : CochainComplex.KFlatHomotopyTensor.C R} (f : K ⟶ K')
+    (g : L ⟶ L')
     (hL : L.KFlat) (hL' : L'.KFlat) :
     d.tensor.map (DerivedCategory.Q.map f, DerivedCategory.Q.map g) ≫
       (d.tensorIso K' L' hL').hom =
@@ -621,7 +621,7 @@ theorem tensorIso_naturality {K K' L L' : Model.Complex R} (f : K ⟶ K') (g : L
     (show (K, ⟨L, hL⟩) ⟶ (K', ⟨L', hL'⟩) from (f, ⟨g⟩))
 
 /-- The K-injective comparison is natural in both chain maps, with the source contravariant. -/
-@[reassoc] theorem homIso_naturality {L L' I I' : Model.Complex R}
+@[reassoc] theorem homIso_naturality {L L' I I' : CochainComplex.KFlatHomotopyTensor.C R}
     [I.IsKInjective] [I'.IsKInjective] (f : L' ⟶ L) (g : I ⟶ I') :
     d.hom.map ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map g) ≫
       (d.homIso L' I').hom =
@@ -635,34 +635,37 @@ theorem tensorIso_naturality {K K' L L' : Model.Complex R} (f : K ⟶ K') (g : L
 /-- Tensoring on the right by the localized complex unit. -/
 abbrev tensorRightUnit : DerivedCategory (ModuleCat.{u} R) ⥤
     DerivedCategory (ModuleCat.{u} R) :=
-  (curry.obj d.tensor).flip.obj (DerivedCategory.Q.obj (𝟙_ (Model.Complex R)))
+  (curry.obj d.tensor).flip.obj (DerivedCategory.Q.obj
+      (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)))
 omit [HasDerivedCategory.{w} (ModuleCat.{u} R)] in
 /-- The ordinary complex tensor unit is K-flat. -/
-lemma unit_kFlat : (𝟙_ (Model.Complex R)).KFlat := by
+lemma unit_kFlat : (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)).KFlat := by
   intro M hM
   exact HomologicalComplex.Acyclic.of_iso (ρ_ M).symm hM
 
 /-- Restriction of the natural tensor comparison to the unit in its second variable. -/
 def tensorRightUnitComparison :
     DerivedCategory.Q ⋙ d.tensorRightUnit ≅
-      tensorRight (𝟙_ (Model.Complex R)) ⋙ DerivedCategory.Q :=
+      tensorRight (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)) ⋙ DerivedCategory.Q :=
   NatIso.ofComponents (fun K => d.tensorIso K _ (unit_kFlat (R := R))) (by
     intro K L f
-    simpa using d.tensorIso_naturality f (𝟙 (𝟙_ (Model.Complex R)))
+    simpa using d.tensorIso_naturality f (𝟙 (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)))
       (unit_kFlat (R := R)) (unit_kFlat (R := R)))
 
 /-- The right unitor obtained by descending the ordinary complex unitor through localization. -/
 def tensorRightUnitor : d.tensorRightUnit ≅ 𝟭 _ := by
   letI : Localization.Lifting DerivedCategory.Q (HomologicalComplex.quasiIso _ _)
-      (tensorRight (𝟙_ (Model.Complex R)) ⋙ DerivedCategory.Q) d.tensorRightUnit :=
+      (tensorRight (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)) ⋙ DerivedCategory.Q)
+          d.tensorRightUnit :=
     ⟨d.tensorRightUnitComparison⟩
   exact Localization.liftNatIso DerivedCategory.Q (HomologicalComplex.quasiIso _ _)
-    (tensorRight (𝟙_ (Model.Complex R)) ⋙ DerivedCategory.Q) DerivedCategory.Q
+    (tensorRight (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)) ⋙ DerivedCategory.Q)
+        DerivedCategory.Q
     d.tensorRightUnit (𝟭 _)
-    (isoWhiskerRight (rightUnitorNatIso (Model.Complex R)) DerivedCategory.Q)
+    (isoWhiskerRight (rightUnitorNatIso (CochainComplex.KFlatHomotopyTensor.C R)) DerivedCategory.Q)
 
 /-- The descended right unitor is represented by the ordinary right unitor. -/
-theorem tensorRightUnitor_comparison (K : Model.Complex R) :
+theorem tensorRightUnitor_comparison (K : CochainComplex.KFlatHomotopyTensor.C R) :
     (d.tensorRightUnitor.app (DerivedCategory.Q.obj K)).hom =
       (d.tensorIso K _ (unit_kFlat (R := R))).hom ≫ DerivedCategory.Q.map (ρ_ K).hom := by
   simp [tensorRightUnitor, Localization.liftNatIso, Localization.liftNatTrans_app,
@@ -670,13 +673,13 @@ theorem tensorRightUnitor_comparison (K : Model.Complex R) :
 
 /-- The left unitor obtained from the localized signed symmetry and the descended right unitor. -/
 def tensorUnitLeft (K : DerivedCategory (ModuleCat.{u} R)) :
-    d.tensor.obj (DerivedCategory.Q.obj (𝟙_ (Model.Complex R)), K) ≅ K :=
+    d.tensor.obj (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)), K) ≅ K :=
   d.tensorSwap _ K ≪≫ d.tensorRightUnitor.app K
 
 /-- Naturality of the left unitor follows from the two natural isomorphisms defining it. -/
 theorem tensorUnitLeft_naturality {K K' : DerivedCategory (ModuleCat.{u} R)}
     (f : K ⟶ K') :
-    d.tensor.map (𝟙 (DerivedCategory.Q.obj (𝟙_ (Model.Complex R))), f) ≫
+    d.tensor.map (𝟙 (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R))), f) ≫
       (d.tensorUnitLeft K').hom = (d.tensorUnitLeft K).hom ≫ f := by
   dsimp only [tensorUnitLeft, Iso.trans_hom]
   rw [← Category.assoc, d.tensorSwap_naturality, Category.assoc]
@@ -684,8 +687,8 @@ theorem tensorUnitLeft_naturality {K K' : DerivedCategory (ModuleCat.{u} R)}
     (d.tensorRightUnitor.hom.naturality f)
 
 /-- The derived left unitor agrees with the ordinary left unitor on K-flat representatives. -/
-theorem tensorUnitLeft_comparison (K : Model.Complex R) (hK : K.KFlat) :
-    (d.tensorIso (𝟙_ (Model.Complex R)) K hK).hom ≫
+theorem tensorUnitLeft_comparison (K : CochainComplex.KFlatHomotopyTensor.C R) (hK : K.KFlat) :
+    (d.tensorIso (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)) K hK).hom ≫
       DerivedCategory.Q.map (λ_ K).hom = (d.tensorUnitLeft (DerivedCategory.Q.obj K)).hom := by
   dsimp only [tensorUnitLeft, Iso.trans_hom]
   rw [d.tensorRightUnitor_comparison]
@@ -699,7 +702,7 @@ theorem tensorUnitLeft_comparison (K : Model.Complex R) (hK : K.KFlat) :
 /-- Degree-zero derived Hom, expressed as morphisms from the tensor unit. The unit is
 constructed by localization, so it is shared by all subsequent uses of the adjunction. -/
 def homZeroEquiv (K M : DerivedCategory (ModuleCat R)) :
-    (DerivedCategory.Q.obj (𝟙_ (Model.Complex R)) ⟶
+    (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)) ⟶
       d.hom.obj (Opposite.op K, M)) ≃+ (K ⟶ M) where
   toFun a := (d.tensorUnitLeft K).inv ≫ d.homEquiv _ K M a
   invFun a := (d.homEquiv _ K M).symm ((d.tensorUnitLeft K).hom ≫ a)
@@ -709,13 +712,14 @@ def homZeroEquiv (K M : DerivedCategory (ModuleCat R)) :
 
 /-- The unit identification on representatives is the transpose defined by
   `DCAG.HomComplex.TensorHomMap.Phi`. -/
-theorem homZeroEquiv_symm_map (L I : Model.Complex R) (hL : L.KFlat)
+theorem homZeroEquiv_symm_map (L I : CochainComplex.KFlatHomotopyTensor.C R) (hL : L.KFlat)
     [I.IsKInjective] (f : L ⟶ I) :
     (d.homZeroEquiv (DerivedCategory.Q.obj L) (DerivedCategory.Q.obj I)).symm
         (DerivedCategory.Q.map f) =
       DerivedCategory.Q.map
-        (DCAG.HomComplex.TensorHomMap.Phi R (𝟙_ (Model.Complex R)) L ≫
-          DCAG.HomComplex.TensorHomMap.postcomp R L ((𝟙_ (Model.Complex R)) ⊗ L) I ((λ_ L).hom ≫
+        (DCAG.HomComplex.TensorHomMap.Phi R (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)) L ≫
+          DCAG.HomComplex.TensorHomMap.postcomp R L
+              ((𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)) ⊗ L) I ((λ_ L).hom ≫
             f)) ≫
         (d.homIso L I).inv := by
   change (d.homEquiv _ _ _).symm

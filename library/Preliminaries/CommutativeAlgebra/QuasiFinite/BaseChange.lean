@@ -53,16 +53,16 @@ namespace DCAG.QuasiFinite.BaseChangeInvariance
 
 /-- Let `k` be an artinian ring and `S` a `k`-algebra of finite type. Then `S` is `k`-quasi-finite
 at a prime `𝔮` if and only if `Spec S` has dimension `0` at `𝔮`. -/
-private lemma quasiFiniteAt_iff_localKrullDim_eq_zero (k S : Type*) [CommRing k]
+private lemma quasiFiniteAt_iff_topologicalKrullDimAt_eq_zero (k S : Type*) [CommRing k]
     [IsArtinianRing k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (𝔮 : Ideal S)
     [𝔮.IsPrime] :
     Algebra.QuasiFiniteAt k 𝔮 ↔
-      TopologicalSpace.localKrullDim (PrimeSpectrum S) ⟨𝔮, ‹_›⟩ = 0 := by
+      topologicalKrullDimAt (PrimeSpectrum S) ⟨𝔮, ‹_›⟩ = 0 := by
   have h : IsOpen {(⟨𝔮, ‹_›⟩ : PrimeSpectrum S)} ↔
       topologicalKrullDimAt (PrimeSpectrum S) ⟨𝔮, ‹_›⟩ = 0 :=
     (PrimeSpectrum.isOpen_singleton_tfae_and_exists_algEquiv_prod_of_finiteType
       k 𝔮 (Localization.AtPrime 𝔮)).1.out 1 4
-  rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim, ← h]
+  rw [← h]
   exact ⟨fun _ ↦ (Algebra.QuasiFiniteAt.isClopen_singleton (R := k) ⟨𝔮, ‹_›⟩).isOpen,
     fun h ↦ Algebra.QuasiFiniteAt.of_isOpen_singleton ⟨𝔮, ‹_›⟩ h⟩
 
@@ -77,9 +77,9 @@ private lemma quasiFiniteAt_iff_comap_of_isPushout (k K F T : Type*) [Field k] [
   have : Algebra.FiniteType K T :=
     .of_surjective (Algebra.IsPushout.equiv k K F T).toAlgHom
       (Algebra.IsPushout.equiv k K F T).surjective
-  rw [quasiFiniteAt_iff_localKrullDim_eq_zero K T Q,
-    quasiFiniteAt_iff_localKrullDim_eq_zero k F (Q.comap (algebraMap F T)),
-    ← Algebra.IsPushout.localKrullDim_comap_eq k K F T ⟨Q, ‹_›⟩]
+  rw [quasiFiniteAt_iff_topologicalKrullDimAt_eq_zero K T Q,
+    quasiFiniteAt_iff_topologicalKrullDimAt_eq_zero k F (Q.comap (algebraMap F T)),
+    ← Algebra.IsPushout.topologicalKrullDimAt_comap_eq k K F T ⟨Q, ‹_›⟩]
   rfl
 
 /-- Quasi-finiteness at a prime is transported by an isomorphism of algebras. -/

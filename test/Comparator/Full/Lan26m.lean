@@ -395,14 +395,14 @@ end
 section
 
 variable {T : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS}
-  (f : Y ⟶ Space.yonedaSpace B S hS T) (p : (BigFppfOver.toScheme B S hS).obj T)
+  (f : Y ⟶ yonedaSpace B S hS T) (p : (BigFppfOver.toScheme B S hS).obj T)
 
 /-- **Lemma 8.4 (1), third claim**, by
 `DCAG.AlgebraicSpace.IsBirationalHom.pullback_snd_stalkHom`. -/
 theorem lem_birational_basic_restrict_local_rings {T : BigFppfOver B S hS}
     {Y : AlgebraicSpaces B S hS}
-    {f : Y ⟶ Space.yonedaSpace B S hS T} (h : IsBirationalHom f) (hf : IsProperHom f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
+    {f : Y ⟶ yonedaSpace B S hS T} (h : IsBirationalHom f) (hf : IsProperHom f)
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
     (p : (BigFppfOver.toScheme B S hS).obj T) :
     IsProperHom (pullback.snd f (stalkHom T p)) ∧
       IsBirationalHom (pullback.snd f (stalkHom T p)) :=
@@ -433,8 +433,8 @@ theorem lem_birational_basic_restrict_regular (h : IsRegularSpace Y) :
 /-- **Lemma 8.4 (1), fifth claim**, by
 `DCAG.AlgebraicSpace.exists_iso_yonedaSpace_pullback_stalkHom`. -/
 theorem lem_birational_basic_restrict_schemes {V : BigFppfOver B S hS}
-    (f : Space.yonedaSpace B S hS V ⟶ Space.yonedaSpace B S hS T) :
-    ∃ W : BigFppfOver B S hS, Nonempty (pullback f (stalkHom T p) ≅ Space.yonedaSpace B S hS W) ∧
+    (f : yonedaSpace B S hS V ⟶ yonedaSpace B S hS T) :
+    ∃ W : BigFppfOver B S hS, Nonempty (pullback f (stalkHom T p) ≅ yonedaSpace B S hS W) ∧
       ∀ w : (BigFppfOver.toScheme B S hS).obj W, ∃ v : (BigFppfOver.toScheme B S hS).obj V,
         Nonempty (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w ≅
           ((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) :=
@@ -890,7 +890,7 @@ universe v w
 /-- **Lemma 2.18 (1)**, by
 `DCAG.AlgebraicSpace.exists_isHenselization_etaleLocalRing`. -/
 theorem lem_preliminaries_etale_local_ring_sh
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
@@ -908,7 +908,7 @@ theorem lem_preliminaries_etale_local_ring_sh
 /-- **Lemma 2.18 (1)**, by
 `DCAG.AlgebraicSpace.isNoetherianRing_and_ringKrullDim_etaleLocalRing`. -/
 theorem lem_preliminaries_etale_local_ring_sh_dimension
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
@@ -928,7 +928,7 @@ theorem lem_preliminaries_etale_local_ring_sh_dimension
 /-- **Lemma 2.18 (1)**, by
 `DCAG.AlgebraicSpace.exists_isHenselization_and_faithfullyFlat_etaleLocalRing`. -/
 theorem lem_preliminaries_etale_local_ring_sh_homomorphism
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
@@ -953,14 +953,14 @@ theorem lem_preliminaries_etale_local_ring_sh_characteristic_zero
     [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
     [sepk : IsSepClosure
       (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
-    (hX : IsOverRat X) (a : Space.yonedaSpace B S hS U ⟶ X) :
+    (hX : IsOverRat X) (a : yonedaSpace B S hS U ⟶ X) :
     IsAlgClosed k :=
   DCAG.AlgebraicSpace.isAlgClosed_of_isOverRat (u := u) k hX a
 
 /-- **Lemma 2.18 (1)**, by
 `DCAG.AlgebraicSpace.exists_isHenselization_etaleLocalRing_of_isIso`. -/
 theorem lem_preliminaries_etale_local_ring_sh_schemes
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
     (k : Type v) [Field k]
     [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
@@ -989,7 +989,7 @@ theorem lem_preliminaries_etale_local_ring_sh_schemes
 /-- **Lemma 2.18 (2)**, by
 `DCAG.AlgebraicSpace.exists_isHenselization_strictHenselizationSpaceHom_eq`. -/
 theorem lem_preliminaries_etale_local_ring_flat_construction {U : BigFppfOver B S hS}
-    {a : Space.yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
+    {a : yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
     {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
     [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
@@ -1005,7 +1005,7 @@ theorem lem_preliminaries_etale_local_ring_flat_construction {U : BigFppfOver B 
       (BigFppfOver.toScheme B S hS).map j = Spec.map (CommRingCat.ofHom (e.toRingHom.comp φ)) ≫
         ((BigFppfOver.toScheme B S hS).obj U).fromSpecStalk u ∧
       strictHenselizationSpaceHom X x = (ObjectProperty.homMk (yoneda.map j) :
-        strictHenselizationSpace X x ⟶ Space.yonedaSpace B S hS U) ≫ a :=
+        strictHenselizationSpace X x ⟶ yonedaSpace B S hS U) ≫ a :=
   DCAG.AlgebraicSpace.exists_isHenselization_strictHenselizationSpaceHom_eq ha x hu k
 
 /-- **Lemma 2.18 (2)**, by
@@ -1056,7 +1056,7 @@ theorem lem_preliminaries_etale_local_ring_support
 /-- **Lemma 2.18 (5)**, by
 `DCAG.AlgebraicSpace.exists_adicCompletion_etaleLocalRing_ringEquiv`. -/
 theorem lem_preliminaries_etale_local_ring_completion
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)
@@ -1086,7 +1086,7 @@ theorem lem_preliminaries_etale_local_ring_completion
 /-- **Lemma 2.18 (5)**, by
 `DCAG.AlgebraicSpace.isNoetherianRing_and_isAdicComplete_adicCompletion_etaleLocalRing`. -/
 theorem lem_preliminaries_etale_local_ring_completion_properties
-    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X}
     (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
     (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)

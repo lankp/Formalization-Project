@@ -48,11 +48,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The representable presheaf of an object of the big fppf site, as an algebraic space
-(Stacks 025Z). -/
-noncomputable abbrev yonedaSpace (T : BigFppfOver B S hS) : AlgebraicSpaces B S hS :=
-  ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩
-
 end AlgebraicGeometry.Space
 
 end

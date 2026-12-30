@@ -632,7 +632,7 @@ noncomputable def moduleSkyscraperMapFromStalk (X : RingedSpace.{u, u}) (x : X)
   intro U r m
   let : Module ((X.presheaf ⋙ forget₂ CommRingCat RingCat).obj U)
       ((OXModule.skyscraperPOM x N).presheaf.obj U) :=
-    inferInstanceAs (Module ((OXModule.ringSheaf X).obj.obj U)
+    inferInstanceAs (Module ((structureSheafRing X).obj.obj U)
       ((OXModule.skyscraperPOM x N).obj U))
   by_cases hx : x ∈ U.unop
   · let e := eqToHom (OXModule.skyscraperPOM_presheaf_obj_eq x N U hx)

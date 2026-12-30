@@ -365,8 +365,8 @@ theorem lem_counit_isomorphism_for_localization
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (p : (BigFppfOver.toScheme B S hS).obj T) {Y Y' : AlgebraicSpaces B S hS}
-    {f : Y ⟶ Space.yonedaSpace B S hS T} {g : Y' ⟶ Y}
-    {f' : Y' ⟶ Space.yonedaSpace B S hS (stalkObject T p)}
+    {f : Y ⟶ yonedaSpace B S hS T} {g : Y' ⟶ Y}
+    {f' : Y' ⟶ yonedaSpace B S hS (stalkObject T p)}
     (sq : IsPullback g f' f (stalkHom T p)) (hf : IsFinitePresentation B S hS f.hom) :
     (∀ E : D B S hS Y', Dqc Y' E → IsIso ((pullPushAdj g).counit.app E)) ∧
       (∀ A : D B S hS Y, DbCoh Y A → DbCoh Y' ((pull g).obj A)) ∧
@@ -392,8 +392,8 @@ theorem lem_perfect_over_local_ring_iff_perfect_over_closed_fiber
     (e₀ : (BigFppfOver.toScheme B S hS).obj T₀ ≅ Spec (.of (IsLocalRing.ResidueField R)))
     (i : T₀ ⟶ T) (hi : (BigFppfOver.toScheme B S hS).map i ≫ e.hom =
       e₀.hom ≫ Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))
-    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ Space.yonedaSpace B S hS T} {i' : Y' ⟶ Y}
-    {f' : Y' ⟶ Space.yonedaSpace B S hS T₀} (sq : IsPullback i' f' f (representedSpaceMap B S hS i))
+    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ yonedaSpace B S hS T} {i' : Y' ⟶ Y}
+    {f' : Y' ⟶ yonedaSpace B S hS T₀} (sq : IsPullback i' f' f (representedSpaceMap B S hS i))
     (hf : IsProperHom f) {E : D B S hS Y} (hE : DbCoh Y E) :
     Perf Y E ↔ Perf Y' ((pull i').obj E) := by
   sorry
@@ -763,7 +763,7 @@ theorem ex_kollar :
         (pullback c (Spec.map (CommRingCat.ofHom (algebraMap k L))))) ∧
       ∀ {B : BigFppfSite.{u}} {S : Scheme.{u}} (hS : B.Contains S)
         (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S),
-        (∀ A : Dsg (Space.yonedaSpace B S hS (overFieldObject hS hk σ c)), IsZero A) ∧
+        (∀ A : Dsg (yonedaSpace B S hS (overFieldObject hS hk σ c)), IsZero A) ∧
           ¬ ∀ A : Dsg (pullback (overFieldHom hS hk σ c)
             (DCAG.AlgebraicSpace.extensionHom hk σ L)), IsZero A := by
   sorry
@@ -790,7 +790,7 @@ theorem rmk_kollar_curve :
         (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S),
         let f := overFieldHom hS hk σ c
         let g := DCAG.AlgebraicSpace.extensionHom hk σ L
-        (∀ A : Dsg (Space.yonedaSpace B S hS (overFieldObject hS hk σ c)), IsZero A) ∧
+        (∀ A : Dsg (yonedaSpace B S hS (overFieldObject hS hk σ c)), IsZero A) ∧
           (¬ ∀ A : Dsg (pullback f g), IsZero A) ∧
           ∀ E : D B S hS (pullback f f), IsZero E →
             IsEquivalenceOnDsg (transformOver f f E) ∧
@@ -827,9 +827,9 @@ theorem example_1_2 (T : BigFppfOver B S hS)
     (E : D B S hS (pullback (projectiveBundleHom T ℰ) (projectiveBundleHom T ℰ)))
     (hE : IsZero E) :
     let f := projectiveBundleHom T ℰ
-    ¬ IsRegularSpace (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)) ∧
-      (∃ G : Dsg (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)) ⥤
-          Dsg (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)),
+    ¬ IsRegularSpace (yonedaSpace B S hS (projectiveBundleObject T ℰ)) ∧
+      (∃ G : Dsg (yonedaSpace B S hS (projectiveBundleObject T ℰ)) ⥤
+          Dsg (yonedaSpace B S hS (projectiveBundleObject T ℰ)),
         IsInducedOnDsg (transformOver f f E) G ∧ ¬ G.IsEquivalence) ∧
       ∀ y : (BigFppfOver.toScheme B S hS).obj T,
         IsRegularSpace (pullback f (DCAG.AlgebraicSpace.residueFieldHom T y)) ∧
@@ -1095,9 +1095,9 @@ variable (X : BigFppfOver B S hS) [IsIntegral ((BigFppfOver.toScheme B S hS).obj
   [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj X)]
   (hdim : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj X) = 1)
   {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (hqs : IsQuasiSeparatedSpace (Space.yonedaSpace B S hS X))
-  (hqe : IsQuasiExcellentSpace (Space.yonedaSpace B S hS X))
-  (f₁ : Y₁ ⟶ Space.yonedaSpace B S hS X) (f₂ : Y₂ ⟶ Space.yonedaSpace B S hS X)
+  (hqs : IsQuasiSeparatedSpace (yonedaSpace B S hS X))
+  (hqe : IsQuasiExcellentSpace (yonedaSpace B S hS X))
+  (f₁ : Y₁ ⟶ yonedaSpace B S hS X) (f₂ : Y₂ ⟶ yonedaSpace B S hS X)
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : D B S hS (pullback f₁ f₂)) (hE : DbCoh _ E) (hE₁ : IsRelPerfOverFst f₁ f₂ E)
   (hE₂ : IsRelPerfOverSnd f₁ f₂ E)
@@ -1125,18 +1125,18 @@ contains all but finitely many closed points of $S$. Moreover, if $V\subseteq S$
 corresponding open subscheme, then $\Phi^{\operatorname{sg}}_{E_V}$ is fully faithful (resp.\ an
 equivalence) where $E_V$ is the restriction of $E$ to $(Y_1\times_S Y_2)\times_S V$. -/
 theorem cor_dimension_one_base
-    (t : Space.yonedaSpace B S hS (DCAG.AlgebraicSpace.residueFieldObject X
-      (genericPoint ((BigFppfOver.toScheme B S hS).obj X))) ⟶ Space.yonedaSpace B S hS X)
+    (t : yonedaSpace B S hS (DCAG.AlgebraicSpace.residueFieldObject X
+      (genericPoint ((BigFppfOver.toScheme B S hS).obj X))) ⟶ yonedaSpace B S hS X)
     (ht : t = representedSpaceMap B S hS (residueFieldObjectHom X _) ≫ stalkHom X _) :
     (IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂ t E) →
         {p | IsClosedPt p ∧ p ∉ fullyFaithfulLocus f₁ f₂ E}.Finite ∧
-          ∀ {V : AlgebraicSpaces B S hS} (v : V ⟶ Space.yonedaSpace B S hS X),
+          ∀ {V : AlgebraicSpaces B S hS} (v : V ⟶ yonedaSpace B S hS X),
             IsOpenImmersion B S hS v.hom →
               Set.range (ptsMap v) = fullyFaithfulLocus f₁ f₂ E →
                 IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂ v E)) ∧
       (IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂ t E) →
         {p | IsClosedPt p ∧ p ∉ equivalenceLocus f₁ f₂ E}.Finite ∧
-          ∀ {V : AlgebraicSpaces B S hS} (v : V ⟶ Space.yonedaSpace B S hS X),
+          ∀ {V : AlgebraicSpaces B S hS} (v : V ⟶ yonedaSpace B S hS X),
             IsOpenImmersion B S hS v.hom →
               Set.range (ptsMap v) = equivalenceLocus f₁ f₂ E →
                 IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂ v E)) := by

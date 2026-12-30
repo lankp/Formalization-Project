@@ -41,6 +41,7 @@ and `Lg^*Rg_* ⟶ 1` is an isomorphism on `D_qc` ([Lan26g, Lemma 4.8]).
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.AlgebraicSpace
 
@@ -88,8 +89,8 @@ descends to `Y` by `isIso_pullPushAdj_counit_app_of_isPullback`. -/
 @[paper Lan26g "lem:counit_isomorphism_for_localization" "(counit)"]
 theorem isIso_pullPushAdj_counit_app_of_isPullback_stalkHom (T : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] (p : (BigFppfOver.toScheme B S hS).obj T)
-    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ Space.yonedaSpace B S hS T} {g : Y' ⟶ Y}
-    {f' : Y' ⟶ Space.yonedaSpace B S hS (stalkObject T p)}
+    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ yonedaSpace B S hS T} {g : Y' ⟶ Y}
+    {f' : Y' ⟶ yonedaSpace B S hS (stalkObject T p)}
     (sq : IsPullback g f' f (stalkHom T p)) (hf : IsQuasiCompact B S hS f.hom)
     (E : D B S hS Y') (hE : Dqc Y' E) : IsIso ((pullPushAdj g).counit.app E) := by
   have hgaff : IsAffineHom B S hS g.hom :=
@@ -103,7 +104,7 @@ theorem isIso_pullPushAdj_counit_app_of_isPullback_stalkHom (T : BigFppfOver B S
       (hf _ (isAlgebraicSpace_yoneda B S hS T) (isQuasiCompactSpace_yoneda_obj B S hS hT) (𝟙 _))
   obtain ⟨U, c, hU, hcs, hce⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.1 Y.2).1 hY
-  let s : Space.yonedaSpace B S hS U ⟶ Y := ObjectProperty.homMk c
+  let s : yonedaSpace B S hS U ⟶ Y := ObjectProperty.homMk c
   have sq' : IsPullback (pullback.fst g s) (pullback.snd g s) g s := IsPullback.of_hasPullback g s
   have hhaff := IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom _ _ _ sq') hgaff
   refine isIso_pullPushAdj_counit_app_of_isPullback sq'

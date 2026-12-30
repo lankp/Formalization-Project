@@ -26,10 +26,11 @@ Let `S` be of finite type over a field `k` and `x` the point of `X = Spec S` giv
 * `DCAG.Spectrum.LocalDimension.topologicalKrullDim_eq_krullDim`: the dimension of such a subspace
   is the dimension of its ordered set of points.
 * `DCAG.Spectrum.LocalDimension.topologicalKrullDim_zeroLocus`: `dim V(𝔮)` is the coheight of `𝔮`.
-* `PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height`: `dim_x X` is the
-  largest dimension of an irreducible component through `x`, and the smallest height of a maximal
-  ideal that contains `𝔭`.
-* `PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField`: `dim_x X = ht(𝔭) + trdeg_k κ(𝔭)`.
+* `PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height`: `dim_x X`
+  is the largest dimension of an irreducible component through `x`, and the smallest height of a
+  maximal ideal that contains `𝔭`.
+* `PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField`:
+  `dim_x X = ht(𝔭) + trdeg_k κ(𝔭)`.
 
 ## References
 
@@ -195,19 +196,19 @@ public lemma coheight_le_height (k : Type u) [Field k] {S : Type v} [CommRing S]
 
 /-- The source's number (1), the dimension of `Spec S` at `x`, is the largest coheight of a
 minimal prime below `x`. -/
-public lemma localKrullDim_eq_iSup_coheight (k : Type u) [Field k] {S : Type v} [CommRing S]
+public lemma topologicalKrullDimAt_eq_iSup_coheight (k : Type u) [Field k] {S : Type v} [CommRing S]
     [Algebra k S] [Algebra.FiniteType k S] (x : PrimeSpectrum S) :
-    localKrullDim (PrimeSpectrum S) x =
+    topologicalKrullDimAt (PrimeSpectrum S) x =
       ⨆ q ∈ {q : PrimeSpectrum S | IsMin q ∧ q ≤ x}, (coheight q : WithBot ℕ∞) := by
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
   have : IsJacobsonRing S := isJacobsonRing_of_finiteType (A := k) (B := S)
   refine le_antisymm ?_ ?_
-  · refine iInf_le_of_le {p : PrimeSpectrum S | ∀ q : PrimeSpectrum S, IsMin q → q ≤ p → q ≤ x}
-      (iInf_le_of_le (isOpen_setOf_forall_isMin_le x) (iInf_le_of_le (fun _ _ h => h) ?_))
+  · refine (topologicalKrullDimAt_le_of_isOpen (isOpen_setOf_forall_isMin_le x)
+      fun _ _ h ↦ h).trans ?_
     have := (isOpen_setOf_forall_isMin_le x).isOpenEmbedding_subtypeVal.quasiSober
     rw [topologicalKrullDim_eq_krullDim]
     exact krullDim_le_iSup_coheight _ fun _ hp => hp
-  · refine le_iInf fun U => le_iInf fun hU => le_iInf fun hxU => iSup₂_le fun q hq => ?_
+  · refine le_iInf fun ⟨U, hxU, hU⟩ ↦ iSup₂_le fun q hq ↦ ?_
     obtain ⟨m, hmax, hxm, hmU⟩ := exists_isMaximal_mem hU hxU
     have := hU.isOpenEmbedding_subtypeVal.quasiSober
     rw [topologicalKrullDim_eq_krullDim]
@@ -243,18 +244,19 @@ end FiniteType
 and let `x ∈ X` be a point, with prime ideal `𝔭 = x.asIdeal`. Then the dimension of `X` at `x` is
 both the largest dimension of an irreducible component of `X` through `x` and the smallest of the
 dimensions `dim S_𝔪 = height 𝔪` over the maximal ideals `𝔪 ⊇ 𝔭`. -/
-@[stacks 00OT "`dim_x X` is `TopologicalSpace.localKrullDim`, Topology Definition 0055 (4);
+@[stacks 00OT "`dim_x X` is `topologicalKrullDimAt`, Topology Definition 0055 (4);
 `dim(S_𝔪)` is `𝔪.height`; the components are `irreducibleComponents` and their dimension is
 `topologicalKrullDim`, and the source's `max`/`min` are `iSup`/`iInf` in `WithBot ℕ∞`."]
-public theorem _root_.PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height
+public theorem
+    _root_.PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height
     (k : Type u) [Field k] {S : Type v} [CommRing S] [Algebra k S] [Algebra.FiniteType k S]
     (x : PrimeSpectrum S) :
-    (TopologicalSpace.localKrullDim (PrimeSpectrum S) x =
+    (topologicalKrullDimAt (PrimeSpectrum S) x =
         ⨆ Z ∈ {Z ∈ irreducibleComponents (PrimeSpectrum S) | x ∈ Z}, topologicalKrullDim Z) ∧
-      (TopologicalSpace.localKrullDim (PrimeSpectrum S) x =
+      (topologicalKrullDimAt (PrimeSpectrum S) x =
         ⨅ 𝔪 ∈ {𝔪 : Ideal S | 𝔪.IsMaximal ∧ x.asIdeal ≤ 𝔪}, (𝔪.height : WithBot ℕ∞)) :=
-  ⟨(localKrullDim_eq_iSup_coheight k x).trans (iSup_irreducibleComponents_eq x).symm,
-    (localKrullDim_eq_iSup_coheight k x).trans (iInf_height_eq_iSup_coheight k x).symm⟩
+  ⟨(topologicalKrullDimAt_eq_iSup_coheight k x).trans (iSup_irreducibleComponents_eq x).symm,
+    (topologicalKrullDimAt_eq_iSup_coheight k x).trans (iInf_height_eq_iSup_coheight k x).symm⟩
 
 end DCAG.Spectrum.LocalDimension
 
@@ -484,16 +486,16 @@ end Bounds
 and let `x ∈ X` be a point, with prime ideal `𝔭 = x.asIdeal`. Then the dimension of `X` at `x` —
 the least dimension of an open neighbourhood of `x` — is the height of `𝔭` plus the transcendence
 degree over `k` of the residue field `κ(𝔭)`. -/
-@[stacks 00P1 "`dim_x X` is `TopologicalSpace.localKrullDim`, Definition 0055 (4); `dim(S_𝔭)` is
+@[stacks 00P1 "`dim_x X` is `topologicalKrullDimAt`, Definition 0055 (4); `dim(S_𝔭)` is
 `𝔭.height`, `κ(𝔭)` is `Ideal.ResidueField`, and the transcendence degree is compared through
 `Cardinal.toENat`.", ega "IV 17.15.8" "special case"]
-public theorem _root_.PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField
+public theorem _root_.PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField
     (k : Type u) [Field k] {S : Type v} [CommRing S] [Algebra k S] [Algebra.FiniteType k S]
     (x : PrimeSpectrum S) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum S) x =
+    topologicalKrullDimAt (PrimeSpectrum S) x =
       ((x.asIdeal.height + Cardinal.toENat (Algebra.trdeg k x.asIdeal.ResidueField) : ℕ∞) :
         WithBot ℕ∞) := by
-  obtain ⟨hOT1, hOT2⟩ := localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k x
+  obtain ⟨hOT1, hOT2⟩ := topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height k x
   refine le_antisymm (hOT1.trans_le (iSup₂_le fun Z hZ => ?_))
     (hOT2.trans_ge (le_iInf₂ fun 𝔪 h𝔪 => ?_))
   · -- the components through `x` are the `V(𝔮)` for `𝔮` a minimal prime contained in `𝔭`

@@ -133,7 +133,7 @@
 | GL26 | Example 8.4 | `GL26:ex:relative_dualizing_is_bounded` | `DCAG.Reflexivity.dbCoh_upperShriek_structureQcObj_of_isFlatHom` |
 | GL26 | Lemma 8.5 | `GL26:lem:involution_for_f_perfect` | `DCAG.Reflexivity.isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect`; `DCAG.Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek` (for f separated of finite presentation, with the sheaf Hom) |
 | GL26 | Lemma 9.1 | `GL26:lem:base_change_relative_formula` | `DCAG.BaseChange.isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper`; `DCAG.BaseChange.isIso_upperTimesBeta_app_of_isProper` (for β of Lemma-Definition 7.15) |
-| GL26 | Lemma 9.2 | `GL26:lem:base_change_relative_dualizing_complex` | `DCAG.BaseChange.isIso_relativeDualBaseChange` |
+| GL26 | Lemma 9.2 | `GL26:lem:base_change_relative_dualizing_complex` | `DCAG.BaseChange.isIso_relativeDualBaseChange` (for squares with invertible θ); `DCAG.BaseChange.isIso_relativeDualBaseChange_of_isFlat` |
 | GL26 | Proposition 9.3 (1) | `GL26:prop:right_adjoint_pullback1` | `DCAG.BaseChange.exists_adjunction_rightAdjointKernel` |
 | GL26 | Proposition 9.3 (2) | `GL26:prop:right_adjoint_pullback2` | `DCAG.BaseChange.rightAdjointKernel_baseChange` |
 | GL26 | Corollary 9.4 | `GL26:cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh` | `DCAG.BaseChange.exists_adjunction_dbCoh_rightAdjointKernel` (adjunction on D^b_coh); `DCAG.BaseChange.dbCoh_obj_of_rightAdjointKernel` (restriction to D^b_coh); `DCAG.BaseChange.dbCoh_obj_of_adjunction_transformOver` (for every right adjoint of Φ_K) |

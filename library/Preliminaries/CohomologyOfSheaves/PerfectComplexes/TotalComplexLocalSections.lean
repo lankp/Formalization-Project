@@ -15,6 +15,7 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMa
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
 public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
+public import Preliminaries.SheavesOnSpaces.RingedSpace.OfSheaf
 
 /-!
 # Local sections of a total tensor complex
@@ -29,6 +30,7 @@ maps induced by a morphism of complexes on such sums.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
+open AlgebraicGeometry.SheafOfModules (ringedSpaceOfSheaf)
 open TopologicalSpace Opposite DCAG.SheafOfModules.DerivedMonoidal
 
 universe u
@@ -47,17 +49,11 @@ instance hasMapBifunctor_curriedTensor (K L : CochainComplex (Mod R) ℤ) :
     HomologicalComplex.HasMapBifunctor K L (curriedTensor (Mod R)) (ComplexShape.up ℤ) :=
   DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor.{u, u} R K L
 
-/-- A sheaf of rings on a space, as a ringed space. -/
-def ringedSpaceOf : RingedSpace.{u, u} where
-  carrier := T
-  presheaf := R.obj
-  IsSheaf := R.property
-
 /-- The pure tensor `a ⊗ b` of two sections over the same open, as a section of the tensor
 product of sheaves of modules. -/
 abbrev pureTensor {F G : Mod R} {V : Opens T} (a : F.val.obj (op V)) (b : G.val.obj (op V)) :
     (((curriedTensor (Mod R)).obj F).obj G).val.obj (op V) :=
-  DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (ringedSpaceOf R) F G (op V)
+  DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (ringedSpaceOfSheaf R) F G (op V)
     (a ⊗ₜ b)
 
 variable {R}
@@ -78,7 +74,7 @@ theorem whiskerRight_pureTensor {F F' G : Mod R} (φ : F ⟶ F') {V : Opens T}
     (((curriedTensor (Mod R)).map φ).app G).val.app (op V) (pureTensor R a b) =
       pureTensor R (φ.val.app (op V) a) b := by
   have h := DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheafMap_app_toTensorSheafSection
-    (ringedSpaceOf R) F G F' G φ (𝟙 G) V a b
+    (ringedSpaceOfSheaf R) F G F' G φ (𝟙 G) V a b
   exact (congrArg (fun morphism :
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).obj F).obj G ⟶
         ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).obj F').obj G =>
@@ -92,7 +88,7 @@ theorem exists_nhd_sum_pureTensor {F G : Mod R} {V : Opens T}
     ∃ (V' : Opens T) (hV : V' ≤ V), x ∈ V' ∧
       ∃ (n : ℕ) (a : Fin n → F.val.obj (op V')) (b : Fin n → G.val.obj (op V')),
         res (((curriedTensor (Mod R)).obj F).obj G) hV t = ∑ j, pureTensor R (a j) (b j) :=
-  DCAG.SheafOfModules.TensorUnit.exists_nhd_sum_monoidalTensorSection (ringedSpaceOf R) F G V t
+  DCAG.SheafOfModules.TensorUnit.exists_nhd_sum_monoidalTensorSection (ringedSpaceOfSheaf R) F G V t
     x hx
 
 /-- A point lying in every open `f i`, `i ∈ s`, lies in their finite intersection. -/

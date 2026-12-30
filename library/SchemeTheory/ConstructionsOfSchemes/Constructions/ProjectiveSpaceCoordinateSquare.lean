@@ -98,7 +98,6 @@ open AlgebraicGeometry HomogeneousLocalization
 open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.AlgebraicGeometry.ProjDegreeOneRepresents
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u
 

@@ -76,7 +76,8 @@ local instance hasDerivedCategoryModules :
 
 /-- The derived tensor product on `D(O_X)` for a ringed space `X`: the canonical derived tensor
 product of the ringed site of opens of `X`. -/
-@[sga "4½ Etat_0 6.2" "ringed space ⊗^L", sga "4 XVII 4.1.7" "(i), ringed space"]
+@[sga "4½ Etat_0 6.2" "ringed space ⊗^L", sga "4 XVII 4.1.7" "(i), ringed space",
+  stacks 06YH "the derived tensor product on a ringed space, with its exactness"]
 def derTensor (X : RingedSpace.{u, u}) [HasDerivedCategory.{d} (OXMod.{u} X)] :
     DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.{d, u} X.sheaf :=
   DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.sheaf

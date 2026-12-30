@@ -10,6 +10,7 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartAlphaIn
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartCocycle
 public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackRatio.Basic
 public import SchemeTheory.Descent.SectionsPullbackComparison.PullbackSection
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The two trivialising families of Stacks Tag 01N8 match
@@ -99,6 +100,7 @@ below is one of its inputs.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry HomogeneousLocalization
 open AlgebraicGeometry.Proj (degreeOpen)
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
@@ -107,7 +109,6 @@ open DCAG.AlgebraicGeometry.MorphismsIntoProj
 open DCAG.AlgebraicGeometry.ProjChartAlphaInstance
 open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.MorphismToProj (HomogeneousRatios)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 
@@ -249,7 +250,7 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 value of `ψ` on `f` with the first power of the trivialising section. -/
 theorem lift_mk_one_eq_ratio (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {f g : A} (hf : f ∈ 𝒜 d)
     (hg : g ∈ 𝒜 d) {V : Y.Opens}
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hg 1)) :
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow hg 1)) :
     (ψ.homogeneousRatios hg hV).lift hd (Away.mk 𝒜 hg 1 f (by simpa using hf))
       = ψ.ratio hg hV 1 (ψ.pow hf 1) := by
   have hfd : f ∈ 𝒜 (1 * d) := by simpa using hf
@@ -259,7 +260,7 @@ theorem lift_mk_one_eq_ratio (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {f g 
 
 variable (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d)
   {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-  (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+  (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
   (hcover : ⨆ g : 𝒜 d, W g = ⊤)
   (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd)
 
@@ -339,16 +340,16 @@ hypothesis discharged: `DCAG.AlgebraicGeometry.ProjChartAlphaInstance.alpha` app
 `DCAG.AlgebraicGeometry.ProjChartCocycle.glued`, whose `hglue` is `ι_glued` and whose `hmatch`
 is `matching_pullbackDegreeSection`. -/
 def alphaGlued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) :
-    pullbackTwist 𝒜 (glued 𝒜 ψ hd hWle hcover) (d : ℤ) ≅ natTensorPow L 1 :=
+    pullbackTwist 𝒜 (glued 𝒜 ψ hd hWle hcover) (d : ℤ) ≅ tensorPow L 1 :=
   alpha 𝒜 hd ψ hWle hcover (ι_glued 𝒜 ψ hd hWle hcover)
     (matching_pullbackDegreeSection 𝒜 ψ hd hWle hcover (ι_glued 𝒜 ψ hd hWle hcover))
 
 /-- **The normalisation of `α`** for the glued morphism: it carries the pullback of the degree-`d`
 section of `f` to `ψ(f)`, for every `f ∈ 𝒜 d`. -/
 theorem alphaGlued_hom_app_top (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) (f : 𝒜 d) :
     (alphaGlued 𝒜 ψ hd hWle hcover).hom.app ⊤
         (pullbackDegreeSection 𝒜 (glued 𝒜 ψ hd hWle hcover) f) = ψ.pow f.2 1 :=

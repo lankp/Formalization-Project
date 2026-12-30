@@ -118,6 +118,7 @@ variable [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCom
 
 /-- Extension of scalars along a morphism `α : R₁ ⟶ R₂` of sheaves of rings on a fixed
 site, defined as the left adjoint of restriction of scalars along `α`. -/
+@[stacks 0088 "the change of rings functor `Mod(O₁) ⥤ Mod(O₂)`"]
 noncomputable def extendScalars (α : R₁ ⟶ R₂) :
     SheafOfModules.{u} R₁ ⥤ SheafOfModules.{u} R₂ :=
   SheafOfModules.pullback.{u} (changeOfRingsStructureMap α)

@@ -65,6 +65,7 @@ equidimensional of dimension one.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open scoped Polynomial
 open DCAG.AlgebraicSpace DCAG.Perfectness
 
@@ -162,15 +163,15 @@ instance : _root_.AlgebraicGeometry.IsNoetherian
 
 /-- The cuspidal cubic is quasi-excellent. -/
 theorem isQuasiExcellentSpace_cuspObject :
-    AlgebraicSpace.IsQuasiExcellentSpace (Space.yonedaSpace B S hS (cuspObject hS hk σ)) :=
+    AlgebraicSpace.IsQuasiExcellentSpace (yonedaSpace B S hS (cuspObject hS hk σ)) :=
   (AlgebraicSpace.isQuasiExcellentSpace_yonedaSpace_iff _).2 fun x ↦
     have ⟨U, hx, hU⟩ := isExcellentScheme_of_locallyOfFiniteType_over_field k (cuspHom k) x
     ⟨U, hx, hU.1⟩
 
 /-- The cuspidal cubic is regular at some point, and not at every point. -/
 theorem regularLocus_cuspObject_nonempty_and_ne_univ :
-    (AlgebraicSpace.regularLocus (Space.yonedaSpace B S hS (cuspObject hS hk σ))).Nonempty ∧
-      AlgebraicSpace.regularLocus (Space.yonedaSpace B S hS (cuspObject hS hk σ)) ≠ Set.univ := by
+    (AlgebraicSpace.regularLocus (yonedaSpace B S hS (cuspObject hS hk σ))).Nonempty ∧
+      AlgebraicSpace.regularLocus (yonedaSpace B S hS (cuspObject hS hk σ)) ≠ Set.univ := by
   constructor
   · have : IsReduced ((BigFppfOver.toScheme B S hS).obj (cuspObject hS hk σ)) :=
       inferInstanceAs (IsReduced (Spec (.of (cuspRing k))))
@@ -188,14 +189,14 @@ theorem regularLocus_cuspObject_nonempty_and_ne_univ :
 /-- On the cuspidal cubic, a point at which it is regular specializes to a point at which it is not
 regular. -/
 theorem exists_specializes_mem_regularLocus_and_notMem :
-    ∃ p q : Pts (Space.yonedaSpace B S hS (cuspObject hS hk σ)), p ⤳ q ∧
-      p ∈ AlgebraicSpace.regularLocus (Space.yonedaSpace B S hS (cuspObject hS hk σ)) ∧
-      q ∉ AlgebraicSpace.regularLocus (Space.yonedaSpace B S hS (cuspObject hS hk σ)) := by
+    ∃ p q : Pts (yonedaSpace B S hS (cuspObject hS hk σ)), p ⤳ q ∧
+      p ∈ AlgebraicSpace.regularLocus (yonedaSpace B S hS (cuspObject hS hk σ)) ∧
+      q ∉ AlgebraicSpace.regularLocus (yonedaSpace B S hS (cuspObject hS hk σ)) := by
   obtain ⟨⟨x, hx⟩, hne⟩ := regularLocus_cuspObject_nonempty_and_ne_univ (hS := hS) hk σ
   obtain ⟨q, hq⟩ := (Set.ne_univ_iff_exists_notMem _).1 hne
   let e := schemePointsHomeomorph B S hS (cuspObject hS hk σ)
   let η : Spec (.of (cuspRing k)) := (⊥ : PrimeSpectrum (cuspRing k))
-  have hη (y : Pts (Space.yonedaSpace B S hS (cuspObject hS hk σ))) : e.symm η ⤳ y := by
+  have hη (y : Pts (yonedaSpace B S hS (cuspObject hS hk σ))) : e.symm η ⤳ y := by
     have : η ⤳ e y := (PrimeSpectrum.le_iff_specializes _ _).1 bot_le
     simpa using this.map e.symm.continuous
   exact ⟨e.symm η, q, hη q, AlgebraicSpace.isRegularAt_of_specializes
@@ -233,7 +234,7 @@ theorem ringKrullDim_stalk_cusp (x : Spec (.of (cuspRing k))) :
 
 /-- A point of the algebraic space of the cuspidal cubic is the image of a point of the scheme,
 under the identity chart. -/
-theorem exists_chartPoint_cuspObject (x : Pts (Space.yonedaSpace B S hS (cuspObject hS hk σ))) :
+theorem exists_chartPoint_cuspObject (x : Pts (yonedaSpace B S hS (cuspObject hS hk σ))) :
     ∃ u, ChartPoint B S hS (cuspObject hS hk σ) (𝟙 _) u x := by
   obtain ⟨y, rfl⟩ := Quot.exists_rep x
   exact ⟨_, y, rfl, congrFun (pointsMap_id B S hS _) _⟩
@@ -244,10 +245,10 @@ theorem isCohenMacaulay_yonedaSpace (T : BigFppfOver B S hS)
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (h : ∀ t : (BigFppfOver.toScheme B S hS).obj T,
       IsCohenMacaulayLocalRing (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk t)) :
-    AlgebraicSpace.IsCohenMacaulay (Space.yonedaSpace B S hS T) := by
+    AlgebraicSpace.IsCohenMacaulay (yonedaSpace B S hS T) := by
   intro x
   obtain ⟨y, rfl⟩ := Quot.exists_rep x
-  have hN : HasEtaleLocalProperty B S hS (Space.yonedaSpace B S hS T).1
+  have hN : HasEtaleLocalProperty B S hS (yonedaSpace B S hS T).1
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
     (isNoetherian_yoneda_of_isNoetherian T).2.2
   have ha := (isEtale_iff_presheaf_of_yoneda B S hS _).1
@@ -259,7 +260,7 @@ theorem isCohenMacaulay_yonedaSpace (T : BigFppfOver B S hS)
 
 /-- The cuspidal cubic is Cohen–Macaulay. -/
 theorem isCohenMacaulay_cuspObject :
-    AlgebraicSpace.IsCohenMacaulay (Space.yonedaSpace B S hS (cuspObject hS hk σ)) :=
+    AlgebraicSpace.IsCohenMacaulay (yonedaSpace B S hS (cuspObject hS hk σ)) :=
   have : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj (cuspObject hS hk σ)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of (cuspRing k))))
@@ -270,23 +271,23 @@ theorem isCohenMacaulay_cuspObject :
 
 variable (hS) in
 /-- The structure morphism of the cuspidal cubic, as a morphism of algebraic spaces. -/
-def cuspSpaceHom : Space.yonedaSpace B S hS (cuspObject hS hk σ) ⟶ AlgebraicSpace.fieldSpace hS hk
+def cuspSpaceHom : yonedaSpace B S hS (cuspObject hS hk σ) ⟶ AlgebraicSpace.fieldSpace hS hk
     σ :=
   representedSpaceMap B S hS (Over.homMk ⟨cuspHom k⟩ rfl)
 
 /-- The cuspidal cubic is equidimensional of dimension one. -/
 theorem dimension_cuspObject_and_isEquidimensional :
-    dimension B S hS (Space.yonedaSpace B S hS (cuspObject hS hk σ)).1
-        (Space.yonedaSpace B S hS (cuspObject hS hk σ)).2 = 1 ∧
-      AlgebraicSpace.IsEquidimensional (Space.yonedaSpace B S hS (cuspObject hS hk σ)) := by
+    dimension B S hS (yonedaSpace B S hS (cuspObject hS hk σ)).1
+        (yonedaSpace B S hS (cuspObject hS hk σ)).2 = 1 ∧
+      AlgebraicSpace.IsEquidimensional (yonedaSpace B S hS (cuspObject hS hk σ)) := by
   let T := cuspObject hS hk σ
-  have hX : IsDecentSpace B S hS (Space.yonedaSpace B S hS T).1 :=
+  have hX : IsDecentSpace B S hS (yonedaSpace B S hS T).1 :=
     AlgebraicSpace.isDecentSpace_of_isNoetherianSpace
       (isNoetherian_yoneda_of_isNoetherian _)
   have hf : IsLocallyOfFiniteType B S hS (cuspSpaceHom hS hk σ).hom :=
     holdsOnEveryEtaleChart_yoneda_map B S hS LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget _
       (inferInstanceAs (LocallyOfFiniteType (cuspHom k)))
-  have : Nonempty (Pts (Space.yonedaSpace B S hS T)) :=
+  have : Nonempty (Pts (yonedaSpace B S hS T)) :=
     (regularLocus_cuspObject_nonempty_and_ne_univ hk σ).1.to_subtype.map Subtype.val
   have ha := (isEtale_iff_presheaf_of_yoneda B S hS _).1
     (isEtale_of_isIso B S hS (𝟙 (yoneda.obj T)))
@@ -295,7 +296,7 @@ theorem dimension_cuspObject_and_isEquidimensional :
   refine AlgebraicSpace.dimension_eq_and_isEquidimensional hX hf (e := 1) fun z hz ↦ ?_
   obtain ⟨u, hu⟩ := exists_chartPoint_cuspObject hk σ z
   refine WithBot.coe_injective ?_
-  rw [localRingDimension_eq_of_chartPoint B S hS (Space.yonedaSpace B S hS T).2 T _ ha u z hu]
+  rw [localRingDimension_eq_of_chartPoint B S hS (yonedaSpace B S hS T).2 T _ ha u z hu]
   exact (ringKrullDim_stalk_cusp (k := k) u).2
     (AlgebraicSpace.isClosed_singleton_of_chartPoint hX ha hu hz)
 

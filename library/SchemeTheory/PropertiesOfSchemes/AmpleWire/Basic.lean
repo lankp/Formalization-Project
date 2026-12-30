@@ -9,6 +9,8 @@ module
 public import Preliminaries.SheavesOfModules.TensorPowers.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmpleWire.UnitStalk
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Ampleness over the actual tensor powers, and Stacks Tag 01QE unconditionally
@@ -132,7 +134,7 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 /-- Every natural-number tensor power of an object isomorphic to the monoidal unit is
 isomorphic to the unit. -/
 noncomputable def natTensorPowIsoUnit {L : C} (e : L ≅ 𝟙_ C) :
-    (n : ℕ) → natTensorPow L n ≅ 𝟙_ C
+    (n : ℕ) → MonoidalCategory.tensorPow L n ≅ 𝟙_ C
   | 0 => Iso.refl _
   | n + 1 =>
       whiskerRightIso (natTensorPowIsoUnit e n) L ≪≫ whiskerLeftIso (𝟙_ C) e ≪≫ λ_ (𝟙_ C)
@@ -156,7 +158,7 @@ namespace AlgebraicGeometry.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (DCAG.ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 section Unit

@@ -10,6 +10,7 @@ public import SchemeTheory.PropertiesOfSchemes.AmpleAffineAvoidance.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmpleAffineAvoidance.Powers
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingAffineIntersection.Consumers
 public import SchemeTheory.PropertiesOfSchemes.AmpleCluster.QuasiAffineAndImmersion
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Part (3) of Stacks Tag 01ZY: the ample case
@@ -126,6 +127,7 @@ Tag 01ZY are proved by independent routes, part (4) through part (2) and part (3
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open DCAG.Ample DCAG.GradedSections DCAG.SectionProduct DCAG.AmpleFiniteAvoidance
 
 universe u
@@ -164,7 +166,7 @@ theorem exists_affine_basicOpen_mem (hL : IsAmple X L) {d : ℕ} (hd : 1 ≤ d)
   have hUa : nvOpen L a' = nvOpen L a := nvOpen_eq_of_nvLocus_eq L ha'
   have hUb : nvOpen L b' = nvOpen L b := nvOpen_eq_of_nvLocus_eq L hb'
   obtain ⟨f, hf⟩ := exists_basicOpen_eq_inf
-    (M := DCAG.TensorPowers.natTensorPow L m)
+    (M := tensorPow L m)
     (globalSection X _ a') (globalSection X _ b')
     (U := nvOpen L a) (le_of_eq hUa.symm)
   refine ⟨f, ?_, ?_⟩
@@ -172,7 +174,7 @@ theorem exists_affine_basicOpen_mem (hL : IsAmple X L) {d : ℕ} (hd : 1 ≤ d)
     have key : nvOpen L a ⊓ nvOpen L b' = nvOpen L b ⊓ nvOpen L a' := by
       rw [hUb, hUa, inf_comm]
     rw [show (nvOpen L a ⊓ DCAG.NonvanishingOpen.nonvanishingOpen X
-        (DCAG.TensorPowers.natTensorPow L m) (globalSection X _ b')) =
+        (tensorPow L m) (globalSection X _ b')) =
         nvOpen L b ⊓ nvOpen L a' from key]
     exact DCAG.NonvanishingAffineIntersection.isAffineOpen_inf_nvOpen L a'
       (hbopen ▸ haff)
@@ -189,7 +191,7 @@ theorem isQuasiAffine_nvOpen (hL : IsAmple X L) {d : ℕ} (hd : 1 ≤ d) (a : po
   have hX : CompactSpace X := hL.1
   have hcpt : IsCompact ((nvOpen L a : X.Opens) : Set X) :=
     DCAG.NonvanishingAffineIntersection.isCompact_nonvanishingOpen
-      (DCAG.TensorPowers.natTensorPow L d) (globalSection X _ a)
+      (tensorPow L d) (globalSection X _ a)
   have hc : CompactSpace (nvOpen L a).toScheme := isCompact_iff_compactSpace.mp hcpt
   refine AlgebraicGeometry.Scheme.IsQuasiAffine.of_forall_exists_mem_basicOpen _ fun x => ?_
   obtain ⟨f, haff, hxf⟩ := exists_affine_basicOpen_mem L hL hd a x.2

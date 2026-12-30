@@ -67,7 +67,7 @@ namespace GL26b
 section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 open DCAG DCAG.AlgebraicSpace DCAG.Invariance
 open DCAG.Duality DCAG.Examples DCAG.IntegralTransform
 
@@ -178,7 +178,7 @@ theorem ex_nonperfect_kernels_are_needed_plane_cubic
     (hk : B.Contains (Spec (.of RatFuncThree.{u}))) (σ : Spec (.of RatFuncThree.{u}) ⟶ S) :
     ∃ _ : IsProper (negPlaneCubicHom RatFuncThree.t.{u}),
       IsProperHom (overFieldHom hS hk σ (negPlaneCubicHom RatFuncThree.t)) ∧
-      IsRegularSpace (Space.yonedaSpace B S hS
+      IsRegularSpace (AlgebraicGeometry.yonedaSpace B S hS
         (overFieldObject hS hk σ (negPlaneCubicHom RatFuncThree.t))) ∧
       ¬ IsSmoothHom (overFieldHom hS hk σ (negPlaneCubicHom RatFuncThree.t)) := by
   sorry
@@ -194,8 +194,8 @@ $\langle \mathcal{O}_X \rangle = D^b_{\operatorname{coh}}(X)$. -/
 theorem ex_regular_ring (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [IsRegularRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] :
     (ObjectProperty.singleton (IntegralTransform.structureObj
-      (Space.yonedaSpace B S hS T))).triangEnvelope =
-      DbCoh (Space.yonedaSpace B S hS T) := by
+      (AlgebraicGeometry.yonedaSpace B S hS T))).triangEnvelope =
+      DbCoh (AlgebraicGeometry.yonedaSpace B S hS T) := by
   sorry
 
 /-- **Lemma 3.1** (`lem:invertible_via_etale_presentation`): let `X` be a quasi-compact

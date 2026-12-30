@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Preliminaries.ModulesOnSites.ExtendScalarsBaseRing
 public import SchemeTheory.Divisors.ReesPullbackChart
 public import SchemeTheory.MorphismsOfSchemes.LeibnizDerivation.Affine
+public import Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 
 /-!
 # For a flat morphism the comparison `g^*(⨁ₙ ℐⁿ) ⟶ ⨁ₙ (ℐ𝒪_Z)ⁿ` is an isomorphism
@@ -82,7 +83,7 @@ lemma reesChartSquare (n : ℤ) [(DCAG.Conormal.reesModule I n).IsQuasicoherent]
         ModuleCat.ofHom (reesAmbientLinearMap (I.comap g) n V) =
       (ModuleCat.extendScalars (g.appLE U V hVU).hom).map
           (ModuleCat.ofHom (reesAmbientLinearMap I n U)) ≫
-        (ModuleCat.ExtendScalars.objSelfIso (g.appLE U V hVU).hom).hom := by
+        (RingHom.extendScalarsRingIso (g.appLE U V hVU).hom).hom := by
   refine ModuleCat.ExtendScalars.hom_ext_one_tmul _ fun a => ?_
   have hL := affinePullbackSectionsBaseChangeIso_one_tmul g
     (DCAG.Conormal.reesModule I n) hU hV hVU a
@@ -94,7 +95,7 @@ lemma reesChartSquare (n : ℤ) [(DCAG.Conormal.reesModule I n).IsQuasicoherent]
   exact (congrArg (fun z => reesAmbientLinearMap (I.comap g) n V
       (reesPullbackComparisonLinear g I n V z)) hL).trans
     (hA.trans (((_root_.one_mul _).symm.trans hR.symm).trans
-      (congrArg (ModuleCat.ExtendScalars.objSelfIso (g.appLE U V hVU).hom).hom hM).symm))
+      (congrArg (RingHom.extendScalarsRingIso (g.appLE U V hVU).hom).hom hM).symm))
 
 /-! ### Injectivity on an affine chart -/
 
@@ -115,7 +116,7 @@ lemma injective_reesPullbackComparisonLinear (n : ℤ) (hn : 0 ≤ n) {U : X.Ope
         ModuleCat.ofHom (reesAmbientLinearMap (I.comap g) n V)) := by
     rw [reesChartSquare g I n hU hV hVU]
     have h2 := (ConcreteCategory.bijective_of_isIso
-      (ModuleCat.ExtendScalars.objSelfIso (g.appLE U V hVU).hom).hom).1
+      (RingHom.extendScalarsRingIso (g.appLE U V hVU).hom).hom).1
     have h1 := ModuleCat.ExtendScalars.injective_map_of_flat (g.appLE U V hVU).hom hflat
       (ModuleCat.ofHom (reesAmbientLinearMap I n U))
       (injective_reesAmbientLinearMap I n hn U)

@@ -15,6 +15,7 @@ import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ProjectionFormula
 import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexAdjunction
 import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelCriterion
 import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.Invertibility
+public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeExtendScalarsLift
 
 /-!
 # Naturality of the derived-Hom comparisons of [stacks 0A63] and [stacks 0A7C]
@@ -87,6 +88,7 @@ degreewise computations are stated by `change` and closed by `exact` rather than
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex CochainComplex.HomComplex
+open CochainComplex.DerivedTensor (scalarLiftFunctor)
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -256,12 +258,6 @@ theorem homComplexFunctorMapPair {S : Type w} [CommRing S]
 
 variable (R)
 
-/-- Restriction of scalars along the ring isomorphism `ULift R ≃+* R`: an `R`-module read as a
-`ULift R`-module. -/
-abbrev scalarsUp : ModuleCat.{max u v} R ⥤ ModuleCat.{max u v} (ULift.{max u v} R) :=
-  ModuleCat.restrictScalars.{max u v}
-    (ULift.ringEquiv : ULift.{max u v} R ≃+* R).toRingHom
-
 /-- Restriction of scalars along the inverse of `ULift R ≃+* R`: a `ULift R`-module read as an
 `R`-module. -/
 abbrev scalarsDown : ModuleCat.{max u v} (ULift.{max u v} R) ⥤ ModuleCat.{max u v} R :=
@@ -290,82 +286,83 @@ theorem derivedInternalHomModelIso₂_naturality_left
       (derivedInternalHomModelIso₂.{u, v} L eL I a hGE hInj).hom ≫
         DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.precomp R L' L I g) := by
   have hJGE : CochainComplex.IsStrictlyGE
-      (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) a := by
+      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) a := by
     rw [CochainComplex.isStrictlyGE_iff]
     intro i hi
-    exact Functor.map_isZero (scalarsUp.{u, v} R)
+    exact Functor.map_isZero (scalarLiftFunctor.{u, v} R)
       ((CochainComplex.isStrictlyGE_iff I a).mp hGE i hi)
-  have hJinj : ∀ i, Injective ((((scalarsUp.{u, v} R).mapHomologicalComplex
+  have hJinj : ∀ i, Injective ((((scalarLiftFunctor.{u, v} R).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I).X i) := by
     intro i
-    change Injective ((scalarsUp.{u, v} R).obj (I.X i))
+    change Injective ((scalarLiftFunctor.{u, v} R).obj (I.X i))
     let : Injective (I.X i) := hInj i
     infer_instance
   have hJ : CochainComplex.IsKInjective
-      (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
+      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
     CochainComplex.isKInjective_of_injective _ a
   -- square 1 : the K-injective Hom model is natural in the source complex
-  have hg : (scalarsUp.{u, v} R).mapDerivedCategory.map φ ≫
-        ((scalarsUp.{u, v} R).mapDerivedCategory.map eL.hom ≫
-          ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.app L).hom) =
-      ((scalarsUp.{u, v} R).mapDerivedCategory.map eL'.hom ≫
-          ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.app L').hom) ≫
+  have hg : (scalarLiftFunctor.{u, v} R).mapDerivedCategory.map φ ≫
+        ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map eL.hom ≫
+          ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L).hom) =
+      ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map eL'.hom ≫
+          ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L').hom) ≫
         DerivedCategory.Q.map
-          (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g) := by
+          (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g) := by
     rw [← Category.assoc, ← Functor.map_comp, hφ, Functor.map_comp, Category.assoc,
       Category.assoc]
-    exact congrArg (fun z => (scalarsUp.{u, v} R).mapDerivedCategory.map eL'.hom ≫ z)
-      ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.hom.naturality g)
-  have hh : (scalarsUp.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I)) ≫
-        ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.app I).hom =
-      ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.app I).hom ≫
-        DerivedCategory.Q.map (𝟙 (((scalarsUp.{u, v} R).mapHomologicalComplex
+    exact congrArg (fun z => (scalarLiftFunctor.{u, v} R).mapDerivedCategory.map eL'.hom ≫ z)
+      ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.hom.naturality g)
+  have hh : (scalarLiftFunctor.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I)) ≫
+        ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I).hom =
+      ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I).hom ≫
+        DerivedCategory.Q.map (𝟙 (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I)) := by
     simp
   have hnat := DCAG.DerivedHom.BaseChange.homModelIso_naturality
-    ((scalarsUp.{u, v} R).mapDerivedCategory.mapIso eL ≪≫
-      (scalarsUp.{u, v} R).mapDerivedCategoryFactors.app L)
-    ((scalarsUp.{u, v} R).mapDerivedCategory.mapIso eL' ≪≫
-      (scalarsUp.{u, v} R).mapDerivedCategoryFactors.app L')
-    ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.app I)
-    ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.app I)
-    (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g)
-    (𝟙 (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))
-    ((scalarsUp.{u, v} R).mapDerivedCategory.map φ)
-    ((scalarsUp.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I))) hg hh
+    ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.mapIso eL ≪≫
+      (scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L)
+    ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.mapIso eL' ≪≫
+      (scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L')
+    ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I)
+    ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I)
+    (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g)
+    (𝟙 (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))
+    ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map φ)
+    ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I))) hg hh
   rw [homComplexFunctorMapPair] at hnat
   have h₁ : (scalarsDown.{u, v} R).mapDerivedCategory.map
           ((DCAG.DerivedHom.DerivedInternalHom.Model.hom (ULift.{max u v} R)).map
-            (CategoryTheory.Prod.mkHom ((scalarsUp.{u, v} R).mapDerivedCategory.map φ).op
-              ((scalarsUp.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I))))) ≫
+            (CategoryTheory.Prod.mkHom ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map φ).op
+              ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I)))))
+                  ≫
         (scalarsDown.{u, v} R).mapDerivedCategory.map
           (DCAG.DerivedHom.BaseChange.homModelIso _ _
-            ((scalarsUp.{u, v} R).mapDerivedCategory.mapIso eL' ≪≫
-              (scalarsUp.{u, v} R).mapDerivedCategoryFactors.app L')
-            ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.app I)).hom =
+            ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.mapIso eL' ≪≫
+              (scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L')
+            ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I)).hom =
       (scalarsDown.{u, v} R).mapDerivedCategory.map
           (DCAG.DerivedHom.BaseChange.homModelIso _ _
-            ((scalarsUp.{u, v} R).mapDerivedCategory.mapIso eL ≪≫
-              (scalarsUp.{u, v} R).mapDerivedCategoryFactors.app L)
-            ((scalarsUp.{u, v} R).mapDerivedCategoryFactors.app I)).hom ≫
+            ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.mapIso eL ≪≫
+              (scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L)
+            ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I)).hom ≫
         (scalarsDown.{u, v} R).mapDerivedCategory.map (DerivedCategory.Q.map
           (DCAG.HomComplex.TensorHomMap.precomp (ULift.{max u v} R) _ _ _
-            (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))) := by
+            (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))) := by
     rw [← Functor.map_comp, hnat]
     exact Functor.map_comp _ _ _
   -- square 2 : restriction of scalars factors through the localization, naturally
   have h₂ := (scalarsDown.{u, v} R).mapDerivedCategoryFactors.hom.naturality
     (DCAG.HomComplex.TensorHomMap.precomp (ULift.{max u v} R)
-      (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj L')
-      (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj L)
-      (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
-      (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))
+      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj L')
+      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj L)
+      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
+      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))
   -- square 3 : the Hom complex commutes with restriction along a ring isomorphism
   have h₃ := congrArg DerivedCategory.Q.map
     (homComplexRestrictScalarsIso₂_naturality_left
       (ULift.ringEquiv : ULift.{max u v} R ≃+* R).symm
-      (J := ((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
-      (((scalarsUp.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))
+      (J := ((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
+      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))
   simp only [Functor.map_comp] at h₃
   -- square 4 : conjugation by the unit of the scalar equivalence
   have h₄ := congrArg DerivedCategory.Q.map

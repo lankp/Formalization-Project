@@ -51,21 +51,6 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` through the functor category on the big fppf site
-/-- Presheaves of types on the big fppf site have pullbacks (supplied once, since instance search
-for them through the functor category times out). -/
-local instance (priority := high) hasPullbacks_presheaf_elementaryDistinguishedSquarePushout
-    (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-local instance (priority := high) hasPullback_presheaf_elementaryDistinguishedSquarePushout
-    (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The pullback of `i` along the first projection composed with `f`, over `V ×_W V`, maps to `W`
 compatibly with both projections of `V ×_W V` followed by `f`. -/
 private theorem pullback_overlap_condition {C : Type*} [Category C] [HasPullbacks C]

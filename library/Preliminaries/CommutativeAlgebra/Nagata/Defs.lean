@@ -56,7 +56,7 @@ alone, quantifying over the domains built from it.
 * Universally Japanese: `IsUniversallyJapaneseRing`, `IsUniversallyJapanese`.
 * Nagata: `IsNagataRing`.
 * Variant formulations of N-1: `IsN1In`.
-* Variant formulations of N-2: `IsN2Aux`, `IsN2`, `IsN2In`, `IsJapanese`, `IsN2FractionRing`.
+* Variant formulations of N-2: `IsN2In`, `IsJapanese`, `IsN2FractionRing`.
 
 ## Implementation notes
 
@@ -163,21 +163,6 @@ abbrev IsJapanese (R : Type u) [CommRing R] [IsDomain R] : Prop :=
   ∀ (L : Type u) [Field L] [Algebra R L] [Algebra (FractionRing R) L]
     [IsScalarTower R (FractionRing R) L] [FiniteDimensional (FractionRing R) L],
     Module.Finite R (integralClosure R L)
-
-/-- A domain `R` is N-2 if for every finite field extension `L` of `FractionRing R`, with `L` in
-the universe of `R`, the integral closure of `R` in `L` is a finite `R`-module. -/
-abbrev IsN2Aux (R : Type u) [CommRing R] [IsDomain R] : Prop :=
-  ∀ (L : Type u) [Field L] [Algebra (FractionRing R) L]
-    [Algebra R L] [IsScalarTower R (FractionRing R) L]
-    [FiniteDimensional (FractionRing R) L],
-    Module.Finite R (integralClosure R L)
-
-/-- A domain `R` is *N-2* (or *Japanese*) if for every finite field extension `L/K`
-of its fraction field `K = Frac(R)`, the integral closure of `R` in `L` (taken via
-the tower `R ⊂ K ⊂ L`) is a finite `R`-module. -/
-@[ega "0 23.1.1"]
-abbrev IsN2 (R : Type*) [CommRing R] [IsDomain R] : Prop :=
-  IsN2Aux R
 
 /-- N-1: the integral closure of `R` in its fraction field `K` is a finite
 `R`-module. -/

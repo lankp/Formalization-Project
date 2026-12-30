@@ -9,6 +9,7 @@ module
 public import Preliminaries.ModulesOnSites.Sheaf.FlatEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.FlatEquivalenceConverse
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # The equational criterion for flatness: the equivalence
@@ -53,8 +54,8 @@ halves composable at all: pairing them while (1) `⟹` (2) was stated at `max v 
 pairing cannot simply be reused here: applied at a free `w` it reports
 `stuck at solving universe constraint max v ?u =?= w`.
 
-The hypotheses are exactly those under which `DCAG.SheafOfModules.IsFlat` is stated, namely
-`J.HasSheafCompose (forget₂ CommRingCat RingCat)`, `HasWeakSheafify J AddCommGrpCat` and
+The hypotheses are exactly those under which `AlgebraicGeometry.SheafOfModules.IsFlat` is stated,
+namely `J.HasSheafCompose (forget₂ CommRingCat RingCat)`, `HasWeakSheafify J AddCommGrpCat` and
 `J.WEqualsLocallyBijective AddCommGrpCat`.
 
 ## References
@@ -93,7 +94,7 @@ therefore taken in their free-universe form,
 @[sga "4 V 8.2.11" "(a), special case"]
 theorem isFlat_iff_hasLocalSingleRelationFactorizations_freeUniverse
     (F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)) :
-    IsFlat F ↔ HasLocalSingleRelationFactorizations O F :=
+    AlgebraicGeometry.SheafOfModules.IsFlat F ↔ HasLocalSingleRelationFactorizations O F :=
   ⟨hasLocalSingleRelationFactorizations_of_isFlat_freeUniverse,
     isFlat_of_hasLocalSingleRelationFactorizations_freeUniverse O F⟩
 

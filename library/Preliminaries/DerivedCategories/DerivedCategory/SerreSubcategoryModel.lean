@@ -18,7 +18,7 @@ choices side by side — the locally small one of
 `library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean`, with morphisms in `Type u`,
 and
 `CategoryTheory.HasDerivedCategory.standard`, with morphisms in `Type (u + 1)`.
-`DCAG.DerivedModel.modelEquiv` compares the two ambient derived categories. This file
+`DCAG.Perfect.derivedEquivalence` compares the two ambient derived categories. This file
 carries the subcategory `DerivedCategoryB.derivedCategoryB B` of
 `library/Preliminaries/DerivedCategories/DerivedCategory/SerreSubcategory.lean` across that
 comparison, so
@@ -56,6 +56,7 @@ leaves a model to instance search.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+open DCAG.Perfect (derivedEquivalence)
 
 universe w z v u
 
@@ -68,12 +69,12 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
 the localization `DerivedCategory.Q` at the first model, so they are isomorphic. -/
 def modelHomologyFunctorIso (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerivedCategory.{z} A)
     (n : ℤ) :
-    (modelEquiv h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor A _ _ h₂ n ≅
+    (derivedEquivalence h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor A _ _ h₂ n ≅
       @DerivedCategory.homologyFunctor A _ _ h₁ n :=
   letI : Localization.Lifting (@DerivedCategory.Q A _ _ h₁)
       (HomologicalComplex.quasiIso A (ComplexShape.up ℤ))
       (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n)
-      ((modelEquiv h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor A _ _ h₂ n) :=
+      ((derivedEquivalence h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor A _ _ h₂ n) :=
     ⟨(Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight (modelCompQIso h₁ h₂)
         (@DerivedCategory.homologyFunctor A _ _ h₂ n) ≪≫
@@ -87,7 +88,7 @@ def modelHomologyFunctorIso (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerived
     (HomologicalComplex.quasiIso A (ComplexShape.up ℤ))
     (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n)
     (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n)
-    ((modelEquiv h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor A _ _ h₂ n)
+    ((derivedEquivalence h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor A _ _ h₂ n)
     (@DerivedCategory.homologyFunctor A _ _ h₁ n) (Iso.refl _)
 
 /-- **Membership in `D_B(A)` is independent of the chosen model.** An object of the derived
@@ -96,13 +97,13 @@ other model does. -/
 theorem derivedCategoryB_modelEquiv_functor_obj_iff (B : ObjectProperty A)
     [B.IsClosedUnderIsomorphisms] (h₁ : HasDerivedCategory.{w} A)
     (h₂ : HasDerivedCategory.{z} A) (K : @DerivedCategory A _ _ h₁) :
-    @DerivedCategoryB.derivedCategoryB A _ _ h₂ B ((modelEquiv h₁ h₂).functor.obj K) ↔
+    @DerivedCategoryB.derivedCategoryB A _ _ h₂ B ((derivedEquivalence h₁ h₂).functor.obj K) ↔
       @DerivedCategoryB.derivedCategoryB A _ _ h₁ B K :=
   forall_congr' fun n ↦
     B.prop_iff_of_iso ((modelHomologyFunctorIso h₁ h₂ n).app K)
 
 /-- **`D_B(A)` does not depend on the chosen model of the derived category.** The comparison
-equivalence `DCAG.DerivedModel.modelEquiv` restricts to an equivalence of the two
+equivalence `DCAG.Perfect.derivedEquivalence` restricts to an equivalence of the two
 subcategories of complexes with cohomology in `B`. -/
 def derivedCategoryBModelEquiv (B : ObjectProperty A) [B.IsClosedUnderIsomorphisms]
     (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerivedCategory.{z} A) :
@@ -111,7 +112,7 @@ def derivedCategoryBModelEquiv (B : ObjectProperty A) [B.IsClosedUnderIsomorphis
   haveI : (@DerivedCategoryB.derivedCategoryB A _ _ h₂ B).IsClosedUnderIsomorphisms :=
     ⟨fun {_ _} e hK n ↦ B.prop_of_iso
       ((@DerivedCategory.homologyFunctor A _ _ h₂ n).mapIso e) (hK n)⟩
-  (modelEquiv h₁ h₂).congrFullSubcategory
+  (derivedEquivalence h₁ h₂).congrFullSubcategory
     (funext fun K ↦ propext (derivedCategoryB_modelEquiv_functor_obj_iff B h₁ h₂ K))
 
 /-- The comparison equivalence of `D_B(A)` at two models is additive: it is the restriction of the

@@ -36,7 +36,7 @@ spectrum of a field `k`, is a dualizing complex on the algebraic space of the sc
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 namespace DCAG.Duality

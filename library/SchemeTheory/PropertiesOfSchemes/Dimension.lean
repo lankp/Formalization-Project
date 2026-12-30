@@ -155,7 +155,6 @@ add_to_stacks 04MT "dimension of a scheme" topologicalKrullDim
 add_to_ega "0 14.1.2" topologicalKrullDim
 add_to_stacks 04MT "dimension of a scheme at a point" topologicalKrullDimAt
 add_to_stacks 04MU "dimension_sup_at_points"
-  TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim
-add_to_stacks 04MU "dimension_sup_at_points" TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim
+  TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt
 
 end

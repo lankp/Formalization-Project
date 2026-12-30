@@ -95,9 +95,8 @@ public theorem topologicalKrullDim_fiber_projectiveLine_le_one (t : Spec (.of A)
     topologicalKrullDim ((projectiveLine A ↘ Spec (.of A)).fiber t) ≤ 1 := by
   let g := projectiveLine A ↘ Spec (.of A)
   change topologicalKrullDim (g.fiber t) ≤ 1
-  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun z => ?_
-  rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
   obtain ⟨i, w, hw⟩ := (projectiveLineGluingData A).ι_jointly_surjective (g.fiberι t z)
   have hc : (projectiveLineGluingData A).ι i ≫ g = projectiveLineAffineStructureMorphism A :=
     (projectiveLineStructureMorphism A).2 i

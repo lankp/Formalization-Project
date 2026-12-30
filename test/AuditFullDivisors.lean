@@ -133,6 +133,32 @@ build.
 #print axioms KummerAlgebra.algebraOfSubtype
 #print axioms KummerAlgebra.baseChangeEquiv
 #print axioms KummerAlgebra.map_root
+-- (`library/Preliminaries/CommutativeAlgebra/KummerAlgebra/Cyclic.lean`):
+#print axioms KummerAlgebra.exists_algHom_adjoinRoot_tensorProduct
+#print axioms KummerAlgebra.exists_algHom_tensorProduct_root
+#print axioms KummerAlgebra.root_none_mul_prod_pow
+#print axioms KummerAlgebra.nonempty_basis
+#print axioms KummerAlgebra.nontrivial_tensorProduct
+#print axioms KummerAlgebra.exists_injective_algHom
+#print axioms KummerAlgebra.exists_injective_finite_algHom
+#print axioms AdjoinRoot.injective_of_exists_algHom
+-- (`library/Preliminaries/CommutativeAlgebra/RegularLocalRing/LocalEquations.lean`):
+#print axioms UniqueFactorizationMonoid.exists_eq_unit_mul_prod_pow
+#print axioms IsLocalRing.linearIndependent_toCotangent_of_embedding
+#print axioms isPartOfRegularParametersAt_of_embedding
+-- (`library/SchemeTheory/Divisors/StrictNormalCrossings/LocalEquations.lean`):
+#print axioms AlgebraicGeometry.IsAffineOpen.height_primeIdealOf
+#print axioms AlgebraicGeometry.notMem_basicOpen_iff_of_ideal_eq_span
+#print axioms AlgebraicGeometry.exists_affineOpens_ideal_eq_span_of_stalk_eq_span
+#print axioms AlgebraicGeometry.isPartOfRegularParametersAt_of_ideal_eq_span
+#print axioms AlgebraicGeometry.exists_affineOpens_eq_unit_mul_prod_pow
+#print axioms AlgebraicGeometry.exists_germ_eq_unit_mul_prod_pow
+-- (`library/SchemeTheory/MorphismsOfSchemes/KummerCover/Chart.lean`):
+#print axioms AlgebraicGeometry.exists_isFinite_surjective_pullback_normalization
+#print axioms AlgebraicGeometry.exists_ringHom_specOfFunctionField
+#print axioms AlgebraicGeometry.exists_isFinite_surjective_pullback_normalizationIn
+#print axioms AlgebraicGeometry.exists_isFinite_surjective_of_eq_unit_mul_prod_pow
+#print axioms AlgebraicGeometry.exists_isFinite_surjective_kummerCover_eq
 -- (`library/Preliminaries/CommutativeAlgebra/KummerAlgebra/Local.lean`):
 #print axioms KummerAlgebra.instIsScalarTowerVanishingPart_1
 #print axioms KummerAlgebra.instIsScalarTowerVanishingPart

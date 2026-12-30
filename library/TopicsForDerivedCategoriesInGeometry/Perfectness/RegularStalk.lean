@@ -753,6 +753,7 @@ such that `Ri_*𝒪_Z` is perfect.  Then `T` is regular at every point of the im
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.Perfectness
 
@@ -773,11 +774,11 @@ closed point.  Then the closed immersion `g_p : Spec κ(p) ⟶ Spec 𝒪_{T,p}` 
 closed immersion `Spec κ(p) ⟶ Z` with `t` ([Stacks, Tag 0356]). -/
 theorem exists_isClosedImmersion_comp_eq (T : BigFppfOver B S hS)
     (p : (BigFppfOver.toScheme B S hS).obj T) {Z : AlgebraicSpaces B S hS}
-    (t : Z ⟶ Space.yonedaSpace B S hS (stalkObject T p)) (ht : IsClosedImmersion B S hS t.hom)
+    (t : Z ⟶ yonedaSpace B S hS (stalkObject T p)) (ht : IsClosedImmersion B S hS t.hom)
     (hZ : IsAffineSpace B S hS Z.1) (z : Pts Z)
     (hz : pointsToScheme B S hS _ (pointsMap B S hS Z.1 t.hom z) =
       IsLocalRing.closedPoint (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p)) :
-    ∃ m : Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject T p) ⟶ Z,
+    ∃ m : yonedaSpace B S hS (AlgebraicSpace.residueFieldObject T p) ⟶ Z,
       IsClosedImmersion B S hS m.hom ∧
         m ≫ t = representedSpaceMap B S hS (residueFieldObjectHom T p) := by
   obtain ⟨W, -, ⟨e⟩⟩ := hZ
@@ -848,7 +849,7 @@ theorem isRegularLocalRing_stalk_of_perf_push_residueField (T : BigFppfOver B S 
 /-- Let `i : Z ⟶ T` be a morphism and `z` a point of `Z` with image `p` in the scheme `T`.  Then
 `Z ×_T Spec 𝒪_{T,p}` has a point over the closed point of `Spec 𝒪_{T,p}`. -/
 private theorem exists_pointsMap_pullback_snd_eq_closedPoint (T : BigFppfOver B S hS)
-    {Z : AlgebraicSpaces B S hS} (i : Z ⟶ Space.yonedaSpace B S hS T) (z : Pts Z)
+    {Z : AlgebraicSpaces B S hS} (i : Z ⟶ yonedaSpace B S hS T) (z : Pts Z)
     {p : (BigFppfOver.toScheme B S hS).obj T}
     (hp : pointsToScheme B S hS T (pointsMap B S hS Z.1 i.hom z) = p) :
     ∃ w : Pts (pullback i (stalkHom T p)),
@@ -870,7 +871,7 @@ private theorem exists_pointsMap_pullback_snd_eq_closedPoint (T : BigFppfOver B 
 private theorem isClosedImmersion_and_isAffineSpace_and_isNoetherianSpace_pullback_stalkHom
     (T : BigFppfOver B S hS)
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
-    {Z : AlgebraicSpaces B S hS} {i : Z ⟶ Space.yonedaSpace B S hS T}
+    {Z : AlgebraicSpaces B S hS} {i : Z ⟶ yonedaSpace B S hS T}
     (hi : IsClosedImmersion B S hS i.hom) (p : (BigFppfOver.toScheme B S hS).obj T) :
     IsClosedImmersion B S hS (pullback.snd i (stalkHom T p)).hom ∧
       IsAffineSpace B S hS (pullback i (stalkHom T p)).1 ∧
@@ -889,7 +890,7 @@ private theorem isClosedImmersion_and_isAffineSpace_and_isNoetherianSpace_pullba
     BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd i (stalkHom T p))
       (AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian _)
       (isProper_of_isClosedImmersion B S hS (pullback i (stalkHom T p)).2
-        (Space.yonedaSpace B S hS (stalkObject T p)).2 _ ht)⟩
+        (yonedaSpace B S hS (stalkObject T p)).2 _ ht)⟩
 
 /-- Let `i : Z ⟶ T` be a closed immersion from a regular affine space into an affine Noetherian
 scheme with `Ri_*𝒪_Z` perfect.  Then the local ring of `T` at the image of every point of `Z` is
@@ -897,7 +898,7 @@ regular. -/
 theorem isRegularLocalRing_stalk_of_perf_push
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
-    {Z : AlgebraicSpaces B S hS} {i : Z ⟶ Space.yonedaSpace B S hS T}
+    {Z : AlgebraicSpaces B S hS} {i : Z ⟶ yonedaSpace B S hS T}
     (hi : IsClosedImmersion B S hS i.hom) (hZaff : IsAffineSpace B S hS Z.1)
     (hreg : IsRegularSpace Z) (h : Perf _ ((push i).obj (IntegralTransform.structureObj Z)))
     (z : Pts Z) :
@@ -906,7 +907,7 @@ theorem isRegularLocalRing_stalk_of_perf_push
   let p := pointsToScheme B S hS T (pointsMap B S hS Z.1 i.hom z)
   have hT := AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian T
   have hfp : IsFinitePresentation B S hS i.hom :=
-    isFinitePresentation_of_isFiniteType B S hS Z.2 (Space.yonedaSpace B S hS T).2 i.hom hT.2.2
+    isFinitePresentation_of_isFiniteType B S hS Z.2 (yonedaSpace B S hS T).2 i.hom hT.2.2
       (isFiniteType_of_isClosedImmersion B S hS i.hom hi)
       (isQuasiSeparated_of_isAffineHom_hom i (isAffineHom_of_isClosedImmersion B S hS i.hom hi))
   have sq : IsPullback (pullback.fst i (stalkHom T p)) (pullback.snd i (stalkHom T p)) i

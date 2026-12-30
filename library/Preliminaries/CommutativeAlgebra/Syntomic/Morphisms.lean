@@ -178,9 +178,9 @@ public theorem Algebra.ringKrullDim_fiber_le_of_relativeDimensionAt_le {R S : Ty
     (hN : ∀ (q : Ideal S) [q.IsPrime], q.under R = p → Algebra.relativeDimensionAt R q ≤ N) :
     ringKrullDim (p.Fiber S) ≤ N := by
   rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
-    TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+    TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun x ↦ ?_
-  rw [← Algebra.relativeDimensionAt_eq_localKrullDim _ p (under_comap_includeRight p x)
+  rw [← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt _ p (under_comap_includeRight p x)
     x.asIdeal rfl]
   exact hN _ (under_comap_includeRight p x)
 

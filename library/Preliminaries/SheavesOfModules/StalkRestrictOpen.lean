@@ -279,6 +279,8 @@ instance isIso_stalkRestrictHom : IsIso (stalkRestrictHom hf O z M) := by
 /-- **The stalk at `z` of the restriction of `M` to an open is the stalk of `M` at `f z`**, as an
 isomorphism of `(O|_Z)_z`-modules, the target carrying the action obtained by restricting
 scalars along `restrictStalkRingIso`. -/
+@[stacks 00A0 "(3) for sheaves of modules: the stalk of the restriction of a sheaf of modules at
+`z` is its stalk at `f z`, semilinearly over the identification of stalks of rings"]
 def stalkRestrictIso :
     (AlgebraicGeometry.SheafOfModules.stalkFunctor (restrictSheafOfRings hf O) z).obj
         ((restrictSheafOfModules.{u} hf O).obj M) ≅

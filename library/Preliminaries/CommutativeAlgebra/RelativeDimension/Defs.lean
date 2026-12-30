@@ -125,7 +125,7 @@ the fibre of `Spec S → Spec R` through `𝔮` at the point `𝔮`. The fibre i
 `comap (algebraMap R S) ⁻¹' {𝔭}` of `Spec S`, in which the source's point `q̄` is `𝔮` itself,
 and `𝔭 = R ∩ 𝔮` is not an argument; `dim_q̄` is `topologicalKrullDimAt`. The source's finite
 type hypothesis is unused by the definition and is left to the lemmas. See the module
-docstring.", ega "IV 17.10.1" "affine case"]
+docstring.", ega "IV 17.10.1" "affine case", sga "3 XI 1.9" "special case"]
 public noncomputable def relativeDimensionAt (R : Type*) {S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (𝔮 : Ideal S) [𝔮.IsPrime] : WithBot ℕ∞ :=
   topologicalKrullDimAt

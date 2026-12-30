@@ -41,7 +41,8 @@ universe u
 namespace AlgebraicGeometry
 
 /-- **Stacks Project, Tag 01UI.** A base change of a syntomic morphism is syntomic. -/
-@[stacks 01UI]
+@[stacks 01UI,
+  stacks 02WF "syntomic"]
 instance syntomic_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange (@Syntomic : MorphismProperty Scheme.{u}) :=
   HasRingHomProperty.isStableUnderBaseChange RingHom.syntomic_isStableUnderBaseChange

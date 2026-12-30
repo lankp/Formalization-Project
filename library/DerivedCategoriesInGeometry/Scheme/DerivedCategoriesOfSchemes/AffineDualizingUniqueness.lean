@@ -15,6 +15,7 @@ public import Preliminaries.Categories.Monoidal.InternalHomEvaluationBijection
 public import Preliminaries.MoreOnAlgebra.TensorBifunctorIsoGeneral
 public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # Two dualizing complexes on an affine scheme differ by an invertible object
@@ -82,7 +83,7 @@ theorem isInvertible_obj_of_tensorIso {C D : Type*} [Category C] [Category D]
 isomorphism between their values, through the total tensor complex of the chosen K-flat
 resolutions of representatives of the two objects. -/
 def derivedTensorGeneralCompare (A : Type u) [CommRing A]
-    (T S : DerivedTensorProductGeneral.{u, u} A) (K L : DObj A) :
+    (T S : DerivedTensorProductGeneral.{u, u} A) (K L : TorAmplitudeTriangle.DerivedCat A) :
     (T.tensor.obj K).obj L ≅ (S.tensor.obj K).obj L := by
   let rK := CochainComplex.KFlat.chosenResolution.{u, u} (DerivedCategory.Q.objPreimage K)
   let rL := CochainComplex.KFlat.chosenResolution.{u, u} (DerivedCategory.Q.objPreimage L)

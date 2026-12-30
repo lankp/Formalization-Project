@@ -74,7 +74,7 @@ identifies the two, their forward maps agree by `rfl`, so the isomorphisms agree
 theorem DCAG.AlgebraicGeometry.ThetaMul.tensorIso_eq
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     (𝒪 : Cᵒᵖ ⥤ CommRingCat.{u})
-    (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+    (h𝒪 : Presheaf.IsSheaf J (DCAG.ringPresheaf 𝒪))
     [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
     (F G : SheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
@@ -112,7 +112,7 @@ open DCAG.SheafOfModules.TensorSheafification
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (DCAG.ringPresheaf 𝒪))
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]

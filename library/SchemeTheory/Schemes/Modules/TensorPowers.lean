@@ -12,6 +12,7 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjLeftGradedTensorGl
 public import SchemeTheory.FunctorsAndMorphisms.Duality.ProjectionFormulaRestrictionSections
 public import SchemeTheory.FunctorsAndMorphisms.ProjectionFormulaAffine.IsIso0FZE
 public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
+public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
 
 /-!
 # Tensor products of modules on a scheme: sections, open subschemes and powers
@@ -156,12 +157,6 @@ section Powers
 
 variable (L : X.Modules)
 
-/-- The functor `- ⊗ L` on the modules on `X`, for AxiomMath's tensor product of sheaves of modules.
-An abbreviation, so that statements about it are statements about
-`DCAG.SheafOfModules.Tensor.sheafTensor`. -/
-abbrev _root_.AlgebraicGeometry.Scheme.Modules.tensorRight : X.Modules ⥤ X.Modules :=
-  (DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf).flip.obj L
-
 variable [DCAG.Ample.IsInvertibleModule X L]
 
 /-- The isomorphism `(A ⊗ L^{⊗n}) ⊗ L ≅ A ⊗ L^{⊗(n+1)}` for `L` invertible and `n` an integer. -/
@@ -182,9 +177,9 @@ for the equivalence `- ⊗ L`. -/
 theorem nonempty_iso_tensorModules_tensorPowModule (A : X.Modules) (B : ℤ → X.Modules)
     (e : tensorModules X A L ≅ B 1) (b : ∀ n, tensorModules X (B n) L ≅ B (n + 1)) (m : ℤ) :
     Nonempty (B m ≅ tensorModules X A (DCAG.Ample.tensorPowModule X L m)) :=
-  have : (Scheme.Modules.tensorRight L).IsEquivalence :=
+  have : (Chow.twistFunctor L).IsEquivalence :=
     isEquivalence_tensorRightFunctor_of_isInvertibleModule X L
-  (DCAG.AlgebraicGeometry.ProjTwistPowers.nonempty_iso_of_shift (Scheme.Modules.tensorRight L)
+  (DCAG.AlgebraicGeometry.ProjTwistPowers.nonempty_iso_of_shift (Chow.twistFunctor L)
     (fun n ↦ tensorModules X A (DCAG.Ample.tensorPowModule X L n)) B
     (tensorModulesTensorPowModuleSuccIso L A) b (k := 1)
     (tensorModulesMapIso X (Iso.refl A) (DCAG.Ample.tensorPowModuleOneIso X L) ≪≫ e) m).map

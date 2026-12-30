@@ -32,7 +32,7 @@ over a transport of normalized derived-functor data reduces to.
 
 ## Main definitions
 
-* `DCAG.DerivedModel.modelEquiv` — the comparison equivalence of two chosen models.
+* `DCAG.Perfect.derivedEquivalence` — the comparison equivalence of two chosen models.
 * `DCAG.DerivedModel.modelCompQIso` — it identifies the two localization functors out of
   cochain complexes.
 * `DCAG.DerivedModel.modelInverseCompQIso` — the comparison in the other direction.
@@ -43,6 +43,7 @@ over a transport of normalized derived-functor data reduces to.
 -/
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits
+open DCAG.Perfect (derivedEquivalence)
 
 universe u v w z
 
@@ -50,15 +51,11 @@ namespace DCAG.DerivedModel
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- The comparison equivalence between two chosen derived categories of `C`. -/
-abbrev modelEquiv (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCategory.{z} C) :
-    @DerivedCategory C _ _ h₁ ≌ @DerivedCategory C _ _ h₂ :=
-  DCAG.Perfect.derivedEquivalence h₁ h₂
-
 /-- The comparison equivalence identifies the two localizations of cochain complexes: it is a
 lifting of the comparison of the two localizations of the homotopy category. -/
 def modelCompQIso (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCategory.{z} C) :
-    @DerivedCategory.Q C _ _ h₁ ⋙ (modelEquiv h₁ h₂).functor ≅ @DerivedCategory.Q C _ _ h₂ :=
+    @DerivedCategory.Q C _ _ h₁ ⋙ (derivedEquivalence h₁ h₂).functor ≅ @DerivedCategory.Q C _ _ h₂
+        :=
   Functor.isoWhiskerRight (@DerivedCategory.quotientCompQhIso C _ _ h₁).symm _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (Localization.compUniqFunctor _ _ _) ≪≫
@@ -67,16 +64,17 @@ def modelCompQIso (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCategory.{
 /-- The comparison in the other direction: the inverse of the equivalence also identifies the two
 localizations, by inverting `modelCompQIso` and cancelling the unit. -/
 def modelInverseCompQIso (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCategory.{z} C) :
-    @DerivedCategory.Q C _ _ h₂ ⋙ (modelEquiv h₁ h₂).inverse ≅ @DerivedCategory.Q C _ _ h₁ :=
-  Functor.isoWhiskerRight (modelCompQIso h₁ h₂).symm (modelEquiv h₁ h₂).inverse ≪≫
-    Functor.isoWhiskerLeft (@DerivedCategory.Q C _ _ h₁) (modelEquiv h₁ h₂).unitIso.symm ≪≫
+    @DerivedCategory.Q C _ _ h₂ ⋙ (derivedEquivalence h₁ h₂).inverse ≅ @DerivedCategory.Q C _ _ h₁
+        :=
+  Functor.isoWhiskerRight (modelCompQIso h₁ h₂).symm (derivedEquivalence h₁ h₂).inverse ≪≫
+    Functor.isoWhiskerLeft (@DerivedCategory.Q C _ _ h₁) (derivedEquivalence h₁ h₂).unitIso.symm ≪≫
     (@DerivedCategory.Q C _ _ h₁).rightUnitor
 
 /-- The comparison equivalence is additive: a functor out of a localization of the homotopy
 category is additive as soon as its composite with the localization is, and that composite is the
 other localization functor. -/
 theorem modelEquiv_functor_additive (h₁ : HasDerivedCategory.{w} C)
-    (h₂ : HasDerivedCategory.{z} C) : (modelEquiv h₁ h₂).functor.Additive := by
+    (h₂ : HasDerivedCategory.{z} C) : (derivedEquivalence h₁ h₂).functor.Additive := by
   let := h₁
   let := h₂
   rw [Localization.functor_additive_iff (@DerivedCategory.Qh C _ _ h₁)

@@ -52,7 +52,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 `U`.  Then `X` is regular at the image of `u` if and only if the ring `𝒪_{U,u}` is regular
 ([Stacks, Tag 0AH9]). -/
 theorem isRegularAt_iff_isRegularLocalRing_stalk {U : BigFppfOver B S hS}
-    {a : Space.yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
+    {a : yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
     (u : (toScheme B S hS).obj U) :
     IsRegularAt B S hS X.1 (ptsMap a ((pointsEquivScheme B S hS U).symm u)) ↔
       IsRegularLocalRing (((toScheme B S hS).obj U).presheaf.stalk u) := by
@@ -94,7 +94,7 @@ theorem isRegularAt_iff_isRegularLocalRing_adicCompletion (hX : IsNoetherianSpac
     IsRegularAt B S hS X.1 x.image ↔ IsRegularLocalRing (AdicCompletion
       (maximalIdeal (Space.etaleLocalRing B S hS X.1 x)) (Space.etaleLocalRing B S hS X.1 x)) := by
   obtain ⟨U, b, -, hb, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x.image
-  let a : Space.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
+  let a : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
   have ha : Space.IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 hb
   let u := pointsEquivScheme B S hS U w
   have hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image :=

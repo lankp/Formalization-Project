@@ -206,13 +206,6 @@ attribute [local instance] pointTopology
 
 /-! ### Pointed base changes of the situation -/
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_RelativelyPureModules
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Base change along an unpointed morphism of bases, and the relative form of Stacks 0CVE
 
 The closing clause of Stacks 0CVE compares universal purity relative to `Y` with purity of

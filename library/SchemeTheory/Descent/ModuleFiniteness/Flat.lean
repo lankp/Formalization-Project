@@ -53,6 +53,7 @@ namespace AlgebraicGeometry
 
 /-- A flat morphism of schemes induces a faithfully flat map on stalks: its stalk map is a
 flat local homomorphism of local rings. -/
+@[ega "0 6.7.8" "partial"]
 private lemma faithfullyFlat_stalkMap {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] (x : X) :
     letI : Algebra (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
       (f.stalkMap x).hom.toAlgebra

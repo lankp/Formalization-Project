@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/Orlov/ScalarTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
@@ -12,6 +12,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Fo
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
 public import Preliminaries.Categories.Linear.ScalarObjectBiproducts
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LimitHomDescent.Counterexample
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PerfectUnit
 
 /-!
 # A linear functor of perfect complexes commutes with twisting by vector spaces
@@ -251,11 +252,6 @@ def unitTwistIso {Z S : Scheme.{u}} (p : Z ⟶ S) :
   (derivedTensorProductFunctor Z.toRingedSpace.sheaf).mapIso
       (DCAG.Cohomology.DerivedPullbackUnit.derivedPullbackUnitIso p.toLRSHom.toShHom) ≪≫
     NatIso.ofComponents (fun G ↦ λ_ G) (fun g ↦ leftUnitor_naturality g)
-
-/-- `O_{Spec k}[0]` as a perfect object. -/
-abbrev perfectUnitSpecField : PerfectDerivedCategory (Spec (.of k)) :=
-  ⟨(DerivedCategory.singleFunctor (Spec (.of k)).Modules 0).obj
-    (SheafOfModules.unit (Spec (.of k)).ringCatSheaf), DescentSituation.isPerfect_unitObj _⟩
 
 /-- Twisting perfect complexes by `𝒪_{Spec k}[0]` is the identity. -/
 def perfectTwistUnitIso {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) :

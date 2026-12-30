@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.Categories.Adjunction.PullbackInternalHomPushforward
 public import Preliminaries.CohomologyOnSites.InternalHom.EssentiallySmallTensorHomAdjunction
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 
 /-!
@@ -65,9 +66,9 @@ structure PushforwardTensorCompat : Prop where
           ((((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app
             ((valOf X ((SheafOfModules.pushforward.{w} φ).obj A) ⊗
               valOf X ((SheafOfModules.pushforward.{w} φ).obj M) :
-                PresheafOfModules (Oforget X.O.obj)))).app (op U)).hom (s ⊗ₜ t)) =
+                PresheafOfModules (DCAG.ringPresheaf X.O.obj)))).app (op U)).hom (s ⊗ₜ t)) =
         (((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Y.O).unit.app
-            ((valOf Y A ⊗ valOf Y M : PresheafOfModules (Oforget Y.O.obj)))).app
+            ((valOf Y A ⊗ valOf Y M : PresheafOfModules (DCAG.ringPresheaf Y.O.obj)))).app
               (op (u.obj U))).hom (s ⊗ₜ t)
 
 /-- Morphisms of restricted modules over a slice of `X` come from unique morphisms over the

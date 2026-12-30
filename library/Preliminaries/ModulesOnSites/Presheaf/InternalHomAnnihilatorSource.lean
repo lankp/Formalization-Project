@@ -9,6 +9,7 @@ module
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHomAnnihilator
 import all Preliminaries.ModulesOnSites.Presheaf.InternalHomAnnihilator
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Homomorphisms into an annihilated module are annihilated
@@ -52,13 +53,13 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe v u t
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{t})
-  (F G : PresheafOfModules.{t} (Oforget O))
+  (F G : PresheafOfModules.{t} (DCAG.ringPresheaf O))
 
 /-- **A homomorphism out of an annihilated module is annihilated.** If every restriction of `f`
 annihilates every section of `F`, then `f` annihilates every morphism `F|_U ⟶ G|_U`: scaling a
 morphism by `f` is postcomposition with multiplication by `f`, which by linearity is
 precomposition with multiplication by `f` on the source. -/
-theorem smulHom_eq_zero_of_source (U : C) (f : (Oforget O).obj (op U))
+theorem smulHom_eq_zero_of_source (U : C) (f : (DCAG.ringPresheaf O).obj (op U))
     (h : ∀ (V : (Over U)ᵒᵖ) (x : ((restrFun O U).obj F).obj V), fRestr O U f V • x = 0)
     (α : (restrFun O U).obj F ⟶ (restrFun O U).obj G) :
     smulHom O F G U f α = 0 := by

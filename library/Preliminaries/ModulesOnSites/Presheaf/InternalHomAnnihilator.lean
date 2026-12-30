@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Homomorphisms into an annihilated module are annihilated
@@ -44,16 +45,17 @@ sections that hypothesis is automatic, since an ideal is stable under restrictio
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open DCAG (ringPresheaf)
 
 universe v u t
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{t})
-  (F G : PresheafOfModules.{t} (Oforget O))
+  (F G : PresheafOfModules.{t} (ringPresheaf O))
 
 /-- **Multiplication by a section is the zero endomorphism when it annihilates the sections.**
 If every restriction of `f` annihilates every section of `G` over the slice over `U`, then
 multiplication by `f` is the zero endomorphism of `G|_U`. -/
-theorem multEndoHom_eq_zero (U : C) (f : (Oforget O).obj (op U))
+theorem multEndoHom_eq_zero (U : C) (f : (ringPresheaf O).obj (op U))
     (h : ∀ (V : (Over U)ᵒᵖ) (x : ((restrFun O U).obj G).obj V), fRestr O U f V • x = 0) :
     multEndoHom O G U f = 0 := by
   refine PresheafOfModules.hom_ext fun V => ?_
@@ -66,7 +68,7 @@ every section of the internal Hom of `F` and `G` over `U`.
 
 The action on a morphism is postcomposition with multiplication by `f` on the target, so this is
 the vanishing of that multiplication; nothing is assumed about the source. -/
-theorem smulHom_eq_zero (U : C) (f : (Oforget O).obj (op U))
+theorem smulHom_eq_zero (U : C) (f : (ringPresheaf O).obj (op U))
     (h : ∀ (V : (Over U)ᵒᵖ) (x : ((restrFun O U).obj G).obj V), fRestr O U f V • x = 0)
     (α : (restrFun O U).obj F ⟶ (restrFun O U).obj G) :
     smulHom O F G U f α = 0 := by

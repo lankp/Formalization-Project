@@ -9,6 +9,7 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingHomothety
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingUniqueness
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # The evaluation morphism of two dualizing complexes on an affine scheme
@@ -55,6 +56,7 @@ identified with the complex associated to `M ⊗^L_R K`, at the standard model
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite
+open DCAG.TorAmplitudeTriangle (DerivedCat)
 open TopologicalSpace AlgebraicGeometry DCAG.SheafOfModules
 open CochainComplex.DerivedTensor
 
@@ -159,7 +161,7 @@ variable (R : CommRingCat.{u})
 
 /-- Derived sheafification carries the derived tensor product of `D(R)` to the derived tensor
 product of `D(𝒪_{Spec R})`, at the standard model. -/
-def derivedTildeTensorIsoStandard (K L : DObj (R : Type u)) :
+def derivedTildeTensorIsoStandard (K L : DerivedCat (R : Type u)) :
     letI := canonicalDerivedMonoidalStructure.{u, u} (R : Type u)
     letI := derivedMonoidalStructure (Spec R).sheaf
     (derivedTildeStructureSheafModules R).obj (K ⊗ L) ≅
@@ -179,7 +181,7 @@ standard model. -/
 def derivedTildeUnitIsoStandard :
     letI := canonicalDerivedMonoidalStructure.{u, u} (R : Type u)
     letI := derivedMonoidalStructure (Spec R).sheaf
-    (derivedTildeStructureSheafModules R).obj (𝟙_ (DObj (R : Type u))) ≅
+    (derivedTildeStructureSheafModules R).obj (𝟙_ (DerivedCat (R : Type u))) ≅
       𝟙_ (DerivedCategory (StructureSheafModules (Spec R).sheaf)) := by
   letI := canonicalDerivedMonoidalStructure.{u, u} (R : Type u)
   letI := derivedMonoidalStructure (Spec R).sheaf
@@ -197,7 +199,7 @@ def derivedTildeUnitIsoStandard :
 is an invertible object `L` of `D(𝒪_X)` on `X = Spec R` with `ω̃ ⊗^L_{𝒪_X} L ≅ ω̃'`, at the
 standard model. -/
 theorem exists_isInvertible_tensor_iso_derivedTildeStandard [IsNoetherianRing R]
-    {ω ω' : DObj (R : Type u)}
+    {ω ω' : DerivedCat (R : Type u)}
     (hω : Dualizing.IsDualizingComplex ω) (hω' : Dualizing.IsDualizingComplex ω') :
     letI := derivedMonoidalStructure (Spec R).sheaf
     ∃ L : DerivedCategory (StructureSheafModules (Spec R).sheaf),

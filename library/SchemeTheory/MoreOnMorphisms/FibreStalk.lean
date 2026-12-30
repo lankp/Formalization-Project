@@ -291,6 +291,9 @@ public theorem isLocallyNoetherian_fiber {X Y : Scheme.{u}}
 
 /-- The local ring of the fibre at `x` is canonically the quotient of the source local ring by
 the extended maximal ideal of the target local ring. -/
+@[stacks 0HA1 "first isomorphism `𝒪_{X,x} ⧸ 𝔪_s 𝒪_{X,x} ≅ 𝒪_{X_s,x}`, with `x` viewed as the point
+`f.asFiber x` of the fibre; it is induced by the stalk map of the inclusion of the fibre
+(`AlgebraicGeometry.quotientStalkEquivFiberStalk_mk`)"]
 public noncomputable def quotientStalkEquivFiberStalk {X Y : Scheme.{u}}
     (f : X ⟶ Y) (x : X) :
     ((X.presheaf.stalk x) ⧸

@@ -28,6 +28,7 @@ public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
 import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.Homothety
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # The derived endomorphism object and the tensor unit
@@ -178,7 +179,7 @@ private theorem tensorComplex_map_smul_unit
       r • 𝟙 (P ⊗ 𝟙_ (CochainComplex (ModuleCat.{w} R) ℤ)) := by
   change HomologicalComplex.mapBifunctorMap (𝟙 P)
       (r • 𝟙 (𝟙_ (CochainComplex (ModuleCat.{w} R) ℤ)))
-      (moduleTensor R) (ComplexShape.up ℤ) =
+      (CochainComplex.Tor.moduleTensorBifunctor R) (ComplexShape.up ℤ) =
     r • 𝟙 (tensorComplex P (𝟙_ (CochainComplex (ModuleCat.{w} R) ℤ)))
   apply HomologicalComplex.Hom.ext
   funext n
@@ -188,9 +189,9 @@ private theorem tensorComplex_map_smul_unit
   simp only [HomologicalComplex.id_f, HomologicalComplex.smul_f_apply,
     CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp, Linear.comp_smul,
     Category.comp_id]
-  have hs : ((moduleTensor R).obj (P.X i)).map
+  have hs : ((CochainComplex.Tor.moduleTensorBifunctor R).obj (P.X i)).map
       (r • 𝟙 ((𝟙_ (CochainComplex (ModuleCat.{w} R) ℤ)).X j)) =
-      r • 𝟙 (((moduleTensor R).obj (P.X i)).obj
+      r • 𝟙 (((CochainComplex.Tor.moduleTensorBifunctor R).obj (P.X i)).obj
         ((𝟙_ (CochainComplex (ModuleCat.{w} R) ℤ)).X j)) := by
     apply ModuleCat.hom_ext
     change LinearMap.lTensor (P.X i)

@@ -117,7 +117,7 @@ variable [∀ Y : (Opens X)ᵒᵖ, IsMulCommutative (O.obj.obj Y)]
 /-- The rings of sections of `𝒪_U` are rings of sections of `O`, so they are commutative with
 `O`'s. -/
 public instance resRing_isMulCommutative :
-    ∀ W : (Opens (Usp U))ᵒᵖ, IsMulCommutative ((resRing U O).obj.obj W) :=
+    ∀ W : (Opens (Topology.openSubspace U))ᵒᵖ, IsMulCommutative ((resRing U O).obj.obj W) :=
   fun W =>
     inferInstanceAs (IsMulCommutative (O.obj.obj (op ((TopCat.Presheaf.imF U).obj W.unop))))
 

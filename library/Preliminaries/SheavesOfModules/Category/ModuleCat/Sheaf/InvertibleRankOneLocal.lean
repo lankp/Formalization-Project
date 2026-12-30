@@ -156,7 +156,7 @@ namespace DCAG.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v}}
-  {h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)}
+  {h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪)}
   {L : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)}
 
 /-! ### The identification of the two restriction constructions -/

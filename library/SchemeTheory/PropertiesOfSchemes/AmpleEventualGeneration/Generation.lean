@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.PropertiesOfSchemes.AmpleGlobalGeneration.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
 # Generation by finitely many global sections, and its closure under tensoring
@@ -202,7 +203,8 @@ arbitrary invertible module. -/
 theorem isEquivalence_tensorRight (P : X.Modules) [IsInvertibleModule X P] :
     (tensorRight P).IsEquivalence :=
   have : (tensorLeft P).IsEquivalence :=
-    (isInvertible_iff_isEquivalence_tensorLeft X.presheaf (sheafCondition X) _).mp inferInstance
+    (isInvertible_iff_isEquivalence_tensorLeft X.presheaf (Scheme.ringCatIsSheaf X) _).mp
+        inferInstance
   Functor.isEquivalence_of_iso (BraidedCategory.tensorLeftIsoTensorRight _)
 
 /-- Tensoring on the right with an invertible module preserves coproducts of every size. -/

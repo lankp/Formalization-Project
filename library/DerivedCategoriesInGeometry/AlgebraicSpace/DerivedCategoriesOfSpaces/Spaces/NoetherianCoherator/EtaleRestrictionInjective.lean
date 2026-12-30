@@ -6,19 +6,20 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
-public import Preliminaries.MoreOnAlgebra.Injective.EtaleBaseChange
-public import SchemeTheory.LimitsOfSchemes.AffineTilde
-public import SchemeTheory.FunctorsAndMorphisms.QuasiCoherent.AffineReconstruction
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.RepresentedZariskiModuleBase
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiModulePullback
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedLiftTransport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedEtaleLocal
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiModulePullback
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EtaleModulePullbackEquivalence
+public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
+public import Preliminaries.MoreOnAlgebra.Injective.EtaleBaseChange
+public import SchemeTheory.FunctorsAndMorphisms.QuasiCoherent.AffineReconstruction
+public import SchemeTheory.LimitsOfSchemes.AffineTilde
 
 /-!
 # Étale restriction of an injective quasi-coherent module on a Noetherian affine space

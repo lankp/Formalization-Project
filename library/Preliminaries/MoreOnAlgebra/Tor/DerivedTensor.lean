@@ -36,6 +36,8 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorCommShiftTwoInstances
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorComplexLocalization
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 @[expose] public noncomputable section
 
@@ -62,7 +64,7 @@ and the resulting functor on `D(R)` does not depend on the chosen resolution.
   and its unit `R[0]`.
 * `CochainComplex.DerivedTensor.DerivedTensorProductGeneral`: the same interface with the module
   universe left independent of the universe of `R`, using the bare module tensor bifunctor
-  `CochainComplex.DerivedTensor.moduleTensor` in place of a monoidal structure.
+  `CochainComplex.Tor.moduleTensorBifunctor` in place of a monoidal structure.
 * `CochainComplex.DerivedTensor.IsKoszulSwap`: the property of a map `K ⊗ L ⟶ L ⊗ K` of being
   the ordinary braiding times the Koszul sign `(-1) ^ (p * q)` on each homogeneous summand.
 * `CochainComplex.DerivedTensor.KoszulBraiding`: a natural symmetry of a derived tensor product
@@ -156,6 +158,7 @@ comparisons.
 -/
 
 open CategoryTheory
+open DCAG.TorAmplitudeTriangle (DerivedCat)
 
 universe u v w
 
@@ -171,10 +174,6 @@ open Limits MonoidalCategory Functor
 
 variable {R : Type u} [CommRing R]
 
-/-- The derived category of `R`-modules. -/
-public abbrev DObj (R : Type u) [CommRing R]
-    [HasDerivedCategory (ModuleCat.{u} R)] := DerivedCategory (ModuleCat.{u} R)
-
 /-- A derived tensor product on `D(R)`, characterized by its canonical comparison with the
 ordinary total tensor product whenever both complexes are K-flat, its commutation with the shifts
 in each variable, compatible with that comparison, exactness in both variables, and the unit
@@ -182,7 +181,7 @@ in each variable, compatible with that comparison, exactness in both variables, 
 public structure DerivedTensorProduct (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] where
   /-- The bifunctor `- ⊗_R^L -` on the derived category. -/
-  tensor : DObj R ⥤ (DObj R ⥤ DObj R)
+  tensor : DerivedCat R ⥤ (DerivedCat R ⥤ DerivedCat R)
   /-- On K-flat representatives, derived tensor product is computed by ordinary total tensor
   product. -/
   comparison (K L : CochainComplex (ModuleCat.{u} R) ℤ) (hK : K.KFlat) (hL : L.KFlat) :
@@ -245,7 +244,7 @@ public structure DerivedTensorProduct (R : Type u) [CommRing R]
   rightUnitor :
     tensor.flip.obj
         ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≅
-      𝟭 (DObj R)
+      𝟭 (DerivedCat R)
   /-- On a K-flat complex, the derived right unit agrees with the ordinary right unitor
   through the K-flat comparison. -/
   rightUnitor_comparison (K : CochainComplex (ModuleCat.{u} R) ℤ)
@@ -267,38 +266,23 @@ It keeps the name and type of the field it replaces, so that consumers are unaff
 not registered as an instance: Mathlib's `CategoryTheory.Functor.CommShift₂.commShiftFlipObj`
 instance already produces it from `commShift₂`. -/
 public abbrev DerivedTensorProduct.commShift_left [HasDerivedCategory (ModuleCat.{u} R)]
-    (T : DerivedTensorProduct R) (L : DObj R) : (T.tensor.flip.obj L).CommShift ℤ :=
+    (T : DerivedTensorProduct R) (L : DerivedCat R) : (T.tensor.flip.obj L).CommShift ℤ :=
   T.commShift₂.commShiftFlipObj L
 
 /-- **Fixing the left argument gives a shift-compatible functor.** This is the `commShiftObj`
 half of the two-variable coherence `commShift₂`, and the mirror of
 `CochainComplex.DerivedTensor.DerivedTensorProduct.commShift_left`. -/
 public abbrev DerivedTensorProduct.commShift_right [HasDerivedCategory (ModuleCat.{u} R)]
-    (T : DerivedTensorProduct R) (K : DObj R) : (T.tensor.obj K).CommShift ℤ :=
+    (T : DerivedTensorProduct R) (K : DerivedCat R) : (T.tensor.obj K).CommShift ℤ :=
   T.commShift₂.commShiftObj K
 
-/-- The ordinary tensor bifunctor on modules in an arbitrary universe containing `R`.
-This does not require a monoidal unit in `ModuleCat`. -/
-public def moduleTensor (R : Type u) [CommRing R] :
-    ModuleCat.{max u v} R ⥤ ModuleCat.{max u v} R ⥤ ModuleCat.{max u v} R where
-  obj M :=
-    { obj := fun N ↦ ModuleCat.of R (TensorProduct R M N)
-      map := fun f ↦ ModuleCat.ofHom (f.hom.lTensor M)
-      map_id := by intros; ext; rfl
-      map_comp := by intros; ext; rfl }
-  map f :=
-    { app := fun N ↦ ModuleCat.ofHom (f.hom.rTensor N)
-      naturality := by intros; ext; rfl }
-  map_id := by intros; ext; rfl
-  map_comp := by intros; ext; rfl
-
 /-- The tensor product bifunctor is additive in its first variable. -/
-public instance (R : Type u) [CommRing R] : (moduleTensor.{u, v} R).Additive where
+public instance (R : Type u) [CommRing R] : (Tor.moduleTensorBifunctor.{u, v} R).Additive where
   map_add {_ _ f g} := NatTrans.ext <| funext fun L =>
     ModuleCat.hom_ext (LinearMap.rTensor_add L f.hom g.hom)
 
 /-- Tensoring with a fixed module on the left is additive. -/
-public instance (M : ModuleCat.{max u v} R) : ((moduleTensor R).obj M).Additive where
+public instance (M : ModuleCat.{max u v} R) : ((Tor.moduleTensorBifunctor R).obj M).Additive where
   map_add {_ _ f g} := ModuleCat.hom_ext (LinearMap.lTensor_add M f.hom g.hom)
 
 /-- The total tensor product of complexes, with its usual Koszul differential, in an
@@ -307,10 +291,10 @@ independent module universe. -/
 public noncomputable abbrev tensorComplex
     (K L : CochainComplex (ModuleCat.{max u v} R) ℤ) :
     CochainComplex (ModuleCat.{max u v} R) ℤ :=
-  HomologicalComplex.mapBifunctor K L (moduleTensor R) (ComplexShape.up ℤ)
+  HomologicalComplex.mapBifunctor K L (Tor.moduleTensorBifunctor R) (ComplexShape.up ℤ)
 
 /-- `CochainComplex.KFlat`, under the name used by consumers that state K-flatness against
-`CochainComplex.DerivedTensor.moduleTensor` rather than a monoidal product. -/
+`CochainComplex.Tor.moduleTensorBifunctor` rather than a monoidal product. -/
 public abbrev IsKFlat (K : CochainComplex (ModuleCat.{max u v} R) ℤ) : Prop := K.KFlat
 
 /-- A derived tensor bifunctor on modules in an independent universe, characterized by
@@ -336,7 +320,8 @@ public structure DerivedTensorProductGeneral (R : Type u) [CommRing R]
           (comparison K' L' hK' hL').hom =
         (comparison K L hK hL).hom ≫
           DerivedCategory.Q.map
-            (HomologicalComplex.mapBifunctorMap f g (moduleTensor R) (ComplexShape.up ℤ))
+            (HomologicalComplex.mapBifunctorMap f g (Tor.moduleTensorBifunctor R)
+                (ComplexShape.up ℤ))
   /-- Tensoring in the first variable commutes with shifts. -/
   commShift_left : ∀ L, (tensor.flip.obj L).CommShift ℤ
   /-- Tensoring in the second variable commutes with shifts. -/
@@ -406,7 +391,7 @@ attribute [local instance] homotopyTensorLifting
 
 private noncomputable abbrev kFlatQ (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] :
-    (KFlatObjects R).FullSubcategory ⥤ DObj R :=
+    (KFlatObjects R).FullSubcategory ⥤ DerivedCat R :=
   (KFlatObjects R).ι ⋙ DerivedCategory.Qh
 
 private lemma kFlatQ_isLocalization (R : Type u) [CommRing R]
@@ -454,7 +439,7 @@ attribute [local instance] kFlatQ_essSurj
 
 private noncomputable abbrev kFlatTensorToDerived (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] :=
-  ((((Functor.whiskeringLeft₂ (DObj R)).obj (KFlatObjects R).ι).obj
+  ((((Functor.whiskeringLeft₂ (DerivedCat R)).obj (KFlatObjects R).ι).obj
     (KFlatObjects R).ι).obj
       (homotopyTensor R ⋙ (Functor.whiskeringRight _ _ _).obj
         (DerivedCategory.Qh (C := ModuleCat.{u} R))))
@@ -474,7 +459,7 @@ private lemma kFlatTensorToDerived_inverts {R : Type u} [CommRing R]
 
 private noncomputable def derivedTensor (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)]
-    [SymmetricCategory (C R)] : DObj R ⥤ DObj R ⥤ DObj R :=
+    [SymmetricCategory (C R)] : DerivedCat R ⥤ DerivedCat R ⥤ DerivedCat R :=
   Localization.lift₂ (kFlatTensorToDerived R) kFlatTensorToDerived_inverts
     (kFlatQ R) (kFlatQ R)
 
@@ -516,7 +501,7 @@ private noncomputable def derivedTensorBraiding (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)]
     [SymmetricCategory (C R)] : derivedTensor R ≅ (derivedTensor R).flip := by
   let e : kFlatTensorToDerived R ≅ (kFlatTensorToDerived R).flip :=
-    (((whiskeringLeft₂ (DObj R)).obj (KFlatObjects R).ι).obj (KFlatObjects R).ι).mapIso
+    (((whiskeringLeft₂ (DerivedCat R)).obj (KFlatObjects R).ι).obj (KFlatObjects R).ι).mapIso
       (isoWhiskerRight (homotopyTensorBraiding R)
         ((whiskeringRight _ _ _).obj (DerivedCategory.Qh (C := ModuleCat.{u} R))))
   exact Localization.lift₂NatIso (kFlatQ R) (kFlatQ R) (KFlatQuasiIso R) (KFlatQuasiIso R)
@@ -547,13 +532,13 @@ private noncomputable abbrev complexTensorToDerived (R : Type u) [CommRing R]
 
 private noncomputable abbrev kFlatComplexTensorToDerived (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] :=
-  (((whiskeringLeft₂ (DObj R)).obj (KFlatComplexes R).ι).obj (KFlatComplexes R).ι).obj
+  (((whiskeringLeft₂ (DerivedCat R)).obj (KFlatComplexes R).ι).obj (KFlatComplexes R).ι).obj
     (complexTensorToDerived R)
 
 private noncomputable def derivedTensorComparisonNatIso (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)]
     [SymmetricCategory (C R)] :
-    (((whiskeringLeft₂ (DObj R)).obj (kFlatComplexQ R)).obj (kFlatComplexQ R)).obj
+    (((whiskeringLeft₂ (DerivedCat R)).obj (kFlatComplexQ R)).obj (kFlatComplexQ R)).obj
       (derivedTensor R) ≅ kFlatComplexTensorToDerived R := by
   let q := kFlatQuotientCompQIso R
   let h := Localization.Lifting₂.iso
@@ -562,17 +547,17 @@ private noncomputable def derivedTensorComparisonNatIso (R : Type u) [CommRing R
     (homotopyEquivalences R) (homotopyEquivalences R)
     (curriedTensor (C R) ⋙ (Functor.whiskeringRight _ _ _).obj
       (HomotopyCategory.quotient (ModuleCat.{u} R) (ComplexShape.up ℤ))) (homotopyTensor R)
-  exact ((((whiskeringLeft₂ (DObj R)).mapIso q.symm).app (kFlatComplexQ R)).app
+  exact ((((whiskeringLeft₂ (DerivedCat R)).mapIso q.symm).app (kFlatComplexQ R)).app
       (derivedTensor R)) ≪≫
-    ((((whiskeringLeft₂ (DObj R)).obj (kFlatQuotient R ⋙ kFlatQ R)).mapIso q.symm).app
+    ((((whiskeringLeft₂ (DerivedCat R)).obj (kFlatQuotient R ⋙ kFlatQ R)).mapIso q.symm).app
       (derivedTensor R)) ≪≫
-    (((whiskeringLeft₂ (DObj R)).obj (kFlatQuotient R)).obj (kFlatQuotient R)).mapIso
+    (((whiskeringLeft₂ (DerivedCat R)).obj (kFlatQuotient R)).obj (kFlatQuotient R)).mapIso
       (derivedTensorComparisonIso R) ≪≫
-    (((whiskeringLeft₂ (DObj R)).obj (KFlatComplexes R).ι).obj (KFlatComplexes R).ι).mapIso
+    (((whiskeringLeft₂ (DerivedCat R)).obj (KFlatComplexes R).ι).obj (KFlatComplexes R).ι).mapIso
       (isoWhiskerRight h ((whiskeringRight _ _ _).obj
           (DerivedCategory.Qh (C := ModuleCat.{u} R))) ≪≫
         isoWhiskerLeft (curriedTensor (C R))
-          ((whiskeringRight (C R) (C R) (DObj R)).mapIso
+          ((whiskeringRight (C R) (C R) (DerivedCat R)).mapIso
             (DerivedCategory.quotientCompQhIso (ModuleCat.{u} R))))
 
 private lemma derivedTensorComparisonNatIso_app {R : Type u} [CommRing R]
@@ -611,7 +596,7 @@ private noncomputable def derivedTensorRightUnitorCore (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)]
     [SymmetricCategory (C R)] :
     (derivedTensor R).flip.obj ((kFlatQ R).obj
-      ⟨(HomotopyCategory.quotient _ _).obj (𝟙_ (C R)), kFlat_unit⟩) ≅ 𝟭 (DObj R) := by
+      ⟨(HomotopyCategory.quotient _ _).obj (𝟙_ (C R)), kFlat_unit⟩) ≅ 𝟭 (DerivedCat R) := by
   let U : (KFlatObjects R).FullSubcategory :=
     ⟨(HomotopyCategory.quotient _ _).obj (𝟙_ (C R)), kFlat_unit⟩
   letI := Localization.Lifting₂.snd (kFlatQ R) (kFlatQ R) (KFlatQuasiIso R)
@@ -626,7 +611,7 @@ private noncomputable def derivedTensorRightUnitor (R : Type u) [CommRing R]
     [SymmetricCategory (C R)] :
     (derivedTensor R).flip.obj
       ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≅
-      𝟭 (DObj R) :=
+      𝟭 (DerivedCat R) :=
   (derivedTensor R).flip.mapIso
       ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).app (𝟙_ (C R))).symm ≪≫
     derivedTensorRightUnitorCore R
@@ -697,7 +682,7 @@ private lemma derivedTensorBraiding_app {R : Type u} [CommRing R]
 @[reassoc]
 private lemma derivedTensorBraiding_naturality {R : Type u} [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)]
-    [SymmetricCategory (C R)] {K K' L L' : DObj R} (f : K ⟶ K') (g : L ⟶ L') :
+    [SymmetricCategory (C R)] {K K' L L' : DerivedCat R} (f : K ⟶ K') (g : L ⟶ L') :
     ((derivedTensor R).map f).app L ≫ ((derivedTensor R).obj K').map g ≫
         ((derivedTensorBraiding R).hom.app K').app L' =
       ((derivedTensorBraiding R).hom.app K).app L ≫
@@ -833,7 +818,7 @@ private def derivedBifunctorTensorIso (R : Type u) [CommRing R]
 
 /-- `derivedBifunctorTensorIso` at a fixed second argument. -/
 private def derivedBifunctorTensorFlipIso (R : Type u) [CommRing R]
-    [HasDerivedCategory (ModuleCat.{u} R)] [SymmetricCategory (C R)] (L : DObj R) :
+    [HasDerivedCategory (ModuleCat.{u} R)] [SymmetricCategory (C R)] (L : DerivedCat R) :
     (KFlatBifunctor.derivedBifunctor (curriedTensor (ModuleCat.{u} R))).flip.obj L ≅
       (derivedTensor R).flip.obj L :=
   ((flipFunctor _ _ _).mapIso (derivedBifunctorTensorIso R)).app L
@@ -930,7 +915,7 @@ public noncomputable def derivedBifunctorCanonicalTensorIso (R : Type u) [CommRi
 variable** is that of `CochainComplex.KFlatBifunctor.derivedBifunctor` of the curried tensor
 product, transported along `derivedBifunctorCanonicalTensorIso`. -/
 public theorem canonicalDerivedTensorProduct_commShift_left (R : Type u) [CommRing R]
-    [HasDerivedCategory (ModuleCat.{u} R)] (L : DObj R) :
+    [HasDerivedCategory (ModuleCat.{u} R)] (L : DerivedCat R) :
     (canonicalDerivedTensorProduct R).commShift_left L =
       Functor.CommShift.ofIso
         (F := (KFlatBifunctor.derivedBifunctor (curriedTensor (ModuleCat.{u} R))).flip.obj L)
@@ -941,7 +926,7 @@ public theorem canonicalDerivedTensorProduct_commShift_left (R : Type u) [CommRi
 variable** is that of `CochainComplex.KFlatBifunctor.derivedBifunctor` of the curried tensor
 product, transported along `derivedBifunctorCanonicalTensorIso`. -/
 public theorem canonicalDerivedTensorProduct_commShift_right (R : Type u) [CommRing R]
-    [HasDerivedCategory (ModuleCat.{u} R)] (K : DObj R) :
+    [HasDerivedCategory (ModuleCat.{u} R)] (K : DerivedCat R) :
     (canonicalDerivedTensorProduct R).commShift_right K =
       Functor.CommShift.ofIso ((derivedBifunctorCanonicalTensorIso R).app K) ℤ := by
   rfl
@@ -955,12 +940,12 @@ public noncomputable def derivedTensorProductKoszulBraiding
 /-- The canonical derived tensor product bifunctor. -/
 public noncomputable abbrev canonicalDerivedTensorProductFunctor (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] :
-    DObj R ⥤ (DObj R ⥤ DObj R) :=
+    DerivedCat R ⥤ (DerivedCat R ⥤ DerivedCat R) :=
   (canonicalDerivedTensorProduct R).tensor
 
 /-- The natural right unit isomorphism for the derived tensor product. -/
 public noncomputable def derivedTensorProductRightUnitorIso
-    [HasDerivedCategory (ModuleCat.{u} R)] (K : DObj R) :
+    [HasDerivedCategory (ModuleCat.{u} R)] (K : DerivedCat R) :
     ((canonicalDerivedTensorProductFunctor R).obj K).obj
         ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≅ K :=
   (canonicalDerivedTensorProduct R).rightUnitor.app K
@@ -1077,7 +1062,7 @@ public def derivedAssociator {R : Type u} [CommRing R] [HasDerivedCategory (Modu
   let F := curriedTensor (KFlatComplexes R).FullSubcategory
   letI := Localization.Lifting₃.bifunctorComp₁₂ L L L L L W W W W F F T.tensor T.tensor
   letI := Localization.Lifting₃.bifunctorComp₂₃ L L L L L W W W W F F T.tensor T.tensor
-  exact (kFlatComplexQ₃WhiskeringFullyFaithful R (DObj R)).preimageIso
+  exact (kFlatComplexQ₃WhiskeringFullyFaithful R (DerivedCat R)).preimageIso
     (uncurry₃.mapIso
       (Localization.Lifting₃.iso L L L W W W
           ((postcompose₃.obj L).obj (bifunctorComp₁₂ F F))
@@ -1188,7 +1173,7 @@ against the *named* associator — the compatibility of a monoidal comparison wi
 the naming, which is what this provides. -/
 public theorem derivedAssociatorIso_naturality {R : Type u} [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)]
-    (T : DerivedTensorProduct R) {K K' L L' M M' : DObj R}
+    (T : DerivedTensorProduct R) {K K' L L' M M' : DerivedCat R}
     (f : K ⟶ K') (g : L ⟶ L') (h : M ⟶ M') :
     (T.tensor.map ((T.tensor.map f).app L ≫ (T.tensor.obj K').map g)).app M ≫
           (T.tensor.obj ((T.tensor.obj K').obj L')).map h ≫

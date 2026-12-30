@@ -54,7 +54,7 @@ morphism of `SheafOfModules (structureSheafRing X.toRingedSpace)`, so its
 component over `W` is linear over
 `(structureSheafRing X.toRingedSpace).val.obj (op W)` and lands in
 `(SheafOfModules.unit _).val.obj (op W)`; the trivialization's `θ` is linear over
-`(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.toRingedSpace.presheaf).obj
+`(DCAG.ringPresheaf X.toRingedSpace.presheaf).obj
   (op W)`; and the ideal
 `I.ideal ⟨W, hW⟩` and the nonzerodivisor condition live in `Γ(X, W)`. Writing `map_smul` or
 `smul_eq_mul` directly fails with `failed to synthesize instance of type class HSMul ...`,

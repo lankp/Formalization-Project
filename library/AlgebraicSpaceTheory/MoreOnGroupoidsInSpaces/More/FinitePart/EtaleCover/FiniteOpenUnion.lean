@@ -55,14 +55,6 @@ namespace AlgebraicGeometry.FinitePartChart
 attribute [local instance] DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
   DCAG.Morphisms.isFinite_respectsIso
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_FiniteOpenUnion
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The comparison morphism of finite parts attached to a cartesian square of algebraic spaces
 exhibits the square of finite parts as cartesian, which is Stacks 04QF in existential form. -/
 theorem exists_isPullback_finitePart

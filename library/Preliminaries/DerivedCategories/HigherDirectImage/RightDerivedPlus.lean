@@ -65,16 +65,6 @@ variable {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
 variable [HasDerivedCategory A] [HasDerivedCategory B] (F : A ⥤ B) [F.Additive]
   [EnoughInjectives A]
 
-/-- The target of `H ⁰(α)` at the complexes `X[0]`, where `α` is the unit of a right derived
-functor `RF` of `F`, is `R ⁰ F`. -/
-noncomputable def unitTargetIso (RF : Plus A ⥤ Plus B) :
-    (HomotopyCategory.Plus.singleFunctor A 0 ⋙ Plus.Qh ⋙ RF) ⋙ Plus.homologyFunctor B 0 ≅
-      Plus.singleFunctor A 0 ⋙ RF ⋙ Plus.homologyFunctor B 0 :=
-  Functor.isoWhiskerRight ((Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (Functor.singleFunctorPlusIsoCompQh (A := A) 0).symm RF)
-      (Plus.homologyFunctor B 0) ≪≫
-    Functor.associator _ _ _
-
 /-- **Right derived functors vanish in negative degrees**: `R ⁱ F (X) = 0` for `i < 0`.
 
 This is the object-level form of part (1) of [Stacks, Tag 05TD]. -/
@@ -98,7 +88,7 @@ noncomputable def rightDerivedPlusZeroIso [PreservesFiniteLimits F] :
   have : IsIso (Functor.whiskerRight (Functor.whiskerLeft
       (HomotopyCategory.Plus.singleFunctor A 0) F.rightDerivedFunctorPlusUnith)
         (Plus.homologyFunctor B 0)) := NatIso.isIso_of_isIso_app _
-  (unitTargetIso (A := A) F.rightDerivedFunctorPlus).symm ≪≫
+  (Functor.rightDerivedZeroTargetIso (A := A) F.rightDerivedFunctorPlus).symm ≪≫
     (asIso (Functor.whiskerRight (Functor.whiskerLeft
       (HomotopyCategory.Plus.singleFunctor A 0) F.rightDerivedFunctorPlusUnith)
         (Plus.homologyFunctor B 0))).symm ≪≫

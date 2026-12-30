@@ -27,6 +27,7 @@ public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.TensorComplex.Monoidal
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 
 @[expose] public noncomputable section
 
@@ -668,7 +669,7 @@ private lemma isTriangulated_leftDerivedExtension (f : R →+* A)
   let W := HomotopyCategory.quasiIso (ModuleCat.{max v uR uA} R) (.up ℤ)
   let P : ObjectProperty (HomotopyCategory (ModuleCat.{max v uR uA} R) (.up ℤ)) :=
     fun K => CochainComplex.KFlat.{uR, max v uA} K.as
-  have : (LeftDerivedByResolutions.inclusionLocalizerMorphism W P).HasLeftResolutions :=
+  have : (RightAcyclicCriterion.inclusionLocalizerMorphism W P).HasLeftResolutions :=
     fun X => by
       obtain ⟨Y, hY, s, hs⟩ := exists_kFlat_resolution_homotopy.{uR, max v uA} X
       exact ⟨{ X₁ := ⟨Y, hY⟩, w := s, hw := hs }⟩
@@ -676,7 +677,7 @@ private lemma isTriangulated_leftDerivedExtension (f : R →+* A)
   have := LeftDerivedByResolutions.hasRightCalculusOfFractions_inverseImage_ι W P
   have : (P.ι ⋙ DerivedCategory.Qh).IsLocalization (W.inverseImage P.ι) :=
     LocalizerMorphism.IsLocalizedEquivalence.isLocalization
-      (LeftDerivedByResolutions.inclusionLocalizerMorphism W P) DerivedCategory.Qh
+      (RightAcyclicCriterion.inclusionLocalizerMorphism W P) DerivedCategory.Qh
   have := Localization.essSurj_mapArrow_of_hasRightCalculusOfFractions
     (P.ι ⋙ DerivedCategory.Qh) (W.inverseImage P.ι)
   apply Functor.isTriangulated_of_rightExtension F α

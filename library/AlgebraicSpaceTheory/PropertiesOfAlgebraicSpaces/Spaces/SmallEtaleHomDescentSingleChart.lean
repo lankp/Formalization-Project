@@ -37,6 +37,7 @@ as its two relocalizations to the kernel pair `W ×_X W` agree, and then the ext
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry
+open DCAG (ringPresheaf)
 
 universe u
 
@@ -48,7 +49,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A morphism over a single chart whose two relocalizations along a dominating pair agree is a
 compatible family** for the one-element family at that chart. -/
 theorem isCompatible_singleton_of_relocalization_eq
-    (M N : PresheafOfModules.{u} (Oforget (smallEtaleStructurePresheaf B S hS F hF)))
+    (M N : PresheafOfModules.{u} (ringPresheaf (smallEtaleStructurePresheaf B S hS F hF)))
     (W R : SmallEtale B S hS F) (p q : R ⟶ W)
     (hdom : ∀ (Z : SmallEtale B S hS F) (f g : Z ⟶ W),
       ∃ h : Z ⟶ R, h ≫ p = f ∧ h ≫ q = g)
@@ -70,7 +71,7 @@ object of the small étale site and `α : M|_W ⟶ N|_W` has equal relocalizatio
 arrows `p`, `q` through which every pair of arrows into `W` factors, then `α` is the restriction
 of a unique morphism `M ⟶ N`. -/
 theorem existsUnique_hom_of_single_chart
-    (M N : PresheafOfModules.{u} (Oforget (smallEtaleStructurePresheaf B S hS F hF)))
+    (M N : PresheafOfModules.{u} (ringPresheaf (smallEtaleStructurePresheaf B S hS F hF)))
     (hN : Presheaf.IsSheaf (SmallEtale.topology B S hS F) N.presheaf)
     (W : SmallEtale B S hS F)
     (hW : (SmallEtale.topology B S hS F).CoversTop (fun _ : Unit => W))
@@ -101,7 +102,7 @@ to be `W ⨯ W`.**  If `W` covers the final object of the small étale site and 
 relocalizations of `α : M|_W ⟶ N|_W` along the two projections of `W ⨯ W` agree, then `α` is the
 restriction of a unique morphism `M ⟶ N`. -/
 theorem existsUnique_hom_of_single_chart_prod
-    (M N : PresheafOfModules.{u} (Oforget (smallEtaleStructurePresheaf B S hS F hF)))
+    (M N : PresheafOfModules.{u} (ringPresheaf (smallEtaleStructurePresheaf B S hS F hF)))
     (hN : Presheaf.IsSheaf (SmallEtale.topology B S hS F) N.presheaf)
     (W : SmallEtale B S hS F)
     (hW : (SmallEtale.topology B S hS F).CoversTop (fun _ : Unit => W))

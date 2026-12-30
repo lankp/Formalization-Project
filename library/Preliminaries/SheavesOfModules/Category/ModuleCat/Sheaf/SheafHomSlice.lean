@@ -507,7 +507,7 @@ section SliceHom
 
 variable {X : TopCat.{u}} (𝒪 : (Opens (X : Type u))ᵒᵖ ⥤ CommRingCat.{u})
   (h𝒪 : Presheaf.IsSheaf (Opens.grothendieckTopology (X : Type u))
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+    (ringPresheaf 𝒪))
   (F G : SheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
 
 /-- **The sheaf-hom restricted to an open, compared with the hom on the slice site.**

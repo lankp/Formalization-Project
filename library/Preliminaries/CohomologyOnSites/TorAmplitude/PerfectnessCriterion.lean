@@ -194,7 +194,7 @@ theorem exists_coveringSieve_isDirectSummandOfFiniteFree_overMap_of_isFinitePres
       (forget₂ RingCat.{max u v} AddCommGrpCat.{max u v})]
     (O : Sheaf J CommRingCat.{max u v})
     (F : _root_.SheafOfModules.{max u v} (commRingSheafToRingSheaf (O.over U)))
-    (hfp : F.IsFinitePresentation) (hF : DCAG.SheafOfModules.IsFlat (O := O.over U) F)
+    (hfp : F.IsFinitePresentation) (hF : SheafOfModules.IsFlat (O := O.over U) F)
     (W₀ : Over U) :
     ∃ S : Sieve W₀, S ∈ (J.over U) W₀ ∧ ∀ {W : Over U} (g : W ⟶ W₀), S g →
       IsDirectSummandOfFiniteFree ((commRingSheafToRingSheaf O).over W.left)

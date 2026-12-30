@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.SheavesOfModules.SectionRingGeometric.UnitScalar
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjRatios
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # A graded ring map into the section ring is the datum of [Stacks, Tag 01N8]
@@ -53,7 +54,6 @@ open AlgebraicGeometry
 open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.GradedSections (powSections sectionRing mul mulMap powCongr)
 open DCAG.SectionProduct (globalSection)
-open DCAG.TensorPowers (natTensorPow)
 
 open scoped DirectSum
 
@@ -71,7 +71,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SectionRingGeometric.schemePreadditive
   DCAG.SectionRingGeometric.schemeTensorRightAdditive
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] MonoidalCategory.tensorPow
 
 variable {Y : Scheme.{u}} (L : Y.Modules) [DCAG.Ample.IsInvertibleModule Y L]
 

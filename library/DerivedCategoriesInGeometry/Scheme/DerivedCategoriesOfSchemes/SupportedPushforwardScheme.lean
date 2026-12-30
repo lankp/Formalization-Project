@@ -50,7 +50,7 @@ Three identifications are spent here, all of them definitional.
   `DCAG.DerivedQCoh.derivedPushforwardIsoOfCochainUnit` is needed: that comparison is for a
   model presented along the localization of the *cochain* complexes, whereas both this statement
   and `DCAG.Duality.derivedPushforward` are presented along the homotopy category.
-* `ExtensionByZeroModules.Usp U` is the open `U` with its subspace topology, so
+* `DCAG.Topology.openSubspace U` is the open `U` with its subspace topology, so
   `(fun x : Usp U ↦ x.1) ⁻¹' T` is `Subtype.val ⁻¹' T`.
 
 The additivity of `j_*` is `DCAG.DerivedQCoh.jPush_additive`. The derivation unit and its

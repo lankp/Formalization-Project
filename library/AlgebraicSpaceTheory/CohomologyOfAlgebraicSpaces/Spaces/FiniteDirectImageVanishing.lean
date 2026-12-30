@@ -47,6 +47,7 @@ morphism of algebraic spaces over `S` and let `𝓕` be a quasi-coherent `𝒪_X
 
 A finite morphism is affine, `AlgebraicGeometry.Space.IsFinite.isAffineHom`, so this is
 Stacks 073H.  The source asks for `Y` locally Noetherian and `𝓕` coherent; neither is needed. -/
+@[stacks 07UH "vanishing of the higher direct images R^p f_* F, p > 0"]
 theorem isZero_rightDerived_modulePushforward_of_isFinite_of_isQuasicoherent (f : X ⟶ Y)
     (hf : IsFinite B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
     (hG : G.IsQuasicoherentOnSite) (n : ℕ) (hn : 0 < n) :

@@ -8,6 +8,7 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedIntegralTransformShift
 public import Preliminaries.DerivedCategories.HomotopyCategory.MapHomotopyCategoryMate
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.GeometricNotationProduct
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.RelativeTorAmplitudeAffine
 
 /-!
 # The identification of the integral transform of the diagonal with the identity
@@ -47,6 +48,7 @@ formula for $\Delta$ and by $\pi_i \circ \Delta = \operatorname{id}$ ([Lan26l, N
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry.AffineRelativeTorAmplitude (specMap)
 
 open AlgebraicGeometry.Scheme.Modules
 
@@ -138,28 +140,28 @@ lemma tildeBimoduleTensorRightHom_app (M : DerivedCategory (ModuleCat.{u} R)) :
 $N \mapsto \mathbf R(\pi_1)_*(K \otimes^{\mathbf L} \mathbf L(\pi_2)^* N)$ with a kernel `K` on the
 fibre product `X ×_k X`, for `X = Spec R`. -/
 def productKernelTransform
-    (K : DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R)))) :
+    (K : DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R)))) :
     DerivedCategory (SpecModules (CommRingCat.of R)) ⥤
       DerivedCategory (SpecModules (CommRingCat.of R)) :=
-  derivedKernelTransform (pullback.fst (structureMorphism k R) (structureMorphism k R))
-    (pullback.snd (structureMorphism k R) (structureMorphism k R)) K
+  derivedKernelTransform (pullback.fst (specMap k R) (specMap k R))
+    (pullback.snd (specMap k R) (specMap k R)) K
 
 /-- The integral transform `productKernelTransform` commutes with the shifts. -/
 instance instCommShiftProductKernelTransform
-    (K : DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R)))) :
+    (K : DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R)))) :
     (productKernelTransform k R K).CommShift ℤ :=
   instCommShiftDerivedKernelTransform _ _ K
 
 variable {k R} in
 /-- The morphism of integral transforms induced by a morphism of kernels on `X ×_k X`. -/
 def productKernelTransformMap
-    {K K' : DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R)))}
+    {K K' : DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R)))}
     (g : K ⟶ K') : productKernelTransform k R K ⟶ productKernelTransform k R K' :=
   derivedKernelTransformMap _ _ g
 
 /-- The morphism `productKernelTransformMap` commutes with the shifts. -/
 instance instCommShiftProductKernelTransformMap
-    {K K' : DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R)))}
+    {K K' : DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R)))}
     (g : K ⟶ K') : NatTrans.CommShift (productKernelTransformMap g) ℤ :=
   instCommShiftDerivedKernelTransformMap _ _ g
 
@@ -394,23 +396,23 @@ $\pi_1 \circ \Delta = \operatorname{id} = \pi_2 \circ \Delta$, as a morphism of 
 def diagonalKernelTransformHom :
     productKernelTransform k R (diagonalStructureSheaf k R) ⟶
       𝟭 (DerivedCategory (SpecModules (CommRingCat.of R))) :=
-  sectionKernelTransformHom (pullback.diagonal (structureMorphism k R))
-    (pullback.diagonal_fst (structureMorphism k R)) (pullback.diagonal_snd (structureMorphism k R))
+  sectionKernelTransformHom (pullback.diagonal (specMap k R))
+    (pullback.diagonal_fst (specMap k R)) (pullback.diagonal_snd (specMap k R))
 
 /-- The morphism `diagonalKernelTransformHom` commutes with the shifts of `N`. -/
 instance instCommShiftDiagonalKernelTransformHom :
     NatTrans.CommShift (diagonalKernelTransformHom k R) ℤ :=
-  instCommShiftSectionKernelTransformHom (pullback.diagonal (structureMorphism k R))
-    (pullback.diagonal_fst (structureMorphism k R)) (pullback.diagonal_snd (structureMorphism k R))
+  instCommShiftSectionKernelTransformHom (pullback.diagonal (specMap k R))
+    (pullback.diagonal_fst (specMap k R)) (pullback.diagonal_snd (specMap k R))
 
 /-- The morphism `diagonalKernelTransformHom` is an isomorphism on $\widetilde M$. -/
 instance isIso_diagonalKernelTransformHom_app (M : DerivedCategory (ModuleCat.{u} R)) :
     IsIso ((diagonalKernelTransformHom k R).app ((associatedSheaf R).obj M)) :=
   NatTrans.isIso_app_of_heq (diagonalKernelTransformHom k R)
-    (sectionKernelTransformHom (pullback.diagonal (structureMorphism k R))
+    (sectionKernelTransformHom (pullback.diagonal (specMap k R))
       (pullback.diagonal_fst _) (pullback.diagonal_snd _)) rfl rfl HEq.rfl
     ((associatedSheaf R).obj M)
-    (isIso_sectionKernelTransformHom_app (pullback.diagonal (structureMorphism k R))
+    (isIso_sectionKernelTransformHom_app (pullback.diagonal (specMap k R))
       (pullback.diagonal_fst _) (pullback.diagonal_snd _) ((associatedSheaf R).obj M)
       (isQuasicoherent_homology_specDerivedTilde (CommRingCat.of R) M))
 

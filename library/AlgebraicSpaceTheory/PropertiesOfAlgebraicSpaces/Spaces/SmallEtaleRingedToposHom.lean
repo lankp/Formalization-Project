@@ -287,7 +287,8 @@ theorem map_structureSharpCommRing (f : X ⟶ Y) :
 attribute [irreducible] structureSharpCommRing
 
 /-- The morphism of small étale ringed topoi induced by a morphism of algebraic spaces. -/
-@[stacks 03G8 "canonical morphism of ringed topoi"]
+@[stacks 03G8 "canonical morphism of ringed topoi",
+  stacks 0DF9 "case (4): f_small as a morphism of ringed topoi"]
 noncomputable def smallEtaleRingedToposHom (f : X ⟶ Y) :
     RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y) where
   toToposHom := smallToposMorphismTypeU B S hS f

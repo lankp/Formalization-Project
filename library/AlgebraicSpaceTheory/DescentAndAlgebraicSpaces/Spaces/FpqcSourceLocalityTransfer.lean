@@ -50,6 +50,7 @@ This module proves the fpqc case.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 
 namespace AlgebraicGeometry.Space
 
@@ -63,8 +64,6 @@ local instance : HasLimitsOfSize.{u, u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) 
 local instance : HasLimitsOfSize.{0, 0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
 local instance (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
   HasLimitsOfSize.has_limits_of_shape _
-local instance : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
 /-! ### Points of a representable presheaf and points of the representing scheme -/
 
 /-- A family of morphisms of the site whose Yoneda images are jointly surjective on points of
@@ -295,12 +294,12 @@ theorem isFpqcCovering_baseChange_of_chart
     (hcover : Topology.IsCovering .fpqc B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
-      (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
+      (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
         Topology.IsCovering .fpqc B S hS (fun i => (Ai i).1) (fun i => (qi i).hom) ∧
         (∀ i, IsPullback (qi i) (projZ i)
-          (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) := by
-  let Uobj := representedAlgebraicSpace B S hS U
+          (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (gi i)) := by
+  let Uobj := AlgebraicGeometry.yonedaSpace B S hS U
   let au : Uobj ⟶ X := ObjectProperty.homMk a
   let Ai : I → AlgebraicSpaces B S hS :=
     fun i => AlgebraicSpaces.fiberProduct B S hS (gi i) au
@@ -314,7 +313,7 @@ theorem isFpqcCovering_baseChange_of_chart
 covering of the representing scheme, whose members map to the chart through `d`. -/
 private theorem exists_scheme_cover_of_atlases
     {I : Type v} (U : BigFppfOver B S hS) (Ai : I → AlgebraicSpaces B S hS)
-    (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
+    (qi : ∀ i, Ai i ⟶ AlgebraicGeometry.yonedaSpace B S hS U)
     (hAi : Topology.IsCovering .fpqc B S hS (fun i => (Ai i).1) (fun i => (qi i).hom))
     (Wi : I → BigFppfOver B S hS) (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).1)
     (hsurjWi : ∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -333,14 +332,14 @@ private theorem exists_scheme_cover_of_atlases
     simp [d]
   refine ⟨d, hd, isFpqcCovering_yoneda_of_isCovering B S hS _ U d ?_⟩
   simpa only [hd] using etale_atlases_comp_isFpqcCovering B S hS Ai
-    (representedAlgebraicSpace B S hS U) qi hAi Wi wi hsurjWi hetaleWi
+    (AlgebraicGeometry.yonedaSpace B S hS U) qi hAi Wi wi hsurjWi hetaleWi
 
 /-- If `qi` is the base change of a chart `a` along `gi`, then the composite of an étale chart
 of the source of `qi` with the other projection is an étale chart of the source of `gi`. -/
 private theorem presheaf_etale_comp_of_isPullback
     {X Z A : AlgebraicSpaces B S hS} (U W : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1)
-    (g : Z ⟶ X) (q : A ⟶ representedAlgebraicSpace B S hS U) (r : A ⟶ Z)
-    (hpb : IsPullback q r (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) g)
+    (g : Z ⟶ X) (q : A ⟶ AlgebraicGeometry.yonedaSpace B S hS U) (r : A ⟶ Z)
+    (hpb : IsPullback q r (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) g)
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (w : yoneda.obj W ⟶ A.1)

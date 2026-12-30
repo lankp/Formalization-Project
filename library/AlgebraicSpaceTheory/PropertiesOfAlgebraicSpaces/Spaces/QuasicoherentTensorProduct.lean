@@ -75,12 +75,12 @@ small étale site, and they hold in every universe at least `u + 1` by
 @[expose] public section
 
 open CategoryTheory
+open DCAG (ringPresheaf)
 
 universe u m n
 
 namespace AlgebraicGeometry.Space
 
-open DCAG.SheafOfModules.TensorSheafification (structureRingPresheaf)
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
@@ -91,7 +91,7 @@ commutative) rings, is a sheaf on the small étale site: the forgetful functor
 sheaf condition already carried by `AlgebraicGeometry.RingedSite.ringSheaf`. -/
 theorem isSheaf_structureRingPresheaf :
     Presheaf.IsSheaf (smallEtaleRingedSite B S hS F hF).J
-      (structureRingPresheaf (structurePresheaf B S hS F)) :=
+      (ringPresheaf (structurePresheaf B S hS F)) :=
   (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).property
 
 /-- The structure sheaf of the algebraic space `F`, read as a presheaf of *sets*, is a sheaf on
@@ -101,7 +101,7 @@ on one generator, so this is one instance of the sheaf condition of
 of the rings to the universe of the site. -/
 theorem isSheaf_structureRingPresheaf_forget :
     Presheaf.IsSheaf (smallEtaleRingedSite B S hS F hF).J
-      (structureRingPresheaf (structurePresheaf B S hS F) ⋙ forget RingCat.{u}) :=
+      (ringPresheaf (structurePresheaf B S hS F) ⋙ forget RingCat.{u}) :=
   DCAG.NoncommChangeOfRings.Silver.isSheaf_forget_of_isSheaf _
     (isSheaf_structureRingPresheaf B S hS F hF)
 

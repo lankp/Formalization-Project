@@ -41,8 +41,9 @@ the finite Tor dimension of the ring maps of all squares of affine étale charts
 public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry.BigFppfOver (specGlobalSections specGlobalSectionsIso)
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
   DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck

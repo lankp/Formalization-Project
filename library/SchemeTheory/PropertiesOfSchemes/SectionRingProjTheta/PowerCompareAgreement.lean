@@ -16,8 +16,8 @@ public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence
 # The two comparisons of the tensor-power families of an invertible sheaf of modules agree
 
 Let `𝒪` be a sheaf of commutative rings on a site and `L` an invertible sheaf of `𝒪`-modules.
-The iterated tensor products `DCAG.TensorPowers.natTensorPow` of `L` are compared with the
-integer tensor powers `DCAG.SheafOfModules.TensorPower.tensorPower` of [Stacks, Tag 01CU] in
+The iterated tensor products `CategoryTheory.MonoidalCategory.tensorPow` of `L` are compared with
+the integer tensor powers `DCAG.SheafOfModules.TensorPower.tensorPower` of [Stacks, Tag 01CU] in
 nonnegative degree by `DCAG.SectionRingProjTheta.powIso`, built from
 `DCAG.PowerFamilyBridge.natIso`, and by `DCAG.SheafOfModules.Invertible.tensorPowerCompare`,
 built from `DCAG.Monoidal.PowerSystem.compare`. The two comparisons are the same isomorphism.
@@ -46,7 +46,6 @@ built from `DCAG.Monoidal.PowerSystem.compare`. The two comparisons are the same
 
 open CategoryTheory Category MonoidalCategory Limits Opposite
 open DCAG.SheafOfModules.TensorSheafification
-open DCAG.TensorPowers (natTensorPow)
 
 universe v u w
 
@@ -67,7 +66,7 @@ namespace DCAG.SheafOfModules.Invertible
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
@@ -114,7 +113,7 @@ namespace DCAG.SectionRingProjTheta
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules

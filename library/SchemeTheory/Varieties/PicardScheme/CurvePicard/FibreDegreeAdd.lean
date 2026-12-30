@@ -29,7 +29,6 @@ to the residue fields of `T`, this makes the fibre degree
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
-open AlgebraicGeometry.SmallEtale (zariskiStructureIsSheaf)
 
 universe u
 
@@ -53,7 +52,7 @@ theorem classEuler_sub_eq_picardDegree (y : DCAG.Picard.ofScheme Z) :
         (SheafOfModules.unit Z.ringCatSheaf) 0) : ℤ) -
       Module.finrank K (cohomologyOverField K fZ (SheafOfModules.unit Z.ringCatSheaf) 1)) =
       picardDegree K fZ hdim (DCAG.GluePicard.picardModelAddEquiv Z.toRingedSpace y) := by
-  have hS : DCAG.SheafOfModules.IsInvertible Z.presheaf (zariskiStructureIsSheaf Z) (rep y) :=
+  have hS : DCAG.SheafOfModules.IsInvertible Z.presheaf (Scheme.ringCatIsSheaf Z) (rep y) :=
     (DCAG.Picard.picardRepresentative Z.toRingedSpace y).property
   have hy : DCAG.GluePicard.picardModelAddEquiv Z.toRingedSpace y =
       schemePicardClassOf Z (rep y) hS :=

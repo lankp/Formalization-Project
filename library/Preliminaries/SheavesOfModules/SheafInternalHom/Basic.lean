@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.CategoryTheory.Localization.Monoidal.Braided
 public import Mathlib.CategoryTheory.Monoidal.Braided.Reflection
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The internal hom for sheaves of modules
@@ -90,13 +91,13 @@ been built, and nothing here depends on one; see "What is not done".
 **Transparency.** `DCAG.SheafOfModules.TensorSheafification.structureSheaf` and
   `DCAG.SheafOfModules.TensorSheafification.sheafify` are plain `def`s, so
 `(DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj` reduces to
-  `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪` only at
+  `DCAG.ringPresheaf 𝒪` only at
 default transparency, and instance search does not see it. Every Mathlib fact about
 `PresheafOfModules.sheafification α` is stated with `α : R₀ ⟶ R.obj`, so it matches only when the
 index is spelled `(DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj`; but the
   monoidal structure on presheaves
 of modules is found only when the index is spelled
-  `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪`. The two
+  `DCAG.ringPresheaf 𝒪`. The two
 requirements are reconciled exactly as the sibling file
 `library/Preliminaries/SheavesOfModules/InvertibleLocallyFree/Basic.lean` does it: the index is
 always
@@ -171,6 +172,7 @@ the relevant tags are carried elsewhere in the repository.
 universe v u w
 
 open CategoryTheory MonoidalCategory Limits DCAG.SheafOfModules.TensorSheafification
+open DCAG (ringPresheaf)
 
 namespace DCAG.SheafInternalHom
 
@@ -183,10 +185,10 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 `DCAG.SheafOfModules.TensorSheafification.W_whiskerRight` conjugated by the braiding; the
   braiding exists because the ring
 presheaf factors through `CommRingCat`. -/
-theorem W_whiskerLeft (X : PresheafOfModules.{w} (structureRingPresheaf 𝒪))
-    {A B : PresheafOfModules.{w} (structureRingPresheaf 𝒪)} (f : A ⟶ B)
-    (hf : J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map f)) :
-    J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map (X ◁ f)) := by
+theorem W_whiskerLeft (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
+    {A B : PresheafOfModules.{w} (ringPresheaf 𝒪)} (f : A ⟶ B)
+    (hf : J.W ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)) :
+    J.W ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map (X ◁ f)) := by
   have h := W_whiskerRight 𝒪 f X hf
   have hnat : X ◁ f = (β_ X A).hom ≫ (f ▷ X) ≫ (β_ X B).inv := by
     rw [← Category.assoc, ← BraidedCategory.braiding_naturality_right X f,
@@ -201,7 +203,7 @@ section MonoidalStructure
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
@@ -302,7 +304,7 @@ section MonoidalClosedStructure
 
 variable {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{u})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
@@ -338,7 +340,7 @@ open AlgebraicGeometry
 
 /-- The underlying presheaf of rings of the structure sheaf of a scheme is a sheaf. -/
 theorem isSheaf_structureRingPresheaf (X : Scheme.{u}) :
-    Presheaf.IsSheaf (Opens.grothendieckTopology X) (structureRingPresheaf X.presheaf) :=
+    Presheaf.IsSheaf (Opens.grothendieckTopology X) (ringPresheaf X.presheaf) :=
   Presheaf.isSheaf_comp_of_isSheaf _ _ _ X.sheaf.property
 
 /-- **The monoidal structure on the sheaves of modules over a scheme**, in Mathlib's

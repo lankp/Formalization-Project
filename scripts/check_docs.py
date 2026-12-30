@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cleanliness check for the Markdown files (AGENTS.md).
+r"""Cleanliness check for the Markdown files (AGENTS.md).
 
     python3 scripts/check_docs.py [--self-test]
 
@@ -7,6 +7,7 @@ Reports, for every tracked `.md` file:
 * links `[...](path)` to a file that does not exist, or to a heading that its file does not have;
 * backticked repository paths (`library/Foo.lean`, `results/BAR.md`, `scripts/x.py`, ...) that
   do not exist (except the files of `GENERATED`, which are not in git);
+* `\operatorname` in a formula, which GitHub refuses to show (`\mathrm` stands for it);
 * generated files that are out of date (`results/TODO.md`);
 * a preprint of `sources.toml` (a source with `tex`) whose key, title or arXiv identifier is
   not in a row of the table of `FORMALIZATION.md`, and a row of that table for no such source.
@@ -31,6 +32,17 @@ def tracked():
     out = subprocess.run(['git', '-C', ROOT, 'ls-files', '*.md'], capture_output=True, text=True,
                          check=True)
     return [f for f in out.stdout.split() if f]
+
+
+def refused_macros(text):
+    """The lines with `\\operatorname` outside code; a block ```math is a formula."""
+    out, fence = [], None
+    for n, line in enumerate(text.splitlines(), 1):
+        if m := re.match(r'\s*```(\w*)', line):
+            fence = m[1] if fence is None else None
+        elif fence in (None, 'math') and '\\operatorname' in re.sub(r'`[^`]*`', '', line):
+            out.append(n)
+    return out
 
 
 def headings(path):
@@ -92,6 +104,8 @@ def check():
     problems = sources() if files else ['git lists no Markdown file']
     for md in files:
         base = os.path.dirname(md)
+        text = open(os.path.join(ROOT, md), encoding='utf8').read()
+        problems += [f'{md}:{n}: GitHub does not show \\operatorname' for n in refused_macros(text)]
         for n, line in enumerate(open(os.path.join(ROOT, md), encoding='utf8'), 1):
             for target, anchor in LINK.findall(line):
                 if re.match(r'[a-z]+:', target): continue
@@ -114,7 +128,8 @@ def check():
 
 SELF_FILES = {
     'README.md': '# The title: `a` *b*\n[a](results/TODO.md) [b](results/COVERAGE.md#some-part "t") '
-                 '[c](#the-title-a-b) [d](https://x.org/y#z) `results/TODO.md` `results/<KEY>.md`\n',
+                 '[c](#the-title-a-b) [d](https://x.org/y#z) `results/TODO.md` `results/<KEY>.md`\n'
+                 '`\\operatorname{id}`\n```tex\n\\operatorname{id}\n```\n',
     'FORMALIZATION.md': '| P | *On P*, arXiv:1 | x |\n', 'sources.toml': '[P]\ntex = "p.tex"\ntitle = "On P"\n',
     'results/TODO.md': 'todo\n', 'results/COVERAGE.md': '## Some part\n',
     'scripts/todo.py': "open('results/TODO.md', 'w').write('todo\\n')\n"}
@@ -128,6 +143,9 @@ SELF_TEST = [
     ('missing path', 'README.md', '`results/NO.md`', 'missing path'),
     ('missing challenge', 'README.md', '`Preprints/NO.lean`', 'missing path'),
     ('missing configuration', 'README.md', '`comparator/NO.json`', 'missing path'),
+    ('refused macro', 'README.md', r'$\operatorname{Spec} R$', 'GitHub does not show'),
+    ('refused macro in a block', 'README.md', '```math\n\\operatorname{id}\n```', 'GitHub does not show'),
+    ('refused macro after a block', 'README.md', '```math\nx\n```\n$\\operatorname{id}$', 'GitHub does not show'),
     ('TODO.md out of date', 'results/TODO.md', 'x', 'TODO.md: was out of date'),
     ('todo.py fails', 'scripts/todo.py', 'raise SystemExit(1)', 'todo.py fails'),
     ('no row', 'FORMALIZATION.md', None, 'no row for the preprint P'),

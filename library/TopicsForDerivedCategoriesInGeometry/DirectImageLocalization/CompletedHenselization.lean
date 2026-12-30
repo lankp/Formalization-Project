@@ -46,6 +46,7 @@ completion, strict henselization, derived direct image, Verdier quotient, fully 
 public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing AlgebraicGeometry.BigFppfOver
 
 universe u
@@ -62,13 +63,13 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {T T' : BigFppfOver B S hS} {c : T' ⟶ T} {Y : AlgebraicSpaces B S hS}
-  {f : Y ⟶ Space.yonedaSpace B S hS T}
-  {x : Pts (Space.yonedaSpace B S hS T)} {x' : Pts (Space.yonedaSpace B S hS T')}
+  {f : Y ⟶ yonedaSpace B S hS T}
+  {x : Pts (yonedaSpace B S hS T)} {x' : Pts (yonedaSpace B S hS T')}
 
 /-- The spectrum of a Noetherian ring is a Noetherian algebraic space. -/
 private theorem isNoetherianSpace_of_iso_spec {V : BigFppfOver B S hS} {C : Type u} [CommRing C]
     [IsNoetherianRing C] (e : (toScheme B S hS).obj V ≅ Spec (.of C)) :
-    IsNoetherianSpace (Space.yonedaSpace B S hS V) :=
+    IsNoetherianSpace (yonedaSpace B S hS V) :=
   have : IsNoetherian ((toScheme B S hS).obj V) := .of_iso e
   isNoetherian_yoneda_of_isNoetherian V
 
@@ -99,10 +100,10 @@ private theorem isFlatHom_representedSpaceMap_comp {T'' : BigFppfOver B S hS} {d
 theorem full_and_faithful_quotientPush_snd_snd {T'' : BigFppfOver B S hS} {d : T'' ⟶ T'}
     {b : T'' ⟶ T} (w : d ≫ c = b) (hf : IsProperHom f) (h : IsStructureUnitIso f)
     (hc : IsFlatHom (representedSpaceMap B S hS c)) (hd : IsFlatHom (representedSpaceMap B S hS d))
-    (hT'' : IsNoetherianSpace (Space.yonedaSpace B S hS T''))
+    (hT'' : IsNoetherianSpace (yonedaSpace B S hS T''))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS b)))
     (hp' : IsProperHom (pullback.snd (pullback.snd f (representedSpaceMap B S hS c))
-      (representedSpaceMap B S hS d))) {x'' : Pts (Space.yonedaSpace B S hS T'')}
+      (representedSpaceMap B S hS d))) {x'' : Pts (yonedaSpace B S hS T'')}
     (hx : IsClosedPt x'')
     (H : (quotientPush _ hT'' hp hx).Full ∧ (quotientPush _ hT'' hp hx).Faithful) :
     (quotientPush _ hT'' hp' hx).Full ∧ (quotientPush _ hT'' hp' hx).Faithful := by
@@ -160,8 +161,8 @@ private theorem full_and_faithful_quotientPush_of_henselianLocalRing {R A : Type
     (hc : (toScheme B S hS).map c ≫ e.hom = e'.hom ≫ Spec.map (CommRingCat.ofHom
       ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp (algebraMap R A))))
     (hf : IsProperHom f) (h : IsStructureUnitIso f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     (H : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :
@@ -249,7 +250,7 @@ theorem isProperHom_and_isStructureUnitIso_pullback_snd_completion_strictHenseli
         ((algebraMap (AdicCompletion (maximalIdeal R) R) A).comp
           (algebraMap R (AdicCompletion (maximalIdeal R) R))))))
     (hf : IsProperHom f) (h : IsStructureUnitIso f) :
-    IsNoetherianSpace (Space.yonedaSpace B S hS T') ∧
+    IsNoetherianSpace (yonedaSpace B S hS T') ∧
       IsNoetherianSpace (pullback f (representedSpaceMap B S hS c)) ∧
       IsProperHom (pullback.snd f (representedSpaceMap B S hS c)) ∧
       IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧
@@ -305,8 +306,8 @@ theorem full_and_faithful_quotientPush_of_completion_strictHenselization
         ((algebraMap (AdicCompletion (maximalIdeal R) R) A).comp
           (algebraMap R (AdicCompletion (maximalIdeal R) R))))))
     (hf : IsProperHom f) (h : IsStructureUnitIso f)
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
-    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (yonedaSpace B S hS T'))
     (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     (H : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :

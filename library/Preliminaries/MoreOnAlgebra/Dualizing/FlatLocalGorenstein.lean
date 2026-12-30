@@ -280,6 +280,9 @@ private theorem isGorensteinLocalRing_of_faithfullyFlat
   have hA := (flatExtVanish_iff_of_faithfullyFlat (A := A) (B := B) M A n).mp hSN
   exact (Abelian.Ext.homEquiv.subsingleton_congr).mp hA
 
+@[stacks 0A71 "cohomology as Ext, with the derived functor constructed: RHom(B, -) is
+AnyModel.derivedHom, the total right derived functor of coextension of scalars. Both rings in one
+universe, modules in max v u, arbitrary models of the two derived categories"]
 private noncomputable def derivedHomHomologyLinearEquivExt
     {R S : Type uA} [CommRing R] [CommRing S] (q : R →+* S)
     (K : DerivedCategory (ModuleCat.{max uB uA} R)) (i : ℤ) :

@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.MoreOnAlgebra.TensorComparisonChainIdentityPieces
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # Pure tensors killed by a map into a complex concentrated in degree zero
@@ -46,15 +47,18 @@ theorem mapBifunctorMap_f_ι_tmul_eq_zero_of_single.{u₁, w₁} {S : Type u₁}
     (q : L ⟶ (CochainComplex.singleFunctor (ModuleCat.{max u₁ w₁} S) 0).obj M)
     (a b n : ℤ) (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, b) = n)
     (hb : b ≠ 0) (k : K.X a) (z : L.X b) :
-    ((HomologicalComplex.mapBifunctorMap (𝟙 K) q (moduleTensor.{u₁, w₁} S)
+    ((HomologicalComplex.mapBifunctorMap (𝟙 K) q
+        (CochainComplex.Tor.moduleTensorBifunctor.{u₁, w₁} S)
         (ComplexShape.up ℤ)).f n).hom
-      ((HomologicalComplex.ιMapBifunctor K L (moduleTensor.{u₁, w₁} S) (ComplexShape.up ℤ)
+      ((HomologicalComplex.ιMapBifunctor K L (CochainComplex.Tor.moduleTensorBifunctor.{u₁, w₁} S)
+          (ComplexShape.up ℤ)
         a b n hab).hom (k ⊗ₜ[S] z)) = 0 := by
   rw [mapBifunctorMap_f_ι_tmul]
   have hq : q.f b = 0 :=
     (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 M b hb).eq_of_tgt _ _
   rw [hq, ModuleCat.hom_zero, LinearMap.zero_apply, TensorProduct.tmul_zero]
-  exact (HomologicalComplex.ιMapBifunctor _ _ (moduleTensor.{u₁, w₁} S) (ComplexShape.up ℤ)
+  exact (HomologicalComplex.ιMapBifunctor _ _ (CochainComplex.Tor.moduleTensorBifunctor.{u₁, w₁} S)
+      (ComplexShape.up ℤ)
     a b n hab).hom.map_zero
 
 end Dualizing

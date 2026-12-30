@@ -9,6 +9,7 @@ module
 public import Preliminaries.SheavesOfModules.GradedSectionRing.UnitShiftSectionTensor
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.CoherentMulSections
 public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The addition law of the tensor powers is the product of the graded section ring
@@ -20,7 +21,7 @@ multiplications:
   integer powers of [Stacks, Tag 01CU], whose source is the tensor product sheaf of
   [Stacks, Tag 01CA];
 * `DCAG.GradedSections.powAdd`, the addition law on the iterated tensor products
-  `DCAG.TensorPowers.natTensorPow`, read in the localized monoidal structure
+  `CategoryTheory.MonoidalCategory.tensorPow`, read in the localized monoidal structure
   `DCAG.SheafInternalHom.monoidalCategory`, which is the multiplication of the graded section
   ring of [Stacks, Tag 01CV].
 
@@ -42,8 +43,8 @@ Both proofs are composites of `Eq.trans` and `congrArg` rather than rewrites: a 
 addition laws at once mixes the localized tensor product and the tensor product sheaf, and is
 type-correct only at default transparency, so the rewriting tactics refuse it. For the same reason
 the two objects of `DCAG.SheafOfModules.tensorObjIso` are left to unification: writing them as
-`DCAG.TensorPowers.natTensorPow` makes the elaborator look for a monoidal structure at the
-`SheafOfModules` spelling of the ring sheaf, where it is not an instance.
+`CategoryTheory.MonoidalCategory.tensorPow` makes the elaborator look for a monoidal structure at
+the `SheafOfModules` spelling of the ring sheaf, where it is not an instance.
 
 ## References
 
@@ -57,11 +58,11 @@ the two objects of `DCAG.SheafOfModules.tensorObjIso` are left to unification: w
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open DCAG.Ample
 open DCAG.AlgebraicGeometry.CommonDegreeTwist
 open DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.GradedSections (powAdd powAddIso)
 
 universe u w
@@ -78,7 +79,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 /-- The sheaf condition on the structure presheaf of rings of a scheme. -/
 abbrev hStr (X : Scheme.{u}) : Presheaf.IsSheaf (Opens.grothendieckTopology ↥X)
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf) :=
+    (ringPresheaf X.presheaf) :=
   DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X
 
 section Scheme
@@ -104,29 +105,29 @@ theorem tensorPowModuleAddIso_hom_natCast (n m : ℕ) :
 addition law of the tensor powers of [Stacks, Tag 01CU], applied to the pure tensor of the two
 sections. -/
 theorem mulSections_eq_tensorPowModuleAddIso (n m : ℕ)
-    (u : Γ(natTensorPow L n, ⊤)) (v : Γ(natTensorPow L m, ⊤)) :
+    (u : Γ(tensorPow L n, ⊤)) (v : Γ(tensorPow L m, ⊤)) :
     DCAG.AlgebraicGeometry.ProjChartFromRatios.mulSections L u v
       = (tensorPowModuleAddIso X L (n : ℤ) (m : ℤ)).hom.val.app (op (⊤ : X.Opens))
           (DCAG.SheafOfModules.tensorSectionsAt X.presheaf (hStr X) (op (⊤ : X.Opens))
-            (natTensorPow L n) (natTensorPow L m) u v) := by
+            (tensorPow L n) (tensorPow L m) u v) := by
   have hpow : powAdd L n m
       = (DCAG.SheafOfModules.tensorObjIso X.presheaf (hStr X)
-          (natTensorPow L n) (natTensorPow L m)).hom ≫
+          (tensorPow L n) (tensorPow L m)).hom ≫
         (tensorPowModuleAddIso X L (n : ℤ) (m : ℤ)).hom :=
     (Iso.inv_comp_eq _).mp (tensorPowModuleAddIso_hom_natCast X L n m).symm
   have hsplit : DCAG.GradedSections.mulMap
         (DCAG.AlgebraicGeometry.ProjChartFromRatios.secOf L u) m
-      = ((λ_ (natTensorPow L m)).inv ≫
-          ((DCAG.AlgebraicGeometry.ProjChartFromRatios.secOf L u) ▷ natTensorPow L m) ≫
+      = ((λ_ (tensorPow L m)).inv ≫
+          ((DCAG.AlgebraicGeometry.ProjChartFromRatios.secOf L u) ▷ tensorPow L m) ≫
             (DCAG.SheafOfModules.tensorObjIso X.presheaf (hStr X)
-              (natTensorPow L n) (natTensorPow L m)).hom) ≫
+              (tensorPow L n) (tensorPow L m)).hom) ≫
         (tensorPowModuleAddIso X L (n : ℤ) (m : ℤ)).hom :=
     (DCAG.GradedSections.mulMap_eq
         (DCAG.AlgebraicGeometry.ProjChartFromRatios.secOf L u) m).trans
-      ((congrArg (fun φ => (λ_ (natTensorPow L m)).inv ≫
-            ((DCAG.AlgebraicGeometry.ProjChartFromRatios.secOf L u) ▷ natTensorPow L m) ≫ φ)
+      ((congrArg (fun φ => (λ_ (tensorPow L m)).inv ≫
+            ((DCAG.AlgebraicGeometry.ProjChartFromRatios.secOf L u) ▷ tensorPow L m) ≫ φ)
           hpow).trans
-        ((congrArg (fun φ => (λ_ (natTensorPow L m)).inv ≫ φ)
+        ((congrArg (fun φ => (λ_ (tensorPow L m)).inv ≫ φ)
             (Category.assoc _ _ _).symm).trans
           (Category.assoc _ _ _).symm))
   have hu : ((AlgebraicGeometry.SheafOfModules.unitIso X.presheaf (hStr X)).inv ≫
@@ -138,11 +139,11 @@ theorem mulSections_eq_tensorPowModuleAddIso (n m : ℕ)
       (congrArg
         ((tensorPowModuleAddIso X L (n : ℤ) (m : ℤ)).hom.val.app (op (⊤ : X.Opens)))
         ((DCAG.SheafOfModules.tensorObjIso_hom_val_app_whiskerRight X.presheaf (hStr X)
-            (natTensorPow L n) (natTensorPow L m)
+            (tensorPow L n) (tensorPow L m)
             (DCAG.AlgebraicGeometry.ProjChartFromRatios.secOf L u)
             (op (⊤ : X.Opens)) v).trans
           (congrArg (fun w => DCAG.SheafOfModules.tensorSectionsAt X.presheaf (hStr X)
-            (op (⊤ : X.Opens)) (natTensorPow L n) (natTensorPow L m) w v) hu))))
+            (op (⊤ : X.Opens)) (tensorPow L n) (tensorPow L m) w v) hu))))
 
 end Scheme
 

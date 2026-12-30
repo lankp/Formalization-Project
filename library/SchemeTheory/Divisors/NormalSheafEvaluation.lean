@@ -47,7 +47,7 @@ attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPr
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 section Sheafification
 
@@ -66,7 +66,7 @@ theorem evaluation_toSheafify
         (PresheafOfModules.Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction
           ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩).unit.app
           ((dualSheaf 𝒪 h𝒪 F).val ⊗ F.val)) U
-          (lam ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj U] x)) =
+          (lam ⊗ₜ[(ringPresheaf 𝒪).obj U] x)) =
       evalSection 𝒪 F.val (SheafOfModules.unit
         (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)).val U lam x :=
   congrArg (fun φ => φ.app U (lam ⊗ₜ x))

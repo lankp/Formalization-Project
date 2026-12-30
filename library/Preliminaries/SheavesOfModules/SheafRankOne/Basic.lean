@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf.OfCommRing
 public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.Geometry.RingedSpace.Basic
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # An invertible sheaf of modules is finite locally free of rank one when the stalks are local
@@ -214,6 +215,7 @@ implication they are assembled from. Clause 3 is not formalized at all.
 
 open CategoryTheory MonoidalCategory Limits Opposite TensorProduct TopologicalSpace
   DCAG.SheafOfModules.TensorSheafification
+open DCAG (ringPresheaf)
 open AlgebraicGeometry.SheafOfModules (IsInvertible IsFiniteLocallyFreeOfRank
   tensorLeftFunctorUniversal)
 
@@ -290,9 +292,9 @@ vanishes locally; separatedness of `L` then gives `l = 0`. -/
 theorem eq_zero_of_contract_eq_zero
     (η : L ⊗ N ⟶ 𝟙_ (PresheafOfModulesOfCommRing.{w} 𝒪))
     (hinj : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map η))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map η))
     (hsep : Presheaf.IsSeparated J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj L))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj L))
     {U V : Cᵒᵖ} (f : U ⟶ V) (n : N.obj U) (m : L.obj U) (hu : IsUnit (contract η U n m))
     (l : L.obj V) (hl : contract η V (N.map f n) l = 0) : l = 0 := by
   have hS := hinj.equalizerSieve_mem (l ⊗ₜ[𝒪.obj V] (N.map f n)) 0 (by
@@ -320,9 +322,9 @@ two halves are `surjective_contract` and `eq_zero_of_contract_eq_zero`. -/
 theorem bijective_contract
     (η : L ⊗ N ⟶ 𝟙_ (PresheafOfModulesOfCommRing.{w} 𝒪))
     (hinj : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map η))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map η))
     (hsep : Presheaf.IsSeparated J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj L))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj L))
     {U V : Cᵒᵖ} (f : U ⟶ V) (n : N.obj U) (m : L.obj U) (hu : IsUnit (contract η U n m)) :
     Function.Bijective (contract η V (N.map f n)) :=
   ⟨fun a b hab ↦ sub_eq_zero.mp (eq_zero_of_contract_eq_zero η hinj hsep f n m hu (a - b)
@@ -334,9 +336,9 @@ theorem bijective_contract
 noncomputable def contractEquiv
     (η : L ⊗ N ⟶ 𝟙_ (PresheafOfModulesOfCommRing.{w} 𝒪))
     (hinj : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map η))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map η))
     (hsep : Presheaf.IsSeparated J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj L))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj L))
     {U V : Cᵒᵖ} (f : U ⟶ V) (n : N.obj U) (m : L.obj U) (hu : IsUnit (contract η U n m)) :
     L.obj V ≃ₗ[𝒪.obj V] 𝒪.obj V :=
   .ofBijective _ (bijective_contract η hinj hsep f n m hu)
@@ -346,7 +348,7 @@ end Sections
 section Invertible
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-  (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w}) (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w}) (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
@@ -356,7 +358,7 @@ pass from local vanishing to vanishing. -/
 @[sga "2 XIV 1.8.2.1" "special case"]
 theorem isSeparated_val (L : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)) :
     Presheaf.IsSeparated J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj L.val) :=
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj L.val) :=
   L.isSheaf.isSeparated
 
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
@@ -373,7 +375,7 @@ theorem exists_localIso_of_isInvertible (L : SheafOfModules.{w} (structureSheaf 
     ∃ (N : PresheafOfModulesOfCommRing.{w} 𝒪)
       (η : (L.val : PresheafOfModulesOfCommRing.{w} 𝒪) ⊗ N ⟶
         𝟙_ (PresheafOfModulesOfCommRing.{w} 𝒪)),
-      J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map η) := by
+      J.W ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map η) := by
   let F := (DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w}
     ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩).obj L
   have hF : F.IsEquivalence := inferInstance
@@ -390,7 +392,7 @@ theorem exists_localIso_of_isInvertible (L : SheafOfModules.{w} (structureSheaf 
     (J := J) (𝟙 (structureSheaf 𝒪 h𝒪).obj)
   refine ⟨M.val, (tensorLeftFunctorUniversal 𝒪 h𝒪 L).ι.app M ≫ e.hom.val, ?_⟩
   refine (MorphismProperty.inverseImage_iff J.W
-    (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)) _).1 ?_
+    (PresheafOfModules.toPresheaf (ringPresheaf 𝒪)) _).1 ?_
   change J.W.inverseImage (PresheafOfModules.toPresheaf (structureSheaf 𝒪 h𝒪).obj) _
   refine MorphismProperty.comp_mem _ _ _ ?_ ?_
   all_goals rw [hEq]
@@ -401,7 +403,7 @@ end Invertible
 section Trivializations
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-  (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}) (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}) (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
@@ -415,9 +417,9 @@ rewriting `N.map (h' ≫ h).op n` with `PresheafOfModules.map_comp_apply`. -/
 noncomputable def trivialization
     (η : L ⊗ N ⟶ 𝟙_ (PresheafOfModulesOfCommRing.{max u v w} 𝒪))
     (hinj : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).map η))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map η))
     (hsep : Presheaf.IsSeparated J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)).obj L))
+      ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).obj L))
     {V : C} (n : N.obj (op V)) (m : L.obj (op V)) (hu : IsUnit (contract η (op V) n m)) :
     DCAG.SheafDescent.Trivialization 𝒪 L V where
   θ W h := contractEquiv η hinj hsep h.op n m hu
@@ -487,12 +489,12 @@ Local surjectivity at the global section `1` gives an open `V₀ ∋ x` and a fi
 theorem exists_isUnit_contract
     (η : L ⊗ N ⟶ 𝟙_ (PresheafOfModulesOfCommRing.{u} X.presheaf))
     (hsurj : Presheaf.IsLocallySurjective (Opens.grothendieckTopology X)
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf X.presheaf)).map η))
+      ((PresheafOfModules.toPresheaf (ringPresheaf X.presheaf)).map η))
     (x : X) [IsLocalRing (X.presheaf.stalk x)] :
     ∃ (V : Opens X) (_ : x ∈ V) (n : N.obj (op V)) (m : L.obj (op V)),
       IsUnit (contract η (op V) n m) := by
   obtain ⟨V₀, f, ⟨t, ht⟩, hxV₀⟩ := (Opens.mem_grothendieckTopology _).1
-    (hsurj.imageSieve_mem (1 : (structureRingPresheaf X.presheaf).obj (op ⊤))) x (Opens.mem_top x)
+    (hsurj.imageSieve_mem (1 : (ringPresheaf X.presheaf).obj (op ⊤))) x (Opens.mem_top x)
   obtain ⟨S, hS⟩ := TensorProduct.exists_finset t
   have ht'' : (η.app (op V₀)).hom t = (1 : X.presheaf.obj (op V₀)) :=
     ht.trans (PresheafOfModules.unit_map_one _ f.op)
@@ -513,7 +515,7 @@ covering the space: for each point an open containing it, carrying a restriction
 of isomorphisms `M(W) ≃ 𝒪(W)` for every open `W` inside it. The trivialization is contraction
 against a section of the partner module `N` of `exists_localIso_of_isInvertible`. -/
 theorem exists_cover_trivialization_of_isInvertible
-    (h𝒪 : Presheaf.IsSheaf (Opens.grothendieckTopology X) (structureRingPresheaf X.presheaf))
+    (h𝒪 : Presheaf.IsSheaf (Opens.grothendieckTopology X) (ringPresheaf X.presheaf))
     (M : SheafOfModules.{u} (structureSheaf X.presheaf h𝒪)) [IsInvertible X.presheaf h𝒪 M]
     [∀ x : X, IsLocalRing (X.presheaf.stalk x)] :
     ∃ V : X → Opens X, iSup V = ⊤ ∧
@@ -531,7 +533,7 @@ is the sheaf-level invertibility predicate that this repository's consumers carr
 conclusion is the rank-indexed class in the library namespace. The stalk hypothesis cannot be
 dropped: clause 3 of the tag is a counterexample, and it is not formalized here. -/
 theorem isFiniteLocallyFreeOfRank_one_of_isInvertible
-    (h𝒪 : Presheaf.IsSheaf (Opens.grothendieckTopology X) (structureRingPresheaf X.presheaf))
+    (h𝒪 : Presheaf.IsSheaf (Opens.grothendieckTopology X) (ringPresheaf X.presheaf))
     (M : SheafOfModules.{u} (structureSheaf X.presheaf h𝒪)) [IsInvertible X.presheaf h𝒪 M]
     [∀ x : X, IsLocalRing (X.presheaf.stalk x)] :
     IsFiniteLocallyFreeOfRank (R := structureSheaf X.presheaf h𝒪) M 1 := by

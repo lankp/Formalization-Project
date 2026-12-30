@@ -184,7 +184,7 @@ attribute [local instance] Strict.monoidalCategory Strict.braidedCategory
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
-  (h𝒪 : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
   [HasWeakSheafify J AddCommGrpCat.{max u v}]
   [∀ V : C, HasWeakSheafify (J.over V) AddCommGrpCat.{max u v}]

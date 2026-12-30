@@ -44,7 +44,7 @@ perfectness when the derived categories of the modules on `C` and on its slices 
 ones. Neither invertibility nor perfectness depends on the model: an invertible `M` with inverse
 `N` is represented by K-flat complexes `M^•`, `N^•` with `Q(Tot(M^• ⊗ N^•)) ≅ Q(O[0])` and
 `Q(Tot(N^• ⊗ M^•)) ≅ Q(O[0])`; these isomorphisms are carried to the standard model along the
-comparison equivalence of the two localizations (`DCAG.DerivedModel.modelEquiv`,
+comparison equivalence of the two localizations (`DCAG.Perfect.derivedEquivalence`,
 `DCAG.DerivedModel.modelCompQIso`), where they make `Q(M^•)` invertible; and the perfect
 complex representing `Q(M^•)` there is carried back the same way.
 
@@ -81,7 +81,7 @@ def qObjIsoOfModel {A : Type*} [Category A] [Abelian A] (h₁ : HasDerivedCatego
     (e : (@DerivedCategory.Q A _ _ h₁).obj K ≅ (@DerivedCategory.Q A _ _ h₁).obj L) :
     (@DerivedCategory.Q A _ _ h₂).obj K ≅ (@DerivedCategory.Q A _ _ h₂).obj L :=
   ((DCAG.DerivedModel.modelCompQIso h₁ h₂).app K).symm ≪≫
-    (DCAG.DerivedModel.modelEquiv h₁ h₂).functor.mapIso e ≪≫
+    (DCAG.Perfect.derivedEquivalence h₁ h₂).functor.mapIso e ≪≫
       (DCAG.DerivedModel.modelCompQIso h₁ h₂).app L
 
 section Standard

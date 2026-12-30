@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHomTensorCurrying
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The tensor--internal-Hom adjunction for presheaves of modules
@@ -72,13 +73,14 @@ intermediate retyping helpers do not. Both carry the independent universes `v`, 
 @[expose] public section
 
 open CategoryTheory MonoidalCategory Opposite
+open DCAG (ringPresheaf)
 
 namespace DCAG.PresheafOfModules.InternalHom
 
 universe v u w
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v w})
-variable (F G H : _root_.PresheafOfModules.{max u v w} (Oforget O))
+variable (F G H : _root_.PresheafOfModules.{max u v w} (ringPresheaf O))
 
 /-- A global morphism out of a tensor product, retyped as a linear map on an honest tensor
 product of plain sections. -/
@@ -92,26 +94,27 @@ noncomputable def globalTmul (X : Cᵒᵖ) (x : F.obj X) (y : G.obj X) : (F ⊗ 
   x ⊗ₜ[O.obj X] y
 
 /-- A linear map of plain sections, as a morphism of the sections themselves. -/
-noncomputable def ofGlobalHom (M N : _root_.PresheafOfModules.{max u v w} (Oforget O)) (X : Cᵒᵖ)
+noncomputable def ofGlobalHom (M N : _root_.PresheafOfModules.{max u v w} (ringPresheaf O))
+    (X : Cᵒᵖ)
     (b : M.obj X →ₗ[O.obj X] N.obj X) : M.obj X ⟶ N.obj X :=
-  letI : Module ((Oforget O).obj X) (M.obj X) := (M.obj X).isModule
-  letI : Module ((Oforget O).obj X) (N.obj X) := (N.obj X).isModule
+  letI : Module ((ringPresheaf O).obj X) (M.obj X) := (M.obj X).isModule
+  letI : Module ((ringPresheaf O).obj X) (N.obj X) := (N.obj X).isModule
   letI : AddCommGroup (M.obj X) := (M.obj X).isAddCommGroup
   letI : AddCommGroup (N.obj X) := (N.obj X).isAddCommGroup
-  ConcreteCategory.ofHom (C := ModuleCat ((Oforget O).obj X)) b
+  ConcreteCategory.ofHom (C := ModuleCat ((ringPresheaf O).obj X)) b
 
 /-- A linear map on an honest tensor product, as a morphism out of `F ⊗ G`. -/
 noncomputable def ofGlobalTensorHom (X : Cᵒᵖ)
     (b : TensorProduct (O.obj X) (F.obj X) (G.obj X) →ₗ[O.obj X] H.obj X) :
     (F ⊗ G).obj X ⟶ H.obj X :=
-  letI : Module ((Oforget O).obj X) ((F ⊗ G).obj X) := ((F ⊗ G).obj X).isModule
-  letI : Module ((Oforget O).obj X) (H.obj X) := (H.obj X).isModule
+  letI : Module ((ringPresheaf O).obj X) ((F ⊗ G).obj X) := ((F ⊗ G).obj X).isModule
+  letI : Module ((ringPresheaf O).obj X) (H.obj X) := (H.obj X).isModule
   letI : AddCommGroup ((F ⊗ G).obj X) := ((F ⊗ G).obj X).isAddCommGroup
   letI : AddCommGroup (H.obj X) := (H.obj X).isAddCommGroup
-  ConcreteCategory.ofHom (C := ModuleCat ((Oforget O).obj X)) b
+  ConcreteCategory.ofHom (C := ModuleCat ((ringPresheaf O).obj X)) b
 
 /-- Two morphisms out of `F ⊗ G` agree as soon as they agree on pure tensors. -/
-theorem globalTensor_hom_ext {X : Cᵒᵖ} {Z : ModuleCat ((Oforget O).obj X)}
+theorem globalTensor_hom_ext {X : Cᵒᵖ} {Z : ModuleCat ((ringPresheaf O).obj X)}
     {φ ψ : (F ⊗ G).obj X ⟶ Z}
     (h : ∀ (x : F.obj X) (y : G.obj X),
       φ.hom (globalTmul O F G X x y) = ψ.hom (globalTmul O F G X x y)) : φ = ψ := by
@@ -265,7 +268,8 @@ noncomputable def presheafTensorHomEquivAux : (F ⊗ G ⟶ H) ≃ (F ⟶ interna
   right_inv := curryGlobal_uncurryGlobal O F G H
 
 /-- Uncurrying is natural in the first tensor factor. -/
-theorem uncurryGlobalTensorMap_comp_left {F' : _root_.PresheafOfModules.{max u v w} (Oforget O)}
+theorem uncurryGlobalTensorMap_comp_left
+    {F' : _root_.PresheafOfModules.{max u v w} (ringPresheaf O)}
     (f : F' ⟶ F) (a : F ⟶ internalHom O G H) (W : C) (x : F'.obj (op W))
     (y : G.obj (op W)) :
     uncurryGlobalTensorMap O F' G H (f ≫ a) W (x ⊗ₜ y) =
@@ -273,14 +277,14 @@ theorem uncurryGlobalTensorMap_comp_left {F' : _root_.PresheafOfModules.{max u v
 
 /-- Postcomposing a global morphism applies the postcomposed map to its values. -/
 theorem globalTensorHom_comp_right (b : F ⊗ G ⟶ H)
-    {H' : _root_.PresheafOfModules.{max u v w} (Oforget O)} (h : H ⟶ H') (W : C)
+    {H' : _root_.PresheafOfModules.{max u v w} (ringPresheaf O)} (h : H ⟶ H') (W : C)
     (x : F.obj (op W)) (y : G.obj (op W)) :
     globalTensorHom O F G H' (b ≫ h) W (x ⊗ₜ y) =
       h.app (op W) (globalTensorHom O F G H b W (x ⊗ₜ y)) := rfl
 
 /-- Postcomposition on internal Hom, read on plain sections. -/
-theorem internalHomMapRight_section (M : _root_.PresheafOfModules.{max u v w} (Oforget O))
-    {N N' : _root_.PresheafOfModules.{max u v w} (Oforget O)} (hh : N ⟶ N') (U : C)
+theorem internalHomMapRight_section (M : _root_.PresheafOfModules.{max u v w} (ringPresheaf O))
+    {N N' : _root_.PresheafOfModules.{max u v w} (ringPresheaf O)} (hh : N ⟶ N') (U : C)
     (α : (restrFun O U).obj M ⟶ (restrFun O U).obj N) {T : C} (q : T ⟶ U)
     (w : M.obj (op T)) :
     sectionOfRestr O N' U q
@@ -296,7 +300,7 @@ with source `G`. Packaging the canonical correspondence as an adjunction records
 naturality in both remaining variables. -/
 @[stacks 03EO "presheaf_tensor_hom_adjunction"]
 noncomputable def presheafTensorHomAdjunction :
-    (tensoringRight (_root_.PresheafOfModules.{max u v w} (Oforget O))).obj G ⊣
+    (tensoringRight (_root_.PresheafOfModules.{max u v w} (ringPresheaf O))).obj G ⊣
       internalHomSecondFunctor.{v, u, max u v w, u} O G :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun F' H' ↦ presheafTensorHomEquivAux O F' G H'

@@ -38,6 +38,7 @@ at the closed points.
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.Duality
 
@@ -56,7 +57,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Isomorphic objects with quasi-coherent cohomology have nonzero cohomology at a point of a scheme
 in the same degrees. -/
 theorem isZero_cohomologyStalk_iff_of_iso {U : BigFppfOver B S hS}
-    {K K' : D B S hS (Space.yonedaSpace B S hS U)} (e : K ≅ K') (hK : Dqc _ K) (hK' : Dqc _ K')
+    {K K' : D B S hS (yonedaSpace B S hS U)} (e : K ≅ K') (hK : Dqc _ K) (hK' : Dqc _ K')
     (i : ℤ) (u : (BigFppfOver.toScheme B S hS).obj U) :
     IsZero (cohomologyStalk K i u) ↔ IsZero (cohomologyStalk K' i u) := by
   rw [isZero_cohomologyStalk_iff hK, isZero_cohomologyStalk_iff hK', cohomologyDegrees_eq_of_iso e]
@@ -168,7 +169,7 @@ of `U`.  The largest degree in which $\varphi^!\mathcal{O}_{\operatorname{Spec}(
 cohomology at `u` is $-\operatorname{depth}(\mathcal{O}_{U,u})$. -/
 theorem exists_depth_stalk_eq_and_isGreatest_of_isAffine {U : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
-    {φ : Space.yonedaSpace B S hS U ⟶ AlgebraicSpace.fieldSpace hS hk σ}
+    {φ : yonedaSpace B S hS U ⟶ AlgebraicSpace.fieldSpace hS hk σ}
     (hφ : IsFiniteType B S hS φ.hom) (c : Compactification φ)
     {u : (BigFppfOver.toScheme B S hS).obj U}
     (hu : IsClosed ({u} : Set ((BigFppfOver.toScheme B S hS).obj U))) :
@@ -178,7 +179,7 @@ theorem exists_depth_stalk_eq_and_isGreatest_of_isAffine {U : BigFppfOver B S hS
       IsGreatest {i | ¬ IsZero (cohomologyStalk ((upperShriek c hk'.1 hk'.2.1).obj
         (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj i u)} (-δ) := by
   obtain ⟨g, rfl⟩ : ∃ g : U ⟶ AlgebraicSpace.fieldObject hS hk σ,
-      (ObjectProperty.homMk (yoneda.map g) : Space.yonedaSpace B S hS U ⟶
+      (ObjectProperty.homMk (yoneda.map g) : yonedaSpace B S hS U ⟶
         AlgebraicSpace.fieldSpace hS hk σ) = φ :=
     ⟨yoneda.preimage φ.hom, ObjectProperty.hom_ext _ (yoneda.map_preimage _)⟩
   have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) :=

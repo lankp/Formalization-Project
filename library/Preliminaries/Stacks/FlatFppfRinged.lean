@@ -162,6 +162,7 @@ public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 public import Preliminaries.Stacks.StructureSheaf
 public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedTopoi
 public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.SemiRepresentable.Family.Flat
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsEpiFullyFaithful
 
 /-!
 # The flat-fppf morphism of ringed topoi (Stacks 0788, `flat_ringed`)
@@ -257,8 +258,8 @@ universe above the sections, so none of the three is an instance by Mathlib's si
 route. All three hold on any site and for any universe of sections: `forget₂ CommRingCat RingCat`
 and `forget CommRingCat` preserve limits of every size, and `forget RingCat` is corepresentable,
 by the free ring on one generator
-(`AlgebraicGeometry.Stack.ringForgetIsoCoyoneda`), hence preserves every limit it can. They are
-stated as theorems and made local instances, following
+(`DCAG.NoncommChangeOfRings.Silver.forgetRingCatCoyonedaIso`), hence preserves every limit it can.
+They are stated as theorems and made local instances, following
 `DCAG.hasSheafCompose_forget₂_commRingCat`, which records why a global instance would be
 harmful.
 
@@ -286,7 +287,7 @@ This is a `theorem` rather than an `instance`, for the reason recorded in
 `DCAG.hasSheafCompose_forget₂_commRingCat`. -/
 theorem hasSheafCompose_forget_ringCat {C : Type u} [Category.{v} C]
     (J : GrothendieckTopology C) : J.HasSheafCompose (forget RingCat.{w}) :=
-  let := Functor.IsCorepresentable.mk' Stack.ringForgetIsoCoyoneda.{w}
+  let := Functor.IsCorepresentable.mk' DCAG.NoncommChangeOfRings.Silver.forgetRingCatCoyonedaIso.{w}
   inferInstance
 
 /-- On any site, and for any universe of sections, the sheaf condition for `CommRingCat`-valued

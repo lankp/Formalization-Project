@@ -45,19 +45,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` of presheaves on the big fppf site is deep
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_ResidualSpaceUniqueness :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Shortcut for limits of cospans of presheaves on the big fppf site over `S`. -/
-local instance (priority := high) hasPullback_presheaf_ResidualSpaceUniqueness
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Two residual spaces `f : Z ⟶ X` and `f' : Z' ⟶ X` of an algebraic space `X` over `S` at a
 point `x` of `|X|` are isomorphic over `X`, and the isomorphism over `X` is unique. -/
 theorem existsUnique_iso_of_isResidualSpaceAt (hX : IsAlgebraicSpace B S hS X)

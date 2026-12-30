@@ -25,7 +25,7 @@ means is decided by instance resolution, invisibly.
 
 This file is the comparison. `DCAG.Duality.HasDualizingModelOn` mentions the ambient model only
 through restriction to an affine open, which is an exact functor; and an exact functor commutes
-with the model comparison `DCAG.DerivedModel.modelEquiv` by
+with the model comparison `DCAG.Perfect.derivedEquivalence` by
 `DCAG.DerivedModel.modelEquivCompMapDerivedCategoryIso`. Since the predicate depends on
 that restriction only up to isomorphism, it transports.
 
@@ -34,7 +34,7 @@ that restriction only up to isomorphism, it transports.
 All in the namespace `DCAG.Duality`.
 
 * `hasDualizingModelOn_modelEquiv_iff` — carrying a dualizing model at an affine open is the same
-  condition at the two models, read across `DCAG.DerivedModel.modelEquiv`.
+  condition at the two models, read across `DCAG.Perfect.derivedEquivalence`.
 * `isDualizingComplex_modelEquiv_iff` — hence being a dualizing complex is, the condition being a
   conjunction over affine opens of the previous one.
 * `isDualizingComplex_standard_iff_locallySmall` and the two implications
@@ -103,7 +103,7 @@ the derived internal hom of [Stacks, Tag 08DI] and the duality statements of
 [Stacks, Tag 079Q], which is a global instance and so the one bare instance resolution picks.
 
 The comparison is `AlgebraicGeometry.Scheme.Modules.derivedModelEquiv`, which is by definition
-`DCAG.DerivedModel.modelEquiv` at this pair, so this statement composes with the other
+`DCAG.Perfect.derivedEquivalence` at this pair, so this statement composes with the other
 bridges phrased through it — in particular with
 `DCAG.DerivedModel.schemeDerivedPushforwardStandardIso` for `Rf_*`. -/
 theorem isDualizingComplex_standard_iff_locallySmall

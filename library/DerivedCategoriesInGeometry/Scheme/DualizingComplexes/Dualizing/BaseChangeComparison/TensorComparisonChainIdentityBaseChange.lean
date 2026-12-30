@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.MoreOnAlgebra.TensorComparisonChainIdentityPieces
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # The tensor base-change isomorphism on pure tensors
@@ -54,13 +55,16 @@ theorem isTensorBaseChangeIso_apply_bcTmulC (K P : CochainComplex (ModuleCat.{ma
           (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
         (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
           (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-        (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ) a b n hab).hom
+        (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+            (ComplexShape.up ℤ) a b n hab).hom
       ((bcTmulC.{uR, uRp, max v uR uA uRp} (algebraMap R R') K a 1 k) ⊗ₜ[R']
         (bcTmulC.{uR, uRp, max v uR uA uRp} (algebraMap R R') P b 1 z))) =
     bcTmulC.{uR, uRp, max v uR uA uRp} (algebraMap R R')
-      (HomologicalComplex.mapBifunctor K P (moduleTensor.{uR, max (max v uRp) uR uA} R)
+      (HomologicalComplex.mapBifunctor K P
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R)
         (ComplexShape.up ℤ)) n 1
-      ((HomologicalComplex.ιMapBifunctor K P (moduleTensor.{uR, max (max v uRp) uR uA} R)
+      ((HomologicalComplex.ιMapBifunctor K P
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R)
         (ComplexShape.up ℤ) a b n hab).hom (k ⊗ₜ[R] z)) := by
   have h := ConcreteCategory.congr_hom (he a b n hab)
     ((bcTmulC.{uR, uRp, max v uR uA uRp} (algebraMap R R') K a 1 k) ⊗ₜ[R']
@@ -73,7 +77,8 @@ theorem isTensorBaseChangeIso_apply_bcTmulC (K P : CochainComplex (ModuleCat.{ma
   refine (ConcreteCategory.comp_apply _ _ _).trans ?_
   refine (congrArg (ConcreteCategory.hom ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
     (algebraMap R R')).map (HomologicalComplex.ιMapBifunctor K P
-      (moduleTensor.{uR, max (max v uRp) uR uA} R) (ComplexShape.up ℤ) a b n hab)))
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R) (ComplexShape.up ℤ) a
+          b n hab)))
     (?_ : _ = bcTmul.{uR, uRp, max v uR uA uRp} (algebraMap R R') 1 (k ⊗ₜ[R] z))).trans rfl
   exact h2.trans (by rw [mul_one]; rfl)
 

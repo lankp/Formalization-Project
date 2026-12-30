@@ -59,6 +59,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.MonoidalCategory DCAG.DerivedModel
+open DCAG.Perfect (derivedEquivalence)
 
 universe w w' u
 
@@ -77,13 +78,13 @@ theorem isPerfect_modelEquiv_functor_obj_iff (X : RingedSpace.{u, u})
     (h₁ : HasDerivedCategory.{w} (StrictlyPerfect.OXMod.{u, u} X))
     (h₂ : HasDerivedCategory.{w'} (StrictlyPerfect.OXMod.{u, u} X))
     (E : @DerivedCategory _ _ _ h₁) :
-    @DCAG.Cohomology.PerfectComplexes.IsPerfect X h₂ ((modelEquiv h₁ h₂).functor.obj E) ↔
+    @DCAG.Cohomology.PerfectComplexes.IsPerfect X h₂ ((derivedEquivalence h₁ h₂).functor.obj E) ↔
       @DCAG.Cohomology.PerfectComplexes.IsPerfect X h₁ E := by
   let K := (@DerivedCategory.Q _ _ _ h₁).objPreimage E
   let eK : (@DerivedCategory.Q _ _ _ h₁).obj K ≅ E :=
     (@DerivedCategory.Q _ _ _ h₁).objObjPreimageIso E
-  let e₂ : (modelEquiv h₁ h₂).functor.obj E ≅ (@DerivedCategory.Q _ _ _ h₂).obj K :=
-    (modelEquiv h₁ h₂).functor.mapIso eK.symm ≪≫ (modelCompQIso h₁ h₂).app K
+  let e₂ : (derivedEquivalence h₁ h₂).functor.obj E ≅ (@DerivedCategory.Q _ _ _ h₂).obj K :=
+    (derivedEquivalence h₁ h₂).functor.mapIso eK.symm ≪≫ (modelCompQIso h₁ h₂).app K
   exact ⟨fun h => @DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_iso X h₁ _ _ eK
       (DCAG.Cohomology.PerfectComplexes.isPerfect_Q_transfer h₂ h₁ K
         (@DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_iso X h₂ _ _ e₂ h)),
@@ -131,7 +132,7 @@ theorem nonempty_hasRightDual_of_isCompactObject (Y : Scheme.{u}) [CompactSpace 
     Nonempty (@HasRightDual _ _ (quasiCoherentDerivedMonoidal Y) K) := by
   let hstd := HasDerivedCategory.standard Y.Modules
   let hls := Scheme.Modules.hasDerivedCategory Y
-  let M := modelEquiv hstd hls
+  let M := derivedEquivalence hstd hls
   -- `K`, read at the standard model, is perfect.
   let Kstd : @DerivedCategory Y.Modules _ _ hstd := M.inverse.obj K.obj
   have hKstd : @DCAG.Cohomology.PerfectComplexes.IsPerfect Y.toRingedSpace hstd Kstd :=

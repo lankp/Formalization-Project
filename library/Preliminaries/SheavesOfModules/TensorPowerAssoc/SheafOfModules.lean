@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.Ideal.Operations
 public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionRingGeometric.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The coherence of the multiplication on the tensor powers of an invertible sheaf of modules
@@ -50,7 +51,7 @@ against the unitors, associator and braiding of the monoidal structure
 ## Implementation notes
 
 **Everything is `exact`, not `rw`.** `tensorPow 𝒪 h𝒪 L (a : ℤ)` and
-`DCAG.TensorPowers.natTensorPow L a` are the same term by `rfl`
+`CategoryTheory.MonoidalCategory.tensorPow L a` are the same term by `rfl`
 (`AlgebraicGeometry.SheafOfModules.tensorPow_natCast`), and `tensorPowAddIso` is
 `DCAG.TensorPowers.TensorInverse.addIso` of the chosen inverse by `rfl`. So each statement
 here is definitionally the corresponding statement of the sibling file, and `exact` discharges
@@ -88,7 +89,7 @@ namespace AlgebraicGeometry.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (DCAG.ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafInternalHom.monoidalCategory

@@ -42,7 +42,8 @@ namespace DCAG.Morphisms
 
 /-- **Stacks Project, Tag 02KD.** A base change of a finite locally free morphism is finite
 locally free. -/
-@[stacks 02KD]
+@[stacks 02KD,
+  stacks 02WF "finite locally free"]
 instance isFiniteLocallyFree_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
       (@IsFiniteLocallyFree : MorphismProperty Scheme.{u}) := by

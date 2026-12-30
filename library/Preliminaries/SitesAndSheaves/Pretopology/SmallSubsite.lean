@@ -183,7 +183,8 @@ pullbacks. Conversely `CategoryTheory.Precoverage.isSite_presieve₀_mem` produc
 Mathlib precoverage with `HasIsos`, `IsStableUnderComposition`, `IsStableUnderBaseChange` and
 `HasPullbacks`. -/
 @[sga "4 II 1.3", sga "3 IV 4.2.5",
-  stacks 00VH "Stacks' definition of a site: no fibre products beyond those of axiom (3)."]
+  stacks 00VH "Stacks' definition of a site: no fibre products beyond those of axiom (3).",
+  stacks 03NH]
 def IsSite (IsCov : Covering.{u, v, w} C → Prop) : Prop :=
   IsoCond IsCov ∧ CompositionCond IsCov ∧ BaseChangeCond IsCov
 

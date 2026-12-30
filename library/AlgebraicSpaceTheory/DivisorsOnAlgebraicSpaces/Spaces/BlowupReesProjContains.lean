@@ -6,14 +6,14 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
+import Preliminaries.Tags.EgaSgaAttribute
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidualSpaceExistence
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.EtaleSplitQuasiFiniteReduction
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Contains
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupEquivalenceRelationTransitivity
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartIdealSheafPreimage
 public import SchemeTheory.Divisors.ReesAlgebra.Proper
 public import SchemeTheory.Divisors.ReesSituationComparison
 public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The relative `Proj`s of the blowup along a finitely presented centre lie in the site

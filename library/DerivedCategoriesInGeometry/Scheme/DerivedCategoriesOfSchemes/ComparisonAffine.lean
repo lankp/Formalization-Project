@@ -260,7 +260,7 @@ theorem isEquivalence_derivedQuasicoherentComparison_of_schemeIso {X Y : Scheme.
           (derivedQuasicoherentComparisonCompι.{w'} Y) ≪≫
         DCAG.DerivedGlueing.mapDerivedCategoryCompIso Eqc.functor
           (SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι ≪≫
-        DCAG.DerivedGlueing.mapDerivedCategoryCongr
+        Functor.mapDerivedCategoryCongr
           (Iso.refl (Eqc.functor ⋙ (SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι)) ≪≫
         (DCAG.DerivedGlueing.mapDerivedCategoryCompIso
           (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι E.functor).symm ≪≫

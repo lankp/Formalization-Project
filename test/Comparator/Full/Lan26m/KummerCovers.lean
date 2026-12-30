@@ -112,13 +112,14 @@ import Preliminaries.CommutativeAlgebra.KrullDimension.SystemOfParameters.Regula
 import Preliminaries.MoreOnAlgebra.RegularRingHom
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.SystemOfParameters
 import SchemeTheory.MorphismsOfSchemes.KummerCover.Basic
+import SchemeTheory.MorphismsOfSchemes.KummerCover.Chart
 import Preliminaries.CommutativeAlgebra.KummerAlgebra.Normal
 import Preliminaries.CommutativeAlgebra.KummerAlgebra.Regular
 
 /-!
 # The solution of the third-tier comparator for [Lan26m]: Kummer covers
 
-The statements of `Preprints/Full/Lan26m.lean` on Kummer covers (Lemma 9.20),
+The statements of `Preprints/Full/Lan26m.lean` on Kummer covers (Lemmas 9.20 and 9.37 (1)),
 proved from the library's tagged theorems.
 -/
 
@@ -221,6 +222,35 @@ theorem lem_vanishing_kummer_ramification_unramified {x : Spec (.of (KummerAlgeb
   ramificationIndex_kummerCover_of_notMem a w ha hw hx hi
 
 end KummerCovers
+
+/-! ### Section 9: charts of cyclic covers -/
+
+section CyclicChart
+
+open CategoryTheory Limits TopologicalSpace Order AlgebraicGeometry AlgebraicGeometry.Scheme
+
+variable {Y : Scheme.{u}} [IsIntegral Y] {w : ℕ} [NeZero w]
+
+/-- **Lemma 9.37 (1)**, by `exists_isFinite_surjective_kummerCover_eq`. -/
+theorem lem_vanishing_quotient_rational_chart [AlgebraicGeometry.IsNoetherian Y] (hY : IsRegular Y)
+    (hw : IsUnit (w : Γ(Y, ⊤))) {ζ : Γ(Y, ⊤)} (hζ : IsPrimitiveRoot ζ w) {T : Set Y}
+    (hT : ∀ t ∈ T, coheight t = 1) {Z : Closeds Y} (hZ : (Z : Set Y) = ⋃ t ∈ T, closure {t})
+    (hD : HasStrictNormalCrossingsSupport Z) {z : Γ(Y, ⊤)} (hz : z ≠ 0)
+    (hzZ : ∀ x, coheight x = 1 → Y.ord (Y.germToFunctionField ⊤ z) x ≠ 0 → x ∈ Z) (y : Y) :
+    ∃ Y₁ : Y.affineOpens, y ∈ Y₁.1 ∧ ∃ (a : {t : Y // t ∈ T ∧ t ∈ Y₁.1} → Γ(Y, Y₁))
+      (u : Γ(Y, Y₁)ˣ),
+      (∀ (p : Ideal Γ(Y, Y₁)) [p.IsPrime],
+        IsPartOfRegularParametersAt (Option.elim · (u : Γ(Y, Y₁)) a) p) ∧
+      (∀ t, (Y₁.1 : Set Y) \ Y.basicOpen (a t) = closure {t.1} ∩ Y₁.1) ∧
+      ∃ υ : Spec (.of (KummerAlgebra (Option.elim · (u : Γ(Y, Y₁)) a) w)) ⟶
+          pullback (fromNormalizationIn (CommRingCat.ofHom
+            (AdjoinRoot.of (Polynomial.X ^ w -
+              Polynomial.C (Y.germToFunctionField ⊤ z))))) Y₁.1.ι,
+        IsFinite υ ∧ Surjective υ ∧ υ ≫ pullback.snd _ _ =
+          kummerCover (Option.elim · (u : Γ(Y, Y₁)) a) w ≫ Y₁.2.isoSpec.inv :=
+  exists_isFinite_surjective_kummerCover_eq hY hw hζ hT hZ hD hz hzZ y
+
+end CyclicChart
 
 end
 

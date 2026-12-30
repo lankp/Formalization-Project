@@ -161,7 +161,8 @@ private theorem of_closedImmersion_pullback {A T S : Scheme.{u}} {f : A ⟶ T} {
 /-- **Stacks Project, Tag 01WF. H-projectivity is stable under base change.** A closed
 immersion `X ⟶ ℙⁿ_S` over `S` base changes to a closed immersion
 `X ×_S T ⟶ ℙⁿ_S ×_S T ≅ ℙⁿ_T` over `T`. -/
-@[stacks 01WF]
+@[stacks 01WF,
+  stacks 02WF "h projective"]
 theorem baseChange {f : X ⟶ S} (hf : IsProjectiveMorphism f) {T : Scheme.{u}} (g : T ⟶ S) :
     IsProjectiveMorphism (pullback.snd f g) := by
   obtain ⟨n, i, hi, rfl⟩ := hf
@@ -177,7 +178,8 @@ Closed immersions `i : X ⟶ ℙⁿ_Y` over `Y` and `j : Y ⟶ ℙᵐ_Z` over `Z
 The identification `ℙⁿ_Z ×_Z Y ≅ ℙⁿ_Y` turns `i` into a closed immersion of `X` into
 `ℙⁿ_Z ×_Z Y`; base changing `j` along `ℙⁿ_Z ⟶ Z` embeds that closed into `ℙⁿ_Z ×_Z ℙᵐ_Z`; and the
 Segre embedding of [Stacks, Tag 01WD] embeds the product closed into `ℙ^{nm+n+m}_Z`. -/
-@[stacks 01WE]
+@[stacks 01WE,
+  stacks 02WG "h projective"]
 theorem comp {Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsProjectiveMorphism f)
     (hg : IsProjectiveMorphism g) : IsProjectiveMorphism (f ≫ g) := by
   obtain ⟨n, i, hi, hif⟩ := hf

@@ -92,6 +92,7 @@ stated for an arbitrary abelian respectively preadditive category.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open CochainComplex.KFlat (truncLEMapSucc)
 
 universe v u w
 
@@ -100,15 +101,6 @@ namespace DCAG.SheafOfModules
 section Truncation
 
 variable {A : Type*} [Category* A] [Abelian A]
-
-/-- The canonical morphism `τ_{≤ n} L ⟶ τ_{≤ n+1} L` between successive upper truncations of
-`L`. -/
-noncomputable def truncLEMapSucc (L : CochainComplex A ℤ) (n : ℕ) :
-    L.truncLE (n : ℤ) ⟶ L.truncLE ((n + 1 : ℕ) : ℤ) := by
-  have : (L.truncLE (n : ℤ)).IsStrictlyLE ((n + 1 : ℕ) : ℤ) :=
-    CochainComplex.isStrictlyLE_of_le _ (n : ℤ) _ (by omega)
-  exact inv ((L.truncLE (n : ℤ)).ιTruncLE ((n + 1 : ℕ) : ℤ)) ≫
-    CochainComplex.truncLEMap (L.ιTruncLE (n : ℤ)) ((n + 1 : ℕ) : ℤ)
 
 /-- For `i < b`, the component in degree `i` of the inclusion `τ_{≤ b} L ⟶ L` is an
 isomorphism. -/
@@ -153,27 +145,10 @@ noncomputable def truncLECocone (L : CochainComplex A ℤ) :
           Functor.const_obj_map]
         exact (truncLEMapSucc_comp_ι L n).trans (Category.comp_id _).symm))
 
-/-- A cocone over a sequence of cochain complexes is a colimit if, in each degree `i`, its
-components in degree `i` are isomorphisms from some index on. -/
-noncomputable def isColimit_of_eventually_iso_components
-    (D : ℕ ⥤ CochainComplex A ℤ) (c : Cocone D)
-    (h : ∀ i : ℤ, ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → IsIso ((c.ι.app n).f i)) :
-    IsColimit c := by
-  refine HomologicalComplex.isColimitOfEval D c fun i => ?_
-  let n₀ := Classical.choose (h i)
-  have hn₀ := Classical.choose_spec (h i)
-  let E := HomologicalComplex.eval A (ComplexShape.up ℤ) i
-  have hev : (D ⋙ E).IsEventuallyConstantFrom n₀ := fun n φ => by
-    have := hn₀ n₀ le_rfl
-    have := hn₀ n (leOfHom φ)
-    exact IsIso.of_isIso_fac_right (HomologicalComplex.congr_hom (c.w φ) i)
-  have : IsIso ((E.mapCocone c).ι.app n₀) := hn₀ n₀ le_rfl
-  exact hev.isColimitOfIsIso (E.mapCocone c)
-
 /-- A cochain complex `L` is the colimit of its upper truncations `τ_{≤ n} L`. -/
 noncomputable def truncLECocone_isColimit (L : CochainComplex A ℤ) :
     IsColimit (truncLECocone L) :=
-  isColimit_of_eventually_iso_components _ _ fun i =>
+  CochainComplex.KFlat.isColimit_of_eventually_iso_components _ _ fun i =>
     ⟨(i + 1).toNat, fun n hn => isIso_ιTruncLE_f_of_lt L (n : ℤ) i (by omega)⟩
 
 end Truncation
@@ -331,7 +306,8 @@ private noncomputable def tensorBicomplexTotalIso
     (ComplexShape.up ℤ)
 
 /-- **Stacks 06YQ.** A bounded above cochain complex of flat sheaves of modules is K-flat. -/
-@[stacks 06YQ]
+@[stacks 06YQ,
+  stacks 06YD "ringed space case of the ringed site statement"]
 theorem kFlat_of_boundedAbove_of_flat
     (K : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ)
     (hbound : ∃ n : ℤ, K.IsStrictlyLE n)

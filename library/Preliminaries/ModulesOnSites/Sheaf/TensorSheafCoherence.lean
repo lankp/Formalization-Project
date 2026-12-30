@@ -87,7 +87,7 @@ never attaches it to the declarations this file consumes — `Strict.monoidalCat
 `Strict.braidedCategory` and the `Strict.*_eq` lemmas all have exactly the hypotheses used here.
 
 What is *chosen*: the **spelling discipline**. The ring presheaf indexing a presheaf of modules is
-written `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O` by `Monoidal` and
+written `DCAG.ringPresheaf O` by `Monoidal` and
 `(DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj` by everything built on the
   tensor product sheaf. The two
 are definitionally equal, but `structureSheaf` is a plain definition, so a composite mixing the
@@ -131,7 +131,7 @@ attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPr
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 

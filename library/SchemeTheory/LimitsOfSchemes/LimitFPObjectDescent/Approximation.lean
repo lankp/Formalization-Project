@@ -200,6 +200,7 @@ attribute [instance] FiniteTypeSchemeApproximation.indexPreorder
 /-- Absolute Noetherian approximation: a quasi-compact and quasi-separated scheme is the limit
 of a directed inverse system of schemes of finite type over the integers with affine transition
 morphisms. -/
+@[stacks 01ZA]
 noncomputable def finiteTypeSchemeApproximation (X : Scheme.{u})
     [CompactSpace X] [QuasiSeparatedSpace X] : FiniteTypeSchemeApproximation X := by
   let Q := finiteTypeApproximationOfScheme (X := X)

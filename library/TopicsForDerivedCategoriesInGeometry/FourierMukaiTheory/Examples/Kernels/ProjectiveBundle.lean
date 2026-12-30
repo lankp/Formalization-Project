@@ -49,6 +49,7 @@ relatively perfect over both factors, `Φ_K^sg` is the identity functor of `D_sg
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.IntegralTransform DCAG.RelativelyPerfect
 open scoped DualNumber
 
@@ -111,7 +112,7 @@ variable (T : BigFppfOver B S hS) (ℰ : ((BigFppfOver.toScheme B S hS).obj T).M
 `T`.  Then `D_sg(P(ℰ))` has a nonzero object. -/
 theorem exists_dsg_projectiveBundle_not_isZero (hℰ : ∀ y, ℰ.fiberRank y ≠ 0)
     (hT : ¬ AlgebraicGeometry.IsRegular ((BigFppfOver.toScheme B S hS).obj T)) :
-    ∃ A : Dsg (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)), ¬ IsZero A := by
+    ∃ A : Dsg (yonedaSpace B S hS (projectiveBundleObject T ℰ)), ¬ IsZero A := by
   have hN := BaseChange.isNoetherianSpace_of_isProperHom _
     (isNoetherian_yoneda_of_isNoetherian T) (isProperHom_projectiveBundleHom T ℰ)
   exact not_forall.1 ((isRegularSpace_iff_forall_isZero_dsg hN).not.1
@@ -158,7 +159,7 @@ abbrev projectiveSpaceHom (r : ℕ) :=
 
 /-- The scheme `Spec k[ε]` is quasi-excellent, and not regular. -/
 theorem isQuasiExcellentSpace_and_not_isRegular_dualNumberObject :
-    IsQuasiExcellentSpace (Space.yonedaSpace B S hS (dualNumberObject hS hk σ)) ∧
+    IsQuasiExcellentSpace (yonedaSpace B S hS (dualNumberObject hS hk σ)) ∧
       ¬ IsRegular ((BigFppfOver.toScheme B S hS).obj (dualNumberObject hS hk σ)) :=
   ⟨(isQuasiExcellentSpace_yonedaSpace_iff _).2 fun x ↦
       have ⟨U, hx, hU⟩ := isExcellentScheme_of_locallyOfFiniteType_over_field k (dualNumberHom k) x
@@ -167,7 +168,7 @@ theorem isQuasiExcellentSpace_and_not_isRegular_dualNumberObject :
 
 /-- The singularity category of `ℙ^r_{k[ε]}` has a nonzero object. -/
 theorem exists_dsg_projectiveSpace_not_isZero (r : ℕ) :
-    ∃ A : Dsg (Space.yonedaSpace B S hS (projectiveBundleObject (dualNumberObject hS hk σ)
+    ∃ A : Dsg (yonedaSpace B S hS (projectiveBundleObject (dualNumberObject hS hk σ)
       (freeBundle hS hk σ r))), ¬ IsZero A :=
   exists_dsg_projectiveBundle_not_isZero _ (freeBundle hS hk σ r)
     (fiberRank_freeBundle_ne_zero hk σ r)

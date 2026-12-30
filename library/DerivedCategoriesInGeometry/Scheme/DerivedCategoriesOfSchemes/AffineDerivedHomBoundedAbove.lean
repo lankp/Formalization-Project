@@ -125,7 +125,7 @@ theorem subsingleton_shiftedHom_overFunctor_tilde {R S : CommRingCat.{u}} (φ : 
         (Scheme.Modules.restrictFunctor f).mapDerivedCategory.obj W := fun W =>
     (DCAG.DerivedGlueing.mapDerivedCategoryCompIso (Scheme.Modules.restrictFunctor U.ι)
       (Scheme.Modules.restrictFunctor h.hom)).app W ≪≫
-    (DCAG.DerivedGlueing.mapDerivedCategoryCongr
+    (Functor.mapDerivedCategoryCongr
       ((Scheme.Modules.restrictFunctorComp h.hom U.ι).symm ≪≫
         Scheme.Modules.restrictFunctorCongr (Scheme.Hom.isoOpensRange_hom_ι f))).app W
   let t : ∀ G : CochainComplex (ModuleCat.{u} R) ℤ,

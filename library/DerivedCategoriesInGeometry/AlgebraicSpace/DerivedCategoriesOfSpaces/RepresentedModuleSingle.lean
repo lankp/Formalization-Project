@@ -44,6 +44,7 @@ invertible sheaf, algebraic space, small étale site, derived tensor product, de
 @[expose] public noncomputable section
 
 open CategoryTheory
+open AlgebraicGeometry.Scheme (ringCatIsSheaf)
 
 namespace AlgebraicGeometry.Space
 
@@ -60,7 +61,7 @@ variable (T : BigFppfOver B S hS)
 theorem isFlat_representedAssociatedModule_of_isInvertible
     (L : ((BigFppfOver.toScheme B S hS).obj T).Modules)
     (hL : DCAG.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj T).presheaf
-      (_root_.AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf _) L) :
+      (ringCatIsSheaf _) L) :
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
       (O := (smallEtaleRingedTopos B S hS (schemeSpace T)).O)
       ((representedAssociatedModule B S hS T (schemeSpace T).property).obj L) :=
@@ -80,7 +81,7 @@ def representedModuleSingleUnitIso :
 /-- The complex associated with `L ⊗ N`, for `N` invertible, is the derived tensor product. -/
 def representedModuleSingleTensorIso (L N : ((BigFppfOver.toScheme B S hS).obj T).Modules)
     (hN : DCAG.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj T).presheaf
-      (_root_.AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf _) N) :
+      (ringCatIsSheaf _) N) :
     representedModuleSingle T
         (DCAG.SheafOfModules.schemeTensor ((BigFppfOver.toScheme B S hS).obj T) L N) ≅
       ((smallEtaleDerivedTensor B S hS (schemeSpace T)).obj (representedModuleSingle T L)).obj
@@ -94,7 +95,7 @@ schemes is the complex associated with its pullback. -/
 def representedModuleSinglePullbackIso {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     (L : ((BigFppfOver.toScheme B S hS).obj T).Modules)
     (hL : DCAG.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj T).presheaf
-      (_root_.AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf _) L) :
+      (ringCatIsSheaf _) L) :
     (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).obj
         (representedModuleSingle T L) ≅
       representedModuleSingle T'

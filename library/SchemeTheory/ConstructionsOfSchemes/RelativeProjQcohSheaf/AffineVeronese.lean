@@ -10,6 +10,7 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.CoherentMulSecti
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpenRepresents
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineGeneration
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.TripleComparisonSectionRing
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # A quadruple over an affine base, as a triple over the graded ring of sections
@@ -18,6 +19,7 @@ Let `S` be a scheme, `𝒜` a graded `𝒪_S`-algebra (Situation 01NN) and fix `
 attaches to a test scheme `T` the quadruples `(d, g : T → S, L, ψ)`, and [Stacks, Tag 01NU] says
 that for `S` affine the functor `F_d` of their strict equivalence classes is representable by the
 open `U_d ⊆ Proj(A)`, `A = Γ(S, 𝒜)`; its proof identifies `F_d` with the functor of *triples* of
+open CategoryTheory.MonoidalCategory (tensorPow)
 Section 01N4, for which `U_d` represents the analogous functor by [Stacks, Tag 01N9].
 
 To the twisting of a quadruple this file attaches a triple over the graded ring `A = Γ(S, 𝒜)`,
@@ -79,7 +81,6 @@ open DCAG.AlgebraicGeometry.MorphismsIntoProj
 open DCAG.AlgebraicGeometry.MorphismToProjUniversal
 open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.AlgebraicGeometry.CoherentMulSections
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 
 universe u
@@ -138,12 +139,12 @@ twisting**, `A = Γ(S, 𝒜)`, read on the *iterated* tensor power `L ^⊗ n`: t
 `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.sectionRingHom` on sections, followed by the
 inverse of the comparison `L ^⊗ n ≅ L^{⊗ n}` of [Stacks, Tag 01CU]. -/
 def veroneseRaw (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) (n : ℕ)
-    (x : B.sectionPieces ⊤ (n * d)) : Γ(natTensorPow L n, ⊤) :=
+    (x : B.sectionPieces ⊤ (n * d)) : Γ(MonoidalCategory.tensorPow L n, ⊤) :=
   (powCompare L n).inv.app ⊤ (sectionRingHom ψ n x)
 
 /-- `veroneseRaw` as an additive map. -/
 def veroneseRawHom (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) (n : ℕ) :
-    B.sectionPieces ⊤ (n * d) →+ Γ(natTensorPow L n, ⊤) :=
+    B.sectionPieces ⊤ (n * d) →+ Γ(MonoidalCategory.tensorPow L n, ⊤) :=
   AddMonoidHom.mk' (veroneseRaw ψ n) fun x y =>
     (congrArg (fun z => (powCompare L n).inv.app ⊤ z)
       (map_add (sectionRingHom ψ n) x y)).trans (map_add _ _ _)

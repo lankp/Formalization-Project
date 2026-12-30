@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.ModulesOnSites.Presheaf.Closed
 public import Preliminaries.ModulesOnSites.Presheaf.TensorHomAdjunction
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The monoidal-closed internal hom of presheaves of modules is the internal Hom of Stacks 03EM
@@ -61,12 +62,12 @@ universe v u w
 namespace DCAG.PresheafOfModules.InternalHom
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v w})
-variable (M : _root_.PresheafOfModules.{max u v w} (Oforget O))
+variable (M : _root_.PresheafOfModules.{max u v w} (ringPresheaf O))
 
 /-- The braiding of presheaves of modules, as an isomorphism between tensoring on the right by
 `M` and tensoring on the left by `M`. -/
 def tensoringRightIsoTensorLeft :
-    (tensoringRight (_root_.PresheafOfModules.{max u v w} (Oforget O))).obj M ≅ tensorLeft M :=
+    (tensoringRight (_root_.PresheafOfModules.{max u v w} (ringPresheaf O))).obj M ≅ tensorLeft M :=
   NatIso.ofComponents (fun N => β_ N M) (by intros; simp)
 
 /-- **Stacks 03EO, re-seated.** Stacks 03EO exhibits `internalHom O M -` as a right adjoint of

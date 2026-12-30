@@ -64,21 +64,6 @@ variable {A : Type*} [AddMonoid A]
 
 namespace NatTrans
 
-/-- **A shift-compatible transformation stays shift-compatible when its target is read as a
-composite with the identity.** The two `CategoryTheory.Functor.CommShift` structures on `X` and
-on `𝟭 ⋙ X` are equal, but not as terms, so a `NatTrans.CommShift` instance for the one spelling
-is not found for the other; this is the bridge. It is needed because a 2-square whose right-hand
-side is the identity functor has its target spelled `𝟭 ⋙ R₂` inside
-`CategoryTheory.TwoSquare`, while the transformation handed to it is stated with target `R₂`. -/
-instance commShift_id_comp_target {X Y : C ⥤ D} [X.CommShift A] [Y.CommShift A] (τ : X ⟶ Y)
-    [NatTrans.CommShift τ A] :
-    NatTrans.CommShift (show X ⟶ 𝟭 C ⋙ Y from τ) A := by
-  apply NatTrans.CommShift.of_core
-  intro a
-  constructor
-  ext Z
-  simpa [Functor.commShiftIso_comp_hom_app] using NatTrans.shift_app_comm τ a Z
-
 /-- **The mate of a shift-compatible 2-square is shift-compatible.** The mate is
 `adj₁.unit`, then the given square whiskered with `L₁` and `L₂`, then `adj₂.counit`, with
 associators and unitors in between; `CategoryTheory.Adjunction.CommShift` supplies the

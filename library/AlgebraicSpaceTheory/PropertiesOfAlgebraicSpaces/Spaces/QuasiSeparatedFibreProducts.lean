@@ -76,14 +76,6 @@ open DCAG.Spaces
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- Pullbacks of presheaves on a big fppf site over a scheme (instance search times out
-without this shortcut). -/
-local instance (priority := high) hasPullback_presheaf_quasiSeparatedFibreProducts
-    {T : Scheme.{u}} {hT : B.Contains T}
-    {X Y Z : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Binary products of presheaves on a big fppf site over a scheme (instance search times out
 without this shortcut). -/
 local instance (priority := high) hasBinaryProduct_presheaf_quasiSeparatedFibreProducts

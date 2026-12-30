@@ -10,6 +10,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorph
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPullback
 public import Mathlib.CategoryTheory.MorphismProperty.OverAdjunction
 public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductInclusion
 
 /-!
 # The spaces-étale site of an algebraic space (Stacks 03G0)
@@ -68,6 +69,7 @@ and the forgetful functor of the slice both reflect it, and jointly surjective b
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry.BigFppfOver (terminalObj)
 
 universe u
 
@@ -259,18 +261,15 @@ instance etaleMorphisms_hasOfPostcompProperty :
     · simpa [etaleMorphisms] using hh
     · simp
 
-/-- The base scheme itself, as an object of the big fppf site of `S`. -/
-abbrev baseTerminal : BigFppfOver B S hS := Over.mk (𝟙 (B.obj hS))
-
 /-- The presheaf represented by the base scheme is the final presheaf on the big fppf site
 of `S`. -/
 noncomputable def baseTerminal_yonedaIsTerminal :
-    IsTerminal (yoneda.obj (baseTerminal B S hS)) :=
-  (Over.mkIdTerminal : IsTerminal (baseTerminal B S hS)).isTerminalObj yoneda
+    IsTerminal (yoneda.obj (terminalObj B S hS)) :=
+  (Over.mkIdTerminal : IsTerminal (terminalObj B S hS)).isTerminalObj yoneda
 
 /-- The base scheme itself, as an algebraic space over `S`. -/
 noncomputable def terminalSpace : AlgebraicSpaces B S hS :=
-  ⟨yoneda.obj (baseTerminal B S hS), isAlgebraicSpace_yoneda B S hS (baseTerminal B S hS)⟩
+  ⟨yoneda.obj (terminalObj B S hS), isAlgebraicSpace_yoneda B S hS (terminalObj B S hS)⟩
 
 /-- There is exactly one morphism from any algebraic space over `S` to the base scheme. -/
 noncomputable instance terminalSpace_unique (A : AlgebraicSpaces B S hS) :

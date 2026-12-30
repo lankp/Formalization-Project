@@ -158,6 +158,7 @@ No limit is raised anywhere.
 @[expose] public section
 
 open CategoryTheory MonoidalCategory CategoryTheory.Sheaf PresheafOfModules
+open DCAG (ringPresheaf)
 
 open scoped TensorProduct
 
@@ -172,7 +173,7 @@ section Bridge
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   (Osharp : Sheaf J CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+  (hO : Presheaf.IsSheaf J (ringPresheaf
     Osharp.obj))
 
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
@@ -218,7 +219,7 @@ noncomputable def monoidalCategory :
 
 attribute [local instance] monoidalCategory
 
-variable (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+variable (hO : Presheaf.IsSheaf J (ringPresheaf
   Osharp.obj))
   (M N P : SheafOfModules.{w} (toRingCat J Osharp)) (V : Cᵒᵖ)
 
@@ -440,7 +441,7 @@ variable [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
 attribute [local instance] monoidalCategory
 
-variable (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+variable (hO : Presheaf.IsSheaf J (ringPresheaf
   Osharp.obj))
   (A : SheafOfModules.GradedAlgebra.{w, w} (toRingCat J Osharp)) (i j k : ℤ)
 

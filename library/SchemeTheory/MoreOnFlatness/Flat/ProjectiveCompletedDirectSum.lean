@@ -240,24 +240,22 @@ theorem isMittagLeffler_finsupp {R : Type uR} [CommRing R] (I : Ideal R) [IsNoet
   have : Module.FinitePresentation R (Shrink.{max uR uP} Q) :=
     (LinearEquiv.finitePresentation_iff eQ).mpr hQfp
   refine ⟨Shrink.{max uR uP} Q, inferInstance, inferInstance, inferInstance,
-    eQ.symm.toLinearMap ∘ₗ k ∘ₗ eP.symm.toLinearMap, ?_, ?_⟩
-  all_goals
-    intro T _ _
-    let T' : Type (max uR uA uP uN) := ULift.{max uR uA uP uN} T
-    let eT : T' ≃ₗ[R] T := ULift.moduleEquiv
-    let dX : (P' ⊗[R] T') ≃ₗ[R] (P ⊗[R] T) :=
-      (LinearEquiv.rTensor T' eP).trans (LinearEquiv.lTensor P eT)
-    let dY : (M' ⊗[R] T') ≃ₗ[R] (M ⊗[R] T) :=
-      (LinearEquiv.rTensor T' eM).trans (LinearEquiv.lTensor M eT)
-    let dZ : (Q ⊗[R] T') ≃ₗ[R] (Shrink.{max uR uP} Q ⊗[R] T) :=
-      (LinearEquiv.rTensor T' eQ.symm).trans (LinearEquiv.lTensor (Shrink.{max uR uP} Q) eT)
-    have hf := map_id_rTensor_lTensor_comm eP eM eT (eM.symm.toLinearMap ∘ₗ g ∘ₗ eP.toLinearMap) g
-      fun x => by simp
-    have hg := map_id_rTensor_lTensor_comm eP eQ.symm eT k
-      (eQ.symm.toLinearMap ∘ₗ k ∘ₗ eP.symm.toLinearMap) fun x => by simp
-    first
-    | exact ker_le_ker_of_comm dX.toAddEquiv dY.toAddEquiv dZ.toAddEquiv hf hg (hdom.1 T')
-    | exact ker_le_ker_of_comm dX.toAddEquiv dZ.toAddEquiv dY.toAddEquiv hg hf (hdom.2 T')
+    eQ.symm.toLinearMap ∘ₗ k ∘ₗ eP.symm.toLinearMap, fun T _ _ ↦ ?_⟩
+  let T' : Type (max uR uA uP uN) := ULift.{max uR uA uP uN} T
+  let eT : T' ≃ₗ[R] T := ULift.moduleEquiv
+  let dX : (P' ⊗[R] T') ≃ₗ[R] (P ⊗[R] T) :=
+    (LinearEquiv.rTensor T' eP).trans (LinearEquiv.lTensor P eT)
+  let dY : (M' ⊗[R] T') ≃ₗ[R] (M ⊗[R] T) :=
+    (LinearEquiv.rTensor T' eM).trans (LinearEquiv.lTensor M eT)
+  let dZ : (Q ⊗[R] T') ≃ₗ[R] (Shrink.{max uR uP} Q ⊗[R] T) :=
+    (LinearEquiv.rTensor T' eQ.symm).trans (LinearEquiv.lTensor (Shrink.{max uR uP} Q) eT)
+  have hf := map_id_rTensor_lTensor_comm eP eM eT (eM.symm.toLinearMap ∘ₗ g ∘ₗ eP.toLinearMap) g
+    fun x => by simp
+  have hg := map_id_rTensor_lTensor_comm eP eQ.symm eT k
+    (eQ.symm.toLinearMap ∘ₗ k ∘ₗ eP.symm.toLinearMap) fun x => by simp
+  exact le_antisymm
+    (ker_le_ker_of_comm dX.toAddEquiv dY.toAddEquiv dZ.toAddEquiv hf hg (hdom T').le)
+    (ker_le_ker_of_comm dX.toAddEquiv dZ.toAddEquiv dY.toAddEquiv hg hf (hdom T').ge)
 
 end AdicCompletion
 

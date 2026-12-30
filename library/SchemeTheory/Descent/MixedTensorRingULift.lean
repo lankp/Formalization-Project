@@ -83,6 +83,7 @@ comparison have sections in the same universe by universe normalisation alone.
 @[expose] public section
 
 open CategoryTheory TensorProduct
+open DCAG (ringPresheaf)
 
 universe so sm r w m n d c
 
@@ -187,18 +188,17 @@ attribute [local implicit_reducible] ModuleCat.restrictScalars
   presheafRingULiftDown presheafRingULiftDownObj presheafRingULiftUp presheafRingULiftUpObj
   PresheafOfModules.ofPresheaf PresheafOfModules.uliftSections
 
-open DCAG.SheafOfModules.TensorSheafification (structureRingPresheaf)
 
 variable {C : Type so} [Category.{sm} C] (𝒪 : Cᵒᵖ ⥤ CommRingCat.{r})
-  (F : PresheafOfModules.{m} (structureRingPresheaf 𝒪))
-  (G : PresheafOfModules.{n} (structureRingPresheaf 𝒪))
+  (F : PresheafOfModules.{m} (ringPresheaf 𝒪))
+  (G : PresheafOfModules.{n} (ringPresheaf 𝒪))
 
 /-- The objectwise tensor product over the universe lift of the structure presheaf of a ringed
 site, of the universe lifts of the sections of two presheaves of modules.  Its sections lie in
 the universe of the lifted rings. -/
 @[sga "4 IV 12.10" "(X), special case"]
 noncomputable abbrev tensorPresheafRingULift : PresheafOfModules.{max so sm r w m n}
-    (structureRingPresheaf (ringULift.{so, sm, r, max w m n} 𝒪)) :=
+    (ringPresheaf (ringULift.{so, sm, r, max w m n} 𝒪)) :=
   PresheafOfModules.tensorObj (O := ringULift.{so, sm, r, max w m n} 𝒪)
     ((presheafRingULiftUp.{so, sm, r, max w m n, max so sm r w m n} 𝒪).obj
       (F.uliftSections.{max so sm r w n}))
@@ -211,7 +211,7 @@ of the sections, linearly over the sections of the structure presheaf there. -/
 noncomputable def tensorRingULiftAppEquiv (X : Cᵒᵖ) :
     ((presheafRingULiftDown.{so, sm, r, max w m n, max so sm r w m n} 𝒪).obj
           (tensorPresheafRingULift.{so, sm, r, w, m, n} 𝒪 F G)).obj X ≃ₗ[
-        (structureRingPresheaf 𝒪).obj X]
+        (ringPresheaf 𝒪).obj X]
       ((PresheafOfModules.tensorObj F G).uliftSections.{max so sm r w}).obj X where
   __ := TensorProduct.ringULiftEquiv.{r, m, n, max so sm r w, max so sm w m n}
     (𝒪.obj X) (F.obj X) (G.obj X)

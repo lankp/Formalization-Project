@@ -17,6 +17,7 @@ public import Preliminaries.MoreOnAlgebra.KFlat.Bifunctor
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
 import all Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 
 /-!
 # Derived pullback along a morphism of ringed topoi
@@ -332,7 +333,7 @@ theorem derivedPullback_isTriangulated :
   let P : ObjectProperty (HomotopyCategory
       (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ)) :=
     DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat (Y := Y)
-  have : (LeftDerivedByResolutions.inclusionLocalizerMorphism W P).HasLeftResolutions :=
+  have : (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism W P).HasLeftResolutions :=
     fun M => by
       obtain ⟨K, hK, s, hs⟩ :=
         DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat (Y := Y) M
@@ -341,7 +342,7 @@ theorem derivedPullback_isTriangulated :
   have := LeftDerivedByResolutions.hasRightCalculusOfFractions_inverseImage_ι W P
   have : (P.ι ⋙ DerivedCategory.Qh).IsLocalization (W.inverseImage P.ι) :=
     LocalizerMorphism.IsLocalizedEquivalence.isLocalization
-      (LeftDerivedByResolutions.inclusionLocalizerMorphism W P) DerivedCategory.Qh
+      (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism W P) DerivedCategory.Qh
   have := Localization.essSurj_mapArrow_of_hasRightCalculusOfFractions
     (P.ι ⋙ DerivedCategory.Qh) (W.inverseImage P.ι)
   have hiso : ∀ M, P M → IsIso

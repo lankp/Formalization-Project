@@ -18,6 +18,7 @@ public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 public import Preliminaries.ModulesOnSites.Sheaf.Algebras
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # The objectwise tensor product of presheaves of modules and sheafification
@@ -51,7 +52,7 @@ back into local bijectivity.
 * `DCAG.presheafTensorRight` is the functor given by tensoring on the right by a
   fixed presheaf of modules, and `DCAG.tensorMapRight` is the morphism
   obtained by tensoring a morphism in the second variable.
-* `DCAG.IsFlat` and `DCAG.SheafOfModules.IsFlat` define flatness of a
+* `DCAG.IsFlat` and `AlgebraicGeometry.SheafOfModules.IsFlat` define flatness of a
   presheaf, respectively sheaf, of modules as exactness of tensoring on the right with it.
 * The native bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor` supplies the endofunctor
   `G ↦ (G ⊗ F)^#` by fixing its right-hand argument.
@@ -119,6 +120,7 @@ hypothesis needs the universe to be a bare variable, because Lean's unifier assi
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry.SheafOfModules.PresheafOfModules (tensorMap)
 open TensorProduct
 
 universe v u w z z₁ t
@@ -138,32 +140,14 @@ lemma isIso_of_bijective_precomp {D : Type*} [Category D] {X Y : D} (u : X ⟶ Y
 
 variable {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
-/-- The restriction map on the objectwise tensor product of two presheaves of modules. -/
-noncomputable def tensorMap
-    (G : PresheafOfModules.{z₁} (ringPresheaf O))
-    (F : PresheafOfModules.{z} (ringPresheaf O))
-    {X Y : Cᵒᵖ} (f : X ⟶ Y) :
-    ModuleCat.of ((ringPresheaf O).obj X) (G.obj X ⊗[(ringPresheaf O).obj X] F.obj X) ⟶
-      (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).obj
-        (ModuleCat.of ((ringPresheaf O).obj Y) (G.obj Y ⊗[(ringPresheaf O).obj Y] F.obj Y)) := by
-  let T := (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).obj
-    (ModuleCat.of ((ringPresheaf O).obj Y) (G.obj Y ⊗[(ringPresheaf O).obj Y] F.obj Y))
-  letI : Module ((ringPresheaf O).obj X) T := T.isModule
-  let l : (G.obj X ⊗[(ringPresheaf O).obj X] F.obj X) →ₗ[(ringPresheaf O).obj X] T :=
-    { toFun := TensorProduct.map (G.restrictₛₗ f) (F.restrictₛₗ f)
-      map_add' := map_add _
-      map_smul' := by
-        intro r x
-        exact (TensorProduct.map (G.restrictₛₗ f) (F.restrictₛₗ f)).map_smulₛₗ r x }
-  exact ConcreteCategory.ofHom l
-
 /-- The restriction map of the objectwise tensor product on pure tensors. -/
 @[simp]
 lemma tensorMap_tmul
     (G : PresheafOfModules.{z₁} (ringPresheaf O))
     (F : PresheafOfModules.{z} (ringPresheaf O))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : G.obj X) (y : F.obj X) :
-    tensorMap G F f (x ⊗ₜ[(ringPresheaf O).obj X] y) =
+    AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G F f
+        (x ⊗ₜ[(ringPresheaf O).obj X] y) =
       G.map f x ⊗ₜ[(ringPresheaf O).obj Y] F.map f y := rfl
 
 /-- The objectwise tensor product of two independently sized presheaves of modules. -/
@@ -178,7 +162,8 @@ noncomputable def presheafTensorObj
     apply ModuleCat.hom_ext
     apply TensorProduct.ext
     ext x y
-    change tensorMap G F (𝟙 X) (x ⊗ₜ[(ringPresheaf O).obj X] y) = _
+    change AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G F (𝟙 X)
+        (x ⊗ₜ[(ringPresheaf O).obj X] y) = _
     rw [tensorMap_tmul]
     simp
     rfl
@@ -186,7 +171,8 @@ noncomputable def presheafTensorObj
     apply ModuleCat.hom_ext
     apply TensorProduct.ext
     ext x y
-    change tensorMap G F (f ≫ g) (x ⊗ₜ[(ringPresheaf O).obj _] y) = _
+    change AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G F (f ≫ g)
+        (x ⊗ₜ[(ringPresheaf O).obj _] y) = _
     rw [tensorMap_tmul, G.map_comp_apply, F.map_comp_apply]
     change (G.map g (G.map f x) ⊗ₜ[(ringPresheaf O).obj _] F.map g (F.map f y)) =
       (G.map g (G.map f x) ⊗ₜ[(ringPresheaf O).obj _] F.map g (F.map f y))
@@ -214,12 +200,13 @@ noncomputable def presheafTensorRight (F : PresheafOfModules.{z} (ringPresheaf O
         apply ModuleCat.hom_ext
         apply TensorProduct.ext
         ext x y
-        change ((tensorMap G F f ≫
+        change ((AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G F f ≫
           (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).map
             (ModuleCat.ofHom (TensorProduct.map (φ.app Y).hom LinearMap.id)))
               (x ⊗ₜ[(ringPresheaf O).obj X] y)) =
           ((ModuleCat.ofHom (TensorProduct.map (φ.app X).hom LinearMap.id) ≫
-            tensorMap H F f) (x ⊗ₜ[(ringPresheaf O).obj X] y))
+            AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap H F f)
+                (x ⊗ₜ[(ringPresheaf O).obj X] y))
         change φ.app Y (G.map f x) ⊗ₜ[(ringPresheaf O).obj Y] F.map f y =
           H.map f (φ.app X x) ⊗ₜ[(ringPresheaf O).obj Y] F.map f y
         exact congrArg₂ (fun a b ↦ a ⊗ₜ[(ringPresheaf O).obj Y] b)
@@ -260,12 +247,13 @@ noncomputable def tensorMapRight
     apply ModuleCat.hom_ext
     apply TensorProduct.ext
     ext x y
-    change ((tensorMap M N f ≫
+    change ((AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap M N f ≫
       (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).map
         (ModuleCat.ofHom (TensorProduct.map LinearMap.id (α.app Y).hom)))
           (x ⊗ₜ[(ringPresheaf O).obj X] y)) =
       ((ModuleCat.ofHom (TensorProduct.map LinearMap.id (α.app X).hom) ≫
-        tensorMap M N' f) (x ⊗ₜ[(ringPresheaf O).obj X] y))
+        AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap M N' f)
+            (x ⊗ₜ[(ringPresheaf O).obj X] y))
     change M.map f x ⊗ₜ[(ringPresheaf O).obj Y] α.app Y (N.map f y) =
       M.map f x ⊗ₜ[(ringPresheaf O).obj Y] N'.map f (α.app X y)
     exact congrArg₂ (fun a b ↦ a ⊗ₜ[(ringPresheaf O).obj Y] b) rfl
@@ -307,7 +295,7 @@ noncomputable def BilinearMap.toTensorHom (β : BilinearMap M N P) : presheafTen
     apply ModuleCat.hom_ext
     apply TensorProduct.ext
     ext x y
-    change ((tensorMap M N f ≫
+    change ((AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap M N f ≫
       (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).map
         (ModuleCat.ofHom (TensorProduct.lift (β.toLinearMap₂ Y))))
           (x ⊗ₜ[(ringPresheaf O).obj X] y)) =
@@ -540,18 +528,6 @@ abbrev commRingSheafToRingSheaf (O : Sheaf J CommRingCat.{w}) : Sheaf J RingCat.
 
 namespace SheafOfModules
 
-/-- A sheaf of modules is flat when tensoring on the right with it is an exact endofunctor
-on sheaves of modules. -/
-@[stacks 03ER "part (3), for DCAG.sheafTensorRight, the sheafified tensor product over \
-DCAG.commRingSheafToRingSheaf. Part (3) over DCAG.SheafOfModules.Tensor.ringSheaf is \
-AlgebraicGeometry.SheafOfModules.IsFlat, which is also where part (4) of the tag is \
-registered"]
-abbrev IsFlat {O : Sheaf J CommRingCat.{w}}
-    [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
-    [HasWeakSheafify J AddCommGrpCat.{z}]
-    (F : _root_.SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O)) : Prop :=
-  exactFunctor _ _ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} O).flip.obj F)
-
 section FlatFactor
 
 variable {O : Sheaf J CommRingCat.{w}} [HasSheafify J AddCommGrpCat.{z}]
@@ -567,7 +543,7 @@ is flat and allows the sheaf being tensored with to be arbitrary. -/
 theorem sheafTensorRight_shortExact_of_flat_factor
     (S : ShortComplex (_root_.SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O)))
     (G : _root_.SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O))
-    (hS : S.ShortExact) (hflat : IsFlat G) :
+    (hS : S.ShortExact) (hflat : AlgebraicGeometry.SheafOfModules.IsFlat G) :
     ∃ h : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} O).flip.obj G).map S.f ≫
         ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} O).flip.obj G).map S.g = 0,
       (ShortComplex.mk

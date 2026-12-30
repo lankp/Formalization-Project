@@ -64,7 +64,7 @@ spectrum. -/
 private lemma localDimension_eq_of_globalCompleteIntersection
     {k A : Type*} [Field k] [CommRing A] [Algebra k A]
     (h : IsGlobalCompleteIntersection k A) (x : PrimeSpectrum A) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum A) x = ringKrullDim A := by
+    topologicalKrullDimAt (PrimeSpectrum A) x = ringKrullDim A := by
   classical
   rcases h with hzero | ⟨n, c, rel, e, hcn, hdim⟩
   · have : Nontrivial A := PrimeSpectrum.nonempty_iff_nontrivial.mp ⟨x⟩
@@ -73,7 +73,7 @@ private lemma localDimension_eq_of_globalCompleteIntersection
     IsGlobalCompleteIntersection.finiteType k
       (Or.inr ⟨n, c, rel, e, hcn, hdim⟩ : IsGlobalCompleteIntersection k A)
   obtain ⟨g, hg, hle⟩ :=
-    PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_localKrullDim x
+    PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_topologicalKrullDimAt x
   have hne : ¬ Subsingleton (Localization.Away g) := by
     intro hs
     have hx : x ∈ Set.range (PrimeSpectrum.comap
@@ -86,12 +86,12 @@ private lemma localDimension_eq_of_globalCompleteIntersection
     exact (not_subsingleton_iff_nontrivial.mpr this) hs
   have hdimloc := gci_localization_dim k A g n c rel e hdim hne
   have hlow : ringKrullDim A ≤
-      TopologicalSpace.localKrullDim (PrimeSpectrum A) x := by
+      topologicalKrullDimAt (PrimeSpectrum A) x := by
     rw [hdim, ← hdimloc]
     exact (PrimeSpectrum.ringKrullDim_le_topologicalKrullDim_basicOpen g _).trans hle
-  have hupp : TopologicalSpace.localKrullDim (PrimeSpectrum A) x ≤ ringKrullDim A := by
+  have hupp : topologicalKrullDimAt (PrimeSpectrum A) x ≤ ringKrullDim A := by
     rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
-      TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+      TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
     exact le_iSup _ x
   exact le_antisymm hupp hlow
 
@@ -141,8 +141,6 @@ lemma fiberDimensionAt_eq_card_sub_card
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
         topologicalKrullDimAt (PrimeSpectrum (p.asIdeal.Fiber S)) y :=
       topologicalKrullDimAt_eq_of_homeomorph e _
-    _ = TopologicalSpace.localKrullDim (PrimeSpectrum (p.asIdeal.Fiber S)) y :=
-      TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim _ _
     _ = ringKrullDim (p.asIdeal.Fiber S) := hdim
     _ = _ := hd
 

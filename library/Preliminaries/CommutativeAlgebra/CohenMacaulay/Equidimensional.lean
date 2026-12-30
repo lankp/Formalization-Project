@@ -81,20 +81,22 @@ private theorem ringKrullDim_quotient_map_le {R A : Type*} [CommRing R] [CommRin
 Lemma 00OT the local dimension at a point is the supremum of the dimensions of the irreducible
 components through it; equidimensionality collapses that supremum to the dimension of any one
 component, so the local dimension is independent of the point, and
-`topologicalKrullDim_eq_iSup_localKrullDim` identifies its common value with `dim Spec S`. -/
-public theorem localKrullDim_eq_ringKrullDim (k : Type*) {S : Type*} [Field k] [CommRing S]
+`topologicalKrullDim_eq_iSup_topologicalKrullDimAt` identifies its common value with `dim Spec S`.
+-/
+public theorem topologicalKrullDimAt_eq_ringKrullDim (k : Type*) {S : Type*} [Field k] [CommRing S]
     [Algebra k S] [Algebra.FiniteType k S] (hequi : Equidimensional (PrimeSpectrum S))
-    (x : PrimeSpectrum S) : localKrullDim (PrimeSpectrum S) x = ringKrullDim S := by
+    (x : PrimeSpectrum S) : topologicalKrullDimAt (PrimeSpectrum S) x = ringKrullDim S := by
   have hcomp : ∀ y : PrimeSpectrum S,
-      localKrullDim (PrimeSpectrum S) y = topologicalKrullDim (irreducibleComponent y) := by
+      topologicalKrullDimAt (PrimeSpectrum S) y = topologicalKrullDim (irreducibleComponent y) := by
     intro y
-    rw [(PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k y).1]
+    rw [(PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height
+      k y).1]
     refine le_antisymm (iSup₂_le fun Z hZ => le_of_eq (hequi Z hZ.1 _
         (irreducibleComponent_mem_irreducibleComponents y)))
       (le_iSup₂_of_le (irreducibleComponent y)
         ⟨irreducibleComponent_mem_irreducibleComponents y, mem_irreducibleComponent⟩ le_rfl)
   rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
-    topologicalKrullDim_eq_iSup_localKrullDim]
+    topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine le_antisymm (le_iSup _ x) (iSup_le fun y => ?_)
   rw [hcomp y, hcomp x]
   exact le_of_eq (hequi _ (irreducibleComponent_mem_irreducibleComponents y) _
@@ -103,10 +105,10 @@ public theorem localKrullDim_eq_ringKrullDim (k : Type*) {S : Type*} [Field k] [
 /-- **At a closed point the local dimension of `Spec S` is the height of the point.** By
 Lemma 00OT the local dimension at a point is the infimum of the heights of the maximal ideals
 containing it, and a maximal ideal is contained in no other. -/
-private theorem localKrullDim_eq_height_of_isMaximal (k : Type*) {S : Type*} [Field k]
+private theorem topologicalKrullDimAt_eq_height_of_isMaximal (k : Type*) {S : Type*} [Field k]
     [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (𝔪 : Ideal S) (h𝔪 : 𝔪.IsMaximal) :
-    localKrullDim (PrimeSpectrum S) ⟨𝔪, h𝔪.isPrime⟩ = (𝔪.height : WithBot ℕ∞) := by
-  rw [(PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k
+    topologicalKrullDimAt (PrimeSpectrum S) ⟨𝔪, h𝔪.isPrime⟩ = (𝔪.height : WithBot ℕ∞) := by
+  rw [(PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height k
     (⟨𝔪, h𝔪.isPrime⟩ : PrimeSpectrum S)).2]
   refine le_antisymm (iInf₂_le 𝔪 ⟨h𝔪, le_rfl⟩) (le_iInf₂ fun 𝔫 h => le_of_eq ?_)
   rw [h𝔪.eq_of_le h.1.ne_top h.2]
@@ -116,8 +118,8 @@ source takes from Lemma 00OV: `dim(S_𝔪) = d` for every maximal ideal `𝔪` o
 private theorem height_eq_ringKrullDim_of_isMaximal (k : Type*) {S : Type*} [Field k] [CommRing S]
     [Algebra k S] [Algebra.FiniteType k S] (hequi : Equidimensional (PrimeSpectrum S))
     (𝔪 : Ideal S) [h𝔪 : 𝔪.IsMaximal] : (𝔪.height : WithBot ℕ∞) = ringKrullDim S :=
-  (localKrullDim_eq_height_of_isMaximal k 𝔪 h𝔪).symm.trans
-    (localKrullDim_eq_ringKrullDim k hequi _)
+  (topologicalKrullDimAt_eq_height_of_isMaximal k 𝔪 h𝔪).symm.trans
+    (topologicalKrullDimAt_eq_ringKrullDim k hequi _)
 
 end Dimension
 

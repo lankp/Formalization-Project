@@ -9,6 +9,7 @@ module
 public import Preliminaries.CommutativeAlgebra.DirectSum.ExternalGrading
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Basic
 public import Preliminaries.CommutativeAlgebra.GradedSections.Avoidance
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # One section nonvanishing on a whole finite set
@@ -108,6 +109,7 @@ gives part (3) of Tag 01ZY,
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace DirectSum
+open CategoryTheory.MonoidalCategory (tensorPow)
 open DCAG.Ample DCAG.GradedSections DCAG.SectionProduct
 
 universe u
@@ -139,17 +141,17 @@ abbrev grading : ℕ → AddSubgroup (sectionRing L) :=
 `DCAG.Ample.nonvanishingLocus` of the honest global section attached to `s` by the carrier
 comparison `DCAG.SectionProduct.globalSection`. -/
 def nvLocus {n : ℕ} (s : powSections L n) : Set X :=
-  nonvanishingLocus (DCAG.TensorPowers.natTensorPow L n) (globalSection X _ s)
+  nonvanishingLocus (tensorPow L n) (globalSection X _ s)
 
 /-- The nonvanishing locus of the zero section is empty. -/
 @[simp] theorem nvLocus_zero (n : ℕ) : nvLocus L (0 : powSections L n) = ∅ := by
-  rw [nvLocus, show globalSection X (DCAG.TensorPowers.natTensorPow L n)
+  rw [nvLocus, show globalSection X (tensorPow L n)
     (0 : powSections L n) = 0 from map_zero _, nonvanishingLocus_zero]
 
 /-- `X_{s + t} ⊆ X_s ∪ X_t`. -/
 theorem nvLocus_add_subset {n : ℕ} (s t : powSections L n) :
     nvLocus L (s + t) ⊆ nvLocus L s ∪ nvLocus L t := by
-  rw [nvLocus, show globalSection X (DCAG.TensorPowers.natTensorPow L n) (s + t) =
+  rw [nvLocus, show globalSection X (tensorPow L n) (s + t) =
     globalSection X _ s + globalSection X _ t from map_add _ s t]
   exact nonvanishingLocus_add_subset _ _ _
 
@@ -162,7 +164,7 @@ variable [IsInvertibleModule X L]
 
 /-- `X_s` as an open subset of `X`. -/
 def nvOpen {n : ℕ} (s : powSections L n) : X.Opens :=
-  DCAG.NonvanishingOpen.nonvanishingOpen X (DCAG.TensorPowers.natTensorPow L n)
+  DCAG.NonvanishingOpen.nonvanishingOpen X (tensorPow L n)
     (globalSection X _ s)
 
 /-- The underlying set of `nvOpen L s` is `nvLocus L s`. -/

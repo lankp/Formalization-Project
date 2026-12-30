@@ -136,6 +136,8 @@ abbrev associatedPresheaf {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj
 
 /-- The sheaf of `𝒪_X`-modules associated to a module `M` and a ring map `α : R → Γ(X, 𝒪_X)`:
 the sheafification of `U ↦ 𝒪_X(U) ⊗_R M`. -/
+@[stacks 01BH "associated sheaf construction",
+  stacks 01BI]
 abbrev associatedSheaf {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (op ⊤))
     (M : ModuleCat.{v} R) :
     SheafOfModules.{max u v} (structureSheafRing X) := by

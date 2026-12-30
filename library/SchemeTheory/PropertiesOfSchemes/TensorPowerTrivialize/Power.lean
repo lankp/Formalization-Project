@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import SchemeTheory.PropertiesOfSchemes.TensorPowerTrivialize.Basic
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The multiplicative family: powers of one global section trivializing every tensor power
@@ -68,9 +69,9 @@ section being multiplied.
 ## Implementation notes
 
 **The monoidal structure on `X.Modules` is a local instance.** `DCAG.GradedSections.powSections`
-and `DCAG.TensorPowers.natTensorPow` are stated in a monoidal category, and `X.Modules` carries
-no global monoidal instance; the eight local instances reintroduced below are exactly the list
-that `library/SchemeTheory/PropertiesOfSchemes/SectionProduct/Basic.lean` uses.
+and `CategoryTheory.MonoidalCategory.tensorPow` are stated in a monoidal category, and `X.Modules`
+carries no global monoidal instance; the eight local instances reintroduced below are exactly the
+list that `library/SchemeTheory/PropertiesOfSchemes/SectionProduct/Basic.lean` uses.
 `DCAG.SectionRingGeometric.schemeSectionCommRing` is deliberately **not** among them: with it
 in scope `GradedRing (summand (powSections L))` becomes unsynthesizable, and nothing here needs
 the ring structure on the direct sum — only the product of two homogeneous sections.
@@ -108,7 +109,6 @@ The exponents are also only nonnegative: `DCAG.TensorPowerTrivialize.sectionPow`
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite MonoidalCategory
 open DCAG.SheafOfModules.TensorSheafification
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.GradedSections (powSections mul)
 open DCAG.SectionProduct (globalSection)
 
@@ -199,9 +199,9 @@ scalar in `a · t|_V` passes through by
 `AlgebraicGeometry.Scheme.Modules.Hom.app_smul`. -/
 theorem resTop_globalSection_mul {n m : ℕ} (s : powSections L n) (t : powSections L m)
     (V : X.Opens) :
-    resTop (natTensorPow L (n + m)) (globalSection X _ (mul s t)) V
+    resTop (MonoidalCategory.tensorPow L (n + m)) (globalSection X _ (mul s t)) V
       = (DCAG.GradedSections.mulMap s m).app V
-          (resTop (natTensorPow L m) (globalSection X _ t) V) := by
+          (resTop (MonoidalCategory.tensorPow L m) (globalSection X _ t) V) := by
   rw [DCAG.SectionProduct.globalSection_mul, resTop_app]
 
 variable [DCAG.Ample.IsInvertibleModule X L]
@@ -212,9 +212,9 @@ positive power at once. Induction from `DCAG.SectionProduct.nonvanishingLocus_mu
 case is an identity, which is what the indexing of
 `DCAG.TensorPowerTrivialize.sectionPow` buys. -/
 theorem nonvanishingLocus_sectionPow {n : ℕ} (u : powSections L n) (k : ℕ) :
-    DCAG.Ample.nonvanishingLocus (natTensorPow L (powDeg n k))
+    DCAG.Ample.nonvanishingLocus (MonoidalCategory.tensorPow L (powDeg n k))
         (globalSection X _ (sectionPow L u k))
-      = DCAG.Ample.nonvanishingLocus (natTensorPow L n) (globalSection X _ u) := by
+      = DCAG.Ample.nonvanishingLocus (MonoidalCategory.tensorPow L n) (globalSection X _ u) := by
   induction k with
   | zero => rfl
   | succ k ih =>
@@ -225,9 +225,9 @@ theorem nonvanishingLocus_sectionPow {n : ℕ} (u : powSections L n) (k : ℕ) :
 
 /-- `X_{u^(k+1)} = X_u` as an equality of open subsets. -/
 theorem nonvanishingOpen_sectionPow {n : ℕ} (u : powSections L n) (k : ℕ) :
-    DCAG.NonvanishingOpen.nonvanishingOpen X (natTensorPow L (powDeg n k))
+    DCAG.NonvanishingOpen.nonvanishingOpen X (MonoidalCategory.tensorPow L (powDeg n k))
         (globalSection X _ (sectionPow L u k))
-      = DCAG.NonvanishingOpen.nonvanishingOpen X (natTensorPow L n)
+      = DCAG.NonvanishingOpen.nonvanishingOpen X (MonoidalCategory.tensorPow L n)
           (globalSection X _ u) :=
   Opens.ext (nonvanishingLocus_sectionPow L u k)
 
@@ -247,28 +247,28 @@ commutation `DCAG.GradedSections.mul_comm'` needed to move `u` from the right of
 the left, so that multiplication is by a morphism depending on `u` alone and the induction
 hypothesis can be substituted under it. -/
 theorem resTop_sectionPow {n : ℕ} (u s : powSections L n) {V : X.Opens} (f : Γ(X, V))
-    (hf : resTop (natTensorPow L n) (globalSection X _ s) V
-            = f • resTop (natTensorPow L n) (globalSection X _ u) V) (k : ℕ) :
-    resTop (natTensorPow L (powDeg n k)) (globalSection X _ (sectionPow L s k)) V
-      = f ^ (k + 1) • resTop (natTensorPow L (powDeg n k))
+    (hf : resTop (MonoidalCategory.tensorPow L n) (globalSection X _ s) V
+            = f • resTop (MonoidalCategory.tensorPow L n) (globalSection X _ u) V) (k : ℕ) :
+    resTop (MonoidalCategory.tensorPow L (powDeg n k)) (globalSection X _ (sectionPow L s k)) V
+      = f ^ (k + 1) • resTop (MonoidalCategory.tensorPow L (powDeg n k))
           (globalSection X _ (sectionPow L u k)) V := by
   induction k with
   | zero =>
       simp only [zero_add, pow_one]
       exact hf
   | succ k ih =>
-      have hmix : resTop (natTensorPow L (powDeg n k + n))
+      have hmix : resTop (MonoidalCategory.tensorPow L (powDeg n k + n))
             (globalSection X _ (mul (sectionPow L s k) u)) V
-          = f ^ (k + 1) • resTop (natTensorPow L (powDeg n k + n))
+          = f ^ (k + 1) • resTop (MonoidalCategory.tensorPow L (powDeg n k + n))
               (globalSection X _ (mul (sectionPow L u k) u)) V := by
         rw [← DCAG.GradedSections.mul_comm' u (sectionPow L s k),
           ← DCAG.GradedSections.mul_comm' u (sectionPow L u k),
           resTop_globalSection_comp, resTop_globalSection_comp,
           resTop_globalSection_mul, resTop_globalSection_mul, ih,
           Scheme.Modules.Hom.app_smul, Scheme.Modules.Hom.app_smul]
-      change resTop (natTensorPow L (powDeg n k + n))
+      change resTop (MonoidalCategory.tensorPow L (powDeg n k + n))
             (globalSection X _ (mul (sectionPow L s k) s)) V
-          = f ^ (k + 1 + 1) • resTop (natTensorPow L (powDeg n k + n))
+          = f ^ (k + 1 + 1) • resTop (MonoidalCategory.tensorPow L (powDeg n k + n))
               (globalSection X _ (mul (sectionPow L u k) u)) V
       rw [resTop_globalSection_mul, hf, Scheme.Modules.Hom.app_smul,
         ← resTop_globalSection_mul, hmix, smul_smul, ← pow_succ' f (k + 1)]

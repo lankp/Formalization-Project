@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteTypeQuasicoherentSubobjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
@@ -27,6 +27,7 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteType
 public import Preliminaries.Tags.StacksAttribute
 import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsUnconditional
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.EssentiallySmallSite
 
 /-!
 # Quasi-coherent modules on an algebraic space as colimits of finite type submodules
@@ -149,14 +150,10 @@ section Epi
 variable {C : Type v} [Category.{w} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-
 variable [HasSheafify J AddCommGrpCat.{u}]
-
-
 
 variable [∀ Z : C, HasWeakSheafify (J.over Z) AddCommGrpCat.{u}]
   [∀ Z : C, (J.over Z).WEqualsLocallyBijective AddCommGrpCat.{u}]
-
 
 omit [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasSheafify J AddCommGrpCat.{u}] in
@@ -173,9 +170,7 @@ private lemma isFiniteType_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) 
           epi := ⟨fun g h _ => (SheafOfModules.isZero_over hM Z).eq_of_src g h⟩ } },
     ⟨fun _ => ⟨by infer_instance⟩⟩⟩⟩
 
-
 end Epi
-
 
 section Biprod
 
@@ -279,56 +274,6 @@ private lemma isFiniteType_biprod {M N : SheafOfModules.{u} R} [HasBinaryBiprodu
 end Biprod
 
 end AlgebraicGeometry.Space
-
-namespace SheafOfModules
-
-section Grothendieck
-
-/-- The sheaves of modules over a sheaf of rings on an essentially small site form a
-Grothendieck abelian category at the universe of the small model.
-
-Mathlib's instance is stated for a site which is small on the nose; this transports it along
-the equivalence with the small model, which carries the topology to its induced topology and
-the sheaves of modules to the sheaves of modules over the pushforward ring sheaf.
-
-The three universes are independent: `C` lives in `Type v` with `Category.{w} C`, while the
-ring sheaf, the modules and the Grothendieck axioms are all at the small model's universe `u`.
-That is what makes this usable at the small étale site of an algebraic space, whose objects
-live in `Type (u + 1)` while its structure sheaf is `CommRingCat.{u}`-valued.
-
-This is the `SheafOfModules` analogue of, and not to be confused with, Mathlib's
-`CategoryTheory.Sheaf.isGrothendieckAbelian_of_essentiallySmall`, which is about `Sheaf J A`
-for an abelian coefficient category `A`.  The two share a bare name. -/
-@[sga "4 II 6.7" "special case"]
-theorem isGrothendieckAbelian_of_essentiallySmall {C : Type v} [Category.{w} C]
-    [EssentiallySmall.{u} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{u})
-    [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] :
-    IsGrothendieckAbelian.{u} (SheafOfModules.{u} R) := by
-  let e := (equivSmallModel.{u} C).symm
-  let K := e.functor.inducedTopology J
-  have : e.inverse.IsDenseSubsite J K :=
-    inferInstanceAs (e.symm.functor.IsDenseSubsite J (e.symm.inverse.inducedTopology J))
-  let T := (e.functor.sheafPushforwardContinuous RingCat.{u} K J).obj R
-  let φ : T ⟶ (e.functor.sheafPushforwardContinuous RingCat.{u} K J).obj R := 𝟙 T
-  let ψ : R ⟶ (e.inverse.sheafPushforwardContinuous RingCat.{u} J K).obj T :=
-    ⟨Functor.whiskerRight (NatTrans.op e.counit) R.obj⟩
-  let E := SheafOfModules.pushforwardPushforwardEquivalence.{u} e φ ψ
-    (by
-      change _ = _ ≫ 𝟙 _
-      exact (Category.comp_id _).symm) (by
-      ext U : 2
-      dsimp [φ, ψ, T]
-      simp only [Category.id_comp]
-      change R.obj.map (e.counit.app (e.functor.obj U.unop)).op ≫
-        R.obj.map (e.functor.map (e.unit.app U.unop)).op = 𝟙 _
-      rw [← R.obj.map_comp, ← op_comp]
-      exact (congrArg (fun f => R.obj.map f.op)
-        (e.functor_unit_comp U.unop)).trans (R.obj.map_id _))
-  exact IsGrothendieckAbelian.of_equivalence E.symm
-
-end Grothendieck
-
-end SheafOfModules
 
 namespace AlgebraicGeometry.Space
 
@@ -605,6 +550,5 @@ noncomputable def isColimit_finiteTypeQuasicoherentSubobjectCocone
 end Space
 
 end AlgebraicGeometry.Space
-
 
 end

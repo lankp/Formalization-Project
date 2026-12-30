@@ -44,7 +44,7 @@ public import Preliminaries.Categories.Monoidal.Reseat
 public import Preliminaries.Categories.Monoidal.ReseatConstraints
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
 public import SchemeTheory.Varieties.PicardBaseChange.MulIsomorphism
-public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerBridgeSuccIso
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerBridge
 public import SchemeTheory.PropertiesOfSchemes.SectionRingProjTheta.PowerCompareAgreement
 
 /-!

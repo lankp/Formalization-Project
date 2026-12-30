@@ -37,6 +37,7 @@ scheme with a point `u` of `U` over `p`; it defines the morphism `Spec 𝒪_{U,u
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.AlgebraicSpace
 
@@ -60,12 +61,12 @@ abbrev stalkObjectHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS
 /-- The canonical morphism `l_p : Spec 𝒪_{T,p} ⟶ T` of the represented algebraic spaces.  It is an
 abbreviation, so that lemmas on represented morphisms apply. -/
 abbrev stalkHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
-    Space.yonedaSpace B S hS (stalkObject T p) ⟶ Space.yonedaSpace B S hS T :=
+    yonedaSpace B S hS (stalkObject T p) ⟶ yonedaSpace B S hS T :=
   ObjectProperty.homMk (yoneda.map (stalkObjectHom T p))
 
 /-- The closed point of `Spec 𝒪_{T,p}`, as a point of the algebraic space. -/
 def stalkClosedPoint {T : BigFppfOver B S hS} (p : (BigFppfOver.toScheme B S hS).obj T) :
-    Pts (Space.yonedaSpace B S hS (stalkObject T p)) :=
+    Pts (yonedaSpace B S hS (stalkObject T p)) :=
   (Space.pointsEquivScheme B S hS (stalkObject T p)).symm
     (IsLocalRing.closedPoint (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p))
 
@@ -91,7 +92,7 @@ structure EtaleGerm (X : AlgebraicSpaces B S hS) (p : Pts X) where
   /-- The scheme `U`, as an object of the site over `S`. -/
   U : BigFppfOver B S hS
   /-- The morphism `s : U ⟶ X`. -/
-  hom : Space.yonedaSpace B S hS U ⟶ X
+  hom : yonedaSpace B S hS U ⟶ X
   /-- The morphism `s` is étale. -/
   isEtale_hom : IsEtale B S hS hom.hom
   /-- The point `u` of `U`. -/
@@ -105,7 +106,7 @@ variable {X : AlgebraicSpaces B S hS} {p : Pts X} (s : EtaleGerm X p)
 
 /-- The spectrum of the local ring `𝒪_{U,u}` of an étale germ `(U, u)`, as an algebraic space.  An
 abbreviation, so that the fibre products of representable spaces exist for it. -/
-abbrev localSpace : AlgebraicSpaces B S hS := Space.yonedaSpace B S hS (stalkObject s.U s.point)
+abbrev localSpace : AlgebraicSpaces B S hS := yonedaSpace B S hS (stalkObject s.U s.point)
 
 /-- The morphism `Spec 𝒪_{U,u} ⟶ U ⟶ X` of an étale germ `(U, u)` of `X`.  An abbreviation, so that
 the fibre products along `stalkHom` exist for it. -/

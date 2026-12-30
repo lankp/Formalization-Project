@@ -51,6 +51,7 @@ public import Preliminaries.CommutativeAlgebra.RegularLocalRing.MvPolynomialFibe
 public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
 public import Preliminaries.CommutativeAlgebra.RelativeDimension.Defs
 public import Preliminaries.CommutativeAlgebra.Depth.AlgebraMap
+public import Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 
 /-!
 # A lower bound for the cohomology of a relative dualizing complex
@@ -94,14 +95,6 @@ universe u
 
 namespace Dualizing
 
-/-- **Extension of scalars along `φ : R →+* P` carries `R` to `P`**, by the right unitor of the
-tensor product. -/
-public noncomputable def extendScalarsUnitIso {R P : Type u} [CommRing R] [CommRing P]
-    (φ : R →+* P) :
-    (ModuleCat.extendScalars.{u, u, u} φ).obj (ModuleCat.of R R) ≅ ModuleCat.of P P := by
-  letI := φ.toAlgebra
-  exact (TensorProduct.AlgebraTensorModule.rid R P P).toModuleIso
-
 /-- **Derived base change along the polynomial algebra of a presentation carries the base ring to
 that algebra**: the identification `R ⊗_R^L P = P` in degree zero. This is where the relative
 dualizing complex `φ^!(R) = RHom_P(A, R ⊗_R^L P)[n]` becomes `RHom_P(A, P)[n]`. -/
@@ -117,7 +110,7 @@ public noncomputable def PolynomialPresentation.derivedExtensionUnitIso
   change F.mapDerivedCategory.obj _ ≅ _
   exact (F.mapDerivedCategorySingleFunctor 0).app (ModuleCat.of R R) ≪≫
     (DerivedCategory.singleFunctor (ModuleCat.{u} p.Poly) 0).mapIso
-      (extendScalarsUnitIso (MvPolynomial.C : R →+* p.Poly))
+      (RingHom.extendScalarsRingIso (MvPolynomial.C : R →+* p.Poly))
 
 /-- A finite module over a Noetherian ring, placed in degree zero, is pseudo-coherent. -/
 @[sga "6 I 5.0" "partial"]

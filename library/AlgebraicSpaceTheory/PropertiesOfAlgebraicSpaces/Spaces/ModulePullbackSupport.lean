@@ -132,6 +132,9 @@ This is `DCAG.Sheaves.FiniteType.pullbackModules_isFiniteTypeOnSite` at the morp
 It is also the finite-type conclusion of Stacks 07TZ part (3), which the source gets the same
 way, by citing the pullback clause of Stacks 03DO; the support conclusion of that part is
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq`. -/
+@[stacks 05VR "consequences (1) and (2), property 'finite type': for a morphism f of algebraic
+spaces, in particular an étale one, the pullback f^*𝓕 of a module of finite type is of finite
+type"]
 theorem isFiniteTypeOnSite_modulePullback (g : X' ⟶ X)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : SheafOfModules.IsFiniteTypeOnSite F) :
     SheafOfModules.IsFiniteTypeOnSite ((modulePullback B S hS g).obj F) :=

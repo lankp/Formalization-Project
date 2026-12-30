@@ -64,18 +64,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-set_option synthInstance.maxHeartbeats 400000 in
--- `inferInstance` for `HasPullbacks` on presheaves over the big fppf site is a deep instance search
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_OffDiagonalBoundary :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_OffDiagonalBoundary
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Over a closed subset where `f` is an isomorphism, `U₁ ×_U U₁` is the diagonal.** Let
 `f : U₁ ⟶ U` be a morphism which is an isomorphism over the reduced closed subspace of `U` on a
 closed set `Z`. A point of `U₁ ×_U U₁` whose first coordinate maps into `Z` lies on the

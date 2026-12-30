@@ -123,13 +123,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search for `HasLimit (cospan f g)`
-times out without this shortcut). -/
-local instance (priority := high) hasLimit_cospan_presheaf_FiniteType
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- A morphism of the big fppf site of `S` whose underlying morphism of schemes is an
 immersion is locally of finite type, Mathlib's `AlgebraicGeometry.IsImmersion` being an
 instance of `AlgebraicGeometry.LocallyOfFiniteType`. -/

@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjRatios
 public import SchemeTheory.PropertiesOfSchemes.GradedSectionRing.CoherentSectionMul
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The product of global sections of iterated tensor powers is the Laurent multiplication
@@ -16,8 +17,8 @@ Let `𝒪` be a sheaf of commutative rings on a site and `L` an invertible sheaf
 There are two multiplications on the global sections of the tensor powers of `L`:
 
 * `DCAG.AlgebraicGeometry.ProjChartFromRatios.mulSections`, the product of global sections of
-  the iterated tensor products `DCAG.TensorPowers.natTensorPow`, read in the monoidal structure
-  `DCAG.SheafInternalHom.monoidalCategory` of sheaves of modules;
+  the iterated tensor products `CategoryTheory.MonoidalCategory.tensorPow`, read in the monoidal
+  structure `DCAG.SheafInternalHom.monoidalCategory` of sheaves of modules;
 * `DCAG.SheafOfModules.TensorPower.mulBilinear`, the multiplication of the Laurent algebra on
   local sections of the integer tensor powers `DCAG.SheafOfModules.TensorPower.tensorPower`.
 
@@ -65,8 +66,9 @@ differ only in the unit object.
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Opposite AlgebraicGeometry
-open DCAG.SheafOfModules.TensorSheafification (structureSheaf structureRingPresheaf)
-open DCAG.TensorPowers (natTensorPow)
+open DCAG (ringPresheaf)
+open CategoryTheory.MonoidalCategory (tensorPow)
+open DCAG.SheafOfModules.TensorSheafification (structureSheaf)
 open AlgebraicGeometry.SheafOfModules (IsInvertible unitIso)
 open DCAG.GradedSections (powSections mulMap mul)
 
@@ -76,13 +78,13 @@ namespace DCAG.SheafOfModules.Invertible
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
   DCAG.SheafInternalHom.braidedCategory
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 variable (L : _root_.SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
 
@@ -93,7 +95,7 @@ structures on sheaves of `𝒪`-modules: in degree zero the comparison
 `AlgebraicGeometry.SheafOfModules.unitIso` of the two unit objects, and in each successive degree
 its whiskering by one more copy of `L`. -/
 def natTensorPowUnitShift : (n : ℕ) →
-    natTensorPow L n ≅ @natTensorPow _ _ (DCAG.SheafOfModules.monoidalCategory 𝒪 h𝒪) L n
+    tensorPow L n ≅ @tensorPow _ _ (DCAG.SheafOfModules.monoidalCategory 𝒪 h𝒪) L n
   | 0 => unitIso 𝒪 h𝒪
   | n + 1 => MonoidalCategory.whiskerRightIso (natTensorPowUnitShift n) L
 
@@ -143,7 +145,7 @@ variable [IsInvertible 𝒪 h𝒪 L]
 /-- The comparison of the iterated tensor products of `L`, read in
 `DCAG.SheafInternalHom.monoidalCategory`, with the integer tensor powers in nonnegative degree:
 `natTensorPowUnitShift` followed by `DCAG.SheafOfModules.Invertible.natTensorPowCompare`. -/
-def tensorPowerCompare (n : ℕ) : natTensorPow L n ≅ tensorPower 𝒪 h𝒪 L (n : ℤ) :=
+def tensorPowerCompare (n : ℕ) : tensorPow L n ≅ tensorPower 𝒪 h𝒪 L (n : ℤ) :=
   natTensorPowUnitShift 𝒪 h𝒪 L n ≪≫ natTensorPowCompare 𝒪 h𝒪 L n
 
 /-- A global section of an iterated tensor product, read as a global section of the integer
@@ -190,7 +192,7 @@ theorem natTensorPowCompare_zero_hom :
 /-- The comparison of the two localized monoidal structures carries the unit section of the
 zeroth iterated tensor power to the identity. -/
 theorem unitShiftSection_id :
-    unitShiftSection 𝒪 h𝒪 L (𝟙 (natTensorPow L 0) : powSections L 0)
+    unitShiftSection 𝒪 h𝒪 L (𝟙 (tensorPow L 0) : powSections L 0)
       = 𝟙 (tensorPower 𝒪 h𝒪 L ((0 : ℕ) : ℤ)) := by
   change (unitIso 𝒪 h𝒪).inv ≫ 𝟙 _ ≫ (natTensorPowUnitShift 𝒪 h𝒪 L 0).hom = _
   rw [Category.id_comp]
@@ -199,7 +201,7 @@ theorem unitShiftSection_id :
 /-- The unit section of the zeroth iterated tensor power, read as a section of the zeroth integer
 tensor power, is the identity of the tensor unit. -/
 theorem tensorPowerCompareSection_id :
-    tensorPowerCompareSection 𝒪 h𝒪 L (𝟙 (natTensorPow L 0) : powSections L 0)
+    tensorPowerCompareSection 𝒪 h𝒪 L (𝟙 (tensorPow L 0) : powSections L 0)
       = 𝟙 (tensorPower 𝒪 h𝒪 L ((0 : ℕ) : ℤ)) := by
   rw [tensorPowerCompareSection_eq, unitShiftSection_id, natTensorPowCompare_zero_hom]
   exact Category.id_comp _
@@ -207,7 +209,7 @@ theorem tensorPowerCompareSection_id :
 /-- The unit section of the zeroth iterated tensor power, read on the sections over any object of
 the site through the comparison with the zeroth integer tensor power, is the section `1`. -/
 theorem tensorPowerCompareSection_id_app (U : Cᵒᵖ) :
-    (tensorPowerCompareSection 𝒪 h𝒪 L (𝟙 (natTensorPow L 0) : powSections L 0)).val.app U
+    (tensorPowerCompareSection 𝒪 h𝒪 L (𝟙 (tensorPow L 0) : powSections L 0)).val.app U
         (1 : (structureSheaf 𝒪 h𝒪).obj.obj U)
       = (1 : (structureSheaf 𝒪 h𝒪).obj.obj U) := by
   rw [tensorPowerCompareSection_id]
@@ -234,14 +236,14 @@ variable {Y : Scheme.{u}} (L : Y.Modules) [DCAG.Ample.IsInvertibleModule Y L]
 
 /-- The sheaf condition on the structure presheaf of rings of a scheme. -/
 abbrev hStruct (Y : Scheme.{u}) : Presheaf.IsSheaf (Opens.grothendieckTopology ↥Y)
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Y.presheaf) :=
+    (ringPresheaf Y.presheaf) :=
   DCAG.SheafInternalHom.isSheaf_structureRingPresheaf Y
 
 /-- The comparison `L ^⊗ n ≅ L^{⊗ n}` of the iterated tensor products of an invertible
 `𝒪_Y`-module with its integer tensor powers, as an isomorphism of
 `AlgebraicGeometry.Scheme.Modules`. -/
 def powCompare (n : ℕ) :
-    DCAG.TensorPowers.natTensorPow L n ≅ tensorPower Y.presheaf (hStruct Y) L (n : ℤ) :=
+    tensorPow L n ≅ tensorPower Y.presheaf (hStruct Y) L (n : ℤ) :=
   tensorPowerCompare Y.presheaf (hStruct Y) L n
 
 /-- The value of `powCompare` on the global section named by a morphism out of the monoidal unit
@@ -257,7 +259,7 @@ theorem tensorPowerCompareSection_app (n : ℕ) (s : DCAG.GradedSections.powSect
 `1`. -/
 theorem powCompare_zero_globalSection_id :
     (powCompare L 0).hom.app ⊤
-        (globalSection Y (DCAG.TensorPowers.natTensorPow L 0) (𝟙 (𝟙_ Y.Modules)))
+        (globalSection Y (tensorPow L 0) (𝟙 (𝟙_ Y.Modules)))
       = (1 : Γ(Y, ⊤)) :=
   (tensorPowerCompareSection_app L 0 (𝟙 (𝟙_ Y.Modules))).symm.trans
     (DCAG.SheafOfModules.Invertible.tensorPowerCompareSection_id_app Y.presheaf (hStruct Y) L
@@ -269,10 +271,10 @@ theorem mulBilinear_globalSection (a b : ℕ) (s : DCAG.GradedSections.powSectio
     (t : DCAG.GradedSections.powSections L b) :
     (DCAG.SheafOfModules.TensorPower.mulBilinear Y.presheaf (hStruct Y) L
           (a : ℤ) (b : ℤ)).app (op ⊤)
-        ((powCompare L a).hom.app ⊤ (globalSection Y (DCAG.TensorPowers.natTensorPow L a) s))
-        ((powCompare L b).hom.app ⊤ (globalSection Y (DCAG.TensorPowers.natTensorPow L b) t))
+        ((powCompare L a).hom.app ⊤ (globalSection Y (tensorPow L a) s))
+        ((powCompare L b).hom.app ⊤ (globalSection Y (tensorPow L b) t))
       = (powCompare L (a + b)).hom.app ⊤
-          (globalSection Y (DCAG.TensorPowers.natTensorPow L (a + b))
+          (globalSection Y (tensorPow L (a + b))
             (DCAG.GradedSections.mul s t)) := by
   have ha := tensorPowerCompareSection_app L a s
   have hb := tensorPowerCompareSection_app L b t
@@ -285,8 +287,8 @@ theorem mulBilinear_globalSection (a b : ℕ) (s : DCAG.GradedSections.powSectio
 `DCAG.AlgebraicGeometry.ProjChartFromRatios.mulSections` of two global sections of the iterated
 tensor products to the multiplication of the Laurent algebra. -/
 theorem mulBilinear_mulSections (a b : ℕ)
-    (z : Γ(DCAG.TensorPowers.natTensorPow L a, ⊤))
-    (w : Γ(DCAG.TensorPowers.natTensorPow L b, ⊤)) :
+    (z : Γ(tensorPow L a, ⊤))
+    (w : Γ(tensorPow L b, ⊤)) :
     (DCAG.SheafOfModules.TensorPower.mulBilinear Y.presheaf (hStruct Y) L
           (a : ℤ) (b : ℤ)).app (op ⊤)
         ((powCompare L a).hom.app ⊤ z) ((powCompare L b).hom.app ⊤ w)
@@ -312,7 +314,7 @@ theorem powCompare_app_inv_hom_id (n : ℕ) :
 /-- On global sections, `powCompare` followed by its inverse is the identity. -/
 theorem powCompare_app_hom_inv_id (n : ℕ) :
     (powCompare L n).hom.app (⊤ : Y.Opens) ≫ (powCompare L n).inv.app (⊤ : Y.Opens)
-      = 𝟙 Γ(DCAG.TensorPowers.natTensorPow L n, ⊤) :=
+      = 𝟙 Γ(tensorPow L n, ⊤) :=
   app_inv_hom_id_top (powCompare L n).symm
 
 /-- Applying the inverse of the comparison and then the comparison to a global section of the
@@ -325,7 +327,7 @@ theorem powCompare_hom_app_inv_app (n : ℕ)
 /-- Applying the comparison and then its inverse to a global section of an iterated tensor
 product returns it. -/
 theorem powCompare_inv_app_hom_app (n : ℕ)
-    (v : Γ(DCAG.TensorPowers.natTensorPow L n, ⊤)) :
+    (v : Γ(tensorPow L n, ⊤)) :
     (powCompare L n).inv.app ⊤ ((powCompare L n).hom.app ⊤ v) = v := by
   rw [← CategoryTheory.comp_apply, powCompare_app_hom_inv_id, CategoryTheory.id_apply]
 

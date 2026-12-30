@@ -12,6 +12,7 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
 import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 
 /-!
 # The derived pullback on a ringed space commutes with the shift and is exact
@@ -200,7 +201,7 @@ is exactly the input of `CategoryTheory.Functor.isTriangulated_of_rightExtension
 instance derivedPullback_isTriangulated :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).IsTriangulated := by
   have hP := hasResolutions_isKFlat Y
-  have : (LeftDerivedByResolutions.inclusionLocalizerMorphism
+  have : (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
       (IsKFlat Y)).HasLeftResolutions := fun M => by
     obtain ⟨K, hK, s, hs⟩ := hP M
@@ -215,7 +216,7 @@ instance derivedPullback_isTriangulated :
       ((HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y))
         (ComplexShape.up ℤ)).inverseImage (IsKFlat Y).ι) :=
     LocalizerMorphism.IsLocalizedEquivalence.isLocalization
-      (LeftDerivedByResolutions.inclusionLocalizerMorphism
+      (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism
         (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
         (IsKFlat Y)) DerivedCategory.Qh
   have := Localization.essSurj_mapArrow_of_hasRightCalculusOfFractions

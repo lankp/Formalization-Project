@@ -8,6 +8,7 @@ module
 
 public import Mathlib.CategoryTheory.Sites.CoversTop.Basic
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Gluing morphisms of presheaves of modules out of the internal hom
@@ -54,7 +55,7 @@ open CategoryTheory Opposite
 universe v u t w
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat)
-  (F G : PresheafOfModules.{t} (Oforget O))
+  (F G : PresheafOfModules.{t} (DCAG.ringPresheaf O))
 
 /-- **Evaluation of a section of the internal hom.**  A section of `internalHom O F G` over `U`
 is a morphism `F|_U ⟶ G|_U` of presheaves of modules on the slice site `C/U`; it is applied to a

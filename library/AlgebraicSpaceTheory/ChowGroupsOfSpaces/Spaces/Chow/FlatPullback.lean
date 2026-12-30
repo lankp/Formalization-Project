@@ -55,7 +55,8 @@ namespace AlgebraicGeometry.Space
 
 /-- **Stacks 0EP6, closedness.** The inverse image of a closed subset of the points of `Y`
 under a morphism `f : X ⟶ Y` of algebraic spaces over `S` is closed in the points of `X`. -/
-@[stacks 0EP6 "closedness"]
+@[stacks 0EP6 "closedness",
+  stacks 0CZG]
 theorem isClosed_preimage_pointsMap
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

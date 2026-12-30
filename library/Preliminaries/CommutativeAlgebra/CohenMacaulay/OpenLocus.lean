@@ -179,20 +179,13 @@ theorem Algebra.exists_relativeDimensionAt_eq_natCast (R : Type*) {S : Type*} [C
     [CommRing S] [Algebra R S] [Algebra.FiniteType R S] (q : Ideal S) [q.IsPrime] :
     ∃ n : ℕ, Algebra.relativeDimensionAt R q = n := by
   obtain ⟨Q, hQ, hQq⟩ := Ideal.Fiber.exists_comap_includeRight_eq q (q.under R) rfl
-  rw [Algebra.relativeDimensionAt_eq_localKrullDim q (q.under R) rfl Q hQq,
-    ← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
-  obtain ⟨⟨U, hxU, _, hEq⟩, -⟩ := topologicalKrullDimAt_isLeast _
-    (⟨Q, hQ⟩ : PrimeSpectrum ((q.under R).Fiber S))
-  have h0 : 0 ≤ topologicalKrullDimAt (PrimeSpectrum ((q.under R).Fiber S)) ⟨Q, hQ⟩ := by
-    rw [hEq, topologicalKrullDim]
-    have : Nonempty (TopologicalSpace.IrreducibleCloseds ↥U) :=
-      ⟨⟨closure {⟨_, hxU⟩}, isIrreducible_singleton.closure, isClosed_closure⟩⟩
-    exact Order.krullDim_nonneg
+  rw [Algebra.relativeDimensionAt_eq_topologicalKrullDimAt q (q.under R) rfl Q hQq]
+  have h0 : 0 ≤ topologicalKrullDimAt (PrimeSpectrum ((q.under R).Fiber S)) ⟨Q, hQ⟩ :=
+    topologicalKrullDimAt_nonneg _
   have hle : topologicalKrullDimAt (PrimeSpectrum ((q.under R).Fiber S)) ⟨Q, hQ⟩ ≤
       ringKrullDim ((q.under R).Fiber S) := by
-    rw [topologicalKrullDimAt, ← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
-    exact iInf_le_of_le ⟨Set.univ, Set.mem_univ _, isOpen_univ⟩
-      (IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ _).isHomeomorph).le
+    rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
+    exact topologicalKrullDimAt_le_topologicalKrullDim _
   have hne := ne_top_of_le_ne_top (ringKrullDim_ne_top_of_finiteType
     (κ := (q.under R).ResidueField)) hle
   generalize topologicalKrullDimAt (PrimeSpectrum ((q.under R).Fiber S)) ⟨Q, hQ⟩ = a at h0 hne
@@ -499,8 +492,8 @@ theorem flat_localization_iff [Module.Flat R T] [Algebra.FinitePresentation R T]
     Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv
       ((Ideal.quotEquivOfEq hIM).trans (fiberRingEquiv R r (Localization.AtPrime r)))
   have hdim : Algebra.relativeDimensionAt p.ResidueField PT = Algebra.relativeDimensionAt R r := by
-    rw [relativeDimensionAt_eq_localKrullDim_of_field,
-      Algebra.relativeDimensionAt_eq_localKrullDim r p rfl PT hPTr]
+    rw [relativeDimensionAt_eq_topologicalKrullDimAt_of_field,
+      Algebra.relativeDimensionAt_eq_topologicalKrullDimAt r p rfl PT hPTr]
   rw [← hCM, ← hdim, ← hRE]
   -- `B_𝔪 = R[t]_{𝔯'}/𝔭R[t]_{𝔯'}` is a localization of `κ(𝔭)[t_1, …, t_d]`
   let : Algebra (MvPolynomial σ p.ResidueField) (Localization.AtPrime r' ⧸ IB) :=
@@ -639,12 +632,9 @@ theorem Algebra.isOpen_setOf_isMaximalCohenMacaulay_fiber_and_relativeDimensionA
   rintro q ⟨hCM, hdim⟩
   -- Lemma 00QE: after localizing, `S` is quasi-finite over `R[t_1, …, t_d]`
   obtain ⟨Q, hQ, hQq⟩ := Ideal.Fiber.exists_comap_includeRight_eq q.asIdeal (q.asIdeal.under R) rfl
-  have hQE : _root_.relativeDimensionAt R S (q.asIdeal.under R) ⟨Q, hQ⟩ =
-      ((d : ℕ∞) : WithBot ℕ∞) := by
-    rw [_root_.relativeDimensionAt, krullDimAt_eq_topologicalKrullDimAt,
-      TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim,
-      ← Algebra.relativeDimensionAt_eq_localKrullDim q.asIdeal _ rfl Q hQq, hdim]
-    rfl
+  have hQE : topologicalKrullDimAt (PrimeSpectrum ((q.asIdeal.under R).Fiber S)) ⟨Q, hQ⟩ =
+      ((d : ℕ∞) : WithBot ℕ∞) :=
+    (Algebra.relativeDimensionAt_eq_topologicalKrullDimAt q.asIdeal _ rfl Q hQq).symm.trans hdim
   obtain ⟨g, hg, φ, hφ, -, hqf⟩ := quasiFinite_over_polynomial_of_relativeDimension R S q
     (q.asIdeal.under R) ⟨Q, hQ⟩ (PrimeSpectrum.ext hQq) d hQE
   let : Algebra (MvPolynomial (Fin d) R) (Localization.Away g) := φ.toAlgebra

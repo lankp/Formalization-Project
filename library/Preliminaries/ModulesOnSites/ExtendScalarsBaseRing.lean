@@ -9,6 +9,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.RingTheory.RingHom.Flat
 public import Mathlib.RingTheory.TensorProduct.Basic
+public import Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 
 /-!
 # Extension of scalars: the base ring, and flatness
@@ -19,7 +20,7 @@ injective `S`-linear map as soon as `S` is flat over `R`.
 
 ## Main definitions
 
-* `ModuleCat.ExtendScalars.objSelfIso`: the isomorphism `S ⊗_R R ≅ S`, the value of extension of
+* `RingHom.extendScalarsRingIso`: the isomorphism `S ⊗_R R ≅ S`, the value of extension of
   scalars on the base ring.
 
 ## Main results
@@ -63,16 +64,9 @@ lemma hom_ext_one_tmul {M : ModuleCat.{u} R} {N : ModuleCat.{u} S}
     (h : ∀ m : M, α ((1 : S) ⊗ₜ[R,f] m) = β ((1 : S) ⊗ₜ[R,f] m)) : α = β :=
   ModuleCat.ExtendScalars.hom_ext h
 
-/-- **Extension of scalars takes the base ring to the base ring:** `S ⊗_R R ≅ S`. This is the
-right unitor `TensorProduct.AlgebraTensorModule.rid`, read in the `ModuleCat.extendScalars`
-spelling of the tensor product. -/
-def objSelfIso : (ModuleCat.extendScalars f).obj (ModuleCat.of R R) ≅ ModuleCat.of S S :=
-  let _ := f.toAlgebra
-  (TensorProduct.AlgebraTensorModule.rid R S S).toModuleIso
-
 /-- The isomorphism `objSelfIso f : S ⊗_R R ≅ S` sends `s ⊗ r` to `s * f r`. -/
 @[simp] lemma objSelfIso_hom_tmul (s : S) (r : R) :
-    (objSelfIso f).hom (s ⊗ₜ[R,f] r) = s * f r := by
+    (RingHom.extendScalarsRingIso f).hom (s ⊗ₜ[R,f] r) = s * f r := by
   let _ := f.toAlgebra
   change (TensorProduct.AlgebraTensorModule.rid R S S) (s ⊗ₜ[R] r) = _
   rw [TensorProduct.AlgebraTensorModule.rid_tmul, Algebra.smul_def, mul_comm]

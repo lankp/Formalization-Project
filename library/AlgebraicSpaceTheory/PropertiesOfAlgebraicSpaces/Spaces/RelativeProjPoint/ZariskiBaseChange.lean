@@ -41,6 +41,7 @@ naturally in `F`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.Sites.SheafSection
 open scoped DCAG.Sites.SheafSection.OfEssentiallySmall
 

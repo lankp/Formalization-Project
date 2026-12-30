@@ -548,6 +548,7 @@ theorem rank_eq_and_annihilator_eq_bot_of_injective [Nontrivial R]
 /-- **Injectivity over a local ring.** Let `R` be a commutative local ring and
 `φ = mulVecLin A : R^m → R^n`.  Then `φ` is injective if and only if `rank φ = m`
 and `Ann_R(I(φ)) = 0`. -/
+@[stacks 00MX "(1) iff (2)"]
 theorem injective_iff_rank_eq_and_annihilator_eq_bot
     [IsLocalRing R] (A : Matrix (Fin n) (Fin m) R) :
     Function.Injective (Matrix.mulVecLin A) ↔
@@ -609,6 +610,7 @@ theorem annihilator_eq_bot_iff_eq_top_or_nonZeroDivisor
 /-- **Injectivity over a Noetherian local ring.** Let `R` be a Noetherian commutative local
 ring and `φ = mulVecLin A : R^m → R^n`. Then `φ` is injective if and only if `rank φ = m` and
 either `I(φ) = R` or `I(φ)` contains a nonzerodivisor. -/
+@[stacks 00MX "(1) iff (3)"]
 theorem injective_iff_rank_eq_and_contains_nonZeroDivisor
     [IsLocalRing R] [IsNoetherianRing R] (A : Matrix (Fin n) (Fin m) R) :
     Function.Injective (Matrix.mulVecLin A) ↔

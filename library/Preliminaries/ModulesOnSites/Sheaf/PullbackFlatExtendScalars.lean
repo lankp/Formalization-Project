@@ -11,6 +11,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.FlatChangeOfRings
 public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-! # Flatness of a pullback: the extension-of-scalars half
 
@@ -96,6 +97,7 @@ availability does constrain `w`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open AlgebraicGeometry.SheafOfModules (IsFlat)
 open DCAG.Sheaves.ToposPushforward (inverseImageRingSheaf)
 
 universe v u w v' u' w'
@@ -143,8 +145,8 @@ This is `DCAG.FlatChangeOfRings.isFlat_extendScalars` read through
 theorem isFlat_extendScalarsFSharp
     (G : _root_.SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)))
-    (hG : DCAG.SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f) G) :
-    DCAG.SheafOfModules.IsFlat (O := X.O) ((extendScalarsFSharp f).obj G) :=
+    (hG : SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f) G) :
+    SheafOfModules.IsFlat (O := X.O) ((extendScalarsFSharp f).obj G) :=
   DCAG.FlatChangeOfRings.isFlat_extendScalars (fSharpCommRingSheaf f) G hG
 
 /-- **The reduction of Stacks 05VD to its inverse-image half.** For a morphism of ringed topoi
@@ -158,9 +160,9 @@ first. The source's proof takes exactly this step ("By Lemma 05V4 it suffices to
 `f⁻¹F` is a flat `f⁻¹O_D`-module"). -/
 theorem isFlat_pullbackModules_of_isFlat_inverseImageModules
     (G : _root_.SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-    (hG : DCAG.SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f)
+    (hG : SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f)
       ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj G)) :
-    DCAG.SheafOfModules.IsFlat (O := X.O) ((f.pullbackModules).obj G) :=
+    SheafOfModules.IsFlat (O := X.O) ((f.pullbackModules).obj G) :=
   isFlat_extendScalarsFSharp f _ hG
 
 end DCAG.Sheaves.RingedToposModules

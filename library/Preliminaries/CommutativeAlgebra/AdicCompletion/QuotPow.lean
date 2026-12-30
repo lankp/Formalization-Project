@@ -148,6 +148,8 @@ public theorem bijective_liftQ_eval {R : Type*} [CommRing R] {I : Ideal R} (hI :
 ideal of `R` and `M` an `R`-module. For every `n` the projection `M^∧ → M/IⁿM` out of the
 `I`-adic completion induces an isomorphism `M^∧/IⁿM^∧ ≃ M/IⁿM` of `R`-modules; at `M = R` this is
 `R^∧/IⁿR^∧ = R/Iⁿ`. -/
+@[stacks 05GG "in particular, `M^∧/IⁿM^∧ ≃ M/IⁿM` as `R`-modules for any `M`, for `I` finitely
+generated; at `M = R` this is `R^∧/IⁿR^∧ = R/Iⁿ`"]
 public noncomputable def quotPowSMulTopEquiv {R : Type*} [CommRing R] {I : Ideal R} (hI : I.FG)
     (M : Type*) [AddCommGroup M] [Module R M] (n : ℕ) :
     (AdicCompletion I M ⧸ (I ^ n • ⊤ : Submodule R (AdicCompletion I M))) ≃ₗ[R]

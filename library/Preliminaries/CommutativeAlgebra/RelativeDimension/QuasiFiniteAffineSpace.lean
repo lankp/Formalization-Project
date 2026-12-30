@@ -310,11 +310,10 @@ to `𝔮`. -/
 public theorem relativeDimensionAt_eq_of_fiber {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (𝔮 : Ideal S) [h𝔮 : 𝔮.IsPrime] :
     Algebra.relativeDimensionAt R 𝔮
-      = _root_.relativeDimensionAt R S
-          (PrimeSpectrum.comap (algebraMap R S) (⟨𝔮, h𝔮⟩ : PrimeSpectrum S)).asIdeal
+      = topologicalKrullDimAt (PrimeSpectrum
+          ((PrimeSpectrum.comap (algebraMap R S) (⟨𝔮, h𝔮⟩ : PrimeSpectrum S)).asIdeal.Fiber S))
           (PrimeSpectrum.preimageHomeomorphFiber R S _ ⟨⟨𝔮, h𝔮⟩, rfl⟩) := by
-  rw [_root_.relativeDimensionAt, krullDimAt_eq_topologicalKrullDimAt,
-    ← topologicalKrullDimAt_eq_of_homeomorph, Algebra.relativeDimensionAt]
+  rw [← topologicalKrullDimAt_eq_of_homeomorph, Algebra.relativeDimensionAt]
 
 /-- The point of `Spec (S ⊗_R κ(𝔭))` attached to a prime `𝔮` of `S` contracts to `𝔮`. -/
 public theorem comap_fiberMap_preimageHomeomorphFiber {R S : Type*} [CommRing R] [CommRing S]
@@ -334,8 +333,8 @@ public theorem exists_quasiFinite_mvPolynomial_away {R S : Type*} [CommRing R] [
     (hn : Algebra.relativeDimensionAt R 𝔮 = (n : WithBot ℕ∞)) :
     ∃ g ∉ 𝔮, ∃ ψ : MvPolynomial (Fin n) R →ₐ[R] Localization.Away g,
       ψ.toRingHom.QuasiFinite := by
-  have hdim : _root_.relativeDimensionAt R S
-      (PrimeSpectrum.comap (algebraMap R S) (⟨𝔮, ‹_›⟩ : PrimeSpectrum S)).asIdeal
+  have hdim : topologicalKrullDimAt (PrimeSpectrum
+      ((PrimeSpectrum.comap (algebraMap R S) (⟨𝔮, ‹_›⟩ : PrimeSpectrum S)).asIdeal.Fiber S))
       (PrimeSpectrum.preimageHomeomorphFiber R S _ ⟨⟨𝔮, ‹_›⟩, rfl⟩)
       = ((n : ℕ∞) : WithBot ℕ∞) := by
     rw [← relativeDimensionAt_eq_of_fiber, hn]

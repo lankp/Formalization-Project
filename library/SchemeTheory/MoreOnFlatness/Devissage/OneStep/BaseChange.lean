@@ -97,8 +97,8 @@ theorem topologicalKrullDim_fiber_eq_of_isPullback {X' X S' S : Scheme.{u}}
     {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S} (h : IsPullback g' f' f g)
     [LocallyOfFiniteType f] (s' : S') :
     topologicalKrullDim ↥(f'.fiber s') = topologicalKrullDim ↥(f.fiber (g s')) := by
-  rw [topologicalKrullDim_eq_iSup_localKrullDim, topologicalKrullDim_eq_iSup_localKrullDim]
-  simp only [← topologicalKrullDimAt_eq_localKrullDim]
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt,
+    topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   have hs : ∀ {A B : Scheme.{u}} (q : A ⟶ B) (t : B),
       (⨆ w : ↥(q.fiber t), topologicalKrullDimAt ↥(q.fiber t) w) =
         ⨆ w : (q : A → B) ⁻¹' {t},

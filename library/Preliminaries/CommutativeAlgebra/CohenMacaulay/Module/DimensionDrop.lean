@@ -43,6 +43,8 @@ Stacks 00N5 and 00N6 (Stacks Proposition 10.103.4):
 open IsLocalRing RingTheory.Sequence
 
 /-- An element is `X`-regular iff it lies in no associated prime of `X`. -/
+@[ega "IV 3.1.9" "affine case X = Spec R",
+  sga "2 III 2.1" "(ii) ⇔ (iv)"]
 private theorem isSMulRegular_iff_forall_notMem_associatedPrimes
     {R : Type*} [CommRing R] [IsNoetherianRing R]
     {X : Type*} [AddCommGroup X] [Module R X] {d : R} :

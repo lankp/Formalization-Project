@@ -278,7 +278,8 @@ a filtered colimit of étale `A`-algebras. -/
 @[stacks 08HS "\"`Λ` is a filtered colimit of étale `R`-algebras\" is
 `ObjectProperty.ind.{u} (fun C : Under R ↦ C.hom.hom.Etale) Λ`, as in Lemma `07C3`; the source's
 `R`-algebra map `A → B` is a map `g` together with the composite `f ≫ g` as the `R`-algebra
-structure of `B`, so the triangle commutes by construction. See the module docstring."]
+structure of `B`, so the triangle commutes by construction. See the module docstring.",
+  stacks 097M]
 theorem ind_etale_of_comp {R A B : CommRingCat.{u}} (f : R ⟶ A) (g : A ⟶ B)
     (hf : ObjectProperty.ind.{u} (fun C : Under R ↦ C.hom.hom.Etale) (Under.mk f))
     (hfg : ObjectProperty.ind.{u} (fun C : Under R ↦ C.hom.hom.Etale) (Under.mk (f ≫ g))) :
@@ -796,7 +797,8 @@ filtered colimit of étale `R`-algebras, then `S'` is a filtered colimit of éta
 `(CommAlgCat.etale R).ind.{u} (CommAlgCat.of R Λ)`, as in Lemma `04GN`, and the source's `S ⊗_R R'`
 is an abstract `Algebra.IsPushout R S R' S'` rather than a model of the tensor product. Tagged
 jointly with `filteredColimitEtale_baseChange`, which is this lemma for the predicate
-`IsFilteredColimitOfEtale` and the model `TensorProduct R R' A`. See the module docstring."]
+`IsFilteredColimitOfEtale` and the model `TensorProduct R R' A`. See the module docstring.",
+  stacks 097J]
 theorem ind_etale_of_isPushout (R S R' S' : Type u) [CommRing R] [CommRing S]
     [CommRing R'] [CommRing S'] [Algebra R S] [Algebra R R'] [Algebra R S'] [Algebra S S']
     [Algebra R' S'] [IsScalarTower R S S'] [IsScalarTower R R' S']
@@ -821,7 +823,8 @@ a filtered colimit of étale `B`-algebras. -/
 `(CommAlgCat.etale R).ind.{u} (CommAlgCat.of R Λ)`, as in Lemma `04GN`, and the source's
 `A → B → C` is an `IsScalarTower A B C`. Tagged jointly with `CommRingCat.ind_etale_of_comp`,
 which is this lemma for ring maps and the `ObjectProperty.ind` spelling on `Under R`. See the
-module docstring."]
+module docstring.",
+  stacks 097M]
 theorem ind_etale_of_comp {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
     (hB : (CommAlgCat.etale.{u} A).ind.{u} (CommAlgCat.of A B))
@@ -834,6 +837,7 @@ theorem ind_etale_of_comp {A B C : Type u} [CommRing A] [CommRing B] [CommRing C
 /-- **A filtered colimit of étale algebras over a filtered colimit of étale algebras.** Let
 `A → B → C` be ring maps. If `B` is a filtered colimit of étale `A`-algebras and `C` is a
 filtered colimit of étale `B`-algebras, then `C` is a filtered colimit of étale `A`-algebras. -/
+@[stacks 097K]
 theorem ind_etale_comp {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
     (hB : (CommAlgCat.etale.{u} A).ind.{u} (CommAlgCat.of A B))

@@ -9,6 +9,7 @@ module
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
 public import Preliminaries.ModulesOnSites.Presheaf.TensorHomAdjunction
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The tensor--internal-Hom adjunction for sheaves of modules
@@ -103,7 +104,7 @@ namespace DCAG.PresheafOfModules.InternalHom
 universe v u
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v})
-variable (F G H : _root_.PresheafOfModules.{max u v} (Oforget O))
+variable (F G H : _root_.PresheafOfModules.{max u v} (ringPresheaf O))
 
 /-- The currying correspondence of the presheaf clause of Stacks 03EO, read on plain sections:
 the morphism `F ⟶ Hom_O(G, H)` attached to `b : F ⊗ G ⟶ H` sends a section `x` of `F` over `U`

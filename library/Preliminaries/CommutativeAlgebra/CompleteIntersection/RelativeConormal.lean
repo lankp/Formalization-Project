@@ -881,7 +881,10 @@ theorem Algebra.Presentation.flat_localization_quotient_relation {R : Type*} [Co
 global complete intersection (Definition 00SP). Then the conormal module `I/I²` of
 `I = (f_1, …, f_c)` is free over `S` on the classes of `f_1, …, f_c`. -/
 @[stacks 00SV "(3): the conormal module `I/I²` is `P.toExtension.Cotangent`, and the basis is
-pinned: its `i`-th vector is the class of the relation `f_i`."]
+pinned: its `i`-th vector is the class of the relation `f_i`.",
+  stacks 0FL9 "conormal basis",
+  stacks 0FKC "the conormal module (f_1, ..., f_n)/(f_1, ..., f_n)^2 is free on the classes
+f-bar_i"]
 theorem Algebra.Presentation.exists_basis_cotangent_relation {R : Type*} [CommRing R] {S : Type*}
     [CommRing S] [Algebra R S] {ι : Type*} [Finite ι] {c : ℕ}
     (P : Algebra.Presentation R S ι (Fin c)) [P.IsRelativeGlobalCompleteIntersection] :

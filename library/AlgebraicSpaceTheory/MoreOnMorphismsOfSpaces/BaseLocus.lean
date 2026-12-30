@@ -60,17 +60,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_GorensteinBaseLocus :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_GorensteinBaseLocus
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_GorensteinBaseLocus B S hS).has_limit _
-
 /-- **Tag 0E19 along an arbitrary cartesian square.** For a flat morphism `f : X ⟶ Y` of
 algebraic spaces over `S` which is locally of finite presentation and any cartesian square over
 it, the Gorenstein locus of the second projection is the inverse image of the Gorenstein locus

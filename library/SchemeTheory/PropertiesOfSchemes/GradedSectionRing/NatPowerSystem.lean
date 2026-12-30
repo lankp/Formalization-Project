@@ -8,12 +8,13 @@ module
 
 public import Preliminaries.SheavesOfModules.TensorPowerAssoc.Basic
 public import SchemeTheory.ConstructionsOfSchemes.GradedSectionRing.PowerSystemComparison
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The iterated tensor powers as a power system
 
 Let `C` be a monoidal category and `L` an object of `C`. The iterated tensor powers
-`DCAG.TensorPowers.natTensorPow L n`, with `natTensorPow L 0 = 𝟙_ C` and
+`CategoryTheory.MonoidalCategory.tensorPow L n`, with `natTensorPow L 0 = 𝟙_ C` and
 `natTensorPow L (n + 1) = natTensorPow L n ⊗ L`, form a `DCAG.Monoidal.PowerSystem` whose
 zeroth-power identification and successor comparisons are identities. Its multiplication
 isomorphisms are `DCAG.GradedSections.powAddIso`, and its product of global sections is
@@ -52,6 +53,7 @@ system with the integer tensor powers of `L` is multiplicative.
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry.SheafOfModules (IsInvertible)
 
 universe v u w
@@ -87,7 +89,7 @@ open DCAG.TensorPowers
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 /-- The iterated tensor powers of `L` as a power system: both the identification of the zeroth
 power with the tensor unit and the successor comparison `L ^⊗ n ⊗ L ≅ L ^⊗ (n + 1)` are the
@@ -95,7 +97,7 @@ identity. -/
 @[implicit_reducible]
 def natPowerSystem (L : C) : DCAG.Monoidal.PowerSystem C where
   gen := L
-  obj := natTensorPow L
+  obj := tensorPow L
   objZeroIso := Iso.refl _
   succIso _ := Iso.refl _
 
@@ -105,7 +107,7 @@ theorem natPowerSystem_gen (L : C) : (natPowerSystem L).gen = L := rfl
 
 /-- The `n`-th object of `natPowerSystem L` is `natTensorPow L n`. -/
 @[simp]
-theorem natPowerSystem_obj (L : C) (n : ℕ) : (natPowerSystem L).obj n = natTensorPow L n := rfl
+theorem natPowerSystem_obj (L : C) (n : ℕ) : (natPowerSystem L).obj n = tensorPow L n := rfl
 
 /-- The zeroth-power identification of `natPowerSystem L` is the identity. -/
 @[simp]
@@ -121,13 +123,13 @@ theorem natPowerSystem_mulIso (L : C) (n : ℕ) : ∀ m : ℕ,
     (natPowerSystem L).mulIso n m = powAddIso L n m
   | 0 => by
       refine Iso.ext ?_
-      change (natTensorPow L n ◁ 𝟙 (𝟙_ C)) ≫ (ρ_ (natTensorPow L n)).hom
+      change (tensorPow L n ◁ 𝟙 (𝟙_ C)) ≫ (ρ_ (tensorPow L n)).hom
         = (powAddIso L n 0).hom
       rw [MonoidalCategory.whiskerLeft_id, Category.id_comp, powAddIso_zero_right]
   | m + 1 => by
       refine Iso.ext ?_
-      change (natTensorPow L n ◁ 𝟙 (natTensorPow L m ⊗ L)) ≫
-          (α_ (natTensorPow L n) (natTensorPow L m) L).inv ≫
+      change (tensorPow L n ◁ 𝟙 (tensorPow L m ⊗ L)) ≫
+          (α_ (tensorPow L n) (tensorPow L m) L).inv ≫
           (((natPowerSystem L).mulIso n m).hom ▷ L) ≫ 𝟙 ((natPowerSystem L).obj (n + m) ⊗ L)
         = (powAddIso L n (m + 1)).hom
       rw [MonoidalCategory.whiskerLeft_id, Category.id_comp, Category.comp_id,
@@ -147,14 +149,14 @@ theorem coherence_leftUnitor_inv_whiskerRight {A B D E : C} (s : 𝟙_ C ⟶ A) 
 multiplication morphism.** `DCAG.GradedSections.mulMap s m` is the left unitor followed by
 `s` whiskered by `natTensorPow L m` and the multiplication morphism `powAdd L n m`. -/
 theorem mulMap_eq_powAdd {L : C} {n : ℕ} (s : powSections L n) : ∀ m : ℕ,
-    mulMap s m = (λ_ (natTensorPow L m)).inv ≫ (s ▷ natTensorPow L m) ≫ powAdd L n m
+    mulMap s m = (λ_ (tensorPow L m)).inv ≫ (s ▷ tensorPow L m) ≫ powAdd L n m
   | 0 => by
-      change s = (λ_ (𝟙_ C)).inv ≫ (s ▷ (𝟙_ C)) ≫ (ρ_ (natTensorPow L n)).hom
+      change s = (λ_ (𝟙_ C)).inv ≫ (s ▷ (𝟙_ C)) ≫ (ρ_ (tensorPow L n)).hom
       rw [rightUnitor_naturality, ← unitors_equal, Iso.inv_hom_id_assoc]
   | m + 1 => by
       change mulMap s m ▷ L
-        = (λ_ (natTensorPow L m ⊗ L)).inv ≫ (s ▷ (natTensorPow L m ⊗ L)) ≫
-            (α_ (natTensorPow L n) (natTensorPow L m) L).inv ≫ (powAdd L n m ▷ L)
+        = (λ_ (tensorPow L m ⊗ L)).inv ≫ (s ▷ (tensorPow L m ⊗ L)) ≫
+            (α_ (tensorPow L n) (tensorPow L m) L).inv ≫ (powAdd L n m ▷ L)
       rw [coherence_leftUnitor_inv_whiskerRight, mulMap_eq_powAdd s m]
 
 /-- **The product of two sections of iterated tensor powers is the power-system product of
@@ -182,7 +184,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategory
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
   (L : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
@@ -192,7 +194,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 integer tensor powers, in nonnegative degree.** It is the comparison
 `DCAG.Monoidal.PowerSystem.compare` of the two power systems along the identity of `L`. -/
 def natTensorPowCompare (n : ℕ) :
-    natTensorPow L n ≅ tensorPower O hO L (n : ℤ) :=
+    tensorPow L n ≅ tensorPower O hO L (n : ℤ) :=
   DCAG.Monoidal.PowerSystem.compare (natPowerSystem L) (tensorPowerSystem O hO L)
     (Iso.refl L) n
 

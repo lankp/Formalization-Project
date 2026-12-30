@@ -41,7 +41,7 @@ proper, flat and of finite presentation between Noetherian spaces (GL26 Lemma 9.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 namespace DCAG.BaseChange
 

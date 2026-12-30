@@ -9,12 +9,14 @@ module
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartCocycleMatch
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjSectionsUniqueness
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Morphisms into `Proj` from a graded map of section rings
 
 Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)`, let `d > 0` and let `U_d ⊆ X` be the
 open of Equation 27.12.0.1. Let `Y` be a scheme, `L` an invertible `𝒪_Y`-module and
+open CategoryTheory.MonoidalCategory (tensorPow)
 `ψ : A^{(d)} → Γ_*(Y, L)` a graded ring map whose degree-`d` part generates `L`. [Stacks, Tag
 01N8] produces a morphism `φ : Y ⟶ X` factoring through `U_d` together with an isomorphism
 `α : φ⁎𝒪_{U_d}(d) ≅ L` identifying `ψ^d_φ` with `ψ`, and asserts that the pair `(φ, α)` is
@@ -125,7 +127,6 @@ open DCAG.AlgebraicGeometry.ProjSectionsUnique (Pair pair_eq eq_of_smul_restrict
 open DCAG.MorphismToProj (HomogeneousRatios)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.TensorPowerTrivialize (resTop)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 
@@ -145,7 +146,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 which is how every statement on the existence side of [Stacks, Tag 01N8] is indexed, while the
 isomorphism `α` of the tag goes to `L` itself. This is the only difference, and it is isolated
 here. -/
-def unitorPow {Y : Scheme.{u}} (L : Y.Modules) : natTensorPow L 1 ≅ L := λ_ L
+def unitorPow {Y : Scheme.{u}} (L : Y.Modules) : MonoidalCategory.tensorPow L 1 ≅ L := λ_ L
 
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {d : ℕ} {Y : Scheme.{u}} {L : Y.Modules}
@@ -162,7 +163,7 @@ in.** This is the first transport applied to the nonvanishing opens, by
 be stated for `L` while the charts are built over `L ^⊗ 1`. -/
 theorem nonvanishingOpen_psiSection (ψ : VeroneseSections 𝒜 d L) (f : 𝒜 d) :
     nonvanishingOpen Y L (psiSection 𝒜 ψ f)
-      = nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.2 1) :=
+      = nonvanishingOpen Y (MonoidalCategory.tensorPow L 1) (ψ.pow f.2 1) :=
   Opens.ext (DCAG.Ample.nonvanishingLocus_congr (unitorPow L) _)
 
 /-! ### The second transport: the twist degrees `1 * d` and `d` -/
@@ -261,7 +262,7 @@ is `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections.homOfLE_chart` i
 `chartToProj` spelling, which is the one
 `DCAG.AlgebraicGeometry.ProjChartGluing.appLE_awayToSection` consumes. -/
 theorem homOfLE_chartToProj (ψ : VeroneseSections 𝒜 d L) {f : A} (hf : f ∈ 𝒜 d) (hd : 0 < d)
-    {W W' : Y.Opens} (hW : W ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hf 1))
+    {W W' : Y.Opens} (hW : W ≤ nonvanishingOpen Y (MonoidalCategory.tensorPow L 1) (ψ.pow hf 1))
     (h : W' ≤ W) :
     Y.homOfLE h ≫ (ψ.homogeneousRatios hf hW).chartToProj hd
       = (ψ.homogeneousRatios hf (h.trans hW)).chartToProj hd := by
@@ -289,10 +290,10 @@ def IsCompatible (ψ : VeroneseSections 𝒜 d L) (p : Pair 𝒜 L d) : Prop :=
   (∀ (f : 𝒜 d) (V : Y.Opens)
       (hV : V ≤ toProj 𝒜 p.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
       (n : ℕ) (x : A) (hx : x ∈ 𝒜 (n • d)) (a : 𝒜 (n * d)), (a : A) = x →
-      resTop (natTensorPow L n) (ψ.toFun n a) V
+      resTop (MonoidalCategory.tensorPow L n) (ψ.toFun n a) V
         = (toProj 𝒜 p.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V hV
             (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n x hx))
-          • resTop (natTensorPow L n) (ψ.pow f.2 n) V)
+          • resTop (MonoidalCategory.tensorPow L n) (ψ.pow f.2 n) V)
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
 /-- **A compatible `α` carries the pulled-back degree-`d` section of `f` to `ψ(f)`.** This is the
@@ -340,7 +341,7 @@ theorem appLE_eq {ψ : VeroneseSections 𝒜 d L} {p q : Pair 𝒜 L d}
         (nonvanishingOpen Y L (psiSection 𝒜 ψ f)) (preimage_basicOpen_eq 𝒜 hq f).ge
         (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n x hx)) := by
   have hmem : x ∈ 𝒜 (n * d) := by simpa [smul_eq_mul] using hx
-  refine eq_of_smul_restrict_eq (natTensorPow L n) (ψ.pow f.2 n)
+  refine eq_of_smul_restrict_eq (MonoidalCategory.tensorPow L n) (ψ.pow f.2 n)
     ((nonvanishingOpen_psiSection 𝒜 ψ f).le.trans (ψ.le_nonvanishingOpen_pow f.2 n))
     (hp.2 f _ (preimage_basicOpen_eq 𝒜 hp f).ge n x hx ⟨x, hmem⟩ rfl)
     (hq.2 f _ (preimage_basicOpen_eq 𝒜 hq f).ge n x hx ⟨x, hmem⟩ rfl)
@@ -378,7 +379,7 @@ theorem existsUnique_pair (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     ∃! p : Pair 𝒜 L d, IsCompatible 𝒜 ψ p := by
   have hWle : ∀ g : 𝒜 d,
       nonvanishingOpen Y L (psiSection 𝒜 ψ g)
-        ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1) :=
+        ≤ nonvanishingOpen Y (MonoidalCategory.tensorPow L 1) (ψ.pow g.2 1) :=
     fun g => (nonvanishingOpen_psiSection 𝒜 ψ g).le
   have hpair : IsCompatible 𝒜 ψ
       ⟨glued 𝒜 ψ hd hWle hgen, alphaGlued 𝒜 ψ hd hWle hgen ≪≫ unitorPow L⟩ := by
@@ -387,7 +388,7 @@ theorem existsUnique_pair (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
         Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply,
         alphaGlued_hom_app_top 𝒜 ψ hd hWle hgen ⟨(x : A), by simpa using x.2⟩]
       exact congrArg _ (ψ.toFun_eq_pow (by simpa using x.2) 1 x (pow_one _).symm).symm
-    · have hVle : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.2 1) :=
+    · have hVle : V ≤ nonvanishingOpen Y (MonoidalCategory.tensorPow L 1) (ψ.pow f.2 1) :=
         hV.trans (preimage_basicOpen_glued 𝒜 ψ hd hWle hgen f).le
       have hVW : V ≤ nonvanishingOpen Y L (psiSection 𝒜 ψ f) :=
         hVle.trans (nonvanishingOpen_psiSection 𝒜 ψ f).ge

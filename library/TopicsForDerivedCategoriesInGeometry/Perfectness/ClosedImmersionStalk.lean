@@ -73,8 +73,8 @@ theorem perf_push_of_dbCoh_of_isPullback_stalkHom
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (p : (BigFppfOver.toScheme B S hS).obj T) {Z Z' : AlgebraicSpaces B S hS}
-    {i : Z ⟶ Space.yonedaSpace B S hS T} {g : Z' ⟶ Z}
-    {i' : Z' ⟶ Space.yonedaSpace B S hS (stalkObject T p)}
+    {i : Z ⟶ yonedaSpace B S hS T} {g : Z' ⟶ Z}
+    {i' : Z' ⟶ yonedaSpace B S hS (stalkObject T p)}
     (sq : IsPullback g i' i (stalkHom T p)) (hi : IsFinitePresentation B S hS i.hom)
     (hZaff : IsAffineSpace B S hS Z.1) (hreg : IsRegularSpace Z)
     (h : Perf _ ((push i).obj (IntegralTransform.structureObj Z))) {F : D B S hS Z'}

@@ -251,6 +251,7 @@ narrowing of a universe parameter.
 @[expose] public section
 
 open CategoryTheory MonoidalCategory Localization
+open DCAG (ringPresheaf)
 
 universe v u w
 
@@ -258,7 +259,7 @@ namespace DCAG.SheafOfModules.SliceRestriction
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   (U : C)
 
 /-- The structure presheaf restricted to the slice site over `U`. -/
@@ -268,8 +269,8 @@ abbrev sliceRingPresheaf : (Over U)ᵒᵖ ⥤ CommRingCat.{w} := (Over.forget U)
 `PresheafOfModules.pushforward₀OfCommRingCat` so that Mathlib's monoidal structure on it is
 available. -/
 noncomputable abbrev sliceFunctor :
-    PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪) ⥤
-      PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    PresheafOfModules.{w} (ringPresheaf 𝒪) ⥤
+      PresheafOfModules.{w} (ringPresheaf
         (sliceRingPresheaf 𝒪 U)) :=
   PresheafOfModules.pushforward₀OfCommRingCat.{w} (Over.forget U) 𝒪
 
@@ -279,7 +280,7 @@ include h𝒪
 topology. -/
 theorem isSheaf_sliceRingPresheaf :
     Presheaf.IsSheaf (J.over U)
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (sliceRingPresheaf 𝒪 U)) :=
+      (ringPresheaf (sliceRingPresheaf 𝒪 U)) :=
   ((DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).over U).property
 
 /-- The structure sheaf of the slice site. -/
@@ -301,7 +302,7 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCom
 
 /-- Sheafification of presheaves of modules on the slice site. -/
 noncomputable abbrev sliceSheafify :
-    PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    PresheafOfModules.{w} (ringPresheaf
       (sliceRingPresheaf 𝒪 U)) ⥤
       SheafOfModules.{w} (sliceStructureSheaf 𝒪 h𝒪 U) :=
   DCAG.SheafOfModules.sheafifyFunctor (sliceRingPresheaf 𝒪 U)
@@ -310,7 +311,7 @@ noncomputable abbrev sliceSheafify :
 /-- The sheafification unit of `P`, restricted to the slice site over `U`, read as a morphism
 into the underlying presheaf of modules of the restriction of `P^#`. -/
 noncomputable def sliceUnit (P : PresheafOfModules.{w}
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)) :
+  (ringPresheaf 𝒪)) :
     (sliceFunctor 𝒪 U).obj P ⟶
       (SheafOfModules.forget (sliceStructureSheaf 𝒪 h𝒪 U) ⋙
           PresheafOfModules.restrictScalars (𝟙 (sliceStructureSheaf 𝒪 h𝒪 U).obj)).obj
@@ -346,7 +347,7 @@ noncomputable def sliceComparison :
 /-- The component of `sliceComparison` at `P` is the morphism adjoint to the restricted
 sheafification unit. -/
 theorem sliceComparison_app (P : PresheafOfModules.{w}
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)) :
+  (ringPresheaf 𝒪)) :
     (sliceComparison 𝒪 h𝒪 U).app P =
       (PresheafOfModules.sheafificationHomEquiv
         (𝟙 (sliceStructureSheaf 𝒪 h𝒪 U).obj)).symm (sliceUnit 𝒪 h𝒪 U P) := by
@@ -367,11 +368,11 @@ omit [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 /-- The restricted sheafification unit is locally injective: `Over.forget U` is cocontinuous,
 so local injectivity restricts to the slice site. -/
 theorem isLocallyInjective_sliceUnit
-    (P : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+    (P : PresheafOfModules.{w} (ringPresheaf 𝒪))
       :
     Presheaf.IsLocallyInjective (J.over U)
       ((PresheafOfModules.toPresheaf
-        (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (sliceRingPresheaf 𝒪
+        (ringPresheaf (sliceRingPresheaf 𝒪
           U))).map
           (sliceUnit 𝒪 h𝒪 U P)) :=
   have : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map
@@ -386,11 +387,11 @@ omit [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify (J.over U) AddCommGrpCat.{w}] in
 /-- The restricted sheafification unit is locally surjective. -/
 theorem isLocallySurjective_sliceUnit
-    (P : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+    (P : PresheafOfModules.{w} (ringPresheaf 𝒪))
       :
     Presheaf.IsLocallySurjective (J.over U)
       ((PresheafOfModules.toPresheaf
-        (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (sliceRingPresheaf 𝒪
+        (ringPresheaf (sliceRingPresheaf 𝒪
           U))).map
           (sliceUnit 𝒪 h𝒪 U P)) :=
   have : Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf _).map
@@ -403,7 +404,7 @@ theorem isLocallySurjective_sliceUnit
 
 /-- The component of `sliceComparison` at each presheaf of modules is an isomorphism. -/
 instance isIso_sliceComparison_app
-    (P : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+    (P : PresheafOfModules.{w} (ringPresheaf 𝒪))
       :
     IsIso ((sliceComparison 𝒪 h𝒪 U).app P) := by
   rw [sliceComparison_app]

@@ -256,7 +256,8 @@ theorem isEtale_iff_exists_etale_chart_square {F G : (BigFppfOver B S hS)ᵒᵖ 
 /-- A base change of an étale morphism of algebraic spaces over `S` is étale. -/
 @[stacks 03FU,
   stacks 0466 "the base change of an étale morphism of algebraic spaces is étale",
-  sga "1 IX 1.3"]
+  sga "1 IX 1.3",
+  stacks 0EPL "the projection to the source is étale"]
 theorem isEtale_of_isPullback {X' X Z Y : AlgebraicSpaces B S hS}
     (p : X' ⟶ X) (f' : X' ⟶ Z) (f : X ⟶ Y) (g : Z ⟶ Y)
     (h : IsPullback p f' f g) (hf : IsEtale B S hS f.hom) :

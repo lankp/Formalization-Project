@@ -65,6 +65,7 @@ public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
 public import Std.Tactic.BVDecide.Normalize.Prop
 import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.TorOneAndSkyscraper
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 
 /-!
 # Flatness of `O_X`-modules is stalkwise, and `Tor_1` measures flatness (Tags 05NE, 08BQ)
@@ -263,7 +264,7 @@ theorem skyscraperPOMMap_presheaf_app_injective (x : X.carrier)
 /-- Every element of a stalk of a sheafification is the image under `sheafifyStalkFwd` of the
 germ of a section of the presheaf. -/
 private theorem exists_germ_sheafifyStalkFwd_eq (y : X.carrier)
-    (P : PresheafOfModules.{u} ((ringSheaf X).obj))
+    (P : PresheafOfModules.{u} ((structureSheafRing X).obj))
     (a : ↑(TopCat.Presheaf.stalk (sheafify.obj P).val.presheaf y)) :
     ∃ (U : TopologicalSpace.Opens X.carrier) (hU : y ∈ U) (s : P.presheaf.obj (Opposite.op U)),
       a = sheafifyStalkFwd y P

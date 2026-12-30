@@ -115,7 +115,7 @@ noncomputable def homRepresentation : HomRepresentation A x := by
     algebra := endAlgebra A x
     functor := representableDGFunctor A x
     algebraHom := fun n => DirectSum.rangeGradingEquiv R (endFamily A x) n
-    moduleHom := fun y n => DirectSum.rangeGradingEquiv R (repFamily A x y) n
+    moduleHom := fun y n => DirectSum.rangeGradingEquiv R (Hom A x y) n
     algebra_d := ?_
     module_d := ?_
     algebra_mul := ?_
@@ -141,16 +141,16 @@ noncomputable def homRepresentation : HomRepresentation A x := by
         (by change endDifferential A x a.1 = _; rw [hf, endDifferential_of])
     exact h₂.trans (congrArg A.d h₁.symm)
   · intro y n a
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) n a.1).mp a.2
-    have h₁ : DirectSum.rangeGradingEquiv R (repFamily A x y) n a = f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (repFamily A x y) (i := n) a f hf
+    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (Hom A x y) n a.1).mp a.2
+    have h₁ : DirectSum.rangeGradingEquiv R (Hom A x y) n a = f :=
+      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := n) a f hf
     have hmem : repDifferential A x y a.1 ∈
-        DirectSum.rangeGrading R (repFamily A x y) (n + 1) := by
+        DirectSum.rangeGrading R (Hom A x y) (n + 1) := by
       rw [hf, repDifferential_of]
-      exact ⟨A.d f, DirectSum.lof_eq_of R ℤ (repFamily A x y) (n + 1) (A.d f)⟩
-    have h₂ : DirectSum.rangeGradingEquiv R (repFamily A x y) (n + 1)
+      exact ⟨A.d f, DirectSum.lof_eq_of R ℤ (Hom A x y) (n + 1) (A.d f)⟩
+    have h₂ : DirectSum.rangeGradingEquiv R (Hom A x y) (n + 1)
         ⟨repDifferential A x y a.1, hmem⟩ = A.d f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (repFamily A x y) (i := n + 1) _ (A.d f)
+      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := n + 1) _ (A.d f)
         (by change repDifferential A x y a.1 = _; rw [hf, repDifferential_of])
     exact h₂.trans (congrArg A.d h₁.symm)
   · intro m n k h a b
@@ -183,50 +183,50 @@ noncomputable def homRepresentation : HomRepresentation A x := by
     exact ⟨⟨DirectSum.of (endFamily A x) 0 (A.id x), hmem⟩, (endTotal_one_eq A x).symm,
       DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := 0) _ (A.id x) rfl⟩
   · intro y m n k h a b
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) m a.1).mp a.2
+    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (Hom A x y) m a.1).mp a.2
     obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n b.1).mp b.2
-    have hmem : DirectSum.of (repFamily A x y) k (A.comp h f g) ∈
-        DirectSum.rangeGrading R (repFamily A x y) k :=
-      ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (repFamily A x y) k (A.comp h f g)⟩
-    have hval : DirectSum.of (repFamily A x y) k (A.comp h f g) =
+    have hmem : DirectSum.of (Hom A x y) k (A.comp h f g) ∈
+        DirectSum.rangeGrading R (Hom A x y) k :=
+      ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (Hom A x y) k (A.comp h f g)⟩
+    have hval : DirectSum.of (Hom A x y) k (A.comp h f g) =
         repActionLinear A x y (DirectSum.of (endFamily A x) n g)
-          (DirectSum.of (repFamily A x y) m f) := by
+          (DirectSum.of (Hom A x y) m f) := by
       rw [repActionLinear_of]
       exact DirectSum.of_eq_of_heq (show k = m + n by omega)
         (comp_heq (show m + n = k by omega) f g).symm
-    have ha : DirectSum.rangeGradingEquiv R (repFamily A x y) m a = f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (repFamily A x y) (i := m) a f hf
+    have ha : DirectSum.rangeGradingEquiv R (Hom A x y) m a = f :=
+      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := m) a f hf
     have hb : DirectSum.rangeGradingEquiv R (endFamily A x) n b = g :=
       DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := n) b g hg
-    have hc : DirectSum.rangeGradingEquiv R (repFamily A x y) k
-        ⟨DirectSum.of (repFamily A x y) k (A.comp h f g), hmem⟩ = A.comp h f g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (repFamily A x y) (i := k) _ (A.comp h f g) rfl
+    have hc : DirectSum.rangeGradingEquiv R (Hom A x y) k
+        ⟨DirectSum.of (Hom A x y) k (A.comp h f g), hmem⟩ = A.comp h f g :=
+      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := k) _ (A.comp h f g) rfl
     have hcomp : A.comp h f g =
-        A.comp h (DirectSum.rangeGradingEquiv R (repFamily A x y) m a)
+        A.comp h (DirectSum.rangeGradingEquiv R (Hom A x y) m a)
           (DirectSum.rangeGradingEquiv R (endFamily A x) n b) := by rw [ha, hb]
-    refine ⟨⟨DirectSum.of (repFamily A x y) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
-    change DirectSum.of (repFamily A x y) k (A.comp h f g) = repActionLinear A x y b.1 a.1
+    refine ⟨⟨DirectSum.of (Hom A x y) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
+    change DirectSum.of (Hom A x y) k (A.comp h f g) = repActionLinear A x y b.1 a.1
     rw [hf, hg]
     exact hval
   · intro y z m n k h f a
-    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) n a.1).mp a.2
-    have hmem : DirectSum.of (repFamily A x z) k (A.comp h f g) ∈
-        DirectSum.rangeGrading R (repFamily A x z) k :=
-      ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (repFamily A x z) k (A.comp h f g)⟩
-    have hval : DirectSum.of (repFamily A x z) k (A.comp h f g) =
-        repPostcomp A x f (DirectSum.of (repFamily A x y) n g) := by
+    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (Hom A x y) n a.1).mp a.2
+    have hmem : DirectSum.of (Hom A x z) k (A.comp h f g) ∈
+        DirectSum.rangeGrading R (Hom A x z) k :=
+      ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (Hom A x z) k (A.comp h f g)⟩
+    have hval : DirectSum.of (Hom A x z) k (A.comp h f g) =
+        repPostcomp A x f (DirectSum.of (Hom A x y) n g) := by
       rw [repPostcomp_of]
       exact DirectSum.of_eq_of_heq (show k = m + n by omega)
         (comp_heq (show m + n = k by omega) f g).symm
-    have ha : DirectSum.rangeGradingEquiv R (repFamily A x y) n a = g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (repFamily A x y) (i := n) a g hg
-    have hc : DirectSum.rangeGradingEquiv R (repFamily A x z) k
-        ⟨DirectSum.of (repFamily A x z) k (A.comp h f g), hmem⟩ = A.comp h f g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (repFamily A x z) (i := k) _ (A.comp h f g) rfl
+    have ha : DirectSum.rangeGradingEquiv R (Hom A x y) n a = g :=
+      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := n) a g hg
+    have hc : DirectSum.rangeGradingEquiv R (Hom A x z) k
+        ⟨DirectSum.of (Hom A x z) k (A.comp h f g), hmem⟩ = A.comp h f g :=
+      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x z) (i := k) _ (A.comp h f g) rfl
     have hcomp : A.comp h f g =
-        A.comp h f (DirectSum.rangeGradingEquiv R (repFamily A x y) n a) := by rw [ha]
-    refine ⟨⟨DirectSum.of (repFamily A x z) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
-    change DirectSum.of (repFamily A x z) k (A.comp h f g) = repPostcomp A x f a.1
+        A.comp h f (DirectSum.rangeGradingEquiv R (Hom A x y) n a) := by rw [ha]
+    refine ⟨⟨DirectSum.of (Hom A x z) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
+    change DirectSum.of (Hom A x z) k (A.comp h f g) = repPostcomp A x f a.1
     rw [hg]
     exact hval
 

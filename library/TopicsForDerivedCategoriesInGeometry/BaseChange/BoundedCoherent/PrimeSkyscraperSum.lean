@@ -59,6 +59,7 @@ The base scheme is the terminal scheme, which is `Spec ℤ`
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry.BigFppfOver (terminalObj)
 
 namespace DCAG.BaseChange
 
@@ -104,7 +105,7 @@ abbrev specIntSpace : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal :=
 /-- The ring of global functions of `Spec ℤ`, as an object of the site.
 An abbreviation: the statements on `Γ(U, ⊤)` for an affine `U` apply to it. -/
 abbrev specIntRing : CommRingCat.{u} :=
-  Γ((BigFppfOver.toScheme B _ B.contains_terminal).obj (AlgebraicSpace.baseObject B _
+  Γ((BigFppfOver.toScheme B _ B.contains_terminal).obj (terminalObj B _
     B.contains_terminal), ⊤)
 
 /-- The scheme underlying `Spec 𝔽_p`, as an object of the site, is affine. -/
@@ -125,7 +126,7 @@ abbrev primeFieldSpace : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal
 
 /-- The structure morphism `Spec 𝔽_p ⟶ Spec ℤ` in the big fppf site.
 An abbreviation: the lemmas on morphisms to the terminal object apply to it. -/
-abbrev primeFieldObjectHom : primeFieldObject B p ⟶ AlgebraicSpace.baseObject B _
+abbrev primeFieldObjectHom : primeFieldObject B p ⟶ terminalObj B _
     B.contains_terminal :=
   Over.mkIdTerminal.from _
 
@@ -192,7 +193,7 @@ theorem isSMulRegular_natCast_specInt : IsSMulRegular (specIntRing B) (p : specI
 theorem nonempty_push_primeFieldHom_iso :
     Nonempty ((push (primeFieldHom B p)).obj (structureDerived (primeFieldSpace B p)) ≅
       (representedAffineDerivedAssociated B _ B.contains_terminal
-        (AlgebraicSpace.baseObject B _ B.contains_terminal)).obj
+        (terminalObj B _ B.contains_terminal)).obj
         ((DerivedCategory.singleFunctor _ 0).obj
           (ModuleCat.of (specIntRing B) (QuotSMulTop (p : specIntRing B) (specIntRing B))))) :=
   nonempty_pushforward_structureDerived_iso B _ B.contains_terminal (primeFieldObjectHom B p)
@@ -206,14 +207,14 @@ theorem exists_push_primeFieldHom_iso_single :
   obtain ⟨i⟩ := nonempty_push_primeFieldHom_iso B p
   let R' := Γ((BigFppfOver.toScheme B _ B.contains_terminal).obj (primeFieldObject B p), ⊤)
   let Φ := representedAffineAssociated B _ B.contains_terminal
-    (AlgebraicSpace.baseObject B _ B.contains_terminal)
+    (terminalObj B _ B.contains_terminal)
   obtain ⟨e⟩ := ModuleCat.nonempty_restrictScalars_self_iso_quotSMulTop
     (surjective_primeFieldObjectHom B p) (ker_primeFieldObjectHom B p)
   refine ⟨Φ.obj _, fun h ↦ ?_, ⟨i ≪≫ (Φ.mapDerivedCategorySingleFunctor 0).app _⟩⟩
   have := (representedAffineAssociatedFullyFaithful B _ B.contains_terminal
-    (AlgebraicSpace.baseObject B _ B.contains_terminal)).full
+    (terminalObj B _ B.contains_terminal)).full
   have := (representedAffineAssociatedFullyFaithful B _ B.contains_terminal
-    (AlgebraicSpace.baseObject B _ B.contains_terminal)).faithful
+    (terminalObj B _ B.contains_terminal)).faithful
   have hM := IsZero.of_full_of_faithful_of_isZero Φ _ h
   have h₁ : Subsingleton R' := ModuleCat.subsingleton_of_isZero (hM.of_iso e)
   have h₂ : Nontrivial R' :=
@@ -234,7 +235,7 @@ theorem isZero_pull_push_primeFieldHom (h : (p : x.carrier) ≠ 0) :
     map_natCast e p ▸ (IsUnit.mk0 _ h).map e
   exact (isZero_pullback_representedAffineDerivedAssociated_quotSMulTop B _ B.contains_terminal
     (U' := x.siteObject B _ B.contains_terminal _) (U :=
-      AlgebraicSpace.baseObject B _ B.contains_terminal) x.value
+      terminalObj B _ B.contains_terminal) x.value
     (isSMulRegular_natCast_specInt B p) hu).of_iso ((pull x.hom).mapIso i)
 
 /-- The derived pullback of `(t_p)_*𝒪` to a representative of the point `(p)` is `𝒪 ⊕ 𝒪[1]`. -/
@@ -249,7 +250,7 @@ theorem nonempty_pull_push_primeFieldHom_iso (h : (p : x.carrier) = 0) :
   obtain ⟨j⟩ := nonempty_pullback_representedAffineDerivedAssociated_quotSMulTop_iso B _
     B.contains_terminal
     (U' := x.siteObject B _ B.contains_terminal _) (U :=
-      AlgebraicSpace.baseObject B _ B.contains_terminal) x.value
+      terminalObj B _ B.contains_terminal) x.value
     (isSMulRegular_natCast_specInt B p) hu
   exact ⟨(pull x.hom).mapIso i ≪≫ j⟩
 

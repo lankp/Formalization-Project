@@ -289,7 +289,7 @@ theorem nonempty_derivedSheafHomExactSupport_single_iso (G : W.Modules)
   let hstdX := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing Q.X))
   let hstdE := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing Q.Z))
   obtain ⟨estd⟩ := nonempty_derivedSheafHomExactSupport_single_iso_standard D G
-  refine ⟨(DCAG.DerivedModel.modelEquiv hLSE hstdE).fullyFaithfulFunctor.preimageIso ?_⟩
+  refine ⟨(Perfect.derivedEquivalence hLSE hstdE).fullyFaithfulFunctor.preimageIso ?_⟩
   exact (DCAG.Duality.AnyModel.derivedSheafHomExactSupportModelIso Q hLSX hLSE hstdX hstdE).app
       _ ≪≫
     (@DCAG.Duality.AnyModel.derivedSheafHomExactSupport Q hstdX hstdE).mapIso

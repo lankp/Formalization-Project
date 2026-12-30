@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.PropertiesOfSchemes.AmpleFiniteAvoidance.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmpleTheory.Basic
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # A finite set in one nonvanishing open, from ampleness
@@ -26,8 +27,9 @@ Two descriptions of `Γ(X, L ^⊗ n)` meet here and they are not the same term.
   powers of Stacks Tag 01CU, and of honest sections `Γ(tensorPowModule X L n, ⊤)`. That is what
   `DCAG.Ample.IsAmple` and `DCAG.AmpleTheory.IsBasisNonvanishing` are stated with.
 * The **section ring** side speaks of `DCAG.GradedSections.powSections L n`, a morphism out of
-  the monoidal unit into the iterated tensor product `DCAG.TensorPowers.natTensorPow L n`. That
-  is what the product `X_{st} = X_s ∩ X_t` and hence the grading are stated with.
+  the monoidal unit into the iterated tensor product
+  `CategoryTheory.MonoidalCategory.tensorPow L n`. That is what the product `X_{st} = X_s ∩ X_t` and
+  hence the grading are stated with.
 
 `DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow` says the two modules are *equal* in
 nonnegative degree, and `DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv` says the two
@@ -50,7 +52,7 @@ equality.
 ## Implementation notes
 
 The equality of modules is turned into an isomorphism by `eqToIso`, and the category has to be
-pinned: `DCAG.TensorPowers.natTensorPow` is stated for an abstract monoidal category and
+pinned: `CategoryTheory.MonoidalCategory.tensorPow` is stated for an abstract monoidal category and
 `AlgebraicGeometry.Scheme.Modules` is a `def`, so an unpinned `eqToIso` lands in the
 `SheafOfModules` category, where the field `app` used by
 `DCAG.Ample.nonvanishingLocus_congr` does not resolve (the error is "the environment does not
@@ -114,15 +116,15 @@ is the global section of a homogeneous element of the section ring of degree `n`
 nonvanishing locus. -/
 theorem exists_powSections_nvLocus_eq (n : ℕ) (s : Γ(tensorPowModule X L (n : ℤ), ⊤)) :
     ∃ a : powSections L n, nvLocus L a = nonvanishingLocus (tensorPowModule X L (n : ℤ)) s := by
-  have heq : (DCAG.TensorPowers.natTensorPow L n : X.Modules) = tensorPowModule X L (n : ℤ) :=
+  have heq : (MonoidalCategory.tensorPow L n : X.Modules) = tensorPowModule X L (n : ℤ) :=
     DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) L n
-  let e : (DCAG.TensorPowers.natTensorPow L n : X.Modules) ≅ tensorPowModule X L (n : ℤ) :=
+  let e : (MonoidalCategory.tensorPow L n : X.Modules) ≅ tensorPowModule X L (n : ℤ) :=
     eqToIso (C := X.Modules) heq
   obtain ⟨a, ha⟩ := (DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv X
-    (DCAG.TensorPowers.natTensorPow L n)).surjective (e.inv.app ⊤ s)
+    (MonoidalCategory.tensorPow L n)).surjective (e.inv.app ⊤ s)
   refine ⟨a, ?_⟩
-  rw [nvLocus, show globalSection X (DCAG.TensorPowers.natTensorPow L n) a = e.inv.app ⊤ s from
+  rw [nvLocus, show globalSection X (MonoidalCategory.tensorPow L n) a = e.inv.app ⊤ s from
     ha]
   exact nonvanishingLocus_congr e.symm s
 

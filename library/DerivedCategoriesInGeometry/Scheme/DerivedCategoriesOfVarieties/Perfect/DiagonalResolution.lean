@@ -114,6 +114,7 @@ structure ExternalTensorCover (f : X ⟶ Spec (.of R)) (M : (pullback f f).Modul
   epi : Epi map
 
 /-- A scheme locally of finite type over a Noetherian ring is locally Noetherian. -/
+@[stacks 01T6 "locally Noetherian case: `f` locally of finite type, `S` locally Noetherian"]
 private theorem isLocallyNoetherian_of_locallyOfFiniteType [IsNoetherianRing R]
     (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f] : IsLocallyNoetherian X :=
   have : IsLocallyNoetherian (Spec (.of R)) := isLocallyNoetherian_Spec.mpr inferInstance

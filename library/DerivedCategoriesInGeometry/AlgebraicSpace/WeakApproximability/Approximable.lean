@@ -35,7 +35,7 @@ base case needs.
   `u` of Definition 5.3 and Proposition 5.8.
 * `exists_fg_eq_zeroLocusPoints`: the closed subsets of `|Spec R|` with quasi-compact complement
   are the `V(I)` with `I` finitely generated.
-* `exists_site_intObject_isAffine_nonempty`: some big fppf site contains `Spec ℤ`
+* `exists_bigFppfSite_isAffine_nonempty_terminalObj`: some big fppf site contains `Spec ℤ`
   (`AlgebraicGeometry.BigFppfSite.exists_contains`), the witness of the non-vacuity statements.
 
 ## References
@@ -263,10 +263,10 @@ section NonVacuity
 /-- **A site with a non-empty affine object**: some big fppf site contains `Spec ℤ`
 (`AlgebraicGeometry.BigFppfSite.exists_contains`), and over it the object `Spec ℤ`
 (`baseObject`) has affine, non-empty underlying scheme. -/
-theorem exists_site_intObject_isAffine_nonempty :
+theorem exists_bigFppfSite_isAffine_nonempty_terminalObj :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))),
-      IsAffine ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) ∧
-      Nonempty ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) := by
+      IsAffine ((BigFppfOver.toScheme B _ hS).obj (BigFppfOver.terminalObj B _ hS)) ∧
+      Nonempty ((BigFppfOver.toScheme B _ hS).obj (BigFppfOver.terminalObj B _ hS)) := by
   obtain ⟨B, hS⟩ := AlgebraicGeometry.BigFppfSite.exists_contains (Spec (.of ℤ))
   exact ⟨B, hS, inferInstance, inferInstanceAs (Nonempty (Spec (.of ℤ)))⟩
 

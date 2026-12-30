@@ -88,7 +88,7 @@ The commutation with the shift is `Functor.commShiftOfLocalization` along the lo
 `DerivedCategory.Q` of cochain complexes, the lifting isomorphism being the identity: the
 comparison composed with the standard `Q` *is* the `Q` of Tag 079Q
 (`grothendieckModelEquiv_comp_Q`). It is not `DCAG.Perfect.derivedEquivalenceCommShift`,
-which is the commutation of the other comparison `DCAG.DerivedModel.modelEquiv`, an
+which is the commutation of the other comparison `DCAG.Perfect.derivedEquivalence`, an
 equivalence that is not the identity on objects.
 
 Additivity is checked after precomposition with `DerivedCategory.Qh`, a localization at a

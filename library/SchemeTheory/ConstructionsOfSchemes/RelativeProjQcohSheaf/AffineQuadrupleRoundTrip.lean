@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineTripleQuadruple
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # A quadruple is recovered from the triple it induces
@@ -78,6 +79,7 @@ rewriting with `globalSectionHom_apply`, which is not applicable at this spellin
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open DCAG.RingedSpace
 open DCAG.AlgebraicGeometry.CoherentMulSections (powCompare powCompare_hom_app_inv_app)
@@ -94,7 +96,6 @@ universe v w
 namespace DCAG.SheafOfModules.Invertible
 
 open MonoidalCategory
-open DCAG.TensorPowers (natTensorPow)
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
@@ -126,7 +127,7 @@ theorem natTensorPowCompare_one_comp_tensorPowerOneIso
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (O : Cᵒᵖ ⥤ CommRingCat.{w})
     (hO : Presheaf.IsSheaf J
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+      (ringPresheaf O))
     [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
     (L : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
@@ -137,7 +138,7 @@ theorem natTensorPowCompare_one_comp_tensorPowerOneIso
       = (DCAG.SheafOfModules.tensorObjIso O hO
           (_root_.SheafOfModules.unit
             (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom := by
-    change 𝟙 _ ≫ (𝟙 (natTensorPow L 0) ⊗ₘ 𝟙 L) ≫
+    change 𝟙 _ ≫ (𝟙 (tensorPow L 0) ⊗ₘ 𝟙 L) ≫
         ((DCAG.SheafOfModules.tensorObjIso O hO
           (_root_.SheafOfModules.unit
             (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom ≫ 𝟙 _) = _
@@ -146,7 +147,7 @@ theorem natTensorPowCompare_one_comp_tensorPowerOneIso
         (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom
     exact (Category.id_comp _).trans
       ((congrArg (fun morphism => morphism ≫ (comparison ≫ 𝟙 _))
-        (MonoidalCategory.id_tensorHom_id (natTensorPow L 0) L)).trans
+        (MonoidalCategory.id_tensorHom_id (tensorPow L 0) L)).trans
           ((Category.id_comp _).trans (Category.comp_id comparison)))
   have h2 : (DCAG.SheafOfModules.TensorPower.tensorPowerOneIso O hO L).hom
       = (DCAG.SheafOfModules.tensorSheafLeftUnitor O hO L).hom :=
@@ -366,7 +367,7 @@ comparison `L ^⊗ n ≅ L^{⊗ n}` of [Stacks, Tag 01CU] on both sides. -/
 def comparisonFamily {M N : T.Modules}
     [DCAG.Ample.IsInvertibleModule T M] [DCAG.Ample.IsInvertibleModule T N]
     (γ : laurent M ≅ laurent N) (n : ℕ) :
-    DCAG.TensorPowers.natTensorPow M n ≅ DCAG.TensorPowers.natTensorPow N n :=
+    tensorPow M n ≅ tensorPow N n :=
   powCompare M n ≪≫
     { hom := γ.hom.app (n : ℤ)
       inv := γ.inv.app (n : ℤ)
@@ -377,7 +378,7 @@ def comparisonFamily {M N : T.Modules}
 /-- `comparisonFamily γ n` on a global section. -/
 theorem comparisonFamily_hom_app {M N : T.Modules}
     [DCAG.Ample.IsInvertibleModule T M] [DCAG.Ample.IsInvertibleModule T N]
-    (γ : laurent M ≅ laurent N) (n : ℕ) (z : Γ(DCAG.TensorPowers.natTensorPow M n, ⊤)) :
+    (γ : laurent M ≅ laurent N) (n : ℕ) (z : Γ(tensorPow M n, ⊤)) :
     (comparisonFamily γ n).hom.app ⊤ z
       = (powCompare N n).inv.app ⊤ ((γ.hom.app (n : ℤ)).val.app
           (op (⊤ : Opens T.toRingedSpace.carrier)) ((powCompare M n).hom.app ⊤ z)) := rfl
@@ -469,10 +470,10 @@ theorem powCompare_one_comp_onePowIso (M : T.Modules)
 
 /-- `powCompare_one_comp_onePowIso` read on a global section. -/
 theorem onePowIso_hom_app_powCompare_one (M : T.Modules)
-    [DCAG.Ample.IsInvertibleModule T M] (y : Γ(DCAG.TensorPowers.natTensorPow M 1, ⊤)) :
+    [DCAG.Ample.IsInvertibleModule T M] (y : Γ(tensorPow M 1, ⊤)) :
     (onePowIso M).hom.app ⊤ ((powCompare M 1).hom.app ⊤ y) = (unitorPow M).hom.app ⊤ y :=
   (hom_app_comp_apply (powCompare M 1).hom (onePowIso M).hom ⊤ y).symm.trans
-    (congrArg (fun φ : DCAG.TensorPowers.natTensorPow M 1 ⟶ M => φ.app ⊤ y)
+    (congrArg (fun φ : tensorPow M 1 ⟶ M => φ.app ⊤ y)
       (powCompare_one_comp_onePowIso M))
 
 /-- **The degree-one compatibility of `comparisonFamily`.** If the degree-one component of `γ` is
@@ -486,7 +487,7 @@ theorem unitorPow_comparisonFamily_one {M N : T.Modules}
       (onePowIso N).hom.app ⊤ ((γ.hom.app 1).val.app
           (op (⊤ : Opens T.toRingedSpace.carrier)) u)
         = β.hom.app ⊤ ((onePowIso M).hom.app ⊤ u))
-    (y : Γ(DCAG.TensorPowers.natTensorPow M 1, ⊤)) :
+    (y : Γ(tensorPow M 1, ⊤)) :
     (unitorPow N).hom.app ⊤ ((comparisonFamily γ 1).hom.app ⊤ y)
       = β.hom.app ⊤ ((unitorPow M).hom.app ⊤ y) :=
   calc (unitorPow N).hom.app ⊤ ((comparisonFamily γ 1).hom.app ⊤ y)

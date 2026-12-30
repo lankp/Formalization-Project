@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Localization
 public import Mathlib.RingTheory.LocalProperties.Injective
 public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomothety.FiniteDual
 public import Preliminaries.MoreOnAlgebra.KInjective.ChangeOfRings
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTorObj
 
 /-!
 # The dimension function of `RHom_A(B, K)` along a surjection
@@ -88,6 +89,7 @@ localization map are each a computation on those values.
 @[expose] public noncomputable section
 
 open CategoryTheory TensorProduct
+open RingTheory.TorIndependence (baseModule)
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -99,12 +101,8 @@ section Bridge
 
 variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
 
-/-- `B` as an `A`-module by restriction of scalars. -/
-abbrev restrictSelf : ModuleCat.{u} A :=
-  (ModuleCat.restrictScalars (algebraMap A B)).obj (ModuleCat.of B B)
-
 /-- The identity is an `A`-linear equivalence from `B` to its restriction of scalars. -/
-def restrictSelfEquiv : B ≃ₗ[A] ↑(restrictSelf A B) where
+def restrictSelfEquiv : B ≃ₗ[A] ↑(baseModule A B) where
   toFun x := x
   invFun x := x
   left_inv _ := rfl
@@ -116,7 +114,7 @@ def restrictSelfEquiv : B ≃ₗ[A] ↑(restrictSelf A B) where
 
 /-- The identity is a `B`-linear equivalence from `B` to its restriction of scalars along
 `A → B`. -/
-def restrictSelfEquivTop : B ≃ₗ[B] ↑(restrictSelf A B) where
+def restrictSelfEquivTop : B ≃ₗ[B] ↑(baseModule A B) where
   toFun x := x
   invFun x := x
   left_inv _ := rfl
@@ -160,7 +158,7 @@ def extendCarrierEquiv (M : ModuleCat.{max v u} A) :
 the base ring acting on the left factor, and the `B`-action restricted to `A`. The underlying
 map is the identity, and the two actions are compared on generators. -/
 def extendSmulEquiv (M : ModuleCat.{max v u} A) :
-    TensorProduct A ↑(restrictSelf A B) ↑M ≃ₗ[A]
+    TensorProduct A ↑(baseModule A B) ↑M ≃ₗ[A]
       ↑((ModuleCat.restrictScalars (algebraMap A B)).obj
         ((ModuleCat.extendScalars (algebraMap A B)).obj M)) where
   toFun t := t
@@ -197,7 +195,7 @@ variable {R P T : Type u} [CommRing R] [CommRing P] [CommRing T]
 `algebraMap R T r` by coextension of scalars along `P → T` is the action of `r` on the target.
 Both send `h` to `x ↦ r • h x`, the left-hand side because `T` is commutative. -/
 theorem coextend_smul_eq {N : Type max v u} [AddCommGroup N] [Module P N] [Module R N]
-    [IsScalarTower R P N] (h : ↑(restrictSelf P T) →ₗ[P] N) (r : R) :
+    [IsScalarTower R P N] (h : ↑(baseModule P T) →ₗ[P] N) (r : R) :
     (algebraMap R T r) • h = r • h := by
   refine LinearMap.ext fun x => ?_
   have h2 : (algebraMap R T r) • x = (algebraMap R P r) • x := by
@@ -214,7 +212,7 @@ target. The underlying map is the identity; `Dualizing.coextend_smul_eq` compare
 def coextendRestrictEquiv (N : ModuleCat.{max v u} P) [Module R ↑N] [IsScalarTower R P ↑N] :
     ↑((ModuleCat.restrictScalars (algebraMap R T)).obj
         ((ModuleCat.coextendScalars (algebraMap P T)).obj N)) ≃ₗ[R]
-      (↑(restrictSelf P T) →ₗ[P] ↑N) where
+      (↑(baseModule P T) →ₗ[P] ↑N) where
   toFun φ := ModuleCat.CoextendScalars.equiv (algebraMap P T) N φ
   invFun ψ := (ModuleCat.CoextendScalars.equiv (algebraMap P T) N).symm ψ
   left_inv φ := (ModuleCat.CoextendScalars.equiv (algebraMap P T) N).symm_apply_apply φ

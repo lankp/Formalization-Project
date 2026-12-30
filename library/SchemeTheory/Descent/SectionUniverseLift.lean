@@ -53,6 +53,7 @@ its sections.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open DCAG (ringPresheaf)
 
 universe u v r m t
 
@@ -154,12 +155,11 @@ end SheafOfModules
 
 namespace DCAG.Modules
 
-open DCAG.SheafOfModules.TensorSheafification (structureRingPresheaf)
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {𝒪 : Cᵒᵖ ⥤ CommRingCat.{r}}
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
-  (hset : Presheaf.IsSheaf J (structureRingPresheaf 𝒪 ⋙ forget RingCat.{r}))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
+  (hset : Presheaf.IsSheaf J (ringPresheaf 𝒪 ⋙ forget RingCat.{r}))
   [J.WEqualsLocallyBijective AddCommGrpCat.{m}] [HasWeakSheafify J AddCommGrpCat.{m}]
 
 universe z
@@ -167,7 +167,7 @@ universe z
 /-- The sheafification unit of a presheaf of modules over the universe lift of the coefficient
 rings, read as a morphism of presheaves of modules over the original coefficient rings. -/
 noncomputable def sheafificationRingULiftDownUnit
-    (P : PresheafOfModules.{m} (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪))) :
+    (P : PresheafOfModules.{m} (ringPresheaf (ringULift.{u, v, r, z} 𝒪))) :
     (presheafRingULiftDown.{u, v, r, z, m} 𝒪).obj P ⟶
       (PresheafOfModules.restrictScalars
             (𝟙 (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj)).obj
@@ -182,7 +182,7 @@ noncomputable def sheafificationRingULiftDownUnit
 /-- On sections, lowering the universe of the coefficient rings leaves the sheafification unit
 of a presheaf of modules unchanged. -/
 theorem toPresheaf_map_sheafificationRingULiftDownUnit
-    (P : PresheafOfModules.{m} (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪))) :
+    (P : PresheafOfModules.{m} (ringPresheaf (ringULift.{u, v, r, z} 𝒪))) :
     (PresheafOfModules.toPresheaf
           (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj).map
         (sheafificationRingULiftDownUnit.{u, v, r, m, z} h𝒪 hset P) =
@@ -192,7 +192,7 @@ theorem toPresheaf_map_sheafificationRingULiftDownUnit
 /-- Lowering the universe of the coefficient rings commutes with sheafification of presheaves
 of modules. -/
 noncomputable def sheafificationRingULiftDownIso
-    (P : PresheafOfModules.{m} (structureRingPresheaf (ringULift.{u, v, r, z} 𝒪))) :
+    (P : PresheafOfModules.{m} (ringPresheaf (ringULift.{u, v, r, z} 𝒪))) :
     (PresheafOfModules.sheafification.{m}
           (𝟙 (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj)).obj
         ((presheafRingULiftDown.{u, v, r, z, m} 𝒪).obj P) ≅

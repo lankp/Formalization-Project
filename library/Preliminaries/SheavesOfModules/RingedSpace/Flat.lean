@@ -53,7 +53,10 @@ namespace AlgebraicGeometry
 
 /-- A morphism of ringed spaces is flat at `x` if its induced homomorphism from
 the stalk at the image of `x` to the stalk at `x` is flat. -/
-@[stacks 02N3 "flat at a point", ega "0 6.7.1" "f flat at x"]
+@[stacks 02N3 "flat at a point", ega "0 6.7.1" "f flat at x",
+  stacks 01U3 "part (1)",
+  stacks 0253 "(2) `f` flat at `x`, applied as `IsFlatAt f.toLRSHom.toShHom x`; this is flatness
+of `f.stalkMap x` by `isFlatAt_iff_flat_stalkMap`"]
 public abbrev IsFlatAt {X Y : AlgebraicGeometry.RingedSpace.{u}} (f : X ⟶ Y) (x : X) :=
   (f.hom.stalkMap x).hom.Flat
 
@@ -65,7 +68,10 @@ public abbrev IsFlat {X Y : AlgebraicGeometry.RingedSpace.{u}} (f : X ⟶ Y) : P
 
 /-- An `O_X`-module is flat over `Y` at `x : X` if its stalk at `x`, regarded
 as an `O_{Y,f(x)}`-module through the stalk map of `f`, is flat. -/
-@[stacks 08KT "part (1)", ega "0 6.7.1" "F f-flat at x"]
+@[stacks 08KT "part (1)", ega "0 6.7.1" "F f-flat at x",
+  stacks 01U3 "part (2)",
+  stacks 0253 "(1) `F` flat over `Y` at `x`, for a module `F` over a morphism `f`, applied as
+`IsFlatOverAt f.toLRSHom.toShHom F x` to any `F : X.Modules`"]
 public noncomputable abbrev IsFlatOverAt {X Y : AlgebraicGeometry.RingedSpace.{u}}
     (f : X ⟶ Y)
     (F : SheafOfModules.{u} ((sheafCompose (Opens.grothendieckTopology X)
@@ -82,7 +88,8 @@ public noncomputable abbrev IsFlatOverAt {X Y : AlgebraicGeometry.RingedSpace.{u
 
 /-- An `O_X`-module is flat over `Y` if it is flat over `Y` at every point of
 `X`. -/
-@[stacks 08KT "part (2)", ega "0 6.7.1" "F f-flat (all x)"]
+@[stacks 08KT "part (2)", ega "0 6.7.1" "F f-flat (all x)",
+  stacks 01U3 "part (4)"]
 public abbrev IsFlatOver {X Y : AlgebraicGeometry.RingedSpace.{u}} (f : X ⟶ Y)
     (F : SheafOfModules.{u} ((sheafCompose (Opens.grothendieckTopology X)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj X.sheaf)) : Prop :=

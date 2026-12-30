@@ -211,6 +211,7 @@ public def strictHenselizationToBase : strictHenselization B S hS s ⟶ S :=
 
 /-- The canonical lift of a geometric point to the strict henselization there: the spectrum of
 the evaluation of étale germs in the residue field of the geometric point. -/
+@[stacks 0GJ5 "the special geometric point"]
 public def geometricPointToStrictHenselization : s.source ⟶ strictHenselization B S hS s :=
   Spec.map (CommRingCat.ofHom (structureSheafStalkToGeometricField B S hS s))
 
@@ -249,7 +250,8 @@ public theorem ofHom_toGeometricField_comp_fromLocalRing :
 /-- **Stacks Project, Tag 0993.** The canonical lift of a geometric point to its strict
 henselization lies over that geometric point, so the strict henselization is a pro-étale
 neighbourhood of the point. -/
-@[stacks 0993 "the canonical geometric point"]
+@[stacks 0993 "the canonical geometric point",
+  stacks 0GJ5 "compatibility of the special geometric point"]
 public theorem geometricPointToStrictHenselization_comp :
     geometricPointToStrictHenselization B S hS s ≫ strictHenselizationToBase B S hS s =
       s.hom := by

@@ -48,9 +48,9 @@ with its structure maps up to the unique compatible `k`-algebra isomorphism, so 
 * [StacksProject 00SC](https://stacks.math.columbia.edu/tag/00SC), Lemma 10.135.4, here
   `Algebra.Generators.tfae_isGlobalCompleteIntersection_away`.
 * [StacksProject 00P2](https://stacks.math.columbia.edu/tag/00P2), here
-  `PrimeSpectrum.localKrullDim_comap_add_height_eq_localKrullDim_add_height_comap`.
+  `PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq`.
 * [StacksProject 00P4](https://stacks.math.columbia.edu/tag/00P4), here
-  `Algebra.IsPushout.localKrullDim_comap_eq`.
+  `Algebra.IsPushout.topologicalKrullDimAt_comap_eq`.
 -/
 
 @[expose] public section
@@ -157,27 +157,19 @@ private theorem flat_mvPolynomial_map {k : Type*} [Field k] {K : Type*} [Field K
 
 /-! ### Local dimensions and heights over a polynomial ring -/
 
-/-- The local Krull dimension at a point is never `-∞`. -/
-private theorem localKrullDim_ne_bot {X : Type*} [TopologicalSpace X] (x : X) :
-    TopologicalSpace.localKrullDim X x ≠ ⊥ := by
-  obtain ⟨⟨U, hxU, _, hd⟩, -⟩ := topologicalKrullDimAt_isLeast X x
-  rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim, hd, Ne,
-    topologicalKrullDim_eq_bot_iff_isEmpty]
-  exact fun h => h.false ⟨x, hxU⟩
-
 /-- The spectrum of a polynomial ring in `n` variables over a field has finite local dimension at
 every point. -/
-private theorem localKrullDim_mvPolynomial_ne_top (k : Type*) [Field k] (n : ℕ)
+private theorem topologicalKrullDimAt_mvPolynomial_ne_top (k : Type*) [Field k] (n : ℕ)
     (x : PrimeSpectrum (MvPolynomial (Fin n) k)) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum (MvPolynomial (Fin n) k)) x ≠ ⊤ := by
+    topologicalKrullDimAt (PrimeSpectrum (MvPolynomial (Fin n) k)) x ≠ ⊤ := by
   have hn : ringKrullDim (MvPolynomial (Fin n) k) = (n : WithBot ℕ∞) := by
     rw [MvPolynomial.ringKrullDim_of_isNoetherianRing,
       ringKrullDim_eq_zero_of_isField (Field.toIsField k)]
     simp
-  have hle : TopologicalSpace.localKrullDim (PrimeSpectrum (MvPolynomial (Fin n) k)) x
+  have hle : topologicalKrullDimAt (PrimeSpectrum (MvPolynomial (Fin n) k)) x
       ≤ (n : WithBot ℕ∞) := by
     rw [← hn, ← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
-      TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+      TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
     exact le_iSup _ x
   rintro htop
   rw [htop, top_le_iff, ← ENat.WithBot.coe_eq_natCast] at hle
@@ -186,28 +178,28 @@ private theorem localKrullDim_mvPolynomial_ne_top (k : Type*) [Field k] (n : ℕ
 /-- For a base change `S → T` of a finite type
 `k`-algebra along a field extension `K/k`, a prime `qK` of `T` and its contraction `q` to `S`, the
 local dimension of `Spec S` at `q` is that of `Spec T` at `qK`. -/
-private theorem localKrullDim_eq_of_eq_comap (k K S T : Type*) [Field k] [Field K] [CommRing S]
-    [CommRing T] [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T] [Algebra S T]
+private theorem topologicalKrullDimAt_eq_of_eq_comap (k K S T : Type*) [Field k] [Field K]
+    [CommRing S] [CommRing T] [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T] [Algebra S T]
     [IsScalarTower k K T] [IsScalarTower k S T] [Algebra.IsPushout k K S T]
     [Algebra.FiniteType k S] (q : Ideal S) [q.IsPrime] (qK : Ideal T) [qK.IsPrime]
     (h : q = qK.comap (algebraMap S T)) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum S) ⟨q, ‹q.IsPrime›⟩
-      = TopologicalSpace.localKrullDim (PrimeSpectrum T) ⟨qK, ‹qK.IsPrime›⟩ := by
-  rw [← Algebra.IsPushout.localKrullDim_comap_eq k K S T ⟨qK, ‹qK.IsPrime›⟩]
+    topologicalKrullDimAt (PrimeSpectrum S) ⟨q, ‹q.IsPrime›⟩
+      = topologicalKrullDimAt (PrimeSpectrum T) ⟨qK, ‹qK.IsPrime›⟩ := by
+  rw [← Algebra.IsPushout.topologicalKrullDimAt_comap_eq k K S T ⟨qK, ‹qK.IsPrime›⟩]
   congr 1
   exact PrimeSpectrum.ext h
 
 attribute [local instance] MvPolynomial.algebraMvPolynomial in
 /-- The spectra of `k[x_1, …, x_n]` and of `K[x_1, …, x_n]` have the same local dimension at
 corresponding points. -/
-private theorem localKrullDim_mvPolynomial_eq_of_eq_comap {k : Type*} [Field k] {K : Type*}
+private theorem topologicalKrullDimAt_mvPolynomial_eq_of_eq_comap {k : Type*} [Field k] {K : Type*}
     [Field K] [Algebra k K] (n : ℕ) (p : Ideal (MvPolynomial (Fin n) k)) [p.IsPrime]
     (p' : Ideal (MvPolynomial (Fin n) K)) [p'.IsPrime]
     (h : p = p'.comap (MvPolynomial.map (algebraMap k K))) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum (MvPolynomial (Fin n) k)) ⟨p, ‹p.IsPrime›⟩
-      = TopologicalSpace.localKrullDim (PrimeSpectrum (MvPolynomial (Fin n) K))
+    topologicalKrullDimAt (PrimeSpectrum (MvPolynomial (Fin n) k)) ⟨p, ‹p.IsPrime›⟩
+      = topologicalKrullDimAt (PrimeSpectrum (MvPolynomial (Fin n) K))
           ⟨p', ‹p'.IsPrime›⟩ :=
-  localKrullDim_eq_of_eq_comap k K _ _ p p' (by rwa [MvPolynomial.algebraMap_def])
+  topologicalKrullDimAt_eq_of_eq_comap k K _ _ p p' (by rwa [MvPolynomial.algebraMap_def])
 
 /-- Along a surjection the height of a prime does not exceed the height of its contraction. -/
 private theorem height_le_height_comap {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
@@ -223,13 +215,14 @@ private theorem height_le_height_comap {R S : Type*} [CommRing R] [CommRing S] (
 /-- For a presentation `P` of `S` by `n` generators over a field and a prime `q` of `S` with
 contraction `p` to `P.Ring`, the local dimension at `p` plus `ht q` is the local dimension at `q`
 plus `ht p`. -/
-private theorem localKrullDim_add_height_eq_of_generators {k S : Type*} [Field k] [CommRing S]
-    [Algebra k S] {n : ℕ} (P : Algebra.Generators k S (Fin n)) (q : Ideal S) [q.IsPrime]
+private theorem topologicalKrullDimAt_add_height_eq_of_generators {k S : Type*} [Field k]
+    [CommRing S] [Algebra k S] {n : ℕ} (P : Algebra.Generators k S (Fin n)) (q : Ideal S)
+    [q.IsPrime]
     (p : Ideal P.Ring) [p.IsPrime] (hp : p = q.comap (algebraMap P.Ring S)) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum P.Ring) ⟨p, ‹p.IsPrime›⟩ + (q.height : WithBot ℕ∞)
-      = TopologicalSpace.localKrullDim (PrimeSpectrum S) ⟨q, ‹q.IsPrime›⟩
+    topologicalKrullDimAt (PrimeSpectrum P.Ring) ⟨p, ‹p.IsPrime›⟩ + (q.height : WithBot ℕ∞)
+      = topologicalKrullDimAt (PrimeSpectrum S) ⟨q, ‹q.IsPrime›⟩
         + (p.height : WithBot ℕ∞) := by
-  have h := PrimeSpectrum.localKrullDim_comap_add_height_eq_localKrullDim_add_height_comap
+  have h := PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq
     k (IsScalarTower.toAlgHom k P.Ring S) P.algebraMap_surjective ⟨q, ‹q.IsPrime›⟩
   rwa [show PrimeSpectrum.comap (IsScalarTower.toAlgHom k P.Ring S).toRingHom ⟨q, ‹q.IsPrime›⟩
     = ⟨p, ‹p.IsPrime›⟩ from PrimeSpectrum.ext hp.symm] at h
@@ -326,12 +319,12 @@ public theorem _root_.Algebra.IsPushout.isCompleteIntersection_localization_atPr
   have hker : P'.ker = P.ker.map β := by
     rw [Algebra.Generators.ker_ofAlgEquiv, ker_baseChange K P]
   obtain ⟨c, hc, hc'⟩ : ∃ c : ℕ, p.height = q.height + c ∧ p'.height = q'.height + c := by
-    have hP2 := localKrullDim_add_height_eq_of_generators P q p hpdef
-    have hP2' := localKrullDim_add_height_eq_of_generators P' q' p' hp'def
-    rw [← localKrullDim_mvPolynomial_eq_of_eq_comap n p p' hpp',
-      ← localKrullDim_eq_of_eq_comap k K S S' q q' hq] at hP2'
-    exact exists_add_of_add_eq_add (localKrullDim_ne_bot _)
-      (localKrullDim_mvPolynomial_ne_top k n _) hP2 hP2'
+    have hP2 := topologicalKrullDimAt_add_height_eq_of_generators P q p hpdef
+    have hP2' := topologicalKrullDimAt_add_height_eq_of_generators P' q' p' hp'def
+    rw [← topologicalKrullDimAt_mvPolynomial_eq_of_eq_comap n p p' hpp',
+      ← topologicalKrullDimAt_eq_of_eq_comap k K S S' q q' hq] at hP2'
+    exact exists_add_of_add_eq_add (topologicalKrullDimAt_ne_bot _)
+      (topologicalKrullDimAt_mvPolynomial_ne_top k n _) hP2 hP2'
       (Ideal.height_ne_top_of_isPrime) (Ideal.height_ne_top_of_isPrime)
       (hpdef ▸ height_le_height_comap (algebraMap P.Ring S) P.algebraMap_surjective q ‹q.IsPrime›)
   let _ : Algebra (Localization.AtPrime p) (Localization.AtPrime p') :=

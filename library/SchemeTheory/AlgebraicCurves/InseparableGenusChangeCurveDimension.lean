@@ -237,12 +237,11 @@ it below. -/
 theorem topologicalKrullDim_planeCubicCurve (k : Type u) [Field k] (a : k) :
     topologicalKrullDim (planeCubicCurve k a) = 1 := by
   refine le_antisymm ?_ ?_
-  · rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+  · rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
     refine iSup_le fun x => ?_
     obtain ⟨j, hj, hx⟩ := exists_mem_subschemeChart_planeCubicEmbedding k a x
     refine le_trans ?_ (topologicalKrullDim_subschemeChart_planeCubicEmbedding k a hj).le
-    exact iInf_le_of_le ((subschemeChart (planeCubicEmbedding k a) j : Set (planeCubicCurve k a)))
-      (iInf_le_of_le (subschemeChart (planeCubicEmbedding k a) j).2 (iInf_le _ hx))
+    exact topologicalKrullDimAt_le_of_isOpen (subschemeChart (planeCubicEmbedding k a) j).2 hx
   · rw [← topologicalKrullDim_subschemeChart_planeCubicEmbedding k a (j := 0) (Or.inl rfl)]
     exact topologicalKrullDim_subspace_le (planeCubicCurve k a) _
 

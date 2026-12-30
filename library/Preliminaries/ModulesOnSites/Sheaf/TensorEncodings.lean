@@ -50,7 +50,7 @@ variable [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 /-- The sheaf condition on the presheaf of rings underlying a sheaf of commutative rings, in the
 form `DCAG.SheafOfModules.TensorSheafification.structureSheaf` takes it. -/
 theorem isSheaf_structureRingPresheaf (O : Sheaf J CommRingCat.{w}) :
-    Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O.obj) :=
+    Presheaf.IsSheaf J (ringPresheaf O.obj) :=
   GrothendieckTopology.HasSheafCompose.isSheaf O.obj O.property
 
 end RingSheaf

@@ -420,7 +420,7 @@ theorem isTrivial_of_invertibleCurveDegree_nonpos [IsProper f] [IsIntegral X]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
     [hL : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
     (hs : s.eval (op ⊤) ≠ 0) (hdeg : @invertibleCurveDegree k _ X f _ hdim L hL ≤ 0) :
-    SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.property L :=
+    DCAG.SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.property L :=
   have h := isIso_unitHomEquiv_symm_of_invertibleCurveDegree_nonpos k f hdim L s hs hdeg
   ⟨(@asIso _ _ _ _ (L.unitHomEquiv.symm s) h).symm⟩
 

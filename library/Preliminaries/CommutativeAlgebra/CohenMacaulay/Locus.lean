@@ -41,25 +41,26 @@ open IsLocalRing TopologicalSpace Algebra
 
 /-- Over a field the fibre of `Spec S → Spec k` through a prime `𝔮` is all of `Spec S`, so the
 relative dimension `dim_𝔮(S/k)` of Definition 00QD is the local dimension of `Spec S` at `𝔮`. -/
-private lemma relativeDimensionAt_eq_localKrullDim (k : Type*) {S : Type*} [Field k] [CommRing S]
-    [Algebra k S] (𝔮 : Ideal S) [𝔮.IsPrime] :
-    Algebra.relativeDimensionAt k 𝔮 = localKrullDim (PrimeSpectrum S) ⟨𝔮, ‹_›⟩ := by
+private lemma relativeDimensionAt_eq_topologicalKrullDimAt (k : Type*) {S : Type*} [Field k]
+    [CommRing S] [Algebra k S] (𝔮 : Ideal S) [𝔮.IsPrime] :
+    Algebra.relativeDimensionAt k 𝔮 = topologicalKrullDimAt (PrimeSpectrum S) ⟨𝔮, ‹_›⟩ := by
   have hset : PrimeSpectrum.comap (algebraMap k S) ⁻¹'
       {PrimeSpectrum.comap (algebraMap k S) (⟨𝔮, ‹_›⟩ : PrimeSpectrum S)} = Set.univ :=
     Set.eq_univ_iff_forall.mpr fun y ↦ Subsingleton.elim _ _
-  rw [Algebra.relativeDimensionAt, ← topologicalKrullDimAt_eq_localKrullDim]
+  rw [Algebra.relativeDimensionAt]
   exact topologicalKrullDimAt_eq_of_homeomorph
     ((Homeomorph.setCongr hset).trans (Homeomorph.Set.univ (PrimeSpectrum S))) _
 
 /-- For a finite type algebra `S` over a field `k` the relative dimension of Definition 00QD at a
 prime `𝔮` is `dim_𝔮(S/k) = height 𝔮 + trdeg_k κ(𝔮)`: it is a local dimension by
-`relativeDimensionAt_eq_localKrullDim`, which 00P1 evaluates. -/
+`relativeDimensionAt_eq_topologicalKrullDimAt`, which 00P1 evaluates. -/
 private lemma relativeDimensionAt_eq_height_add_toENat_trdeg_residueField (k : Type*) {S : Type*}
     [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (𝔮 : Ideal S) [𝔮.IsPrime] :
     Algebra.relativeDimensionAt k 𝔮 =
       ((𝔮.height + Cardinal.toENat (Algebra.trdeg k 𝔮.ResidueField) : ℕ∞) : WithBot ℕ∞) := by
-  rw [relativeDimensionAt_eq_localKrullDim k 𝔮,
-    PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField k (⟨𝔮, ‹_›⟩ : PrimeSpectrum S)]
+  rw [relativeDimensionAt_eq_topologicalKrullDimAt k 𝔮,
+    PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField k
+      (⟨𝔮, ‹_›⟩ : PrimeSpectrum S)]
 
 /-- An algebraic field extension does not change the transcendence degree over a subfield. -/
 private lemma toENat_trdeg_eq_of_isAlgebraic (k : Type*) (F : Type*) (E : Type*) [Field k]
@@ -95,9 +96,9 @@ private lemma height_add_toENat_trdeg_residueField_mvPolynomial (k : Type*) [Fie
       (𝔪.height : WithBot ℕ∞)) = ((Nat.card σ : ℕ∞) : WithBot ℕ∞) :=
     (iInf_congr fun 𝔪 ↦ iInf_congr fun h𝔪 ↦ by
       have := h𝔪.1; rw [height_eq_of_isMaximal_mvPolynomial]).trans (biInf_const hne)
-  have h := (PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k
+  have h := (PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height k
     (⟨𝔭, ‹_›⟩ : PrimeSpectrum (MvPolynomial σ k))).2
-  rw [PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField k
+  rw [PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField k
     (⟨𝔭, ‹_›⟩ : PrimeSpectrum (MvPolynomial σ k)), hiInf] at h
   exact_mod_cast h
 

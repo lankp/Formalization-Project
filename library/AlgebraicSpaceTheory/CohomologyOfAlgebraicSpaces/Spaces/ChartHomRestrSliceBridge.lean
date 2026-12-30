@@ -84,7 +84,7 @@ namespace DCAG.PresheafOfModules
 universe v₁ u₁ t₁
 
 variable {C : Type u₁} [Category.{v₁} C] (O : Cᵒᵖ ⥤ CommRingCat)
-  (M N : _root_.PresheafOfModules.{t₁} (Oforget O))
+  (M N : _root_.PresheafOfModules.{t₁} (ringPresheaf O))
 
 /-- **The component of a relocalization, on a section.**  Over an object `Z` of the slice at the
 smaller index the relocalization of `α` along `f` is `α` over `Over.mk (Z.hom ≫ f)`, the image of

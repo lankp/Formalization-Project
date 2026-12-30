@@ -116,7 +116,7 @@ universe u
 
 namespace DCAG.Cohomology.PushforwardRestriction
 
-open DCAG.Cohomology.SupportedComplexes (exactFunctorHomologyIso exactFunctorDerivedHomologyIso)
+open DCAG.Cohomology.SupportedComplexes (exactFunctorDerivedHomologyIso)
 
 /-- An acyclic K-injective complex is already zero in the homotopy category. -/
 lemma isZero_homotopyCategory_of_acyclic_isKInjective
@@ -185,7 +185,7 @@ lemma isZero_jStar_obj_of_stalk_isZero
 
 -- NO `exactFunctorHomologyIso` / `exactFunctorDerivedHomologyIso` HERE. The two private
 -- definitions that stood here were byte-identical to
--- `DCAG.Cohomology.SupportedComplexes.exactFunctorHomologyIso` and
+-- `CategoryTheory.Functor.mapHomologicalComplexHomologyFunctorIso` and
 -- `...exactFunctorDerivedHomologyIso`
 -- (`StacksFrontier/Topology/Sheaves/Cohomology/SupportedComplexes/ClosedSubsetPushforward.lean`
 -- :115, :130), which this module now imports and whose names the uses below resolve to.

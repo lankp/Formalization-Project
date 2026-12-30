@@ -549,14 +549,13 @@ theorem minusC_boundedC_eq_standard_of_qcqs
     (satisfiesStandardWA_of_qcqs X hXqc hXqs) hT hTc t ht
 
 /-- **A concrete instance of `isCoherent_dqcZ_of_isNoetherianSpace`**: some big fppf site contains
-`Spec ℤ` (`exists_site_intObject_isAffine_nonempty`), and over the base `S = Spec ℤ` (affine,
-locally Noetherian) there is a Noetherian algebraic space `X` with `D_qc(X)` coherent. -/
+`Spec ℤ`, and over it the algebraic space `Spec ℤ` is Noetherian and `D_qc(Spec ℤ)` is coherent. -/
 theorem exists_isCoherent_dqcZ_int :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) (X : AlgebraicSpaces B _ hS),
-      IsNoetherian B _ hS B.contains_terminal X.1 ∧ IsCoherent.{0} (DqcZ X Set.univ) := by
-  obtain ⟨B, hS, -, -⟩ := exists_site_intObject_isAffine_nonempty
-  obtain ⟨X, -, hN, hcl, hco, -⟩ :=
-    isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity (hS := hS)
-  exact ⟨B, hS, X, hN, isCoherent_dqcZ_of_isNoetherianSpace X hN _ hcl hco⟩
+      X = baseSpace B _ hS ∧ IsNoetherian B _ hS B.contains_terminal X.1 ∧
+        IsCoherent.{0} (DqcZ X Set.univ) := by
+  obtain ⟨B, hS⟩ := BigFppfSite.exists_contains (Spec (.of ℤ))
+  obtain ⟨X, hX, hN, -, -, hC, -⟩ := isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity (hS := hS)
+  exact ⟨B, hS, X, hX, hN, hC⟩
 
 end DCAG.WeakApproximability

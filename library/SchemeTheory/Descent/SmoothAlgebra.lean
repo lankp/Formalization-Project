@@ -129,7 +129,7 @@ theorem isRegularRing_of_smooth (k S : Type*) [Field k] [CommRing S] [Algebra k 
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
   rw [isRegularRing_iff]
   intro p _
-  refine (Algebra.isSmoothAt_tfae_localKrullDim_and_isRegularLocalRing (k := k)
+  refine (Algebra.isSmoothAt_tfae_topologicalKrullDimAt_and_isRegularLocalRing (k := k)
     ⟨p, ‹_›⟩ (Localization.AtPrime p)).2 ?_
   exact (Algebra.smoothLocus_eq_univ_iff.mpr
     (inferInstanceAs (Algebra.FormallySmooth k S))).ge (Set.mem_univ (⟨p, ‹_›⟩ : PrimeSpectrum S))

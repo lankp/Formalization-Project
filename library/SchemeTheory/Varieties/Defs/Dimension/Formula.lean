@@ -58,8 +58,7 @@ the section ring at the corresponding prime. -/
 lemma topologicalKrullDimAt_eq_affine_open
     {X : Scheme} (x : X) (U : X.Opens) (hx : x ∈ U) (hU : IsAffineOpen U) :
     topologicalKrullDimAt X x =
-      TopologicalSpace.localKrullDim (PrimeSpectrum Γ(X, U)) (hU.primeIdealOf ⟨x, hx⟩) := by
-  rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
+      topologicalKrullDimAt (PrimeSpectrum Γ(X, U)) (hU.primeIdealOf ⟨x, hx⟩) := by
   calc
     topologicalKrullDimAt X x = topologicalKrullDimAt U ⟨x, hx⟩ :=
       Topology.IsOpenEmbedding.topologicalKrullDimAt_eq
@@ -122,7 +121,7 @@ theorem topologicalKrullDimAt_eq_trdeg_add_krullDim_stalk
       (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv.surjective)
   let : Algebra k (X.residueField x) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
-  have hdim := PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField k
+  have hdim := PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField k
     (hU.primeIdealOf ⟨x, hxU⟩)
   rw [topologicalKrullDimAt_eq_affine_open x U hxU hU,
     hU.ringKrullDim_stalk_eq_height x hxU, hdim]

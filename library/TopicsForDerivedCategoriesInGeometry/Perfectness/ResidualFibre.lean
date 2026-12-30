@@ -66,8 +66,8 @@ scheme; it is étale over `Spec κ`, hence a finite disjoint union of spectra of
 extensions of `κ` ([Stacks, Tag 02GL]). -/
 theorem isAffineSpace_and_isRegularSpace_of_isPullback
     (hX : IsQuasiSeparatedSpace X) (T : BigFppfOver B S hS)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] {s : Space.yonedaSpace B S hS T ⟶ X}
-    {i : Z ⟶ Space.yonedaSpace B S hS T} (sq : IsPullback i b s x.hom)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] {s : yonedaSpace B S hS T ⟶ X}
+    {i : Z ⟶ yonedaSpace B S hS T} (sq : IsPullback i b s x.hom)
     (hs : IsEtale B S hS s.hom) : IsAffineSpace B S hS Z.1 ∧ IsRegularSpace Z := by
   obtain ⟨W, hW, ⟨e⟩⟩ := AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine
     hX T inferInstance s

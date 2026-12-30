@@ -51,6 +51,7 @@ geometrically integral curve of genus one over `L` with trivial dualizing sheaf.
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open DCAG.SheafOfModules (IsTrivial)
 open DCAG.HQuasiProjectiveDimensionOne
   (isProjectiveMorphism_of_isProper_of_topologicalKrullDim_le_one)
 
@@ -112,7 +113,7 @@ theorem IsGenusOneCurve.nonempty_dualizingComplex_iso_singleFunctor (hπ : IsGen
 integral curve `Z` of genus one over a field with `ω_Z ≅ 𝒪_Z`, the dualizing complex is
 `𝒪_Z[1]`, which is invertible (Stacks 0BFQ). -/
 theorem IsGenusOneCurve.isGorenstein_of_isTrivial (hπ : IsGenusOneCurve π) [IsProper π]
-    (hω : AlgebraicGeometry.SheafOfModules.IsTrivial Z.presheaf Z.ringCatSheaf.2
+    (hω : IsTrivial Z.presheaf Z.ringCatSheaf.2
       (DCAG.Duality.dualizingSheafOverField π)) : AlgebraicGeometry.IsGorenstein Z := by
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian π
   obtain ⟨e⟩ := hπ.nonempty_dualizingComplex_iso_singleFunctor
@@ -151,13 +152,13 @@ $\operatorname{Spec}(L)\to Y$ is projective, geometrically integral, of Krull di
 one, and with trivial dualizing sheaf." -/
 @[paper GL26 "ex:elliptic_fibrations" "field, fibres"]
 theorem IsGenusOneCurve.fibre_pullback_snd (hπ : IsGenusOneCurve π) [IsProper π]
-    (hω : AlgebraicGeometry.SheafOfModules.IsTrivial Z.presheaf Z.ringCatSheaf.2
+    (hω : IsTrivial Z.presheaf Z.ringCatSheaf.2
       (DCAG.Duality.dualizingSheafOverField π))
     {L : Type u} [Field L] {y : Spec (.of L) ⟶ Z} {W : Scheme.{u}} {q : W ⟶ pullback π π}
     {ρ : W ⟶ Spec (.of L)} (sq : IsPullback q ρ (pullback.snd π π) y) :
     ∃ _ : IsProper ρ, IsIso ((Scheme.ΓSpecIso (.of L)).inv ≫ ρ.appTop) ∧
       AlgebraicGeometry.IsGorenstein W ∧ IsProjectiveMorphism ρ ∧ IsGenusOneCurve ρ ∧
-        AlgebraicGeometry.SheafOfModules.IsTrivial W.presheaf W.ringCatSheaf.2
+        IsTrivial W.presheaf W.ringCatSheaf.2
           (DCAG.Duality.dualizingSheafOverField ρ) := by
   -- `W` is the base change of `Z` along `L / k`
   let : Algebra k L := (Spec.preimage (y ≫ π)).hom.toAlgebra
@@ -223,7 +224,7 @@ $k$-scheme $Y$ of genus one with trivial dualizing sheaf. Then the canonical mor
 theorem isEllipticFibration_pullback_snd_schemeSpaceMap (p : Y ⟶ AlgebraicSpace.fieldObject hS hk σ)
     [IsProper (Y := Spec (.of k)) ((BigFppfOver.toScheme B S hS).map p)]
     (hp : IsGenusOneCurve (k := k) ((BigFppfOver.toScheme B S hS).map p))
-    (hω : AlgebraicGeometry.SheafOfModules.IsTrivial ((BigFppfOver.toScheme B S hS).obj Y).presheaf
+    (hω : IsTrivial ((BigFppfOver.toScheme B S hS).obj Y).presheaf
       ((BigFppfOver.toScheme B S hS).obj Y).ringCatSheaf.2
       (DCAG.Duality.dualizingSheafOverField (k := k) ((BigFppfOver.toScheme B S hS).map p))) :
     IsEllipticFibration (pullback.snd (schemeSpaceMap p) (schemeSpaceMap p)) :=

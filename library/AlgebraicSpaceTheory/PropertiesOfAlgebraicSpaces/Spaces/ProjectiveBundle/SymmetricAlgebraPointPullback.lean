@@ -39,6 +39,7 @@ generator is an isomorphism in every degree.
 @[expose] public noncomputable section
 
 open CategoryTheory
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 

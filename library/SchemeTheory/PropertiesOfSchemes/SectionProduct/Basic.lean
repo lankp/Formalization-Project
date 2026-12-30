@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingOpen.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Stalk
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # `X_{st} = X_s ∩ X_t`: multiplicativity of the nonvanishing loci
@@ -60,6 +61,7 @@ function on its right-hand side.
 
 open CategoryTheory Category AlgebraicGeometry Opposite MonoidalCategory
   DCAG.SheafOfModules.TensorSheafification
+open CategoryTheory.MonoidalCategory (tensorPow)
 open TopologicalSpace
 open DCAG.ModuleStalk DCAG.Ample
 
@@ -214,12 +216,12 @@ is the image of the germ of the second factor under multiplication by the first.
 theorem Γgerm_globalSection_mul (L : X.Modules) (n m : ℕ)
     (s : DCAG.GradedSections.powSections L n)
     (t : DCAG.GradedSections.powSections L m) (x : X) :
-    ((DCAG.TensorPowers.natTensorPow L (n + m)).presheaf.Γgerm x).hom
+    ((tensorPow L (n + m)).presheaf.Γgerm x).hom
         (globalSection X _ (DCAG.GradedSections.mul s t)) =
       mapFun (DCAG.GradedSections.mulMap s m) x
-        (((DCAG.TensorPowers.natTensorPow L m).presheaf.Γgerm x).hom (globalSection X _ t)) :=
-  Γgerm_globalSection_comp (DCAG.TensorPowers.natTensorPow L m)
-    (DCAG.TensorPowers.natTensorPow L (n + m)) t (DCAG.GradedSections.mulMap s m) x
+        (((tensorPow L m).presheaf.Γgerm x).hom (globalSection X _ t)) :=
+  Γgerm_globalSection_comp (tensorPow L m)
+    (tensorPow L (n + m)) t (DCAG.GradedSections.mulMap s m) x
 
 /-- **The sectionwise product formula.** The global section attached to a product of two
 homogeneous elements of the graded ring of sections is the global section of the second factor
@@ -233,9 +235,9 @@ theorem globalSection_mul (L : X.Modules) (n m : ℕ) (s : DCAG.GradedSections.p
 theorem nonvanishingLocus_mul_subset_right (L : X.Modules) (n m : ℕ)
     (s : DCAG.GradedSections.powSections L n)
     (t : DCAG.GradedSections.powSections L m) :
-    nonvanishingLocus (DCAG.TensorPowers.natTensorPow L (n + m))
+    nonvanishingLocus (tensorPow L (n + m))
         (globalSection X _ (DCAG.GradedSections.mul s t)) ⊆
-      nonvanishingLocus (DCAG.TensorPowers.natTensorPow L m) (globalSection X _ t) := by
+      nonvanishingLocus (tensorPow L m) (globalSection X _ t) := by
   intro x hx
   rw [mem_nonvanishingLocus_iff] at hx ⊢
   intro hc
@@ -246,15 +248,15 @@ variable (L : X.Modules) [IsInvertibleModule X L]
 
 /-- Every nonnegative tensor power of an invertible module is invertible. -/
 instance isInvertibleModule_natTensorPow (n : ℕ) :
-    IsInvertibleModule X (DCAG.TensorPowers.natTensorPow L n) :=
+    IsInvertibleModule X (tensorPow L n) :=
   isInvertibleModule_tensorPowModule X L (n : ℤ)
 
 /-- The nonvanishing locus of a product does not depend on the order of the factors. -/
 theorem nonvanishingLocus_mul_comm (n m : ℕ) (s : DCAG.GradedSections.powSections L n)
     (t : DCAG.GradedSections.powSections L m) :
-    nonvanishingLocus (DCAG.TensorPowers.natTensorPow L (m + n))
+    nonvanishingLocus (tensorPow L (m + n))
         (globalSection X _ (DCAG.GradedSections.mul t s)) =
-      nonvanishingLocus (DCAG.TensorPowers.natTensorPow L (n + m))
+      nonvanishingLocus (tensorPow L (n + m))
         (globalSection X _ (DCAG.GradedSections.mul s t)) := by
   have he : DCAG.GradedSections.mul t s =
       DCAG.GradedSections.mul s t ≫
@@ -262,17 +264,17 @@ theorem nonvanishingLocus_mul_comm (n m : ℕ) (s : DCAG.GradedSections.powSecti
     (DCAG.GradedSections.mul_comm' s t).symm
   rw [he, globalSection_comp]
   exact nonvanishingLocus_congr
-    (eqToIso (congrArg (DCAG.TensorPowers.natTensorPow L) (Nat.add_comm n m))) _
+    (eqToIso (congrArg (tensorPow L) (Nat.add_comm n m))) _
 
 /-- **`X_{st} = X_s ∩ X_t`.** The nonvanishing locus of a product of two global sections of
 tensor powers of an invertible module is the intersection of the nonvanishing loci of the
 factors. -/
 theorem nonvanishingLocus_mul (n m : ℕ) (s : DCAG.GradedSections.powSections L n)
     (t : DCAG.GradedSections.powSections L m) :
-    nonvanishingLocus (DCAG.TensorPowers.natTensorPow L (n + m))
+    nonvanishingLocus (tensorPow L (n + m))
         (globalSection X _ (DCAG.GradedSections.mul s t)) =
-      nonvanishingLocus (DCAG.TensorPowers.natTensorPow L n) (globalSection X _ s) ∩
-        nonvanishingLocus (DCAG.TensorPowers.natTensorPow L m) (globalSection X _ t) := by
+      nonvanishingLocus (tensorPow L n) (globalSection X _ s) ∩
+        nonvanishingLocus (tensorPow L m) (globalSection X _ t) := by
   refine Set.Subset.antisymm (Set.subset_inter ?_ (nonvanishingLocus_mul_subset_right L n m s t))
     ?_
   · rw [← nonvanishingLocus_mul_comm L n m s t]
@@ -282,18 +284,18 @@ theorem nonvanishingLocus_mul (n m : ℕ) (s : DCAG.GradedSections.powSections L
     refine notMem_maximalSmul_of_generates _ x fun w => ?_
     obtain ⟨v, hv⟩ := surjStalk_mulMap L n s x
       (surjStalk_of_mem_nonvanishingLocus _ s x hs) m w
-    obtain ⟨r, hrv⟩ := exists_smul_Γgerm (DCAG.TensorPowers.natTensorPow L m)
+    obtain ⟨r, hrv⟩ := exists_smul_Γgerm (tensorPow L m)
       (globalSection X _ t) ht v
     exact ⟨r, by rw [← hv, hrv, mapFun_smul, Γgerm_globalSection_mul]⟩
 
 /-- **`X_{st} = X_s ∩ X_t`, in the bundled shape**: an equality of open subsets. -/
 theorem nonvanishingOpen_mul (n m : ℕ) (s : DCAG.GradedSections.powSections L n)
     (t : DCAG.GradedSections.powSections L m) :
-    DCAG.NonvanishingOpen.nonvanishingOpen X (DCAG.TensorPowers.natTensorPow L (n + m))
+    DCAG.NonvanishingOpen.nonvanishingOpen X (tensorPow L (n + m))
         (globalSection X _ (DCAG.GradedSections.mul s t)) =
-      DCAG.NonvanishingOpen.nonvanishingOpen X (DCAG.TensorPowers.natTensorPow L n)
+      DCAG.NonvanishingOpen.nonvanishingOpen X (tensorPow L n)
           (globalSection X _ s) ⊓
-        DCAG.NonvanishingOpen.nonvanishingOpen X (DCAG.TensorPowers.natTensorPow L m)
+        DCAG.NonvanishingOpen.nonvanishingOpen X (tensorPow L m)
           (globalSection X _ t) :=
   Opens.ext (nonvanishingLocus_mul L n m s t)
 

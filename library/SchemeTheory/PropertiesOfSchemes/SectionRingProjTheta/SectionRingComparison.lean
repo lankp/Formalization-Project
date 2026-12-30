@@ -15,6 +15,7 @@ public import SchemeTheory.PropertiesOfSchemes.Category.ModuleCat.Sheaf.Nonvanis
 public import Preliminaries.ModulesOnSites.Sheaf.NonvanishingSections.TensorRestriction
 public import SchemeTheory.PropertiesOfSchemes.Category.ModuleCat.Sheaf.NonvanishingSections.LocalizationMap
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The two section rings of an invertible sheaf of modules have the same graded carrier
@@ -23,7 +24,7 @@ For an invertible sheaf of modules `L`, the graded ring `Γ_*(X, L) = ⨁_{n ≥
 [Stacks, Tag 01CV] has two realisations:
 
 * `DCAG.GradedSections.sectionRing L = ⨁_{n ≥ 0} (𝟙_ C ⟶ L^{⊗ n})`, on morphisms out of the
-  monoidal unit and the iterated tensor products `DCAG.TensorPowers.natTensorPow`;
+  monoidal unit and the iterated tensor products `CategoryTheory.MonoidalCategory.tensorPow`;
 * `DCAG.SheafOfModules.sectionRing O hO L = ⨁_{n ≥ 0} Γ(L^{⊗ n}, ⊤_C)`, on sections over the
   terminal object of the site and the tensor powers
   `DCAG.SheafOfModules.TensorPower.tensorPower` of [Stacks, Tag 01CU].
@@ -56,7 +57,7 @@ namespace DCAG.SectionRingProjTheta
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} [HasTerminal C]
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
@@ -71,7 +72,7 @@ variable (L : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
 /-- The degreewise comparison of the two tensor-power families, in the nonnegative degree the
 section ring is graded over. -/
 def powIso (n : ℕ) :
-    DCAG.TensorPowers.natTensorPow L n ≅
+    MonoidalCategory.tensorPow L n ≅
       DCAG.SheafOfModules.TensorPower.tensorPower 𝒪 h𝒪 L (n : ℤ) :=
   eqToIso (AlgebraicGeometry.SheafOfModules.tensorPow_natCast 𝒪 h𝒪 L n).symm ≪≫
     (DCAG.PowerFamilyBridge.natIso 𝒪 h𝒪 L n).symm

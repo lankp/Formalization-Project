@@ -14,6 +14,7 @@ public import Preliminaries.ModulesOnSites.Presheaf.InternalHomVariance
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
 public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfComplexes
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The internal Hom complex of complexes of modules on a ringed site
@@ -71,7 +72,7 @@ where the maps on each slice site live.
 
 Two spellings of the same sheaf of rings meet in this file: sheaves of modules on a ringed site
 are taken over `X.ringSheaf`, whereas the internal Hom of Stacks 03EM is stated over
-`Oforget X.O.obj`. The two are definitionally equal, but only by unfolding, so `valOf` and
+`DCAG.ringPresheaf X.O.obj`. The two are definitionally equal, but only by unfolding, so `valOf` and
 `homOf` below name a sheaf of modules and a morphism of sheaves of modules at the second
 spelling; using them keeps every term type-correct at reducible transparency and is what lets
 this file need no transparency option at all. For the same reason `addCommGrpPiCone` and
@@ -93,13 +94,13 @@ universe m u v w i
 
 namespace AlgebraicGeometry.RingedSite
 
-/-- `A.val` read over the presheaf of rings `Oforget X.O.obj`, which is the spelling at which
-the internal-Hom API of Stacks 03EM is stated. -/
+/-- `A.val` read over the presheaf of rings `DCAG.ringPresheaf X.O.obj`, which is the spelling at
+which the internal-Hom API of Stacks 03EM is stated. -/
 public abbrev valOf (X : RingedSite.{u, v, w})
     (A : SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
-    PresheafOfModules.{m} (Oforget X.O.obj) := A.val
+    PresheafOfModules.{m} (DCAG.ringPresheaf X.O.obj) := A.val
 
-/-- `f.val` read over the presheaf of rings `Oforget X.O.obj`; the morphism counterpart of
+/-- `f.val` read over the presheaf of rings `DCAG.ringPresheaf X.O.obj`; the morphism counterpart of
 `valOf`. -/
 public abbrev homOf (X : RingedSite.{u, v, w})
     {A B : SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}

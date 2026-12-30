@@ -208,11 +208,10 @@ namespace AlgebraicGeometry
 private theorem relativeDimensionAt_eq_of_fiber {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (q : Ideal S) [q.IsPrime] :
     Algebra.relativeDimensionAt R q =
-      _root_.relativeDimensionAt R S
-        (PrimeSpectrum.comap (algebraMap R S) (⟨q, ‹_›⟩ : PrimeSpectrum S)).asIdeal
+      topologicalKrullDimAt (PrimeSpectrum
+        ((PrimeSpectrum.comap (algebraMap R S) (⟨q, ‹_›⟩ : PrimeSpectrum S)).asIdeal.Fiber S))
         (PrimeSpectrum.preimageHomeomorphFiber R S _ ⟨⟨q, ‹_›⟩, rfl⟩) := by
-  rw [_root_.relativeDimensionAt, krullDimAt_eq_topologicalKrullDimAt,
-    ← topologicalKrullDimAt_eq_of_homeomorph, Algebra.relativeDimensionAt]
+  rw [← topologicalKrullDimAt_eq_of_homeomorph, Algebra.relativeDimensionAt]
 
 private theorem comap_fiberMap_preimageHomeomorphFiber {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] (q : Ideal S) [q.IsPrime] :
@@ -258,7 +257,7 @@ theorem exists_affineOpen_quasiFinite_affineSpace_factorization
   let : p.asIdeal.IsPrime := p.isPrime
   have hdim_chart : Algebra.relativeDimensionAt R q.asIdeal = (d : WithBot ℕ∞) := by
     rwa [← fiberDimensionAt_eq_relativeDimensionAt_chart f V W hWV x hxW]
-  have hdim : _root_.relativeDimensionAt R A p.asIdeal qbar =
+  have hdim : topologicalKrullDimAt (PrimeSpectrum (p.asIdeal.Fiber A)) qbar =
       ((d : ℕ∞) : WithBot ℕ∞) := by
     rw [← relativeDimensionAt_eq_of_fiber (R := R) (S := A) q.asIdeal, hdim_chart]
     norm_cast

@@ -210,25 +210,25 @@ sections, both with the module structure forgotten. -/
 noncomputable def sectionsRestrictionIso {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
     sectionsOnOpen O U ≅ jStar U O ⋙ sectionsOnOpenSubspace O U := by
-  have hU : (TopCat.Presheaf.imF U).obj (⊤ : Opens (Usp U)) = U := by
+  have hU : (TopCat.Presheaf.imF U).obj (⊤ : Opens (Topology.openSubspace U)) = U := by
     apply Opens.ext
     change (Subtype.val '' Set.univ : Set X) = (U : Set X)
     rw [Set.image_univ, Subtype.range_coe]
   refine NatIso.ofComponents (fun M => ?_) ?_
-  · let V : Opens X := (TopCat.Presheaf.imF U).obj (⊤ : Opens (Usp U))
+  · let V : Opens X := (TopCat.Presheaf.imF U).obj (⊤ : Opens (Topology.openSubspace U))
     have eU : (forget₂ (ModuleCat.{u} (O.obj.obj (op U))) AddCommGrpCat.{u}).obj
         (M.val.obj (op U)) = (forget₂ (ModuleCat.{u} (O.obj.obj (op V)))
         AddCommGrpCat.{u}).obj (M.val.obj (op V)) :=
       congrArg (fun W : Opens X => (forget₂ (ModuleCat.{u} (O.obj.obj (op W)))
         AddCommGrpCat.{u}).obj (M.val.obj (op W))) hU.symm
     have hsc :
-        (forget₂ (ModuleCat.{u} ((resRing U O).obj.obj (op (⊤ : Opens (Usp U)))))
+        (forget₂ (ModuleCat.{u} ((resRing U O).obj.obj (op (⊤ : Opens (Topology.openSubspace U)))))
           AddCommGrpCat.{u}).obj (((jStar U O).obj M).val.obj
-            (op (⊤ : Opens (Usp U)))) =
+            (op (⊤ : Opens (Topology.openSubspace U)))) =
         (forget₂ (ModuleCat.{u} ((resRing U O).obj.obj
-          (op (⊤ : Opens (Usp U))))) AddCommGrpCat.{u}).obj
+          (op (⊤ : Opens (Topology.openSubspace U))))) AddCommGrpCat.{u}).obj
           ((ModuleCat.restrictScalars ((𝟙 (resRing U O) : resRing U O ⟶
-            resRing U O).hom.app (op (⊤ : Opens (Usp U)))).hom).obj
+            resRing U O).hom.app (op (⊤ : Opens (Topology.openSubspace U)))).hom).obj
               (M.val.obj (op V))) := by rfl
     apply eqToIso
     dsimp [sectionsOnOpen, sectionsOnOpenSubspace, ExtensionByZeroModules.jStar,

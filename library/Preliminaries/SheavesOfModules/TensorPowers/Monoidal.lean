@@ -9,6 +9,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 public import Mathlib.CategoryTheory.Monoidal.End
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Integer tensor powers of an invertible object of a monoidal category
@@ -26,8 +27,8 @@ This is the category-theoretic core of Stacks Tag 01CU; the sibling file
 ## Main definitions
 
 * `DCAG.TensorPowers.TensorInverse`: a two-sided tensor inverse of an object, as data.
-* `DCAG.TensorPowers.natTensorPow`: the `n`-fold tensor product `(⋯ (𝟙_ ⊗ L) ⊗ ⋯) ⊗ L`, for
-  `n : ℕ`.
+* `CategoryTheory.MonoidalCategory.tensorPow`: the `n`-fold tensor product `(⋯ (𝟙_ ⊗ L) ⊗ ⋯) ⊗ L`,
+  for `n : ℕ`.
 * `DCAG.TensorPowers.intTensorPow`: the integer tensor power, `natTensorPow L n` in degree
   `n ≥ 0` and `natTensorPow L' (-n)` in degree `n < 0`. This is Stacks Tag 01CU's explicit
   formula, taken as the definition; `intTensorPow_natCast` and
@@ -110,6 +111,7 @@ commutativity constraint.
 universe v u
 
 open CategoryTheory MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 
 namespace DCAG.TensorPowers
 
@@ -124,15 +126,10 @@ structure TensorInverse (L : C) where
   /-- `inv ⊗ L ≅ 𝟙_ C`. -/
   mulIso' : inv ⊗ L ≅ 𝟙_ C
 
-/-- The natural-number tensor power. -/
-def natTensorPow (L : C) : ℕ → C
-  | 0 => 𝟙_ C
-  | n + 1 => natTensorPow L n ⊗ L
-
 /-- The integer tensor power. -/
 def intTensorPow (L L' : C) : ℤ → C
-  | .ofNat n => natTensorPow L n
-  | .negSucc n => natTensorPow L' (n + 1)
+  | .ofNat n => tensorPow L n
+  | .negSucc n => tensorPow L' (n + 1)
 
 /-- `L ^⊗ 0 ≅ 𝟙_ C`. -/
 def zeroIso (L L' : C) : intTensorPow L L' 0 ≅ 𝟙_ C := Iso.refl _
@@ -157,7 +154,7 @@ noncomputable def succIso (n : ℤ) :
     | zero =>
         exact (α_ (𝟙_ C) h.inv L ≪≫ whiskerLeftIso (𝟙_ C) h.mulIso' ≪≫ λ_ (𝟙_ C)).symm
     | succ k =>
-        exact (α_ (natTensorPow h.inv (k + 1)) h.inv L ≪≫
+        exact (α_ (tensorPow h.inv (k + 1)) h.inv L ≪≫
           whiskerLeftIso _ h.mulIso' ≪≫ ρ_ _).symm
 
 /-- `L ^⊗ (n-1) ≅ L ^⊗ n ⊗ L⁻¹`. -/
@@ -168,7 +165,7 @@ noncomputable def predIso (n : ℤ) :
     | zero => exact Iso.refl _
     | succ k =>
         exact reindex L h.inv (show ((k : ℤ) + 1) - 1 = (k : ℤ) by omega) ≪≫
-          (α_ (natTensorPow L k) L h.inv ≪≫ whiskerLeftIso _ h.mulIso ≪≫ ρ_ _).symm
+          (α_ (tensorPow L k) L h.inv ≪≫ whiskerLeftIso _ h.mulIso ≪≫ ρ_ _).symm
   · exact Iso.refl _
 
 /-- The addition law for a nonnegative second exponent. -/

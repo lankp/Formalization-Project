@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleUnitSection
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpecRepresentability.Basic
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The structure morphism of a triple, and the scalars its degree-zero part supplies
@@ -55,6 +56,7 @@ so no transport along an equality of degrees is needed.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open DCAG.AlgebraicGeometry.MorphismsIntoProj (toProj)
 open DCAG.AlgebraicGeometry.MorphismToProjUniversal (IsCompatible psiSection)
@@ -62,7 +64,6 @@ open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.AlgebraicGeometry.ProjSectionsUnique (Pair)
 open DCAG.AlgebraicGeometry.ProjTripleStructureMorphism
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop)
 
 universe u w
@@ -92,8 +93,8 @@ theorem toFun_mul_degreeZero (n : ℕ) (a : 𝒜 (n * d)) (z : 𝒜 0) (az : �
     (h : (az : A) = (a : A) * (z : A)) :
     ψ.toFun n az = degreeZeroHom 𝒜 ψ hone z • ψ.toFun n a := by
   have hmul := ψ.map_mul n 0 a (zeroVeronese 𝒜 d z) az h
-  have h2 : resTop (natTensorPow L 0) (ψ.toFun 0 (zeroVeronese 𝒜 d z)) ⊤
-      = degreeZeroHom 𝒜 ψ hone z • resTop (natTensorPow L 0) (unitGlobal L) ⊤ := by
+  have h2 : resTop (tensorPow L 0) (ψ.toFun 0 (zeroVeronese 𝒜 d z)) ⊤
+      = degreeZeroHom 𝒜 ψ hone z • resTop (tensorPow L 0) (unitGlobal L) ⊤ := by
     rw [resTop_eq_self]
     exact toFun_zero_eq_smul 𝒜 ψ hone z
   have h3 := resTop_mulSections_smul_right L (ψ.toFun n a) h2

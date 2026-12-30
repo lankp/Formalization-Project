@@ -9,6 +9,8 @@ module
 public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 
 /-!
 # Invertible and trivial sheaves of modules
@@ -19,7 +21,7 @@ trivial when it is isomorphic to the structure sheaf, regarded as a module over 
 
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.IsTrivial`: the module is isomorphic to the structure
+* `DCAG.SheafOfModules.IsTrivial`: the module is isomorphic to the structure
   sheaf.
 * `DCAG.SheafOfModules.Tensor.sheafTensor`: the canonical tensor bifunctor, used directly
   where sheafification of abelian-group-valued presheaves is available.
@@ -76,7 +78,7 @@ namespace AlgebraicGeometry.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (DCAG.ringPresheaf O))
 
 /-- The universal property pinning down the tensor functor: this is
 `DCAG.SheafOfModules.TensorLeftUniversal`, not a second copy of it. -/
@@ -139,14 +141,5 @@ public instance tensorLeftFunctor_isEquivalence
   DCAG.SheafOfModules.tensorLeftFunctor_isEquivalence O hO L
 
 end Sheafification
-
-/-- An `O`-module sheaf is trivial when it is isomorphic, as an `O`-module, to `O`
-itself. -/
-@[stacks 01CS "trivial"]
-noncomputable abbrev IsTrivial
-    (L : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-      : Prop :=
-  Nonempty (L ≅ _root_.SheafOfModules.unit
-    (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
 
 end AlgebraicGeometry.SheafOfModules

@@ -227,6 +227,17 @@ theorem isGeneratedInDegreeOne_symmetricAlgebra {V : X.Opens} (hV : IsAffineOpen
 
 variable (hqc : IsQuasicoherentPieces E)
 
+/-- The two spellings of generation in degree one agree: the one for a sheaf of graded algebras
+and the one for the relative Proj datum it converts to. -/
+theorem isGeneratedInDegreeOneAt_toSheafGradedAlgebra {S : Scheme.{u}}
+    (A : SheafOfModules.GradedAlgebra.{u, u} S.ringCatSheaf)
+    (hcomm : DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.IsCommutative A)
+    (hneg : DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.VanishesInNegativeDegrees A)
+    (hq : ∀ n : ℤ, ((A.piece n : S.Modules)).IsQuasicoherent) (U : S.Opens)
+    (h : A.IsGeneratedInDegreeOne (op U)) :
+    (DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra
+      A hcomm hneg hq).IsGeneratedInDegreeOneAt U := h
+
 /-- **The relative Proj datum of `Sym(E)` is generated in degree one over every affine open.** -/
 theorem isGeneratedInDegreeOneAt_schemeSheafGradedAlgebra {V : X.Opens} (hV : IsAffineOpen V) :
     (schemeSheafGradedAlgebra E hqc).IsGeneratedInDegreeOneAt V :=

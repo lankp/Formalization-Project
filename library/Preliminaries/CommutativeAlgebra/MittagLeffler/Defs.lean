@@ -46,10 +46,8 @@ public import Mathlib.Topology.Sheaves.Init
 
 * `CategoryTheory.Functor.IsMittagLefflerSystem`: a system of finitely presented modules whose dual
   inverse systems are Mittag-Leffler.
-* `Dominates`: `g` dominates `f` if `ker(f ⊗ N) ⊆ ker(g ⊗ N)` for all modules `N`.
-* `DominateEachOther`: `f` and `g` dominate each other.
 * `IsMittagLeffler`: every map from a finitely presented module to `M` dominates and is dominated by
-  a map to a finitely presented module.
+  a map to a finitely presented module (`LinearMap.Dominates`).
 * `Module.IsMittagLefflerKerEq`: the same with one universe and equality of the kernels.
 
 ## References
@@ -89,39 +87,11 @@ end
 
 universe uR uP uM uQ uN
 
-/-- (Stacks 10.88.2, tag 059B.) Let `f : P → M` and `g : P → Q` be two
-`R`-linear maps with common source. We say `g` *dominates* `f` if for every
-`R`-module `N`, `Ker(f ⊗_R id_N) ⊆ Ker(g ⊗_R id_N)` as submodules of
-`P ⊗_R N`. The test module `N` is universe-polymorphic via the explicit
-universe parameter `uN`, so the predicate captures the Stacks quantification
-"for every `R`-module `N`". -/
-def Dominates {R : Type uR} [CommRing R]
-    {P : Type uP} {M : Type uM} {Q : Type uQ}
-    [AddCommGroup P] [Module R P]
-    [AddCommGroup M] [Module R M]
-    [AddCommGroup Q] [Module R Q]
-    (f : P →ₗ[R] M) (g : P →ₗ[R] Q) : Prop :=
-  ∀ (N : Type uN) [AddCommGroup N] [Module R N],
-    LinearMap.ker (TensorProduct.map f (LinearMap.id : N →ₗ[R] N)) ≤
-      LinearMap.ker (TensorProduct.map g (LinearMap.id : N →ₗ[R] N))
-
-/-- Two `R`-linear maps `f : P → M` and `g : P → Q` with common source
-*dominate each other* if each dominates the other. Equivalently, for every
-`R`-module `N` the kernels of `f ⊗_R id_N` and `g ⊗_R id_N` are equal as
-submodules of `P ⊗_R N`. This is the relation used in Stacks Proposition
-10.88.6 (tag 059E), condition (1). -/
-def DominateEachOther {R : Type uR} [CommRing R]
-    {P : Type uP} {M : Type uM} {Q : Type uQ}
-    [AddCommGroup P] [Module R P]
-    [AddCommGroup M] [Module R M]
-    [AddCommGroup Q] [Module R Q]
-    (f : P →ₗ[R] M) (g : P →ₗ[R] Q) : Prop :=
-  Dominates.{uR, uP, uM, uQ, uN} f g ∧ Dominates.{uR, uP, uQ, uM, uN} g f
-
 /-- (Stacks 10.88.7, tag 059F.) An `R`-module `M` is *Mittag-Leffler* if for
 every finitely presented `R`-module `P` and every `R`-linear map `f : P → M`,
 there exists a finitely presented `R`-module `Q` and an `R`-linear map
-`g : P → Q` such that `f` and `g` dominate each other.
+`g : P → Q` such that `f` and `g` dominate each other: for every `R`-module `N` the kernels of
+`f ⊗_R id_N` and `g ⊗_R id_N` are equal as submodules of `P ⊗_R N`.
 
 This is condition (1) of Stacks Proposition 10.88.6 (tag 059E), which is
 equivalent to the other four conditions in that proposition. We choose this
@@ -141,7 +111,8 @@ def IsMittagLeffler (R : Type uR) [CommRing R] (M : Type uM)
     ∃ (Q : Type uQ) (_ : AddCommGroup Q) (_ : Module R Q)
       (_ : Module.FinitePresentation R Q)
       (g : P →ₗ[R] Q),
-      DominateEachOther.{uR, uP, uM, uQ, uN} f g
+      ∀ (N : Type uN) [AddCommGroup N] [Module R N],
+        LinearMap.ker (f.rTensor N) = LinearMap.ker (g.rTensor N)
 
 /-- Characterization of `IsMittagLeffler` directly in terms of condition (1) of
 Stacks Proposition 10.88.6 (tag 059E): for every finitely presented `R`-module
@@ -160,12 +131,8 @@ theorem isMittagLeffler_def_iff (R : Type uR) [CommRing R]
               LinearMap.ker
                   (TensorProduct.map f (LinearMap.id : N →ₗ[R] N)) =
                 LinearMap.ker
-                  (TensorProduct.map g (LinearMap.id : N →ₗ[R] N))) := by
-  refine ⟨fun h P _ _ _ f ↦ ?_, fun h P _ _ _ f ↦ ?_⟩
-  · obtain ⟨Q, hQa, hQm, hQfp, g, h₁, h₂⟩ := h P f
-    exact ⟨Q, hQa, hQm, hQfp, g, fun N _ _ ↦ (h₁ N).antisymm (h₂ N)⟩
-  · obtain ⟨Q, hQa, hQm, hQfp, g, hker⟩ := h P f
-    exact ⟨Q, hQa, hQm, hQfp, g, fun N _ _ ↦ (hker N).le, fun N _ _ ↦ (hker N).ge⟩
+                  (TensorProduct.map g (LinearMap.id : N →ₗ[R] N))) :=
+  Iff.rfl
 
 /-- The Mittag-Leffler condition on `M` in the single-universe spelling that writes mutual
 domination as equality of the kernels of `f.rTensor N` and `g.rTensor N`: for every finitely

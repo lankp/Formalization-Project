@@ -9,6 +9,7 @@ module
 public import Preliminaries.ModulesOnSites.Sheaf.PicardTransport
 public import Preliminaries.SheavesOfModules.SheafInternalHom.Basic
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleAssociatedModuleMonoidal
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
 # The Picard homomorphism of the associated module of the small étale site
@@ -43,7 +44,7 @@ are the ones `DCAG.SheafOfModules.Picard.map` is stated for with nothing transpo
 
 ## Main definitions
 
-* `AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf`: the Zariski structure sheaf of `S` in the
+* `AlgebraicGeometry.Scheme.ringCatIsSheaf`: the Zariski structure sheaf of `S` in the
   packaging `DCAG.SheafOfModules.Picard.PicardGroup` is stated for.
 * `AlgebraicGeometry.SmallEtale.associatedModulePicardUnitIso` and
   `AlgebraicGeometry.SmallEtale.associatedModuleTensorIso'`: the two object-level comparisons, in
@@ -82,6 +83,7 @@ tensor comparison asked for only on a full subcategory containing the invertible
 @[expose] public noncomputable section
 
 open CategoryTheory
+open AlgebraicGeometry.Scheme (ringCatIsSheaf)
 
 universe u
 
@@ -89,21 +91,12 @@ namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The sheaf condition for the structure presheaf of rings of `S`, in the packaging that
-`DCAG.SheafOfModules.Picard.PicardGroup` and the tensor product sheaf of Tag 01CA are stated
-for.  `DCAG.SheafInternalHom.structureSheaf_eq_ringCatSheaf` says that the sheaf of rings it
-produces is `AlgebraicGeometry.Scheme.ringCatSheaf`, so the `𝒪_S`-modules here are
-`AlgebraicGeometry.Scheme.Modules`. -/
-abbrev zariskiStructureIsSheaf : Presheaf.IsSheaf (Opens.grothendieckTopology S)
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf S.presheaf) :=
-  DCAG.SheafInternalHom.isSheaf_structureRingPresheaf S
-
 /-- **The associated module of the structure sheaf is the structure sheaf.**  This is
 `AlgebraicGeometry.SmallEtale.isIso_pullbackObjUnitToUnit` — the pullback of the unit object along
 `ε` is the unit object, the inclusion of the small Zariski site being final — stated in the
 packaging of `DCAG.SheafOfModules.Picard.map`. -/
 def associatedModulePicardUnitIso :
-    DCAG.SheafOfModules.Picard.UnitIso S.presheaf (zariskiStructureIsSheaf S)
+    DCAG.SheafOfModules.Picard.UnitIso S.presheaf (ringCatIsSheaf S)
       (commRingStructureSheaf B S hS).obj (structure_isSheaf B S hS)
       (associatedModule B S hS) :=
   @asIso _ _ _ _ _ (isIso_pullbackObjUnitToUnit B S hS)
@@ -114,7 +107,7 @@ with no hypothesis.  This is `AlgebraicGeometry.SmallEtale.associatedModuleTenso
 tensor products it is stated with are the two here by `rfl`, as its own
 `tensorSheafBifunctorZariski_obj` and `tensorSheafBifunctorEtale_obj` record. -/
 def associatedModuleTensorIso' :
-    DCAG.SheafOfModules.Picard.TensorIso S.presheaf (zariskiStructureIsSheaf S)
+    DCAG.SheafOfModules.Picard.TensorIso S.presheaf (ringCatIsSheaf S)
       (commRingStructureSheaf B S hS).obj (structure_isSheaf B S hS)
       (associatedModule B S hS) := fun L N =>
   associatedModuleTensorIso B S hS L N
@@ -128,8 +121,8 @@ the reason recorded on `DCAG.Picard.ZariskiSite.zariskiPicardGroupAddCommGroup`:
 does not find it through the universe constraints in play. -/
 local instance zariskiPicardAddCommGroup :
     AddCommGroup (DCAG.SheafOfModules.Picard.PicardGroup S.presheaf
-      (zariskiStructureIsSheaf S)) :=
-  DCAG.SheafOfModules.Picard.instAddCommGroupPicardGroup S.presheaf (zariskiStructureIsSheaf S)
+      (ringCatIsSheaf S)) :=
+  DCAG.SheafOfModules.Picard.instAddCommGroupPicardGroup S.presheaf (ringCatIsSheaf S)
 
 /-- The abelian group structure on the Picard group of the small étale site of `S`, named for the
 same reason. -/

@@ -13,6 +13,7 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLe
 public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
 public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
 public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.InternalHomFirstVariable
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Precomposition on the internal Hom sheaf is the conjugate of the tensor whiskering
@@ -63,7 +64,7 @@ Stacks 03EO is stated for `- ⊗_O G`, so its currying is right-handed, whereas
 symmetry of presheaves of modules,
 `DCAG.PresheafOfModules.InternalHom.tensoringRightIsoTensorLeft`.
 
-Two spellings of the underlying presheaf of rings are in play, `Oforget R.obj` and
+Two spellings of the underlying presheaf of rings are in play, `DCAG.ringPresheaf R.obj` and
 `(DCAG.SheafOfModules.Tensor.ringSheaf R).obj`, and with them two spellings of the monoidal
 structure on presheaves of modules. They agree definitionally but not syntactically, so where
 presheaf-level and sheaf-level terms meet the proofs use `Eq.trans` and `congrArg` rather than
@@ -89,6 +90,7 @@ and the tag is placed once over a clause's whole covering set.
 @[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite
+open DCAG (ringPresheaf)
 
 noncomputable section
 
@@ -143,8 +145,8 @@ variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v})
 `k : G' ⟶ G`, currying a morphism `b : F ⊗ G ⟶ H` and then precomposing by `k` on the internal
 Hom presheaf of Stacks 03EM is currying `(F ◁ k) ≫ b`. -/
 theorem curryGlobal_comp_internalHomMapLeft
-    (F H : _root_.PresheafOfModules.{max u v} (Oforget O))
-    {G G' : _root_.PresheafOfModules.{max u v} (Oforget O)} (k : G' ⟶ G)
+    (F H : _root_.PresheafOfModules.{max u v} (ringPresheaf O))
+    {G G' : _root_.PresheafOfModules.{max u v} (ringPresheaf O)} (k : G' ⟶ G)
     (b : F ⊗ G ⟶ H) :
     curryGlobal O F G H b ≫ internalHomMapLeft O k =
       curryGlobal O F G' H ((F ◁ k) ≫ b) := by
@@ -157,8 +159,8 @@ theorem curryGlobal_comp_internalHomMapLeft
 `k : M' ⟶ M` on the right of `N` and then braiding is braiding and then whiskering by `k` on
 the left of `N`. -/
 theorem whiskerLeft_comp_tensoringRightIsoTensorLeft
-    (N : _root_.PresheafOfModules.{max u v} (Oforget O))
-    {M M' : _root_.PresheafOfModules.{max u v} (Oforget O)} (k : M' ⟶ M) :
+    (N : _root_.PresheafOfModules.{max u v} (ringPresheaf O))
+    {M M' : _root_.PresheafOfModules.{max u v} (ringPresheaf O)} (k : M' ⟶ M) :
     (N ◁ k) ≫ (tensoringRightIsoTensorLeft O M).hom.app N =
       (tensoringRightIsoTensorLeft O M').hom.app N ≫ (k ▷ N) :=
   BraidedCategory.braiding_naturality_right N k

@@ -116,6 +116,7 @@ public structure DGCategoryData where
 
 /-- The differential `d_M ∘ f - (-1)^n (f ∘ d_L)` of a homogeneous map `f` of degree `n`, a
 homogeneous map of degree `n + 1`. -/
+@[stacks 09LC "hom differential"]
 public def homogeneousMapDifferential {L M : DifferentialGradedModule.{u, v, w} A} {n : ℤ}
     (f : HomogeneousMap A L M n) : HomogeneousMap A L M (n + 1) :=
   ⟨M.d ∘ₗ f.1 - DifferentialGraded.gradedSign R n • (f.1 ∘ₗ L.d), fun i x hx => by
@@ -142,6 +143,7 @@ public def homogeneousMapDifferential {L M : DifferentialGradedModule.{u, v, w} 
 
 /-- The composition of homogeneous maps of degrees `m` and `n`, a homogeneous map of degree
 `k = m + n`. -/
+@[stacks 09LC "composition"]
 public def homogeneousMapComp {L M N : DifferentialGradedModule.{u, v, w} A}
     {m n k : ℤ} (h : m + n = k)
     (g : HomogeneousMap A M N m) (f : HomogeneousMap A L M n) :
@@ -178,7 +180,9 @@ public def homogeneousMapId (L : DifferentialGradedModule.{u, v, w} A) :
 morphisms of degree `n` are the homogeneous right `A`-linear maps of degree `n`, with
 differential `homogeneousMapDifferential`, composition `homogeneousMapComp` and identities
 `homogeneousMapId`. -/
-@[implicit_reducible] public def dgCategory : DGCategory.{w, max (max u v) (w + 1), u} R where
+@[implicit_reducible,
+  stacks 09LC "composition"]
+public def dgCategory : DGCategory.{w, max (max u v) (w + 1), u} R where
   Obj := DifferentialGradedModule.{u, v, w} A
   Hom L M n := HomogeneousMap A L M n
   addCommGroup L M n := inferInstance

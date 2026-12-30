@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.DerivedCategories.MapTotalComplex
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
 # The tensor comparisons across the scalar lift of [stacks 0E1W]
@@ -106,11 +107,11 @@ public theorem ι_restrictScalarsTensorComplexIso_hom
     HomologicalComplex.ιMapBifunctor
           (((ModuleCat.restrictScalars e.toRingHom).mapHomologicalComplex (.up ℤ)).obj K)
           (((ModuleCat.restrictScalars e.toRingHom).mapHomologicalComplex (.up ℤ)).obj L)
-          (moduleTensor.{u, v} R) (ComplexShape.up ℤ) p q n h ≫
+          (Tor.moduleTensorBifunctor.{u, v} R) (ComplexShape.up ℤ) p q n h ≫
         (restrictScalarsTensorComplexIso e K L).hom.f n =
       (restrictScalarsTensorIso e (K.X p) (L.X q)).hom ≫
         (ModuleCat.restrictScalars e.toRingHom).map
-          (HomologicalComplex.ιMapBifunctor K L (moduleTensor.{v, u} S)
+          (HomologicalComplex.ιMapBifunctor K L (Tor.moduleTensorBifunctor.{v, u} S)
             (ComplexShape.up ℤ) p q n h) :=
   HomologicalComplex₂.TotalMap.ιTotal_mapIso_trans_totalIso_hom
     (ModuleCat.restrictScalars e.toRingHom)

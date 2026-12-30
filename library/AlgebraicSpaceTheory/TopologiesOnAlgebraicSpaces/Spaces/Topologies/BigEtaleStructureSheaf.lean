@@ -171,14 +171,6 @@ end
 
 end CategoryTheory.Presheaf
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high)
-    AlgebraicGeometry.Space.hasPullback_presheaf_bigEtaleStructureSheaf
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) : HasPullback f g :=
-  HasLimitsOfShape.has_limit _
-
 namespace AlgebraicGeometry.Space
 
 /-! ### The affine line over `S` -/
@@ -237,7 +229,7 @@ noncomputable def affineLineBigFppfOver : BigFppfOver B S hS := by
 
 /-- The affine line over `S`, as an algebraic space over `S`. -/
 noncomputable abbrev affineLineSpace : AlgebraicSpaces B S hS :=
-  representedAlgebraicSpace B S hS (affineLineBigFppfOver B S hS)
+  AlgebraicGeometry.yonedaSpace B S hS (affineLineBigFppfOver B S hS)
 
 /-- Global regular functions on an object of the big fppf site over `S` are its morphisms to
 the affine line. -/

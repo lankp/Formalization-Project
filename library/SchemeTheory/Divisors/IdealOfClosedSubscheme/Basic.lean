@@ -157,7 +157,8 @@ public def idealOfClosedSubscheme {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) [IsClos
     pullbackGlobalSections i (twistingSheaf 𝒮 (n : ℤ)) (degreeSection 𝒮 n b) = 0}
 
 /-- **Stacks 0BXK.** The ideal of a closed subscheme is homogeneous. -/
-@[stacks 0BXK "ideal_of_a_closed_subscheme"]
+@[stacks 0BXK "ideal_of_a_closed_subscheme",
+  stacks 03GL "the ideal is graded"]
 public theorem idealOfClosedSubscheme_isHomogeneous {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮)
     [IsClosedImmersion i] : (idealOfClosedSubscheme 𝒮 i).IsHomogeneous 𝒮 := by
   rw [idealOfClosedSubscheme]

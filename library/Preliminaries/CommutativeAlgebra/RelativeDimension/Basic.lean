@@ -21,7 +21,7 @@ and computes the relative dimension of an algebra all of whose fibres have the s
 
 ## Main results
 
-* `Algebra.relativeDimensionAt_eq_localKrullDim`: `dim_𝔮(S/R)` is the local dimension of
+* `Algebra.relativeDimensionAt_eq_topologicalKrullDimAt`: `dim_𝔮(S/R)` is the local dimension of
   `Spec(κ(𝔭) ⊗_R S)` at the prime corresponding to `𝔮`.
 * `Algebra.relativeDimensionAt_comap_eq`: the relative dimension is unchanged by passing to a
   principal localization `S_g`.
@@ -46,19 +46,17 @@ private theorem preimageHomeomorphFiber_eq_iff_comap_includeRight_eq {R S : Type
 
 /-- For a prime `𝔮` of `S` over `𝔭` and the prime `𝔔` of `κ(𝔭) ⊗_R S` with `𝔔 ∩ S = 𝔮`,
 `dim_𝔮(S/R)` is the local dimension of `Spec(κ(𝔭) ⊗_R S)` at `𝔔`. -/
-theorem Algebra.relativeDimensionAt_eq_localKrullDim {R S : Type*} [CommRing R] [CommRing S]
+theorem Algebra.relativeDimensionAt_eq_topologicalKrullDimAt {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (q : Ideal S) [q.IsPrime] (p : Ideal R) [p.IsPrime] (hp : q.under R = p)
     (Q : Ideal (p.Fiber S)) [Q.IsPrime] (hQ : Q.comap (includeRight : S →ₐ[R] p.Fiber S) = q) :
     Algebra.relativeDimensionAt R q =
-      TopologicalSpace.localKrullDim (PrimeSpectrum (p.Fiber S)) ⟨Q, ‹_›⟩ := by
+      topologicalKrullDimAt (PrimeSpectrum (p.Fiber S)) ⟨Q, ‹_›⟩ := by
   subst hp
   set e := PrimeSpectrum.preimageHomeomorphFiber R S
     (PrimeSpectrum.comap (algebraMap R S) ⟨q, ‹_›⟩)
   have he : e ⟨⟨q, ‹_›⟩, rfl⟩ = ⟨Q, ‹_›⟩ :=
     (preimageHomeomorphFiber_eq_iff_comap_includeRight_eq _ _).2 hQ
-  rw [Algebra.relativeDimensionAt, topologicalKrullDimAt_eq_of_homeomorph e, he,
-    TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
-  rfl
+  exact (topologicalKrullDimAt_eq_of_homeomorph e _).trans (congrArg _ he)
 
 /-- For a localization `S_g` of `S` away from `g` and a prime `𝔔` of `S_g`,
 `dim_{𝔔 ∩ S}(S/R) = dim_𝔔(S_g/R)`. -/
@@ -131,10 +129,9 @@ theorem Algebra.relativeDimension_eq_of_forall_topologicalKrullDim_fiber {R S : 
       (PrimeSpectrum.comap (algebraMap R S) q) q rfl, ← h]
     exact topologicalKrullDimAt_le_topologicalKrullDim _
   · obtain ⟨p₀⟩ := ‹Nonempty (PrimeSpectrum R)›
-    rw [← h p₀, TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+    rw [← h p₀, TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
     refine iSup_le fun w => ?_
-    rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim,
-      ← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_fiber p₀ w.1 w.2]
+    rw [← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_fiber p₀ w.1 w.2]
     exact le_iSup (fun q : PrimeSpectrum S => Algebra.relativeDimensionAt R q.asIdeal) w.1
 
 end

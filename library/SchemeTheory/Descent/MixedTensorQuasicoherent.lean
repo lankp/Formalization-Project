@@ -109,12 +109,12 @@ transparency.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open DCAG (ringPresheaf)
 
 universe so sm r u v m n
 
 namespace DCAG.Modules
 
-open DCAG.SheafOfModules.TensorSheafification (structureRingPresheaf)
 
 variable {C : Type so} [Category.{sm} C] {J : GrothendieckTopology C}
   {𝒪 : Cᵒᵖ ⥤ CommRingCat.{r}}
@@ -140,8 +140,8 @@ The hypothesis on the sets of sections is what allows the universe of the coeffi
 be raised; it is not implied by the sheaf condition in `RingCat.{r}` when the site does not fit
 inside `Type r`. -/
 theorem isQuasicoherentOnSite_sheafificationTensorObjUlift
-    (h𝒪 : Presheaf.IsSheaf J (structureRingPresheaf 𝒪))
-    (hset : Presheaf.IsSheaf J (structureRingPresheaf 𝒪 ⋙ forget RingCat.{r}))
+    (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
+    (hset : Presheaf.IsSheaf J (ringPresheaf 𝒪 ⋙ forget RingCat.{r}))
     [J.WEqualsLocallyBijective AddCommGrpCat.{max r m n}]
     [HasWeakSheafify J AddCommGrpCat.{max r m n}]
     (F : SheafOfModules.{m} (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))

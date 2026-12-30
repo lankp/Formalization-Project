@@ -39,6 +39,7 @@ Fourier–Mukai locus, singularity category, generic point, dimension one
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.SingularityCategory
 
@@ -153,17 +154,17 @@ section GenericPoint
 variable (P : BigFppfOver B S hS) [IsIntegral ((BigFppfOver.toScheme B S hS).obj P)]
 
 /-- The point of the algebraic space of an integral scheme given by its generic point. -/
-def genericPt : Pts (Space.yonedaSpace B S hS P) :=
+def genericPt : Pts (yonedaSpace B S hS P) :=
   (pointsEquivScheme B S hS P).symm (genericPoint ((BigFppfOver.toScheme B S hS).obj P))
 
 /-- The morphism `Spec κ(ξ) ⟶ X` for the generic point `ξ` of an integral scheme `X`.  An
 abbreviation, so that the fibre products along morphisms of representable spaces exist for it. -/
-abbrev genericHom : Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P
-    (genericPoint ((BigFppfOver.toScheme B S hS).obj P))) ⟶ Space.yonedaSpace B S hS P :=
+abbrev genericHom : yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P
+    (genericPoint ((BigFppfOver.toScheme B S hS).obj P))) ⟶ yonedaSpace B S hS P :=
   representedSpaceMap B S hS (residueFieldObjectHom P _) ≫ stalkHom P _
 
 /-- The étale germ of an integral scheme `X` at its generic point given by the identity of `X`. -/
-def genericGerm : EtaleGerm (Space.yonedaSpace B S hS P) (genericPt P) where
+def genericGerm : EtaleGerm (yonedaSpace B S hS P) (genericPt P) where
   U := P
   hom := 𝟙 _
   isEtale_hom := isEtale_id B S hS _
@@ -183,13 +184,13 @@ instance isIso_residueFieldObjectHom_genericPoint : IsIso (representedSpaceMap B
     inferInstanceAs (IsIso (Spec.map (X.residue (genericPoint X))))
   have : IsIso (residueFieldObjectHom P (genericPoint X)) :=
     isIso_of_reflects_iso _ (BigFppfOver.toScheme B S hS)
-  let e : Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P (genericPoint X)) ≅
-      Space.yonedaSpace B S hS (stalkObject P (genericPoint X)) :=
+  let e : yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P (genericPoint X)) ≅
+      yonedaSpace B S hS (stalkObject P (genericPoint X)) :=
     ObjectProperty.isoMk _ (yoneda.mapIso (asIso (residueFieldObjectHom P (genericPoint X))))
   exact e.isIso_hom
 
 /-- The morphism `Spec κ(ξ) ⟶ X` is quasi-affine. -/
-theorem isQuasiAffineHom_genericHom (hP : IsNoetherianSpace (Space.yonedaSpace B S hS P)) :
+theorem isQuasiAffineHom_genericHom (hP : IsNoetherianSpace (yonedaSpace B S hS P)) :
     AlgebraicSpace.IsQuasiAffineHom (genericHom P) :=
   AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hP.2.1 _
     (inferInstanceAs (Scheme.IsQuasiAffine
@@ -200,7 +201,7 @@ does not contain the generic point is finite. -/
 theorem finite_of_isClosed_of_genericPt_notMem
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj P)]
     (hdim : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj P) ≤ 1)
-    {Z : Set (Pts (Space.yonedaSpace B S hS P))} (hZc : IsClosed Z) (hξ : genericPt P ∉ Z) :
+    {Z : Set (Pts (yonedaSpace B S hS P))} (hZc : IsClosed Z) (hξ : genericPt P ∉ Z) :
     Z.Finite := by
   let e := schemePointsHomeomorph B S hS P
   have h : (e '' Z).Finite := by
@@ -214,8 +215,8 @@ theorem finite_of_isClosed_of_genericPt_notMem
       e.symm_apply_apply z]
   exact h.of_finite_image e.injective.injOn
 
-variable {Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ Space.yonedaSpace B S hS P)
-  (f₂ : Y₂ ⟶ Space.yonedaSpace B S hS P) (hS' : IsNoetherianSpace (Space.yonedaSpace B S hS P))
+variable {Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ yonedaSpace B S hS P)
+  (f₂ : Y₂ ⟶ yonedaSpace B S hS P) (hS' : IsNoetherianSpace (yonedaSpace B S hS P))
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
 
 section Kernel
@@ -238,7 +239,7 @@ theorem genericPt_mem_locus :
     ((genericTransformSg P f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).IsEquivalence →
       genericPt P ∈ equivalenceLocus f₁ f₂ K) := by
   let s := genericGerm P
-  let r : Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P
+  let r : yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P
       (genericPoint ((BigFppfOver.toScheme B S hS).obj P))) ⟶ s.localSpace :=
     representedSpaceMap B S hS (residueFieldObjectHom P _)
   have : IsIso r := isIso_residueFieldObjectHom_genericPoint P
@@ -265,7 +266,7 @@ variable (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q)
   (hR₁ : IsRelPerfOverFst f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj)
   (hR₂ : IsRelPerfOverSnd f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj)
-  (hqe : IsQuasiExcellentSpace (Space.yonedaSpace B S hS P))
+  (hqe : IsQuasiExcellentSpace (yonedaSpace B S hS P))
 
 include adjZ hR₁ hR₂ hqe in
 /-- **Corollary 8.3** (`cor:dimension_one_base`), the first claim for full faithfulness.  In Setup

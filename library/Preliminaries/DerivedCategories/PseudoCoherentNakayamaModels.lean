@@ -63,8 +63,9 @@ def IsPseudoCoherentIn [HasDerivedCategory.{w'} (ModuleCat.{v} R)]
 model `h'` is pseudo-coherent. -/
 theorem isPseudoCoherentIn_iff_isPseudoCoherent [h : HasDerivedCategory.{w'} (ModuleCat.{v} R)]
     (K : DerivedCategory (ModuleCat.{v} R)) (h' : HasDerivedCategory.{w''} (ModuleCat.{v} R)) :
-    @IsPseudoCoherentIn _ _ h K ↔ IsPseudoCoherent ((modelEquiv h h').functor.obj K) := by
-  let e := modelEquiv h h'
+    @IsPseudoCoherentIn _ _ h K ↔ IsPseudoCoherent ((Perfect.derivedEquivalence h h').functor.obj K)
+        := by
+  let e := Perfect.derivedEquivalence h h'
   constructor
   · rintro ⟨E, hE, ⟨i⟩⟩
     exact ⟨E, hE, ⟨((modelCompQIso h h').app E).symm ≪≫ e.functor.mapIso i⟩⟩

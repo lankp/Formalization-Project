@@ -33,10 +33,6 @@ types, so the passage between them is field-for-field.
 No instance is declared in either direction, so that instance search for one predicate never
 searches for the other.
 
-The triviality predicates `AlgebraicGeometry.SheafOfModules.IsTrivial` and
-`DCAG.SheafOfModules.IsTrivial` are both `abbrev`s for `Nonempty (L ≅ 𝒪)`, so they are already
-interchangeable.
-
 ## References
 
 * [Stacks Project, Tag 01CS](https://stacks.math.columbia.edu/tag/01CS)
@@ -53,7 +49,7 @@ namespace DCAG.InvertibleBridge
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {O : Cᵒᵖ ⥤ CommRingCat.{w}}
-  {hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)}
+  {hO : Presheaf.IsSheaf J (ringPresheaf O)}
   {L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)}
   {F : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) ⥤
     SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)}

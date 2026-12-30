@@ -91,7 +91,7 @@ theorem isIso_stalk_of_isIso_jStar_map (V : Opens X)
     IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map ((toAb O).map f)) := by
   have hab : IsIso ((toAb (resRing V O)).map ((jStar V O).map f)) := Functor.map_isIso _ _
   have hrestr : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
-      (⟨x, hx⟩ : Usp V)).map
+      (⟨x, hx⟩ : Topology.openSubspace V)).map
         (Functor.whiskerLeft (TopCat.Presheaf.imF V).op ((toAb O).map f))) := by
     rw [← toAb_jStar_map V O f]
     exact @Functor.map_isIso _ _ _ _ _ _ _ _ hab

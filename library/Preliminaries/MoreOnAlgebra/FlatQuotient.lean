@@ -639,7 +639,8 @@ private theorem h1Regular_baseChange_of_quotient_flat
 /-- **Stacks Project, Tag 0CEP.** Suppose that `B / (f₁, …, fᵣ)` is flat over `A`. If `f` is
 quasi-regular, then its image in `B ⊗[A] A'` is quasi-regular; if `f` is H₁-regular, then its
 image is H₁-regular. -/
-@[stacks 0CEP]
+@[stacks 0CEP,
+  stacks 0FUD "quasi-regularity and constant length after base change"]
 public theorem quasiRegular_and_h1Regular_baseChange_of_quotient_flat
     {A B A' : Type*} [CommRing A] [CommRing B] [Algebra A B]
     [CommRing A'] [Algebra A A'] {r : ℕ} (f : Fin r → B)

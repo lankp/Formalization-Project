@@ -154,7 +154,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
 /-- **Corollary 1.2** (`cor:weak_approx_spaces`), non-vacuity of `satisfiesWA_of_qcqs`: for an
 object `T₀` of the site with affine, non-empty underlying scheme, the affine algebraic space `X =
 h_{T₀}` is non-empty (it has a point), quasi-compact and quasi-separated, and `X` satisfies W.A. by
-`satisfiesWA_of_qcqs`.  Such a `T₀` exists: `exists_site_intObject_isAffine_nonempty`. -/
+`satisfiesWA_of_qcqs`.  Such a `T₀` exists: `exists_bigFppfSite_isAffine_nonempty_terminalObj`. -/
 theorem satisfiesWA_of_qcqs_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
@@ -170,7 +170,7 @@ theorem satisfiesWA_of_qcqs_nonVacuity
 /-- **Non-vacuity of `satisfiesStandardWA_of_qcqs`**: for an object `T₀` of the site with affine,
 non-empty underlying scheme, `X = h_{T₀}` has a point, is quasi-compact and quasi-separated,
 and `X` satisfies standard W.A.
-Such a `T₀` exists (`exists_site_intObject_isAffine_nonempty`, `Spec ℤ`). -/
+Such a `T₀` exists (`exists_bigFppfSite_isAffine_nonempty_terminalObj`, `Spec ℤ`). -/
 theorem satisfiesStandardWA_of_qcqs_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :

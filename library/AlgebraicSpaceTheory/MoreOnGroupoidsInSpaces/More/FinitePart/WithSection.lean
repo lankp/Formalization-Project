@@ -90,23 +90,6 @@ namespace AlgebraicGeometry.Space
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullbacks_presheaf_finitePartWithSection
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
-private instance (priority := high) hasPullback_presheaf_finitePartWithSection
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_finitePartWithSection B S hS).has_limit _
-
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 private theorem yoneda_subfunctor_lift_iff
     {C : Type*} [Category C] {F : Cᵒᵖ ⥤ Type u} (Z : Subfunctor F)
     (U : C) (α : yoneda.obj U ⟶ F) :

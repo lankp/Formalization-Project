@@ -9,6 +9,7 @@ module
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjRatios
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjSectionsUniqueness
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Basic
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The preimages of the standard opens under the glued morphism into `Proj`
@@ -52,10 +53,10 @@ and computes the effect on sections of a morphism that restricts to a chart.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open AlgebraicGeometry.Proj (degreeOpen)
 open HomogeneousLocalization
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 
@@ -175,8 +176,8 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 /-- The nonvanishing open of a positive power `ψ(f^n)` of the section `ψ(f)` is that of `ψ(f)`
 itself. -/
 theorem nonvanishingOpen_pow_eq (hf : f ∈ 𝒜 d) {n : ℕ} (hn : 0 < n) :
-    nonvanishingOpen Y (natTensorPow L n) (ψ.pow hf n) =
-      nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hf 1) := by
+    nonvanishingOpen Y (tensorPow L n) (ψ.pow hf n) =
+      nonvanishingOpen Y (tensorPow L 1) (ψ.pow hf 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   refine le_antisymm ?_ (ψ.le_nonvanishingOpen_pow hf _)
   have h := nonvanishingOpen_mulSections L (ψ.pow hf m) (ψ.pow hf 1)
@@ -184,7 +185,7 @@ theorem nonvanishingOpen_pow_eq (hf : f ∈ 𝒜 d) {n : ℕ} (hn : 0 < n) :
   exact h.le.trans inf_le_right
 
 variable (hd : 0 < d) (hf : f ∈ 𝒜 d) {W : Y.Opens}
-  (hW : W ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hf 1))
+  (hW : W ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow hf 1))
 
 /-- The value of the chart's ring map on the fraction `g^d/f^d` is the ratio `ψ(g^d)/ψ(f^d)`. -/
 theorem lift_isLocalizationElem_eq_ratio {g : A} (hg : g ∈ 𝒜 d) :
@@ -197,7 +198,7 @@ theorem lift_isLocalizationElem_eq_ratio {g : A} (hg : g ∈ 𝒜 d) :
 `Y_{ψ(g)} ⊓ W`. -/
 theorem chartToProj_preimage_basicOpen_eq_inf {g : A} (hg : g ∈ 𝒜 d) :
     (ψ.homogeneousRatios hf hW).chartToProj hd ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 g =
-      W.ι ⁻¹ᵁ (nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hg 1) ⊓ W) := by
+      W.ι ⁻¹ᵁ (nonvanishingOpen Y (tensorPow L 1) (ψ.pow hg 1) ⊓ W) := by
   rw [chartToProj_preimage_basicOpen _ hd hg, lift_isLocalizationElem_eq_ratio ψ hd hf hW hg,
     ← DCAG.SectionExtension.nonvanishingOpen_inf_eq_basicOpen (ψ.pow hf d) (ψ.pow hg d)
       (ψ.le_nonvanishingOpen hf hW d) _ (ψ.resTop_eq_ratio_smul hf hW d (ψ.pow hg d)),
@@ -222,14 +223,14 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 `e ∈ 𝒜 d`. -/
 theorem preimage_basicOpen_eq_nonvanishingOpen (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
     (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd) (e : 𝒜 d) :
     toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A) =
-      nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1) := by
+      nonvanishingOpen Y (tensorPow L 1) (ψ.pow e.2 1) := by
   have key : ∀ (g : 𝒜 d) (y : Y), y ∈ W g →
       ((y ∈ toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A)) ↔
-        y ∈ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1)) := by
+        y ∈ nonvanishingOpen Y (tensorPow L 1) (ψ.pow e.2 1)) := by
     intro g y hyg
     have hc : (W g).ι ≫ toProj 𝒜 φ =
         (ψ.homogeneousRatios g.2 (hWle g)).chartToProj hd := by
@@ -237,13 +238,13 @@ theorem preimage_basicOpen_eq_nonvanishingOpen (hd : 0 < d) (ψ : VeroneseSectio
         (Category.assoc _ _ _).symm, hglue g]
       exact (ψ.homogeneousRatios g.2 (hWle g)).toProj_toDegreeOpen hd
     have hopen : (W g).ι ⁻¹ᵁ (toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A)) =
-        (W g).ι ⁻¹ᵁ (nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1) ⊓ W g) := by
+        (W g).ι ⁻¹ᵁ (nonvanishingOpen Y (tensorPow L 1) (ψ.pow e.2 1) ⊓ W g) := by
       rw [← Scheme.Hom.comp_preimage, hc,
         chartToProj_preimage_basicOpen_eq_inf ψ hd g.2 (hWle g) e.2]
     have h1 : (⟨y, hyg⟩ : (W g).toScheme) ∈
           (W g).ι ⁻¹ᵁ (toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A)) ↔
         (⟨y, hyg⟩ : (W g).toScheme) ∈
-          (W g).ι ⁻¹ᵁ (nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1) ⊓ W g) :=
+          (W g).ι ⁻¹ᵁ (nonvanishingOpen Y (tensorPow L 1) (ψ.pow e.2 1) ⊓ W g) :=
       hopen ▸ Iff.rfl
     exact ⟨fun hy ↦ (h1.mp hy).1, fun hy ↦ h1.mpr ⟨hy, hyg⟩⟩
   refine Opens.ext (Set.ext fun y ↦ ?_)

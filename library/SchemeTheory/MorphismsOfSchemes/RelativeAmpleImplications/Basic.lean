@@ -131,7 +131,7 @@ then `L` is ample relative to `f`.
 `DCAG.TwistAmpleOverAffine.isRelativelyAmple_of_exists_hasImmersionTwistOver` carries both Stacks
 Tag 02NN and the Stacks Tag 0B3E premise; only the former is still a hypothesis. -/
 theorem isRelativelyAmple_of_exists_hasImmersionTwistOver
-    (h02NN : DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine.{u}) {X S : Scheme.{u}} [IsAffine S]
+    (h02NN : DCAG.TwistAmpleOverAffine.{u}) {X S : Scheme.{u}} [IsAffine S]
       (f : X ⟶ S)
     (L : X.Modules) [IsInvertibleModule X L] (hf : QuasiCompact f)
     (h : ∃ d : ℕ, 1 ≤ d ∧ HasImmersionTwistOver f (tensorPowModule X L (d : ℤ))) :

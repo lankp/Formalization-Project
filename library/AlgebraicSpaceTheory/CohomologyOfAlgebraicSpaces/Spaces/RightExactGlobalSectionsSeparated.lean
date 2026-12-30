@@ -142,18 +142,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (f : X ⟶ _root_.AlgebraicGeometry.schemeSpace T)
     (s : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks in the presheaf category of the big fppf site is heavy
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-instance hasPullbacks_presheaf_rightExactGlobalSectionsSeparated :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-instance (priority := high) hasPullback_presheaf_rightExactGlobalSectionsSeparated
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 end Space
 
 end AlgebraicGeometry

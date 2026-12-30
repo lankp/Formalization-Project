@@ -124,7 +124,6 @@ private lemma exists_affine_etale_surjective_lift
       yoneda.map f = c ≫ (pullback.fst y w).hom ∧
       Etale ((BigFppfOver.toScheme B S hS).map f) ∧
       Surjective ((BigFppfOver.toScheme B S hS).map f) := by
-  have : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
   have : HasPullback y.hom w.hom := HasLimitsOfShape.has_limit _
   have := BigFppfOver.isStableUnderBaseChange_inverseImage B S hS (@Surjective.{u})
   have sq := IsPullback.of_hasPullback y w

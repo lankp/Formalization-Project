@@ -51,6 +51,7 @@ generates the quotient.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open AlgebraicGeometry (yonedaSpace)
 
 namespace AlgebraicGeometry.Space
 

@@ -62,9 +62,8 @@ theorem topologicalKrullDim_divisorSubscheme_le_zero {X : Scheme.{u}}
     (hdim : topologicalKrullDim X ≤ 1) (D : X.IdealSheafData)
     [DCAG.Divisors.IsEffectiveCartierDivisor D] :
     topologicalKrullDim D.subscheme ≤ 0 := by
-  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun x ↦ ?_
-  rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
   have hX : topologicalKrullDimAt X (D.subschemeι x) ≤ 1 :=
     (topologicalKrullDimAt_le_topologicalKrullDim _).trans hdim
   have hfin : topologicalKrullDimAt X (D.subschemeι x) < ⊤ :=

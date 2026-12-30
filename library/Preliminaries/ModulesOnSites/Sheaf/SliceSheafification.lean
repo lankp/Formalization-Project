@@ -60,7 +60,7 @@ sheafification on the ambient site, so the two must be interchanged.
 **Relation to what is already here.** `DCAG.SheafOfModules.SliceRestriction.sliceSheafifyIso`
 (in `Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionMonoidal`) is the same
 mathematics for a *commutative* ring presheaf: it is indexed by `𝒪 : Cᵒᵖ ⥤ CommRingCat`
-together with a proof that `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪` is
+together with a proof that `DCAG.ringPresheaf 𝒪` is
   a sheaf, and it is stated as
 a natural isomorphism of functors in that spelling. `DCAG.TensorCoherence.tensorSheafOverIso`
 is the tensor-specific instance of the same comparison. Neither applies to an arbitrary sheaf of

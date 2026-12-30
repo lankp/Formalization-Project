@@ -52,13 +52,6 @@ theorem presheaf_inverseImage_id_yoneda (P : MorphismProperty Scheme.{u})
 
 namespace Space
 
-/-- Pullbacks of presheaves on a big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_structureMorphismBaseChange
-    {T : Scheme.{u}} {hT : B.Contains T} {X Y Z : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 end Space
 
 end AlgebraicGeometry

@@ -61,6 +61,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Clause (1) of Stacks 03M1 at a free module universe.**  The vertex of a colimiting cofan on
 a family of quasi-coherent `𝒪_F`-modules is quasi-coherent, granted Descent,
 Proposition 03DX(2) for the small étale site of `F` at the module universe in question. -/
+@[stacks 03M1 "(1) any direct sum of quasi-coherent 𝒪_X-modules is quasi-coherent"]
 theorem isQuasicoherentOnSite_of_isColimit_cofan
     (h03DX : ∀ G : Modules.{u, m} B S hS F hF,
       G.IsQuasicoherentOnSite ↔ IsCartesianOnAffineCharts G)

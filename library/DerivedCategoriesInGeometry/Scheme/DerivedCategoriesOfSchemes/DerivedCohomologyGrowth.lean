@@ -21,6 +21,7 @@ public import SchemeTheory.CohomologyOfSchemes.CohomologyGrowth
 public import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
 public import SchemeTheory.PropertiesOfSchemes.AmpleCohomologicalCriterion.Twist
 public import SchemeTheory.Schemes.Modules.TensorPowers
+public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
 
 /-!
 # Growth of the hypercohomology of the twists of a bounded coherent complex
@@ -57,6 +58,7 @@ model.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Asymptotics Filter Opposite
+open DCAG.Chow (twistFunctor)
 
 universe u
 
@@ -69,14 +71,14 @@ variable {X : Scheme.{u}}
 /-- The functor $- \otimes_{\mathcal{O}_X} M$ is additive: AxiomMath's
 `DCAG.AmpleCohomologicalCriterion.additive_tensorRight`, for the sheaf of rings `X.sheaf`. -/
 instance Scheme.Modules.instAdditiveTensorRight (M : X.Modules) :
-    (Scheme.Modules.tensorRight M).Additive :=
+    (twistFunctor M).Additive :=
   DCAG.AmpleCohomologicalCriterion.additive_tensorRight X M
 
 /-- The functor $- \otimes_{\mathcal{O}_X} M$ is an equivalence for an invertible module `M`:
 AxiomMath's `DCAG.AmpleCohomologicalCriterion.isEquivalence_tensorRight`, for the sheaf of rings
 `X.sheaf`. -/
 instance Scheme.Modules.instIsEquivalenceTensorRight (M : X.Modules)
-    [DCAG.Ample.IsInvertibleModule X M] : (Scheme.Modules.tensorRight M).IsEquivalence :=
+    [DCAG.Ample.IsInvertibleModule X M] : (twistFunctor M).IsEquivalence :=
   DCAG.AmpleCohomologicalCriterion.isEquivalence_tensorRight X M
 
 /-- The derived tensor product with an invertible module `M` placed in degree zero is the exact
@@ -86,13 +88,13 @@ noncomputable def derivedTensorSingleIso (M : X.Modules) [DCAG.Ample.IsInvertibl
     (E : DerivedCategory X.Modules) :
     ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj E).obj
         ((DerivedCategory.singleFunctor X.Modules 0).obj M) ≅
-      (Scheme.Modules.tensorRight M).mapDerivedCategory.obj E :=
+      (twistFunctor M).mapDerivedCategory.obj E :=
   DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.singleRightIsoOfExact
     ⟨TopologicalSpace.Opens X, Opens.grothendieckTopology X, X.sheaf⟩
     (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.sheaf) M
-    (Scheme.Modules.tensorRight M) (hFa := inferInstanceAs (Scheme.Modules.tensorRight M).Additive)
-    (hFl := inferInstanceAs (PreservesFiniteLimits (Scheme.Modules.tensorRight M)))
-    (hFc := inferInstanceAs (PreservesFiniteColimits (Scheme.Modules.tensorRight M))) rfl E
+    (twistFunctor M) (hFa := inferInstanceAs (twistFunctor M).Additive)
+    (hFl := inferInstanceAs (PreservesFiniteLimits (twistFunctor M)))
+    (hFc := inferInstanceAs (PreservesFiniteColimits (twistFunctor M))) rfl E
 
 variable (k : Type u) [Field k] (f : X ⟶ Spec (.of k))
 
@@ -139,7 +141,7 @@ variable (M : X.Modules) [DCAG.Ample.IsInvertibleModule X M]
 an invertible module `M`: tensor degreewise with `M`, take derived global sections, then
 cohomology in degree `i`.  An abbreviation for the composite. -/
 noncomputable abbrev twistHypercohomology (i : ℤ) : DerivedCategory X.Modules ⥤ ModuleCat.{u} k :=
-  (Scheme.Modules.tensorRight M).mapDerivedCategory ⋙ derivedGlobalSectionsOver f ⋙
+  (twistFunctor M).mapDerivedCategory ⋙ derivedGlobalSectionsOver f ⋙
     DerivedCategory.homologyFunctor (ModuleCat.{u} k) i
 
 /-- On a module `G` placed in degree `b`, the functor $H^i(X, - \otimes M)$ is the cohomology of
@@ -150,11 +152,11 @@ noncomputable def twistHypercohomologySingleFunctorObjIso (G : X.Modules) (b i i
       (DerivedCategory.homologyFunctor (ModuleCat.{u} k) i').obj
         ((derivedGlobalSectionsOver f).obj
           ((DerivedCategory.singleFunctor X.Modules 0).obj
-            ((Scheme.Modules.tensorRight M).obj G))) :=
+            ((twistFunctor M).obj G))) :=
   (derivedGlobalSectionsOver f ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} k) i).mapIso
-      (((Scheme.Modules.tensorRight M).mapDerivedCategorySingleFunctor b).app G ≪≫
+      (((twistFunctor M).mapDerivedCategorySingleFunctor b).app G ≪≫
         (((DerivedCategory.singleFunctors X.Modules).shiftIso (-b) b 0 (by lia)).app
-          ((Scheme.Modules.tensorRight M).obj G)).symm) ≪≫
+          ((twistFunctor M).obj G)).symm) ≪≫
     homologyDerivedGlobalSectionsOverShiftIso k f _ b i i' h
 
 /-- For a module `G` placed in degree `b` and $i = b + q$ with $q \geq 0$,
@@ -162,17 +164,17 @@ $H^i(X, G[-b] \otimes M) \cong H^q(X, G \otimes M)$. -/
 noncomputable def twistHypercohomologySingleFunctorObjIsoCohomologyOverField (G : X.Modules)
     (b i : ℤ) (q : ℕ) (h : b + q = i) :
     (twistHypercohomology k f M i).obj ((DerivedCategory.singleFunctor X.Modules b).obj G) ≅
-      cohomologyOverField k f ((Scheme.Modules.tensorRight M).obj G) q :=
+      cohomologyOverField k f ((twistFunctor M).obj G) q :=
   twistHypercohomologySingleFunctorObjIso k f M G b i q (by lia) ≪≫
     (singleCompDerivedGlobalSectionsOverCompHomologyIso k f q).app
-      ((Scheme.Modules.tensorRight M).obj G)
+      ((twistFunctor M).obj G)
 
 /-- For a module `G` placed in degree `b` and $i < b$, $H^i(X, G[-b] \otimes M) = 0$. -/
 theorem isZero_twistHypercohomology_singleFunctor_obj (G : X.Modules) (b i : ℤ) (h : i < b) :
     IsZero ((twistHypercohomology k f M i).obj
       ((DerivedCategory.singleFunctor X.Modules b).obj G)) := by
   have : ((derivedGlobalSectionsOver (A := k) f).obj ((DerivedCategory.singleFunctor X.Modules
-      0).obj ((Scheme.Modules.tensorRight M).obj G))).IsGE 0 :=
+      0).obj ((twistFunctor M).obj G))).IsGE 0 :=
     DCAG.DerivedFunctor.isGE_totalRightDerived_obj (globalSectionsOver f) _ 0
   exact (DerivedCategory.isZero_of_isGE _ 0 (-b + i) (by lia)).of_iso
     (twistHypercohomologySingleFunctorObjIso k f M G b i (-b + i) rfl)
@@ -232,11 +234,11 @@ private theorem hasTwistGrowth_singleFunctor_obj [IsProper f] (G : X.Modules) [G
     refine ⟨fun m ↦ ?_, (isBigO_finrank_cohomologyOverField_tensorPow k f L G d hG q).congr_left
       fun m ↦ congrArg Nat.cast (e m).finrank_eq.symm⟩
     have : SheafOfModules.IsCoherent
-        ((Scheme.Modules.tensorRight (DCAG.Ample.tensorPowModule X L m)).obj G) :=
+        ((twistFunctor (DCAG.Ample.tensorPowModule X L m)).obj G) :=
       isCoherent_tensorSheaf_invertible (fun _ : Fin 1 ↦ DCAG.Ample.tensorPowModule X L m) G
         ‹_› 0
     have := finiteDimensional_cohomologyOverField_of_isProper k f
-      ((Scheme.Modules.tensorRight (DCAG.Ample.tensorPowModule X L m)).obj G) q
+      ((twistFunctor (DCAG.Ample.tensorPowModule X L m)).obj G) q
     exact Module.Finite.equiv (e m).symm
   · have hz (m : ℕ) := ModuleCat.subsingleton_of_isZero
       (isZero_twistHypercohomology_singleFunctor_obj k f (DCAG.Ample.tensorPowModule X L m) G b

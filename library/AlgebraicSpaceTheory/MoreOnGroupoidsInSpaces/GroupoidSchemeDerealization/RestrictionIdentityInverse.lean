@@ -31,20 +31,6 @@ open AlgebraicGeometry.Space
 
 variable {S : Scheme.{u}}
 
-set_option synthInstance.maxHeartbeats 400000 in
--- synthesizing `HasPullbacks` for presheaves on the fppf site exceeds the default budget
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_RestrictionIdentityInverse (C : BigFppfSite.{u})
-    (hS : C.Contains S) :
-    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_RestrictionIdentityInverse
-    (C : BigFppfSite.{u}) (hS : C.Contains S) {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The first projection of the arrow scheme of a restriction: an arrow together with the lift
 of its target. -/
 noncomputable abbrev restrictionArrowsFst (G : GroupoidScheme S) {X : Over S}

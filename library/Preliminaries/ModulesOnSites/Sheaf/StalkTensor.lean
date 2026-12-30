@@ -10,6 +10,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.FlatEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
 public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # Flatness of the stalk of a flat sheaf of modules
@@ -314,7 +315,7 @@ and the two statements say the same thing about 05VB; the tag therefore sits on 
 and this form exists for the consumers that need a free `w` — here
 `DCAG.forall_isFlatModuleStalk_of_isFlat`. -/
 theorem isFlatModuleStalk_of_isFlat_freeUniverse (Φ : J.Point.{w})
-    (hF : SheafOfModules.IsFlat F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) :
     IsFlatModuleStalk Φ O F :=
   isFlatModuleStalk_of_hasLocalSingleRelationFactorizations Φ O F
     (SheafOfModules.hasLocalSingleRelationFactorizations_of_isFlat_freeUniverse hF)
@@ -346,7 +347,7 @@ theorem isFlat_of_mono_sheafTensorRight_map
       S.ShortExact →
         Mono (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F).map
           S.f)) :
-    IsFlat F := by
+    AlgebraicGeometry.SheafOfModules.IsFlat F := by
   have hcolim : PreservesFiniteColimits
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F) :=
     inferInstance

@@ -147,7 +147,7 @@ a different derived category" say why a given declaration is not *reused verbati
 not be read as saying that nothing can be carried between the models — a general comparison is
 available and has been used:
 
-* `DCAG.DerivedModel.modelEquiv` of
+* `DCAG.Perfect.derivedEquivalence` of
   `library/Preliminaries/MoreOnAlgebra/DerivedCategory/ModelComparison.lean` — an equivalence
   between any two
   chosen derived categories of the same abelian category, with

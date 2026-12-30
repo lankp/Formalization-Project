@@ -51,6 +51,7 @@ $\Phi_E(P)$ at `y` and of the supremum of `M` at `x`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.Invariance
 
@@ -70,9 +71,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The spectrum of the local ring of a point of a scheme étale over a Noetherian algebraic space is
 Noetherian. -/
 theorem isNoetherianSpace_specStalk {Y : AlgebraicSpaces B S hS}
-    (hY : IsNoetherianSpace Y) {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ Y}
+    (hY : IsNoetherianSpace Y) {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ Y}
     (ha : Space.IsEtale B S hS a.hom) (u : (BigFppfOver.toScheme B S hS).obj U) :
-    IsNoetherianSpace (Space.yonedaSpace B S hS (BigFppfOver.specStalk B S hS U u)) := by
+    IsNoetherianSpace (yonedaSpace B S hS (BigFppfOver.specStalk B S hS U u)) := by
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
     (exists_atlas_iff_forall_etale B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) Y.2).1
       hY.2.2 U a.hom ((isEtale_iff_presheaf_of_yoneda B S hS _).1 ha)
@@ -281,9 +282,9 @@ and `q`.  Then `y` is in the support of $\Phi_E(A)$ if and only if
 $K = \mathbf{R}q_*(\mathbf{L}(p_1 g)^*A \otimes^{\mathbf L} \mathbf{L}g^*E)$ is not zero, and
 $\operatorname{sup}_y(\Phi_E(A)) = \operatorname{sup}(K)$. -/
 theorem mem_supp_transformOver_iff_and_supAt_transformOver_eq {U : BigFppfOver B S hS}
-    {a : Space.yonedaSpace B S hS U ⟶ Y₂} (ha : Space.IsEtale B S hS a.hom)
+    {a : yonedaSpace B S hS U ⟶ Y₂} (ha : Space.IsEtale B S hS a.hom)
     {u : (BigFppfOver.toScheme B S hS).obj U} {y : Pts Y₂} (hu : ChartPoint B S hS U a.hom u y)
-    {q : V ⟶ Space.yonedaSpace B S hS (BigFppfOver.specStalk B S hS U u)}
+    {q : V ⟶ yonedaSpace B S hS (BigFppfOver.specStalk B S hS U u)}
     (sq : IsPullback g q (pullback.snd f₁ f₂) (fromSpecStalkHom a u)) {A : D B S hS Y₁}
     (hA : DbCoh Y₁ A) :
     (y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj A) ↔ ¬ IsZero ((push q).obj
@@ -325,7 +326,7 @@ theorem supAt_transformOver_tensorObj {x : Pts Y₁} (hx : IsClosedPt x) {y : Pt
   have hg : IsFlatHom g := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip
     (isFlatHom_fromSpecStalkHom ha)
   have hp : IsFlatHom p := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq₁.flip
-    (isFlat_to_field B S hS (Space.yonedaSpace B S hS _).2 (Iso.refl _) (h ≫ f₂).hom)
+    (isFlat_to_field B S hS (yonedaSpace B S hS _).2 (Iso.refl _) (h ≫ f₂).hom)
   obtain ⟨W, j, hj, hjq, hjx⟩ := exists_isClosedImmersion_isFinite_comp_of_isPullback hf₁ sq₁ hx
   have hPc := Perfectness.perf_le_dbCoh hY₁.1 P hP
   have hPM := dbCoh_tensorObj_of_perf hY₁.1 hP hM

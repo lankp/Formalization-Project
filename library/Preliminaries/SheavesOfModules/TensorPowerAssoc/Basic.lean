@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.SheavesOfModules.GradedSections.Braided
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The associativity constraint on the addition isomorphisms of tensor powers
@@ -59,8 +60,9 @@ itself and against no auxiliary choices.
 **Every coherence identity is isolated in free objects.** `coherence_powAdd_assoc_zero`,
 `coherence_powAdd_assoc_step` and `coherence_triangle_powAdd_one` mention no tensor power at
 all; each is proved by the `monoidal` tactic, which cannot see through
-`DCAG.TensorPowers.natTensorPow` whatever the transparency setting. This is the discipline the
-sibling file established and the reason no proof here calls `monoidal` on a goal about powers.
+`CategoryTheory.MonoidalCategory.tensorPow` whatever the transparency setting. This is the
+discipline the sibling file established and the reason no proof here calls `monoidal` on a goal
+about powers.
 
 **The shape of the induction.** `powAdd` recurses on its *second* exponent, so associativity is
 an induction on the *third*: both `powAdd L (n + m) (k + 1)` and `powAdd L n (m + (k + 1))`
@@ -105,6 +107,7 @@ genuinely mathematical input the commutativity constraint needs, and it is still
 universe v u
 
 open CategoryTheory MonoidalCategory BraidedCategory DCAG.TensorPowers
+open CategoryTheory.MonoidalCategory (tensorPow)
 
 namespace DCAG.GradedSections
 
@@ -134,7 +137,7 @@ end Coherence
 
 section Assoc
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 /-- The inductive step of `powAdd_assoc`, taking its inductive hypothesis as an argument. Stated
 in free objects and arbitrary morphisms, so that the naturality rewrite and the coherence
@@ -152,26 +155,26 @@ agrees, after reassociating, with adding the last two and then the first, up to 
 forced by the grading. Unlike commutativity this needs no hypothesis on `L` and no braiding:
 it holds for every object of every monoidal category. -/
 theorem powAdd_assoc (L : C) (n m : ℕ) : ∀ k : ℕ,
-    (powAdd L n m ▷ natTensorPow L k) ≫ powAdd L (n + m) k =
-      (α_ (natTensorPow L n) (natTensorPow L m) (natTensorPow L k)).hom ≫
-        (natTensorPow L n ◁ powAdd L m k) ≫ powAdd L n (m + k) ≫
+    (powAdd L n m ▷ tensorPow L k) ≫ powAdd L (n + m) k =
+      (α_ (tensorPow L n) (tensorPow L m) (tensorPow L k)).hom ≫
+        (tensorPow L n ◁ powAdd L m k) ≫ powAdd L n (m + k) ≫
           powCongr L (Nat.add_assoc n m k).symm
   | 0 => by
-      change (powAdd L n m ▷ 𝟙_ C) ≫ (ρ_ (natTensorPow L (n + m))).hom =
-        (α_ (natTensorPow L n) (natTensorPow L m) (𝟙_ C)).hom ≫
-          (natTensorPow L n ◁ (ρ_ (natTensorPow L m)).hom) ≫
-            powAdd L n m ≫ 𝟙 (natTensorPow L (n + m))
+      change (powAdd L n m ▷ 𝟙_ C) ≫ (ρ_ (tensorPow L (n + m))).hom =
+        (α_ (tensorPow L n) (tensorPow L m) (𝟙_ C)).hom ≫
+          (tensorPow L n ◁ (ρ_ (tensorPow L m)).hom) ≫
+            powAdd L n m ≫ 𝟙 (tensorPow L (n + m))
       rw [Category.comp_id]
       exact coherence_powAdd_assoc_zero (powAdd L n m)
   | k + 1 => by
       have he : powCongr L (Nat.add_assoc n m (k + 1)).symm =
           powCongr L (Nat.add_assoc n m k).symm ▷ L := (powCongr_whiskerRight L _ _).symm
-      change (powAdd L n m ▷ (natTensorPow L k ⊗ L)) ≫
-          (α_ (natTensorPow L (n + m)) (natTensorPow L k) L).inv ≫ (powAdd L (n + m) k ▷ L) =
-        (α_ (natTensorPow L n) (natTensorPow L m) (natTensorPow L k ⊗ L)).hom ≫
-          (natTensorPow L n ◁ ((α_ (natTensorPow L m) (natTensorPow L k) L).inv ≫
+      change (powAdd L n m ▷ (tensorPow L k ⊗ L)) ≫
+          (α_ (tensorPow L (n + m)) (tensorPow L k) L).inv ≫ (powAdd L (n + m) k ▷ L) =
+        (α_ (tensorPow L n) (tensorPow L m) (tensorPow L k ⊗ L)).hom ≫
+          (tensorPow L n ◁ ((α_ (tensorPow L m) (tensorPow L k) L).inv ≫
             (powAdd L m k ▷ L))) ≫
-              ((α_ (natTensorPow L n) (natTensorPow L (m + k)) L).inv ≫
+              ((α_ (tensorPow L n) (tensorPow L (m + k)) L).inv ≫
                 (powAdd L n (m + k) ▷ L)) ≫ powCongr L (Nat.add_assoc n m (k + 1)).symm
       rw [he]
       simp only [Category.assoc, ← comp_whiskerRight]
@@ -184,7 +187,7 @@ defines the powers, namely the left unitor whiskered into the second factor. Thi
 removes the cocycle ambiguity from the coherent multiplication: a family of multiplication
 isomorphisms satisfying associativity is determined by its value in degree `(n, 1)`. -/
 theorem powAdd_one_right (L : C) (n : ℕ) :
-    powAdd L n 1 = natTensorPow L n ◁ (λ_ L).hom := by
+    powAdd L n 1 = tensorPow L n ◁ (λ_ L).hom := by
   rw [powAdd_succ, powAdd_zero]
   exact coherence_triangle_powAdd_one
 
@@ -192,19 +195,19 @@ end Assoc
 
 section Iso
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 /-- The transport of a tensor power along an equality of exponents, as an isomorphism. Its
 underlying morphism is `powCongr`. -/
-abbrev powCongrIso (L : C) {n m : ℕ} (h : n = m) : natTensorPow L n ≅ natTensorPow L m :=
-  eqToIso (congrArg (natTensorPow L) h)
+abbrev powCongrIso (L : C) {n m : ℕ} (h : n = m) : tensorPow L n ≅ tensorPow L m :=
+  eqToIso (congrArg (tensorPow L) h)
 
 /-- **The multiplication isomorphism on the nonnegative tensor powers of `L`**,
 `L ^⊗ n ⊗ L ^⊗ m ≅ L ^⊗ (n + m)`, defined by the same recursion as `powAdd`, whose underlying
 morphism is `powAdd L n m` (`powAddIso_hom`). -/
 @[sga "5 VI 1.3.4" "partial"]
 def powAddIso (L : C) : (n m : ℕ) →
-    (natTensorPow L n ⊗ natTensorPow L m ≅ natTensorPow L (n + m))
+    (tensorPow L n ⊗ tensorPow L m ≅ tensorPow L (n + m))
   | _, 0 => ρ_ _
   | n, m + 1 => (α_ _ _ _).symm ≪≫ whiskerRightIso (powAddIso L n m) L
 
@@ -213,7 +216,7 @@ def powAddIso (L : C) : (n m : ℕ) →
 theorem powAddIso_hom (L : C) : ∀ (n m : ℕ), (powAddIso L n m).hom = powAdd L n m
   | _, 0 => rfl
   | n, m + 1 => by
-      change (α_ (natTensorPow L n) (natTensorPow L m) L).inv ≫
+      change (α_ (tensorPow L n) (tensorPow L m) L).inv ≫
         ((powAddIso L n m).hom ▷ L) = powAdd L n (m + 1)
       rw [powAddIso_hom L n m, powAdd_succ]
 
@@ -225,25 +228,25 @@ instance isIso_powAdd (L : C) (n m : ℕ) : IsIso (powAdd L n m) := by
 /-- The right unit constraint: multiplication by the zeroth power on the right is the right
 unitor. This holds by definition of the recursion. -/
 theorem powAddIso_zero_right (L : C) (n : ℕ) :
-    powAddIso L n 0 = ρ_ (natTensorPow L n) := rfl
+    powAddIso L n 0 = ρ_ (tensorPow L n) := rfl
 
 /-- The left unit constraint: multiplication by the zeroth power on the left is the left
 unitor, after the transport `0 + m = m`. -/
 theorem powAddIso_zero_left (L : C) (m : ℕ) :
-    powAddIso L 0 m ≪≫ powCongrIso L (Nat.zero_add m) = λ_ (natTensorPow L m) :=
+    powAddIso L 0 m ≪≫ powCongrIso L (Nat.zero_add m) = λ_ (tensorPow L m) :=
   Iso.ext (by simpa using powAdd_zero_left L m)
 
 /-- **The normalisation in degree one**, in isomorphism form: multiplication by the first
 tensor power is the left unitor of the second factor, whiskered into `L ^⊗ n`. -/
 theorem powAddIso_one_right (L : C) (n : ℕ) :
-    powAddIso L n 1 = whiskerLeftIso (natTensorPow L n) (λ_ L) :=
+    powAddIso L n 1 = whiskerLeftIso (tensorPow L n) (λ_ L) :=
   Iso.ext (by simpa using powAdd_one_right L n)
 
 /-- **The associativity constraint**, in isomorphism form. -/
 theorem powAddIso_assoc (L : C) (n m k : ℕ) :
-    whiskerRightIso (powAddIso L n m) (natTensorPow L k) ≪≫ powAddIso L (n + m) k =
-      α_ (natTensorPow L n) (natTensorPow L m) (natTensorPow L k) ≪≫
-        whiskerLeftIso (natTensorPow L n) (powAddIso L m k) ≪≫
+    whiskerRightIso (powAddIso L n m) (tensorPow L k) ≪≫ powAddIso L (n + m) k =
+      α_ (tensorPow L n) (tensorPow L m) (tensorPow L k) ≪≫
+        whiskerLeftIso (tensorPow L n) (powAddIso L m k) ≪≫
           powAddIso L n (m + k) ≪≫ powCongrIso L (Nat.add_assoc n m k).symm :=
   Iso.ext (by simpa using powAdd_assoc L n m k)
 

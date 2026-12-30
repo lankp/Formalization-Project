@@ -170,7 +170,7 @@ namespace SheafOfModules.TensorPower
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
@@ -247,7 +247,7 @@ noncomputable def tensorPowerOneIso
   letI : MonoidalCategory (PresheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj) :=
     inferInstanceAs (MonoidalCategory
-      (PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (PresheafOfModules.{w} (ringPresheaf O)))
   exact (DCAG.SheafOfModules.Tensor.sheafification
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).mapIso
       (λ_ ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf

@@ -173,6 +173,8 @@ end Spec
 
 /-- **An extension of quasi-coherent modules on an arbitrary scheme is quasi-coherent.** This is
 the global form of the extension case of [Stacks, Tag 01IE]. -/
+@[stacks 01LA "the section's item (6), the extension case on an arbitrary scheme: in a short exact
+sequence, if the two outer terms are quasi-coherent then so is the middle one"]
 theorem isQuasicoherent_X₂_of_shortExact {X : Scheme.{u}} (S : ShortComplex X.Modules)
     (hS : S.ShortExact) (h₁ : S.X₁.IsQuasicoherent) (h₃ : S.X₃.IsQuasicoherent) :
     S.X₂.IsQuasicoherent := by

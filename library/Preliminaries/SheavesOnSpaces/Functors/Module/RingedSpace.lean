@@ -64,7 +64,8 @@ universe u
 
 /-- The structure sheaf `𝒪_X` of a ringed space, postcomposed with `forget₂ CommRingCat RingCat`:
 a sheaf of rings for the open-cover topology on `Opens X`. -/
-@[instance_reducible] noncomputable def structureSheafRing (X : RingedSpace.{u, u}) :
+@[ega "0 4.1.1", instance_reducible]
+noncomputable def structureSheafRing (X : RingedSpace.{u, u}) :
     Sheaf (Opens.grothendieckTopology X.carrier) RingCat.{u} :=
   ⟨(⟨X.presheaf, X.IsSheaf⟩ :
       Sheaf (Opens.grothendieckTopology X.carrier) CommRingCat.{u}).obj ⋙

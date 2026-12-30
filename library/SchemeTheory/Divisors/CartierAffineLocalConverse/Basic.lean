@@ -9,6 +9,7 @@ module
 public import SchemeTheory.Divisors.CartierAffineLocal.Basic
 public import SchemeTheory.PropertiesOfSchemes.InvertibleRankOneScheme.Basic
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The reverse direction of Tag 01WS, and the biconditional
@@ -91,12 +92,12 @@ structure an *ordinary implicit* argument `{inst : Module R M}` and with `ι : M
 first explicit argument, so `R`, `M` and `inst` are all fixed by unification rather than by
 instance search. The core concludes only equations in `R` written with `*` and `0`; no `Ideal`
 and no `nonZeroDivisors` appears there, because at the
-  `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf`
+  `DCAG.ringPresheaf`
 spelling the ring is a `RingCat` object and `CommRing ↑(…)` is not synthesizable. All the
 commutative algebra happens in `Γ(X, V)`.
 
 **`trivializationOfGenerator` localises every crossing to one application site.** It is stated
-entirely in `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O` vocabulary, so its
+entirely in `DCAG.ringPresheaf O` vocabulary, so its
   own proof never crosses a
 spelling; `trivialization` then supplies the hypotheses at the `Γ(X, W)` spelling and the
 argument-type checks are `isDefEq` at *default* transparency, which unfolds
@@ -170,6 +171,7 @@ produced; see *What is not done*.
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
+open DCAG (ringPresheaf)
 open RingedSpaceModuleAdjunction DCAG.SheafOfModules.TensorSheafification
 
 universe v u w
@@ -236,23 +238,23 @@ end Core
 section Generic
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v w})
-  (P : PresheafOfModules.{max u v w} (structureRingPresheaf O))
+  (P : PresheafOfModules.{max u v w} (ringPresheaf O))
 
 /-- **A sectionwise trivialization from a regular generator.** -/
 noncomputable def trivializationOfGenerator (U : C)
     (ι : ∀ (W : C) (_ : W ⟶ U),
-      (P.obj (op W) : Type max u v w) →ₗ[((structureRingPresheaf O).obj (op W) :
-        Type max u v w)] ((structureRingPresheaf O).obj (op W) : Type max u v w))
+      (P.obj (op W) : Type max u v w) →ₗ[((ringPresheaf O).obj (op W) :
+        Type max u v w)] ((ringPresheaf O).obj (op W) : Type max u v w))
     (hι : ∀ (W : C) (h : W ⟶ U), Function.Injective (ι W h))
     (hnat : ∀ (W W' : C) (h : W ⟶ U) (h' : W' ⟶ W) (m : P.obj (op W)),
-      ι W' (h' ≫ h) (P.map h'.op m) = (structureRingPresheaf O).map h'.op (ι W h m))
-    (gen : ∀ (W : C) (_ : W ⟶ U), ((structureRingPresheaf O).obj (op W) : Type max u v w))
+      ι W' (h' ≫ h) (P.map h'.op m) = (ringPresheaf O).map h'.op (ι W h m))
+    (gen : ∀ (W : C) (_ : W ⟶ U), ((ringPresheaf O).obj (op W) : Type max u v w))
     (hres : ∀ (W W' : C) (h : W ⟶ U) (h' : W' ⟶ W),
-      (structureRingPresheaf O).map h'.op (gen W h) = gen W' (h' ≫ h))
+      (ringPresheaf O).map h'.op (gen W h) = gen W' (h' ≫ h))
     (hgen : ∀ (W : C) (h : W ⟶ U) (m : P.obj (op W)), ∃ a, ι W h m = a * gen W h)
-    (hsurj : ∀ (W : C) (h : W ⟶ U) (a : ((structureRingPresheaf O).obj (op W) :
+    (hsurj : ∀ (W : C) (h : W ⟶ U) (a : ((ringPresheaf O).obj (op W) :
       Type max u v w)), ∃ m : P.obj (op W), ι W h m = a * gen W h)
-    (hreg : ∀ (W : C) (h : W ⟶ U) (a b : ((structureRingPresheaf O).obj (op W) :
+    (hreg : ∀ (W : C) (h : W ⟶ U) (a b : ((ringPresheaf O).obj (op W) :
       Type max u v w)), a * gen W h = b * gen W h → a = b) :
     DCAG.SheafDescent.Trivialization O P U where
   θ W h := genEquiv (ι W h) (hι W h) (gen W h) (hgen W h) (hsurj W h) (hreg W h)
@@ -265,7 +267,7 @@ noncomputable def trivializationOfGenerator (U : C)
       (gen W' (h' ≫ h)) (hgen W' (h' ≫ h)) (hsurj W' (h' ≫ h)) (hreg W' (h' ≫ h))
       (P.map h'.op m)).symm ?_
     refine Eq.trans (hnat W W' h h' m) ?_
-    refine Eq.trans (congrArg (ConcreteCategory.hom ((structureRingPresheaf O).map h'.op))
+    refine Eq.trans (congrArg (ConcreteCategory.hom ((ringPresheaf O).map h'.op))
       (apply_eq_genEquiv_mul (ι W h) (hι W h) (gen W h) (hgen W h) (hsurj W h)
         (hreg W h) m)) ?_
     refine Eq.trans (map_mul _ _ _) ?_
@@ -459,7 +461,7 @@ is what lets two trivializations built from two different generators be compared
 
 The coefficient is passed as an element `a` of `Γ(X, W)` together with the equation naming it,
 rather than written into the statement: `DCAG.SheafDescent.Trivialization.θ` takes its values
-in `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf`, which is `Γ(X, W)` only
+in `DCAG.ringPresheaf`, which is `Γ(X, W)` only
 after `forget₂ CommRingCat RingCat` is unfolded, so a product written there finds no `HMul`. -/
 theorem incl_app_eq_θ_mul {W : X.Opens} (h : W ⟶ V.1)
     (m : (DCAG.ClosedImmersion.idealSheaf I.subschemeι.toLRSHom.toShHom).val.obj (op W))

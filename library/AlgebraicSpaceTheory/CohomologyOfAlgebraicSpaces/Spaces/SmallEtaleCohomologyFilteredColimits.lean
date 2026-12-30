@@ -536,19 +536,6 @@ private lemma spacesEtale_hom_ext
     (h : f.hom.left.hom = g.hom.left.hom) : f = g :=
   ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ h))
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for presheaf pullbacks on the big fppf site needs more than the default budget
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-private instance hasPullbacks_presheaf (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Two morphisms of the site of algebraic spaces étale over `X` with a common quasi-separated
 target, out of quasi-compact and quasi-separated sources, have a fibre product in that site
 which is again quasi-compact and quasi-separated; this is Stacks 073B, part (3). -/

@@ -9,6 +9,7 @@ module
 public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkTensor
 public import Preliminaries.ModulesOnSites.Sheaf.StalkTensor
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # The tensor–stalk comparison on a site, and flatness on stalks
@@ -121,7 +122,7 @@ them at the sealed sheafification of a tensor product instead is a long structur
 **The sheafification hypothesis.** `DCAG.isFlat_of_forall_isFlatModuleStalk` assumes
 `HasSheafify J AddCommGrpCat.{w}` and not merely `HasWeakSheafify`. That is forced and not
 chosen: `Abelian (SheafOfModules (DCAG.commRingSheafToRingSheaf O))` does not synthesize from
-`HasWeakSheafify` alone, and without it `DCAG.SheafOfModules.IsFlat` — exactness of the
+`HasWeakSheafify` alone, and without it `AlgebraicGeometry.SheafOfModules.IsFlat` — exactness of the
 tensor functor — cannot be reduced to the preservation of a monomorphism. It is the Lean form
 of the Stacks Project's standing convention that `Mod(O)` is an abelian category.
 
@@ -715,7 +716,7 @@ family of points are flat modules over the stalks of the structure sheaf is flat
 theorem isFlat_of_forall_isFlatModuleStalk {t : Type*} (p : t → J.Point.{w})
     (hp : (ObjectProperty.ofObj p).IsConservativeFamilyOfPoints)
     (h : ∀ i, IsFlatModuleStalk (p i) O F) :
-    SheafOfModules.IsFlat F := by
+    AlgebraicGeometry.SheafOfModules.IsFlat F := by
   refine SheafOfModules.isFlat_of_mono_sheafTensorRight_map O F (fun S hS => ?_)
   have : Mono (C := SheafOfModules.{w} (commRingSheafToRingSheaf O)) S.f := hS.mono_f
   refine mono_of_mono_sheafModuleFiber (commRingSheafToRingSheaf O) hp _ (fun Φ => ?_)
@@ -728,7 +729,7 @@ structure sheaf. -/
 @[sga "4 V 1.6" "special case"]
 theorem isFlat_iff_forall_isFlatModuleStalk {t : Type*} (p : t → J.Point.{w})
     (hp : (ObjectProperty.ofObj p).IsConservativeFamilyOfPoints) :
-    SheafOfModules.IsFlat F ↔ ∀ i, IsFlatModuleStalk (p i) O F :=
+    AlgebraicGeometry.SheafOfModules.IsFlat F ↔ ∀ i, IsFlatModuleStalk (p i) O F :=
   ⟨fun hFlat i => isFlatModuleStalk_of_hasLocalSingleRelationFactorizations (p i) O F
     (SheafOfModules.hasLocalSingleRelationFactorizations_of_isFlat_freeUniverse hFlat),
    isFlat_of_forall_isFlatModuleStalk O F p hp⟩

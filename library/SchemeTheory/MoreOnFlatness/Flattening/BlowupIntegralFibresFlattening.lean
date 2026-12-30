@@ -133,7 +133,7 @@ flat. -/
 theorem flat_fibre_stalk_of_fibre_subset_closure {B T : Scheme.{u}} (g : B ⟶ T)
     [GeometricallyIntegral g] (G : B.Modules) (b : B)
     (hb : g.base ⁻¹' {g.base b} ⊆ closure {b}) :
-    letI := DCAG.Flatness.stalkModule
+    letI := DCAG.SheafOfModules.stalkModule
       ((Scheme.Modules.pullback (g.fiberι (g.base b))).obj G) (g.asFiber b)
     Module.Flat (ToType ((g.fiber (g.base b)).presheaf.stalk (g.asFiber b)))
       (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})

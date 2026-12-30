@@ -155,9 +155,8 @@ theorem topologicalKrullDim_le_dimension
     (ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a) :
     topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj U) ≤ dimension B S hS X.1 X.2 := by
-  rw [topologicalKrullDim_eq_iSup_localKrullDim]
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun u ↦ ?_
-  rw [← topologicalKrullDimAt_eq_localKrullDim]
   exact (dimensionAtPoint_eq_of_chartPoint ha (chartPoint_iff.2 rfl)).symm.trans_le
     (le_iSup (dimensionAtPoint B S hS X.1 X.2) _)
 
@@ -177,8 +176,8 @@ theorem topologicalKrullDim_eq_dimension_of_surjective
   refine (topologicalKrullDim_le_dimension ha).antisymm (iSup_le fun x ↦ ?_)
   obtain ⟨y, rfl⟩ := hs x
   rw [dimensionAtPoint_eq_of_chartPoint ha (chartPoint_pointsToScheme B S hS U a y),
-    topologicalKrullDimAt_eq_localKrullDim, topologicalKrullDim_eq_iSup_localKrullDim]
-  exact le_iSup (localKrullDim _) _
+    topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
+  exact le_iSup (topologicalKrullDimAt _) _
 
 end Dimension
 

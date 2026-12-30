@@ -158,6 +158,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- **Stacks 03EW (3) in flat form.** Every sheaf of modules receives an epimorphism from a
 *flat* sheaf of modules, namely from the sheafification of the free presheaf of modules on its
 presheaf of sets of sections. -/
+@[stacks 03EW "part (4): every sheaf of modules is a quotient of a flat one"]
 theorem exists_epi_from_isFlat (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     ∃ (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) (p : N ⟶ M),
       AlgebraicGeometry.SheafOfModules.IsFlat (O := O) N ∧ Epi p := by

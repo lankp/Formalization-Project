@@ -65,19 +65,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullbacks_presheaf_finitePartDiagonal
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-private instance (priority := high) hasPullback_presheaf_finitePartDiagonal
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_finitePartDiagonal B S hS).has_limit _
-
 private theorem pointsMap_range_of_isPullback
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {W Z X Y : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -851,7 +838,7 @@ private instance (priority := high) hasPullback_baseMap_finitePartDiagonal
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     HasLimit (cospan (finiteOpenSubspacePresheaf B S hS f).baseMap
       (finiteOpenSubspacePresheaf B S hS f).baseMap) :=
-  hasPullback_presheaf_finitePartDiagonal B S hS _ _
+  AlgebraicGeometry.BigFppfOver.hasPullback_presheaf _ _
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for limits of presheaves on the big fppf site is expensive in this proof

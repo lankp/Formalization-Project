@@ -44,15 +44,10 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Local dimension of a topological space
 
-## Main definitions
-
-* `TopologicalSpace.localKrullDim`: the infimum of the dimensions of the open neighbourhoods of a
-  point.
-
 ## Main results
 
-* `TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim`: the dimension of a space is the
-  supremum of its local dimensions.
+* `TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt`: the dimension of a space is
+  the supremum of its dimensions at its points.
 
 ## References
 
@@ -62,25 +57,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 @[expose] public section
 
 namespace TopologicalSpace
-
-/-- The *local Krull dimension* of a topological space `X` at a point `x`, defined
-as the infimum of `topologicalKrullDim U` over all open neighbourhoods `U` of `x`.
-The value lives in `WithBot ℕ∞ ≃ {-∞} ∪ ℤ≥0 ∪ {+∞}`. -/
-@[ega "0 14.1.2"]
-noncomputable def localKrullDim (X : Type*) [TopologicalSpace X] (x : X) : WithBot ℕ∞ :=
-  ⨅ (U : Set X) (_ : IsOpen U) (_ : x ∈ U), topologicalKrullDim U
-
-/-- `topologicalKrullDimAt` and `localKrullDim` are the same infimum, written once as an
-infimum over the subtype of open neighbourhoods of `x` and once as an iterated infimum over an
-open set together with its two defining properties. Each side is below the other because each
-index of one infimum supplies an index of the other. -/
-theorem topologicalKrullDimAt_eq_localKrullDim (X : Type*) [TopologicalSpace X] (x : X) :
-    topologicalKrullDimAt X x = localKrullDim X x :=
-  le_antisymm
-    (le_iInf fun U => le_iInf fun hU => le_iInf fun hxU =>
-      iInf_le (fun V : {V : Set X // x ∈ V ∧ IsOpen V} => topologicalKrullDim (↥V.val))
-        ⟨U, hxU, hU⟩)
-    (le_iInf fun U => iInf_le_of_le U.1 (iInf_le_of_le U.2.2 (iInf_le _ U.2.1)))
 
 /-- Restriction to an open subset is strictly monotone on irreducible closed subsets that meet it:
 if `Z₁ ⊊ Z₂` and both meet `U`, the restrictions are again strictly nested. Since `Z₁` is a proper
@@ -133,30 +109,19 @@ lemma length_le_topologicalKrullDim_of_mem {X : Type*} [TopologicalSpace X]
           (s.length : WithBot ℕ∞)) q
 
 /-- **Stacks 0B7I.** The Krull dimension of a topological space is the supremum of its
-local Krull dimensions over all of its points. When `X` is empty both sides are `⊥ = -∞`. -/
+dimensions at its points. When `X` is empty both sides are `⊥ = -∞`. -/
 @[stacks 0B7I, ega "0 14.1.6"]
-theorem topologicalKrullDim_eq_iSup_localKrullDim (X : Type*) [TopologicalSpace X] :
-    topologicalKrullDim X = ⨆ x : X, localKrullDim X x := by
+theorem topologicalKrullDim_eq_iSup_topologicalKrullDimAt (X : Type*) [TopologicalSpace X] :
+    topologicalKrullDim X = ⨆ x : X, topologicalKrullDimAt X x := by
   apply le_antisymm
   · -- Every chain lives in every open neighbourhood of a point of its bottom member.
     unfold topologicalKrullDim Order.krullDim
     apply iSup_le
     intro p
     obtain ⟨x, hx⟩ := p.head.isIrreducible'.nonempty
-    apply le_trans _ (le_iSup (localKrullDim X) x)
-    unfold localKrullDim
-    apply le_iInf; intro U
-    apply le_iInf; intro hU
-    apply le_iInf; intro hxU
-    exact length_le_topologicalKrullDim_of_mem p U hU x hxU hx
-  · -- `Set.univ` is an open neighbourhood of every point.
-    apply iSup_le
-    intro x
-    unfold localKrullDim
-    apply iInf_le_of_le Set.univ
-    apply iInf_le_of_le isOpen_univ
-    apply iInf_le_of_le (Set.mem_univ x)
-    exact topologicalKrullDim_subspace_le X Set.univ
+    refine le_trans ?_ (le_iSup (topologicalKrullDimAt X) x)
+    exact le_iInf fun U ↦ length_le_topologicalKrullDim_of_mem p U.1 U.2.2 x U.2.1 hx
+  · exact iSup_le topologicalKrullDimAt_le_topologicalKrullDim
 
 end TopologicalSpace
 

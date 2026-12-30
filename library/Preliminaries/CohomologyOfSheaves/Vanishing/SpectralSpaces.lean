@@ -60,10 +60,11 @@ variable {X : Type u} [TopologicalSpace X] [SpectralSpace X]
 which specialize into `E` but do not lie in `E` is quasi-compact and stable under
 generalization. -/
 theorem isStableCompact_specGen_compl_sdiff (U : Opens X) (hU : IsCompact (U : Set X)) :
-    SpectralSubset.IsStableCompact (specGen (U : Set X)ᶜ \ (U : Set X)ᶜ) := by
+    SpectralSubset.IsStableCompact (SpectralSubset.generalizationsOf (U : Set X)ᶜ \ (U : Set X)ᶜ) :=
+        by
   have hE : Topology.IsConstructible ((U : Set X)ᶜ) := (hU.isConstructible U.isOpen).compl
   refine ⟨?_, ?_⟩
-  · have : SpectralSpace ↥(specGen (U : Set X)ᶜ \ (U : Set X)ᶜ) :=
+  · have : SpectralSpace ↥(SpectralSubset.generalizationsOf (U : Set X)ᶜ \ (U : Set X)ᶜ) :=
       isSpectral_specGen_diff_constructible hE
     exact isCompact_iff_compactSpace.mpr inferInstance
   · intro x y hxy hx
@@ -167,7 +168,7 @@ theorem isCohomologyTransport_of_topologicalKrullDim_eq
         Subsingleton (Sheaf.H.{u, u, u, u} G q)) :
     IsCohomologyTransport F d := by
   intro U hU ξ
-  set K : Set X := specGen (U : Set X)ᶜ \ (U : Set X)ᶜ
+  set K : Set X := SpectralSubset.generalizationsOf (U : Set X)ᶜ \ (U : Set X)ᶜ
   have hE : Topology.IsConstructible ((U : Set X)ᶜ) := (hU.isConstructible U.isOpen).compl
   have hK : SpectralSubset.IsStableCompact K := isStableCompact_specGen_compl_sdiff U hU
   have hKU : K ⊆ (U : Set X) := fun _ hx => by simpa using hx.2

@@ -154,17 +154,6 @@ private theorem exists_isDiscreteValuationRing_localization_atPrime {R : Type*} 
 
 /-! ### The associated primes of `R^ ⧸ xR^` -/
 
-/-- Over a Noetherian ring the source's set of associated primes of Tag 00LA — the primes that
-*are* the annihilator of an element — is Mathlib's `associatedPrimes`. Stacks 0312 states both of
-its index sets in the source's spelling, while `LinearEquiv.AssociatedPrimes.eq` and Tag 032Z are
-stated with `associatedPrimes`, so this is the translation between the two. -/
-private theorem mem_setOf_colon_iff_mem_associatedPrimes {S X : Type*} [CommRing S]
-    [IsNoetherianRing S] [AddCommGroup X] [Module S X] {q : Ideal S} :
-    q ∈ {q' : Ideal S | q'.IsPrime ∧ ∃ w : X, (⊥ : Submodule S X).colon {w} = q'} ↔
-      q ∈ associatedPrimes S X :=
-  (and_congr_right fun _ => exists_congr fun _ => eq_comm).trans
-    (Submodule.isAssociatedPrime_iff (N := (⊥ : Submodule S X)) (I := q)).symm
-
 /-- Every associated prime `q` of the `R^`-module `R^ ⧸ xR^` has `(R^)_q` a domain. By flat base
 change (Stacks 0312) `q` is an associated prime of `R^ ⧸ pR^` for some associated prime `p` of
 `R ⧸ xR`; that `p` has `R_p` a discrete valuation ring and is analytically unramified, so
@@ -199,7 +188,7 @@ private theorem exists_isDomain_localization_atPrime_of_mem_associatedPrimes {R 
       (AdicCompletion (maximalIdeal R) R) ⊗[R] (R ⧸ Ideal.span {x}) :=
     (Submodule.quotEquivOfEq _ _ hspan).trans
       (Ideal.quotMapEquivTensorQuot (AdicCompletion (maximalIdeal R) R))
-  rw [LinearEquiv.AssociatedPrimes.eq e, ← mem_setOf_colon_iff_mem_associatedPrimes,
+  rw [LinearEquiv.AssociatedPrimes.eq e, ← assStacks_eq_associatedPrimes,
     (associatedPrimes.tensorProduct_of_flat (R := R) (S := AdicCompletion (maximalIdeal R) R) (M :=
           R ⧸ Ideal.span {x}) (N := AdicCompletion (maximalIdeal R) R)).2
       inferInstance] at hq
@@ -214,7 +203,7 @@ private theorem exists_isDomain_localization_atPrime_of_mem_associatedPrimes {R 
       (AdicCompletion (maximalIdeal R) R ⧸
         p.map (algebraMap R (AdicCompletion (maximalIdeal R) R))) :=
     Submodule.quotEquivOfEq _ _ (by simp [smul_eq_mul])
-  rw [mem_setOf_colon_iff_mem_associatedPrimes, LinearEquiv.AssociatedPrimes.eq e2] at hq'
+  rw [assStacks_eq_associatedPrimes, LinearEquiv.AssociatedPrimes.eq e2] at hq'
   -- unpack the hypotheses at `p`
   have hpp : p.IsPrime := hpass.1
   have hpne : p ≠ ⊤ := hpp.ne_top

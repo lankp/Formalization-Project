@@ -10,6 +10,7 @@ public import SchemeTheory.ConstructionsOfSchemes.AmpleImmersionReduction.Genera
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionRingChartBijective.Ratio
 public import SchemeTheory.PropertiesOfSchemes.SectionRingProjOverlap.Basic
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # One exponent for every chart: the degree equalisation of step 2 of Stacks Tag 01VS
@@ -116,7 +117,6 @@ Three things separate `DCAG.ChartDegreeEqualisation.exists_family_ratio_eq` from
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite MonoidalCategory
 open DCAG.Ample DCAG.NonvanishingOpen
 open DCAG.AmpleFiniteAvoidance
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.GradedSections (powSections mul powCongr powCongr_rfl)
 open DCAG.SectionProduct (globalSection globalSection_mul globalSection_comp)
 open DCAG.SectionRingProjOverlap (of_pow_eq_of_powSec)
@@ -309,7 +309,8 @@ theorem exists_common_exponent_ratio_tensorPow (hL : IsAmple X L) {d : ℕ} (hd 
         ∀ (i : ι) (j : κ i),
           resTop (nvOpen L (a i)) (b i j) = g i j • resTop (nvOpen L (a i)) (σ i) := by
   obtain ⟨e, he, t, ht⟩ := exists_common_exponent_ratio L hL hd a g
-  have hmod : (natTensorPow L (d * e) : X.Modules) = tensorPowModule X L ((d * e : ℕ) : ℤ) :=
+  have hmod : (MonoidalCategory.tensorPow L (d * e) : X.Modules) = tensorPowModule X L
+      ((d * e : ℕ) : ℤ) :=
     DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) L (d * e)
   refine ⟨d * e, fun i => (eqToIso (C := X.Modules) hmod).hom.app ⊤

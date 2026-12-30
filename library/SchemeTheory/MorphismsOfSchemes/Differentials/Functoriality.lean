@@ -118,6 +118,8 @@ theorem existsUnique_relativeDifferentialsMap {X' X S' S : Scheme.{u}} (f : X' �
 
 /-- The canonical morphism `f^* Ω_{X/S} ⟶ Ω_{X'/S'}` associated to a commutative square of
 schemes. -/
+@[stacks 04FC "the second arrow",
+  stacks 01UZ "the functorial second arrow"]
 noncomputable def relativeDifferentialsMap {X' X S' S : Scheme.{u}} (f : X' ⟶ X)
     (p : X ⟶ S) (p' : X' ⟶ S') (g : S' ⟶ S) (hcomm : f ≫ p = p' ≫ g) :
     (Scheme.Modules.pullback f).obj (relativeDifferentials p) ⟶ relativeDifferentials p' :=

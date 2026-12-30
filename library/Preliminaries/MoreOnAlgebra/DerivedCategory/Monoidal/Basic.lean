@@ -15,6 +15,7 @@ public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.TensorComplex.Monoidal
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # The symmetric monoidal derived category
@@ -154,7 +155,7 @@ variable {R : Type u} [CommRing R]
 private abbrev Complex (R : Type u) [CommRing R] :=
   CochainComplex (ModuleCat.{u} R) ℤ
 
-local notation "D" => CochainComplex.DerivedTensor.DObj R
+local notation "D" => DCAG.TorAmplitudeTriangle.DerivedCat R
 local notation "C" => Complex R
 local notation "Q" => (DerivedCategory.Q : C ⥤ D)
 local notation "T" => CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R

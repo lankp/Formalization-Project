@@ -6,7 +6,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsColimit
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsMap
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSpaceGlobalFunctions
 
 /-!
@@ -38,6 +38,7 @@ Let `X` and `Y` be affine algebraic spaces over a scheme `S` of a big fppf site.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 
@@ -67,7 +68,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `AlgebraicGeometry.Space.reprGlobalFunctionsEquiv` of the global functions of a representable
 algebraic space with the regular functions on the representing scheme. -/
 theorem pullbackToGlobalFunctions_eq (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS)
-    (f : X ⟶ representedAlgebraicSpace B S hS T) :
+    (f : X ⟶ AlgebraicGeometry.yonedaSpace B S hS T) :
     pullbackToGlobalFunctions B S hS X T f =
       (globalFunctionsMap B S hS f).comp
         (reprGlobalFunctionsEquiv B S hS T).symm.toRingHom := by
@@ -79,7 +80,7 @@ theorem pullbackToGlobalFunctions_eq (X : AlgebraicSpaces B S hS) (T : BigFppfOv
       = ((BigFppfOver.toScheme B S hS).map
           (yoneda.preimage (V.unop.obj.hom ≫ f.hom))).appTop.hom s := by
     have h0 := globalFunctionsMap_val_of_chartHom B S hS
-      (U := representedAlgebraicSpace B S hS T) (V := X) f
+      (U := AlgebraicGeometry.yonedaSpace B S hS T) (V := X) f
       ((reprGlobalFunctionsEquiv B S hS T).symm s) V.unop (idChart B S hS T)
       (CostructuredArrow.homMk (yoneda.preimage (V.unop.obj.hom ≫ f.hom))
         (show yoneda.map (yoneda.preimage (V.unop.obj.hom ≫ f.hom)) ≫ 𝟙 (yoneda.obj T)
@@ -98,11 +99,11 @@ theorem reprGlobalFunctionsRestriction_naturality {T T' : BigFppfOver B S hS} (g
     reprGlobalFunctionsRestriction B S hS T
         (globalFunctionsMap B S hS
           (ObjectProperty.homMk (yoneda.map g) :
-            representedAlgebraicSpace B S hS T ⟶ representedAlgebraicSpace B S hS T') s)
+            AlgebraicGeometry.yonedaSpace B S hS T ⟶ AlgebraicGeometry.yonedaSpace B S hS T') s)
       = ((BigFppfOver.toScheme B S hS).map g).appTop.hom
           (reprGlobalFunctionsRestriction B S hS T' s) :=
   globalFunctionsMap_val_of_chartHom B S hS
-    (U := representedAlgebraicSpace B S hS T') (V := representedAlgebraicSpace B S hS T)
+    (U := AlgebraicGeometry.yonedaSpace B S hS T') (V := AlgebraicGeometry.yonedaSpace B S hS T)
     (ObjectProperty.homMk (yoneda.map g)) s (idChart B S hS T) (idChart B S hS T')
     (CostructuredArrow.homMk g
       (show yoneda.map g ≫ 𝟙 (yoneda.obj T') = 𝟙 (yoneda.obj T) ≫ yoneda.map g by
@@ -118,7 +119,7 @@ theorem bijective_globalFunctionsMap_of_isIso {X Y : AlgebraicSpaces B S hS} (e 
 /-- The Yoneda image of an isomorphism of the site is an isomorphism of algebraic spaces. -/
 theorem isIso_homMk_yoneda_map {T T' : BigFppfOver B S hS} (g : T ⟶ T') [IsIso g] :
     IsIso (ObjectProperty.homMk (yoneda.map g) :
-      representedAlgebraicSpace B S hS T ⟶ representedAlgebraicSpace B S hS T') := by
+      AlgebraicGeometry.yonedaSpace B S hS T ⟶ AlgebraicGeometry.yonedaSpace B S hS T') := by
   refine ⟨⟨ObjectProperty.homMk (yoneda.map (inv g)), ?_, ?_⟩⟩ <;>
     apply ObjectProperty.hom_ext <;>
     change yoneda.map _ ≫ yoneda.map _ = _ <;>
@@ -130,14 +131,14 @@ bijective on global regular functions is an isomorphism. -/
 theorem isIso_of_bijective_globalFunctionsMap_repr {T T' : BigFppfOver B S hS}
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
     (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T'))
-    (f : representedAlgebraicSpace B S hS T ⟶ representedAlgebraicSpace B S hS T')
+    (f : AlgebraicGeometry.yonedaSpace B S hS T ⟶ AlgebraicGeometry.yonedaSpace B S hS T')
     (hf : Function.Bijective (globalFunctionsMap B S hS f)) : IsIso f := by
   have _ := hT
   have _ := hT'
   set g : T ⟶ T' := yoneda.preimage f.hom with hgdef
   have hgmap : yoneda.map g = f.hom := yoneda.map_preimage _
   have hfeq : f = (ObjectProperty.homMk (yoneda.map g) :
-      representedAlgebraicSpace B S hS T ⟶ representedAlgebraicSpace B S hS T') :=
+      AlgebraicGeometry.yonedaSpace B S hS T ⟶ AlgebraicGeometry.yonedaSpace B S hS T') :=
     ObjectProperty.hom_ext _ hgmap.symm
   have hΓ : Function.Bijective ((BigFppfOver.toScheme B S hS).map g).appTop.hom := by
     have hcoe : (((BigFppfOver.toScheme B S hS).map g).appTop.hom : _ → _)
@@ -167,9 +168,9 @@ theorem isIso_of_bijective_globalFunctionsMap {X Y : AlgebraicSpaces B S hS}
     (hf : Function.Bijective (globalFunctionsMap B S hS f)) : IsIso f := by
   obtain ⟨TX, hTX, ⟨eX⟩⟩ := hX
   obtain ⟨TY, hTY, ⟨eY⟩⟩ := hY
-  let EX : X ≅ representedAlgebraicSpace B S hS TX :=
+  let EX : X ≅ AlgebraicGeometry.yonedaSpace B S hS TX :=
     Functor.preimageIso (ObjectProperty.ι _) eX
-  let EY : Y ≅ representedAlgebraicSpace B S hS TY :=
+  let EY : Y ≅ AlgebraicGeometry.yonedaSpace B S hS TY :=
     Functor.preimageIso (ObjectProperty.ι _) eY
   have hbij' : Function.Bijective
       (globalFunctionsMap B S hS (EX.inv ≫ f ≫ EY.hom)) := by

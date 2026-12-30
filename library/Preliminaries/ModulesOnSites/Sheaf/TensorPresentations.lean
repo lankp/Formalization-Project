@@ -14,6 +14,7 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStal
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
 public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Presentations of tensor products of sheaves of modules
@@ -104,7 +105,7 @@ section Site
 
 variable {C : Type u₁} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]

@@ -11,6 +11,7 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjUn
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOneRepresents
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceOfModule
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraGrading
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The morphism to projective space defined by generating sections
@@ -55,7 +56,6 @@ open DCAG.AlgebraicGeometry.ProjTwistSections
 open DCAG.GradedSections (powSections sectionRing)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.SectionProduct (globalSection)
-open DCAG.TensorPowers (natTensorPow)
 
 open scoped DirectSum
 
@@ -73,7 +73,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SectionRingGeometric.schemePreadditive
   DCAG.SectionRingGeometric.schemeTensorRightAdditive
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] MonoidalCategory.tensorPow
 
 /-! ### The base ring and the `k`-module structure on sections -/
 

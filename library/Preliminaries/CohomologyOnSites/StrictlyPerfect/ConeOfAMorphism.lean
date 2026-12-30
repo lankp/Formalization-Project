@@ -194,6 +194,7 @@ A cochain complex `E` of `O`-modules is *strictly perfect* if:
 
 This is the global direct-summand condition of Tag 08FL; it is *not* the (in general
 weaker and inequivalent) "finite locally free" condition. -/
+@[stacks 08FL "a complex of `O`-modules is strictly perfect"]
 structure IsStrictlyPerfect (E : CochainComplex (SheafOfModules.{m} R) ℤ) : Prop where
   /-- Boundedness: only finitely many terms of the complex are nonzero. -/
   bounded : {i : ℤ | ¬ IsZero (E.X i)}.Finite

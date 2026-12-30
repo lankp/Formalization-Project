@@ -8,6 +8,7 @@ module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import Preliminaries.SheavesOfModules.GradedSectionRing.Preadditive
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The tensor product of `𝒪_F`-modules on an algebraic space
@@ -97,12 +98,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 space is a sheaf.
 
 This is the sheaf condition in the spelling
-  `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf` that the tensor
+  `DCAG.ringPresheaf` that the tensor
 product of sheaves of modules is indexed by; it is the sheaf condition already carried by
 `AlgebraicGeometry.RingedSite.ringSheaf` of the small étale ringed site. -/
 theorem structureRingPresheaf_isSheaf :
     Presheaf.IsSheaf (SmallEtale.topology B S hS F)
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf (structureSheaf B S hS F
+      (DCAG.ringPresheaf (structureSheaf B S hS F
         hF).obj) :=
   ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).property
 

@@ -6,10 +6,10 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.TwoAffineCech.Family
+public import SchemeTheory.CohomologyOfSchemes.TwoAffineCech.TwoAffineCover
 public import SchemeTheory.Varieties.Curve.ProjectiveCompletion
-public import SchemeTheory.Varieties.FindingAffineOpens.CommonAffineOpenOfDimensionOnePointsFiniteComponents
 public import SchemeTheory.Varieties.CurveAffineOrHProjective.Basic
+public import SchemeTheory.Varieties.FindingAffineOpens.CommonAffineOpenOfDimensionOnePointsFiniteComponents
 
 /-!
 # A Noetherian separated scheme of dimension at most one is covered by two affine opens

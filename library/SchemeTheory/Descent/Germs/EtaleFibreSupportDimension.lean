@@ -115,10 +115,9 @@ theorem topologicalKrullDim_preimage_eq_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y
   have hlocal := (topologicalKrullDimAt_preimage_eq_of_etale f C hC x).trans hx
   have hdim : topologicalKrullDim (f ⁻¹' C) = topologicalKrullDim C := by
     refine le_antisymm ?_ ?_
-    · rw [topologicalKrullDim_eq_iSup_localKrullDim]
+    · rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
       refine iSup_le fun p => ?_
-      rw [← topologicalKrullDimAt_eq_localKrullDim,
-        topologicalKrullDimAt_preimage_eq_of_etale f C hC p]
+      rw [topologicalKrullDimAt_preimage_eq_of_etale f C hC p]
       exact topologicalKrullDimAt_le_topologicalKrullDim _
     · rw [← hlocal]
       exact topologicalKrullDimAt_le_topologicalKrullDim _

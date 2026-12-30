@@ -19,6 +19,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Represente
 public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.Exactness
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
 public import Preliminaries.DerivedCategories.AdjointsForExactFunctors
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
 
 /-!
 # `D_QCoh` of an affine representable algebraic space is `D(R)`

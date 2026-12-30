@@ -18,7 +18,7 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteType.DimensionFormula
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.FiberDimension
 public import SchemeTheory.PropertiesOfSchemes.Regular
 import Preliminaries.Tags.EgaSgaAttribute
-import SchemeTheory.Varieties.Defs.Dimension.ResidueField
+import SchemeTheory.Varieties.Defs.Dimension.Formula
 
 /-!
 # Local dimension along a smooth relative curve
@@ -39,7 +39,7 @@ that an effective Cartier divisor requires.
 
 * `AlgebraicGeometry.fiberDimensionAt_eq_of_smoothOfRelativeDimension` — the pointwise fibre
   dimension of a morphism smooth of relative dimension `n` equals `n`.
-* `AlgebraicGeometry.localKrullDim_fiber_eq_of_smoothOfRelativeDimension` and
+* `AlgebraicGeometry.topologicalKrullDimAt_fiber_eq_of_smoothOfRelativeDimension` and
   `AlgebraicGeometry.topologicalKrullDim_fiber_le_of_smoothOfRelativeDimension` — every fibre has
   dimension `n` at each of its points, hence dimension at most `n`.
 * `AlgebraicGeometry.fiberDimension_eq_of_smoothOfRelativeDimension` — the same statement for the
@@ -164,10 +164,9 @@ private theorem topologicalKrullDimAt_fiber_asFiber
 point**: the dimension of the fibre `f⁻¹(t)` at a point `z` is the fibre dimension of `f` at the
 image of `z` in `X`, which is `n` by
 `AlgebraicGeometry.fiberDimensionAt_eq_of_smoothOfRelativeDimension`. -/
-theorem localKrullDim_fiber_eq_of_smoothOfRelativeDimension
-    {X S : Scheme.{u}} (n : ℕ) (f : X ⟶ S) [SmoothOfRelativeDimension n f] (t : S)
-    (z : f.fiber t) : TopologicalSpace.localKrullDim (f.fiber t) z = (n : WithBot ℕ∞) := by
-  rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
+theorem topologicalKrullDimAt_fiber_eq_of_smoothOfRelativeDimension
+    {X S : Scheme.{u}} (f : X ⟶ S) (n : ℕ) [SmoothOfRelativeDimension n f] (t : S)
+    (z : f.fiber t) : topologicalKrullDimAt (f.fiber t) z = (n : WithBot ℕ∞) := by
   let y := f.fiberι t z
   have hsets : f ⁻¹' {f y} = f ⁻¹' {t} := congrArg (fun s => f ⁻¹' {s}) (f.fiberHomeo t z).property
   have hpoint : (Homeomorph.setCongr hsets) ⟨y, rfl⟩ = f.fiberHomeo t z := by
@@ -188,19 +187,10 @@ theorem fiberDimension_eq_of_smoothOfRelativeDimension
     [∀ t : S, Nonempty (f.fiber t)] :
     ∀ t : S, topologicalKrullDim (f.fiber t) = (n : WithBot ℕ∞) := by
   intro t
-  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim,
-    iSup_congr fun z => localKrullDim_fiber_eq_of_smoothOfRelativeDimension n f t z, iSup_const]
+  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt,
+    iSup_congr fun z => topologicalKrullDimAt_fiber_eq_of_smoothOfRelativeDimension f n t z,
+      iSup_const]
 
-/-- The topological Krull dimension of a scheme at a point can be computed on the prime spectrum
-of the sections over any affine open neighbourhood of that point. -/
-theorem topologicalKrullDimAt_eq_localKrullDim_affineOpen
-    {X : Scheme.{u}} (x : X) (U : X.Opens) (hx : x ∈ U) (hU : IsAffineOpen U) :
-    topologicalKrullDimAt X x =
-      TopologicalSpace.localKrullDim (PrimeSpectrum Γ(X, U))
-        (hU.primeIdealOf ⟨x, hx⟩) := by
-  rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
-  exact ((IsOpen.isOpenEmbedding_subtypeVal U.2).topologicalKrullDimAt_eq ⟨x, hx⟩).trans
-    (topologicalKrullDimAt_eq_of_homeomorph hU.isoSpec.hom.homeomorph ⟨x, hx⟩)
 
 /-- The stalks of a regular scheme are regular local rings: the stalk at a point is a localization
 of the regular ring of sections on an affine open neighbourhood. -/
@@ -275,9 +265,9 @@ theorem topologicalKrullDimAt_eq_ringKrullDim_stalk_of_closed_point
     have : Module.Finite k p.asIdeal.ResidueField :=
       finite_of_finite_type_of_isJacobsonRing _ _
     exact Algebra.IsAlgebraic.of_finite _ _
-  rw [topologicalKrullDimAt_eq_localKrullDim_affineOpen x U hxU hU,
+  rw [topologicalKrullDimAt_eq_affine_open x U hxU hU,
     hU.ringKrullDim_stalk_eq_height x hxU,
-    PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField k p]
+    PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField k p]
   simp [trdeg_eq_zero, p]
 
 /-- **Stacks Project, Tag 0B9D.** A scheme smooth of relative dimension one over a field has

@@ -85,12 +85,6 @@ variable {B S hS}
 
 variable (B S hS)
 
-/-- Pullbacks of presheaves on the big fppf site, supplied directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Z) (g : Y ⟶ Z) : HasPullback f g :=
-  (Limits.functorCategoryHasLimitsOfShape (J := WalkingCospan)).has_limit _
-
 end Space
 
 end AlgebraicGeometry

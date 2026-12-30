@@ -17,7 +17,7 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTranspo
 
 Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces. The derived pullback
 `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` is defined at any choice of models of `D(𝒪_X)` and of `D(𝒪_Y)`. For two
-such choices on each side, the comparison equivalences `DCAG.DerivedModel.modelEquiv`
+such choices on each side, the comparison equivalences `DCAG.Perfect.derivedEquivalence`
 intertwine the two derived pullbacks, compatibly with the comparisons `Lf^* ⟶ f^*`; in particular
 invertibility of a morphism `Lf^* φ`, vanishing of an object `Lf^* K`, and invertibility of the
 comparison `Lf^* K ⟶ f^* K` do not depend on the models.
@@ -25,7 +25,7 @@ comparison `Lf^* K ⟶ f^* K` do not depend on the models.
 ## Main definitions
 
 * `DCAG.DerivedModel.derivedPullbackModelEquivIso`: `Lf^* ⋙ e_X ≅ e_Y ⋙ Lf^*` for two
-  arbitrary pairs of models, `e` being `DCAG.DerivedModel.modelEquiv`.
+  arbitrary pairs of models, `e` being `DCAG.Perfect.derivedEquivalence`.
 * `DCAG.DerivedModel.derivedPullbackStandardModelEquivIso` and
   `DCAG.DerivedModel.schemeDerivedPullbackStandardModelEquivIso`: the comparison of the
   standard model with the locally small one, for ringed spaces and for schemes.
@@ -62,8 +62,8 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 comparison equivalences of the models of `D(𝒪_X)` and of `D(𝒪_Y)` intertwine the two derived
 pullbacks `Lf^*`. -/
 def derivedPullbackModelEquivIso :
-    @derivedPullback X Y f hX₁ hY₁ inferInstance ⋙ (modelEquiv hX₁ hX₂).functor ≅
-      (modelEquiv hY₁ hY₂).functor ⋙ @derivedPullback X Y f hX₂ hY₂ inferInstance :=
+    @derivedPullback X Y f hX₁ hY₁ inferInstance ⋙ (Perfect.derivedEquivalence hX₁ hX₂).functor ≅
+      (Perfect.derivedEquivalence hY₁ hY₂).functor ⋙ @derivedPullback X Y f hX₂ hY₂ inferInstance :=
   leftDerivedModelIso
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
     (@derivedPullbackComparison X Y f hX₁ hY₁ inferInstance)

@@ -155,7 +155,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 on the integral curve `X` (Stacks 0B40 (4), `isTrivial_of_invertibleCurveDegree_nonpos`). -/
 theorem isTrivial_dualizingSheafOverField (hf : IsGenusOneCurve f) [IsProper f]
     [IsGorenstein X] :
-    AlgebraicGeometry.SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2
+    SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2
       (DCAG.Duality.dualizingSheafOverField f) := by
   have := hf.isIso_globalSections
   have hdim : topologicalKrullDim X = 1 := hf.topologicalKrullDim_eq_one

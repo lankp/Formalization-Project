@@ -52,7 +52,7 @@ does ("by Derived Categories of Schemes, Lemma 0A9A", "by Derived Categories of 
 
 The scheme-level statements are at the locally small model of `D(𝒪_{V₀})`, the global instance;
 `ε^*` is defined at the standard model, so they are carried across by the model comparison
-`DCAG.DerivedModel.modelEquiv` and its compatibility with restriction,
+`DCAG.Perfect.derivedEquivalence` and its compatibility with restriction,
 `DCAG.DerivedModel.mapDerivedCategoryCompModelEquivIso`. The derived categories of the
 algebraic spaces are at the standard model, the one `D_QCoh(𝒪_X)` is defined at.
 
@@ -72,6 +72,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObject
+open DCAG.Perfect (derivedEquivalence)
 
 universe u
 
@@ -183,11 +184,11 @@ theorem derivedCategoryB_modelEquiv_inverse_obj {A : Type*} [Category A] [Abelia
     (P : ObjectProperty A) [P.IsClosedUnderIsomorphisms] (h₁ h₂ : HasDerivedCategory A)
     (K : @DerivedCategory A _ _ h₂) (hK : @DerivedCategoryB.derivedCategoryB A _ _ h₂ P K) :
     @DerivedCategoryB.derivedCategoryB A _ _ h₁ P
-      ((DCAG.DerivedModel.modelEquiv h₁ h₂).inverse.obj K) := by
+      ((derivedEquivalence h₁ h₂).inverse.obj K) := by
   refine (DCAG.DerivedModel.derivedCategoryB_modelEquiv_functor_obj_iff P h₁ h₂ _).1 ?_
   let := h₂
   exact fun n => P.prop_of_iso ((DerivedCategory.homologyFunctor A n).mapIso
-    ((DCAG.DerivedModel.modelEquiv h₁ h₂).counitIso.app K)).symm (hK n)
+    ((derivedEquivalence h₁ h₂).counitIso.app K)).symm (hK n)
 
 /-- A morphism `g : K⟦n⟧ ⟶ F` vanishes if its image under a shift-commuting functor, injective on
 that hom-set, does so after reading through an isomorphism of the targets. -/
@@ -253,20 +254,20 @@ private theorem inverse_obj_orthogonal {Y : Scheme.{u}} (T : Set Y)
       (SheafOfModules.isQuasicoherent Y.ringCatSheaf) G₀)
     (hs : @DerivedCategoryB.derivedCategoryB _ _ _ hstd
       (DCAG.Duality.supportedModules Y.ringCatSheaf T) G₀)
-    (h : ∀ (n : ℤ) (g : ((DCAG.DerivedModel.modelEquiv hL hstd).functor.obj KL)⟦n⟧ ⟶ G₀),
+    (h : ∀ (n : ℤ) (g : ((derivedEquivalence hL hstd).functor.obj KL)⟦n⟧ ⟶ G₀),
       g = 0) :
     @DerivedCategoryB.derivedCategoryB _ _ _ hL (SheafOfModules.isQuasicoherent Y.ringCatSheaf)
-      ((DCAG.DerivedModel.modelEquiv hL hstd).inverse.obj G₀) ∧
+      ((derivedEquivalence hL hstd).inverse.obj G₀) ∧
     @DerivedCategoryB.derivedCategoryB _ _ _ hL (DCAG.Duality.supportedModules Y.ringCatSheaf T)
-      ((DCAG.DerivedModel.modelEquiv hL hstd).inverse.obj G₀) ∧
-    ∀ (n : ℤ) (g : KL⟦n⟧ ⟶ (DCAG.DerivedModel.modelEquiv hL hstd).inverse.obj G₀), g = 0 :=
+      ((derivedEquivalence hL hstd).inverse.obj G₀) ∧
+    ∀ (n : ℤ) (g : KL⟦n⟧ ⟶ (derivedEquivalence hL hstd).inverse.obj G₀), g = 0 :=
   ⟨derivedCategoryB_modelEquiv_inverse_obj (SheafOfModules.isQuasicoherent Y.ringCatSheaf) hL hstd
       G₀ hq,
     derivedCategoryB_modelEquiv_inverse_obj (DCAG.Duality.supportedModules Y.ringCatSheaf T) hL
       hstd G₀ hs, fun n g =>
-    eq_zero_of_shift_map_of_injective (DCAG.DerivedModel.modelEquiv hL hstd).functor
-      ((DCAG.DerivedModel.modelEquiv hL hstd).counitIso.app G₀) n g
-      (DCAG.DerivedModel.modelEquiv hL hstd).functor.map_injective (h n _)⟩
+    eq_zero_of_shift_map_of_injective (derivedEquivalence hL hstd).functor
+      ((derivedEquivalence hL hstd).counitIso.app G₀) n g
+      (derivedEquivalence hL hstd).functor.map_injective (h n _)⟩
 
 /-! ### The restriction statement on a represented affine algebraic space -/
 
@@ -284,7 +285,7 @@ supported over `T₀` with `Hom(K[n], G) = 0` for all `n`, and every `A` in
 
 This is
 `DCAG.Duality.AffineSupportedGenerator.exists_isPerfect_bijective_restrict_of_isAffine` on the
-scheme `V₀`, carried to the standard model by `DCAG.DerivedModel.modelEquiv` and to the
+scheme `V₀`, carried to the standard model by `DCAG.Perfect.derivedEquivalence` and to the
 small étale site by `ε^*`, which is fully faithful on `D_QCoh` and compatible with restriction to
 `O`. -/
 theorem exists_isPerfect_bijective_representedDerivedPullback
@@ -322,8 +323,8 @@ theorem exists_isPerfect_bijective_representedDerivedPullback
   let hstd := HasDerivedCategory.standard Y.Modules
   let hLO := Scheme.Modules.hasDerivedCategory O.toScheme
   let hstdO := HasDerivedCategory.standard O.toScheme.Modules
-  let me := DCAG.DerivedModel.modelEquiv hL hstd
-  let meO := DCAG.DerivedModel.modelEquiv hLO hstdO
+  let me := derivedEquivalence hL hstd
+  let meO := derivedEquivalence hLO hstdO
   let ε := representedDerivedAssociatedModule B S hS V₀
   let ε' := representedDerivedAssociatedModule B S hS (openObj B S hS V₀ O)
   let K₀ := me.functor.obj KL
@@ -497,7 +498,7 @@ theorem restrictBijectiveAgainst_of_iso {Y Z Y' Z' : AlgebraicSpaces B S hS} (j 
       (etaleModulePullbackCompIso B S hS j eY.hom hj heY _).symm
   let σ : R₀ ⋙ EZ.functor ≅ EY.functor ⋙ R :=
     (Functor.mapDerivedCategoryComp (etaleModulePullback.{u, u} B S hS j' hj') FZ).symm ≪≫
-      DCAG.DerivedGlueing.mapDerivedCategoryCongr ι ≪≫
+      Functor.mapDerivedCategoryCongr ι ≪≫
       Functor.mapDerivedCategoryComp FY (etaleModulePullback.{u, u} B S hS j hj)
   refine ⟨EY.functor.obj K',
     isPerfect_etaleModulePullback_standard B S hS eY.hom heY K' hK',
@@ -524,13 +525,6 @@ section Affine
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_supportedPerfectGeneratorAffine
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Stacks 0AEC on a represented affine algebraic space** (the case of an affine scheme of
 Stacks 0A9A, carried to the small étale site). -/
 theorem exists_isSupportedPerfectGenerator_represented (V₀ : BigFppfOver B S hS)
@@ -543,7 +537,7 @@ theorem exists_isSupportedPerfectGenerator_represented (V₀ : BigFppfOver B S h
     DCAG.Duality.AffineSupportedGenerator.exists_isPerfect_detecting_of_isAffine Y C₀ hC₀ hC₀c
   let hL := Scheme.Modules.hasDerivedCategory Y
   let hstd := HasDerivedCategory.standard Y.Modules
-  let me := DCAG.DerivedModel.modelEquiv hL hstd
+  let me := derivedEquivalence hL hstd
   let ε := representedDerivedAssociatedModule B S hS V₀
   let K₀ := me.functor.obj KL
   have hK₀p : @DCAG.Cohomology.PerfectComplexes.IsPerfect Y.toRingedSpace hstd K₀ :=

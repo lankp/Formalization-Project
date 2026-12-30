@@ -205,7 +205,7 @@ $\operatorname{sup}(A\otimes^{\mathbf{L}}_RB)=a+b$.
 The ring is not assumed Noetherian, and only the two top cohomology modules are assumed finite, so
 the statement implies the printed one. -/
 theorem lem_top_tensor {R : Type u} [CommRing R] [IsLocalRing R]
-    {A B : CochainComplex.DerivedTensor.DObj R} (hA : ¬ IsZero A)
+    {A B : DCAG.TorAmplitudeTriangle.DerivedCat R} (hA : ¬ IsZero A)
     (hA' : DerivedCategory.TStructure.t.minus A) (hB : ¬ IsZero B)
     (hB' : DerivedCategory.TStructure.t.minus B)
     [Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) A.sup).obj A)]

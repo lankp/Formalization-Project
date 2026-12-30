@@ -20,7 +20,9 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
   linter's name, or a short name of the message.  Without `--log` these are not compared.  A file that no log mentions keeps its
   baseline, since its library was not built, unless the file is gone.  In a file taken from
   AxiomMath the kinds `LEFT_OUT` below are no findings: a line over 100 characters
-  (`scripts/check_taken.py` counts these) and a module with private declarations only;
+  (`scripts/check_taken.py` counts these) and a module with private declarations only.  By design
+  (`BY_DESIGN` below) the comparator's statements in `Preprints/` have `sorry`, and neither they
+  nor the solutions in `test/Comparator/` begin with `module`;
 * `root-import`: a module of `library/` that no root file imports, or that several do;
 * `layer`: an import against "Architecture" in AGENTS.md (a library module importing a root file or
   a test module; a module importing one of a higher tier; a module of the first tier importing
@@ -61,9 +63,11 @@ NOTICES = tuple(f'/-\n{x} AxiomMath/Stacks (https://github.com/AxiomMath/Stacks)
                 for x in ('From', 'Added to'))
 # Build warnings without a linter name, by the words of their message.
 MESSAGES = [('designed for use with the module system', 'module-system-import'),
-            ('has been deprecated', 'deprecated')]
+            ('has been deprecated', 'deprecated'), ('declaration uses', 'sorry')]
 # The build warnings that are no findings in a file taken from AxiomMath.
 LEFT_OUT = ('linter.style.longLine', 'linter.privateModule')
+# The build warnings that are no findings in the comparator's statements and solutions, with their folders.
+BY_DESIGN = {'sorry': ('Preprints/',), 'module-system-import': ('Preprints/', 'test/Comparator/')}
 
 
 # The source folders of the libraries of `lakefile.toml`: they are no part of a module's name.
@@ -230,8 +234,8 @@ def source_findings(files, root=ROOT):
 
 
 def warning_findings(logs, taken=()):
-    """Build warnings per file and kind, without those of the kinds `LEFT_OUT` in the files `taken`,
-    and the files the logs mention."""
+    """Build warnings per file and kind, without those of the kinds `LEFT_OUT` in the files `taken`
+    and those of `BY_DESIGN`, and the files the logs mention."""
     found, seen, counted = collections.Counter(), set(), set()
     for log in logs:
         lines = open(log, encoding='utf8', errors='replace').read().split('\n')
@@ -258,7 +262,7 @@ def warning_findings(logs, taken=()):
             path = os.path.relpath(os.path.join(ROOT, path), ROOT) if not os.path.isabs(path) \
                 else os.path.relpath(path, ROOT)
             seen.add(path)
-            if kind not in LEFT_OUT or path not in taken:
+            if not (kind in LEFT_OUT and path in taken or path.startswith(BY_DESIGN.get(kind, ()))):
                 found['warning:' + kind, path] += 1
     return found, seen
 
@@ -379,6 +383,15 @@ def self_test():
                 if dict(warning_findings([log], taken)[0]) != want:
                     failures += 1
                     print(f'FAIL {kind} in ' + ('a taken file' if taken else 'a file of ours'))
+        # `sorry` and a missing `module` in a statement, a solution and a module of ours
+        for path, left in (('Preprints/P.lean', set()), ('test/Comparator/Full/P.lean', {'sorry'}),
+                           ('library/A.lean', {'sorry', 'module-system-import'})):
+            with open(log, 'w', encoding='utf8') as out:
+                out.write(f'⚠ [1/2] Built A\nwarning: {path}:1:1: declaration uses `sorry`\n'
+                          f'warning: {path}: a module which is designed for use with the module system\n')
+            if dict(warning_findings([log])[0]) != {('warning:' + kind, path): 1 for kind in left}:
+                failures += 1
+                print(f'FAIL by design in {path}')
     print('check_gates self-test: ' + ('ok' if not failures else f'{failures} failure(s)'))
     return failures == 0
 

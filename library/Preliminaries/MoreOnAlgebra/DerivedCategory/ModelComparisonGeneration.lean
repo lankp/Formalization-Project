@@ -13,7 +13,7 @@ public import Preliminaries.MoreOnAlgebra.Perfect.RegularAnyModel
 /-!
 # Transporting weak generation between two models of the derived category
 
-`DCAG.DerivedModel.modelEquiv h₁ h₂` compares two chosen models of `D(C)`. A statement of
+`DCAG.Perfect.derivedEquivalence h₁ h₂` compares two chosen models of `D(C)`. A statement of
 the form "an object `E` receiving only zero maps from the shifts of `Q(K)` is zero" proved at one
 model holds at the other: the comparison identifies the two localizations of a cochain complex,
 commutes with the cohomology functors, and is an equivalence. This file records the three
@@ -33,6 +33,7 @@ transports this needs.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+open DCAG.Perfect (derivedEquivalence)
 
 universe u v w z
 
@@ -43,8 +44,9 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 /-- **The comparison of two models reflects zero objects**, being an equivalence. -/
 theorem isZero_of_isZero_modelEquiv_functor_obj (h₁ : HasDerivedCategory.{w} C)
     (h₂ : HasDerivedCategory.{z} C) (E : @DerivedCategory C _ _ h₁)
-    (h : IsZero ((modelEquiv h₁ h₂).functor.obj E)) : IsZero E :=
-  IsZero.of_iso ((modelEquiv h₁ h₂).inverse.map_isZero h) ((modelEquiv h₁ h₂).unitIso.app E)
+    (h : IsZero ((derivedEquivalence h₁ h₂).functor.obj E)) : IsZero E :=
+  IsZero.of_iso ((derivedEquivalence h₁ h₂).inverse.map_isZero h)
+      ((derivedEquivalence h₁ h₂).unitIso.app E)
 
 /-- The shift of the localization of a cochain complex at the second model is the image under the
 comparison of its shift at the first model. -/
@@ -52,11 +54,11 @@ def modelEquivQShiftIso (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCate
     (K : CochainComplex C ℤ) (n : ℤ) :
     letI := h₂
     ((DerivedCategory.Q).obj K)⟦n⟧ ≅
-      (modelEquiv h₁ h₂).functor.obj (letI := h₁; ((DerivedCategory.Q).obj K)⟦n⟧) :=
+      (derivedEquivalence h₁ h₂).functor.obj (letI := h₁; ((DerivedCategory.Q).obj K)⟦n⟧) :=
   letI := h₂
   ((DerivedCategory.Q.commShiftIso n).app K).symm ≪≫
     ((modelCompQIso h₁ h₂).app (K⟦n⟧)).symm ≪≫
-    (modelEquiv h₁ h₂).functor.mapIso (letI := h₁; (DerivedCategory.Q.commShiftIso n).app K)
+    (derivedEquivalence h₁ h₂).functor.mapIso (letI := h₁; (DerivedCategory.Q.commShiftIso n).app K)
 
 /-- **Orthogonality to the shifts of a localized complex transports between models.** If every
 morphism `Q(K)[n] ⟶ E` vanishes at the first model, then every morphism `Q(K)[n] ⟶ E'` vanishes at
@@ -66,15 +68,16 @@ theorem forall_hom_shift_eq_zero_modelEquiv (h₁ : HasDerivedCategory.{w} C)
     (h₂ : HasDerivedCategory.{z} C) (K : CochainComplex C ℤ) (E : @DerivedCategory C _ _ h₁)
     (h : letI := h₁; ∀ (n : ℤ) (g : ((DerivedCategory.Q).obj K)⟦n⟧ ⟶ E), g = 0) :
     letI := h₂
-    ∀ (n : ℤ) (g : ((DerivedCategory.Q).obj K)⟦n⟧ ⟶ (modelEquiv h₁ h₂).functor.obj E), g = 0 := by
+    ∀ (n : ℤ) (g : ((DerivedCategory.Q).obj K)⟦n⟧ ⟶ (derivedEquivalence h₁ h₂).functor.obj E), g = 0
+        := by
   intro n g
-  have hpre := h n ((modelEquiv h₁ h₂).fullyFaithfulFunctor.preimage
+  have hpre := h n ((derivedEquivalence h₁ h₂).fullyFaithfulFunctor.preimage
     ((modelEquivQShiftIso h₁ h₂ K n).inv ≫ g))
   have hz : (modelEquivQShiftIso h₁ h₂ K n).inv ≫ g = 0 := by
-    have := congrArg (modelEquiv h₁ h₂).functor.map hpre
+    have := congrArg (derivedEquivalence h₁ h₂).functor.map hpre
     rw [Functor.FullyFaithful.map_preimage] at this
     rw [this]
-    have : (modelEquiv h₁ h₂).functor.PreservesZeroMorphisms := by
+    have : (derivedEquivalence h₁ h₂).functor.PreservesZeroMorphisms := by
       have := modelEquiv_functor_additive h₁ h₂
       infer_instance
     exact Functor.map_zero _ _ _

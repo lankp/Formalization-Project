@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.MoreOnAlgebra.Tor.CrossProduct.System
 public import Preliminaries.MoreOnAlgebra.Tor.CrossProduct.DerivedProductAgreement
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # Naturality of the tensoring of cohomology classes
@@ -144,7 +145,7 @@ private lemma naturality_cancel {C : Type*} [Category C] [MonoidalCategory C]
 `Hⁱ⁺ʲ(u ⊗ v)` is the same as applying `Hⁱ(u) ⊗ Hʲ(v)` and then tensoring the classes. -/
 public theorem cohomologyTensorProduct_naturality_of_isKProjective
     (P₀ Q₀ : CochainComplex (ModuleCat.{u} R) ℤ) [P₀.IsKProjective] [Q₀.IsKProjective]
-    (hP₀ : P₀.KFlat) (hQ₀ : Q₀.KFlat) {K L : DObj R}
+    (hP₀ : P₀.KFlat) (hQ₀ : Q₀.KFlat) {K L : DCAG.TorAmplitudeTriangle.DerivedCat R}
     (u : DerivedCategory.Q.obj P₀ ⟶ K) (v : DerivedCategory.Q.obj Q₀ ⟶ L) (i j : ℤ) :
     ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).map u ⊗ₘ
           (DerivedCategory.homologyFunctor (ModuleCat.{u} R) j).map v) ≫
@@ -161,7 +162,8 @@ public theorem cohomologyTensorProduct_naturality_of_isKProjective
     P₀ Q₀ hP₀ hQ₀ i j z₀ hz₀
   -- The class of a cocycle of `X`, pushed along a chain map `c : X ⟶ Y` and then along a
   -- morphism of `D(R)` out of `Q(Y)`, is its class pushed along the composite.
-  have hleft : ∀ (X Y : CochainComplex (ModuleCat.{u} R) ℤ) (c : X ⟶ Y) (k : ℤ) {Z : DObj R}
+  have hleft : ∀ (X Y : CochainComplex (ModuleCat.{u} R) ℤ) (c : X ⟶ Y) (k : ℤ)
+      {Z : DCAG.TorAmplitudeTriangle.DerivedCat R}
       (w : DerivedCategory.Q.obj Y ⟶ Z),
       HomologicalComplex.cyclesMap c k ≫ Y.homologyπ k ≫
           (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) k).inv.app Y ≫

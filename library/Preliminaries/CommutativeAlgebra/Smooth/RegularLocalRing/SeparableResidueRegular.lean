@@ -269,9 +269,9 @@ public theorem _root_.Algebra.isSmoothAt_iff_isRegularLocalRing
     (Sq : Type*) [CommRing Sq] [Algebra S Sq] [IsLocalization.AtPrime Sq q] :
     Algebra.IsSmoothAt k q ↔ IsRegularLocalRing Sq := by
   obtain ⟨x, rfl⟩ : ∃ x : PrimeSpectrum S, x.asIdeal = q := ⟨⟨q, ‹q.IsPrime›⟩, rfl⟩
-  have H := Algebra.isSmoothAt_tfae_localKrullDim_and_isRegularLocalRing (k := k) x Sq
+  have H := Algebra.isSmoothAt_tfae_topologicalKrullDimAt_and_isRegularLocalRing (k := k) x Sq
   refine ⟨H.2, fun hreg ↦ (H.1.out 2 1).mp ?_⟩
-  rw [PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField k x]
+  rw [PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField k x]
   exact_mod_cast finrank_tensor_kaehlerDifferential_le_height_add_trdeg x.asIdeal
     (IsRegularLocalRing.of_ringEquiv
       (IsLocalization.algEquiv x.asIdeal.primeCompl Sq

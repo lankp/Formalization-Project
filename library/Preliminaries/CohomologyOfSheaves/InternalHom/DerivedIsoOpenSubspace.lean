@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedIsoOpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules; the place of a `variable` line.
 -/
 module
 
@@ -102,26 +102,28 @@ namespace DCAG.SheafOfModules
 attribute [local instance] HasDerivedCategory.standard
 
 variable {X : RingedSpace.{u, u}} (U : Opens X.carrier)
+
+/-! ### Restriction of a morphism of complexes -/
+
+/-- **The restriction of a morphism of complexes of `O_X`-modules to the open subspace `U`**: its
+degreewise restriction to the slice site over `U`, transported off that site. Its source and
+target are the restrictions `DCAG.SheafOfModules.openSubspaceRestrictComplex` of the source and
+target. -/
+abbrev openSubspaceRestrictComplexMap
+    {Q Q' : CochainComplex (_root_.SheafOfModules.{u} (structureSheafRing X)) ℤ} (φ : Q ⟶ Q') :
+    openSubspaceRestrictComplex U Q ⟶ openSubspaceRestrictComplex U Q' :=
+  (openSubspacePushComplex U).map
+    (((_root_.SheafOfModules.overFunctor.{u} (structureSheafRing X) U).mapHomologicalComplex
+      (ComplexShape.up ℤ)).map φ)
+
+variable
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ V : Opens X.carrier,
     HasWeakSheafify ((Opens.grothendieckTopology X.carrier).over V) AddCommGrpCat.{u}]
   [∀ V : Opens X.carrier,
     ((Opens.grothendieckTopology X.carrier).over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
-
-/-! ### Restriction of a morphism of complexes -/
-
 variable {Q Q' : CochainComplex (_root_.SheafOfModules.{u} (structureSheafRing X)) ℤ}
-
-/-- **The restriction of a morphism of complexes of `O_X`-modules to the open subspace `U`**: its
-degreewise restriction to the slice site over `U`, transported off that site. Its source and
-target are the restrictions `DCAG.SheafOfModules.openSubspaceRestrictComplex` of the source and
-target. -/
-abbrev openSubspaceRestrictComplexMap (φ : Q ⟶ Q') :
-    openSubspaceRestrictComplex U Q ⟶ openSubspaceRestrictComplex U Q' :=
-  (openSubspacePushComplex U).map
-    (((_root_.SheafOfModules.overFunctor.{u} (structureSheafRing X) U).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map φ)
 
 /-- **The restriction of a quasi-isomorphism to an open subspace is a quasi-isomorphism.**
 Restriction to the slice site preserves quasi-isomorphisms

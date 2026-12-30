@@ -177,6 +177,9 @@ theorem isFinitePresentationOnSite_of_etaleModulePullback (f : Y ⟶ X) (hf : Is
 
 /-- **Finite presentation descends along an étale morphism surjective on points**, for the inverse
 image of modules of Stacks 03LU: if `f^*M` is of finite presentation, so is `M`. -/
+@[stacks 05VR "consequence (3), property 'of finite presentation': for a surjective étale morphism
+f : Y → X of algebraic spaces and a module 𝓕 on X, if f^*𝓕 is of finite presentation then 𝓕 is of
+finite presentation"]
 theorem isFinitePresentationOnSite_of_modulePullback (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (hsurj : IsSurjective B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hN : ((modulePullback B S hS f).obj M).IsFinitePresentationOnSite) :

@@ -91,7 +91,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The structure morphism `𝔸¹_S ⟶ S` of the affine line, as a morphism of the big fppf site
 over `S`. -/
 noncomputable def affineLineToBase :
-    affineLineBigFppfOver B S hS ⟶ baseTerminal B S hS :=
+    affineLineBigFppfOver B S hS ⟶ BigFppfOver.terminalObj B S hS :=
   Over.homMk (affineLineBigFppfOver B S hS).hom (Category.comp_id _)
 
 /-- **The affine line over `S` is locally of finite presentation over `S`**, as a morphism of

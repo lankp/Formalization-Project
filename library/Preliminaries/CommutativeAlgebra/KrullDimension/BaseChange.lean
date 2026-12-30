@@ -22,8 +22,8 @@ Let `K/k` be a field extension and `S` a `k`-algebra of finite type.
 ## Main results
 
 * `Algebra.IsPushout.ringKrullDim_eq`: `K ⊗[k] S` and `S` have the same dimension.
-* `Algebra.IsPushout.localKrullDim_comap_eq`: the local dimensions at a point of `Spec (K ⊗[k] S)`
-  and at its image in `Spec S` agree.
+* `Algebra.IsPushout.topologicalKrullDimAt_comap_eq`: the local dimensions at a point of
+  `Spec (K ⊗[k] S)` and at its image in `Spec S` agree.
 
 ## References
 
@@ -164,13 +164,13 @@ public lemma add_right_cancel_coe {x y : WithBot ℕ∞} {c : ℕ∞} (hc : c �
 
 /-- For a domain of finite type over a field, the dimension at a point is the Krull dimension:
 `Spec` is irreducible and all its maximal chains of primes have the same length. -/
-private lemma localKrullDim_eq_ringKrullDim (k : Type*) [Field k] (A : Type*) [CommRing A]
+private lemma topologicalKrullDimAt_eq_ringKrullDim (k : Type*) [Field k] (A : Type*) [CommRing A]
     [IsDomain A] [Algebra k A] [Algebra.FiniteType k A] (x : PrimeSpectrum A) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum A) x = ringKrullDim A := by
+    topologicalKrullDimAt (PrimeSpectrum A) x = ringKrullDim A := by
   have key : ∀ m : Ideal A, m.IsMaximal → (m.height : WithBot ℕ∞) = ringKrullDim A :=
     fun m _ ↦ ((Algebra.FiniteType.ringKrullDim_eq_height_of_isMaximal_and_length_eq_ringKrullDim
       k A).1 m).symm
-  rw [(PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k x).2]
+  rw [(PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height k x).2]
   obtain ⟨m, hm, hle⟩ := x.asIdeal.exists_le_maximal x.isPrime.ne_top
   exact le_antisymm ((iInf₂_le m ⟨hm, hle⟩).trans (key m hm).le)
     (le_iInf₂ fun n hn => (key n hn.1).ge)
@@ -224,7 +224,7 @@ flat base changes along the field extension `k → K`, `φ : P ↠ S` and `ψ : 
 compatible surjections whose kernels correspond, and `P` and `P_K` are domains of finite type
 over `k`, resp. `K`, of the same Krull dimension -- the situation of a presentation
 `S = k[x_1, …, x_n] ⧸ I` and its base change. -/
-private lemma localKrullDim_comap_eq_of_presentation
+private lemma topologicalKrullDimAt_comap_eq_of_presentation
     (k K S T P PK : Type*) [Field k] [Field K] [CommRing S] [CommRing T]
     [CommRing P] [CommRing PK]
     [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T] [Algebra S T]
@@ -238,9 +238,9 @@ private lemma localKrullDim_comap_eq_of_presentation
     (hsq : ψ.toRingHom.comp (algebraMap P PK) = (algebraMap S T).comp φ.toRingHom)
     (hker : RingHom.ker ψ.toRingHom = (RingHom.ker φ.toRingHom).map (algebraMap P PK))
     (xK : PrimeSpectrum T) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum S)
+    topologicalKrullDimAt (PrimeSpectrum S)
         (PrimeSpectrum.comap (algebraMap S T) xK) =
-      TopologicalSpace.localKrullDim (PrimeSpectrum T) xK := by
+      topologicalKrullDimAt (PrimeSpectrum T) xK := by
   have : Algebra.FiniteType k S := Algebra.FiniteType.of_surjective φ hφ
   have : Algebra.FiniteType K T := Algebra.FiniteType.of_surjective ψ hψ
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
@@ -270,12 +270,12 @@ private lemma localKrullDim_comap_eq_of_presentation
     ((Ideal.comap (algebraMap S T) xK.asIdeal).map (algebraMap S T)) xK.asIdeal
   rw [comap_map_eq_map_comap_of_ker_eq_map hφ hψ hsq hker] at hfib
   -- Lemma 00P2 on the two rows, the polynomial rings having local dimension `dim P` everywhere
-  have h2a := PrimeSpectrum.localKrullDim_comap_add_height_eq_localKrullDim_add_height_comap
+  have h2a := PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq
     k φ hφ (PrimeSpectrum.comap (algebraMap S T) xK)
-  have h2b := PrimeSpectrum.localKrullDim_comap_add_height_eq_localKrullDim_add_height_comap
+  have h2b := PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq
     K ψ hψ xK
-  rw [localKrullDim_eq_ringKrullDim k P] at h2a
-  rw [localKrullDim_eq_ringKrullDim K PK, ← hdim] at h2b
+  rw [topologicalKrullDimAt_eq_ringKrullDim k P] at h2a
+  rw [topologicalKrullDimAt_eq_ringKrullDim K PK, ← hdim] at h2b
   simp only [PrimeSpectrum.comap_asIdeal] at h2a h2b
   -- the two height formulas, subtracted: cancel the finite height of `q_K'`
   refine add_right_cancel_coe (c := (Ideal.comap ψ.toRingHom xK.asIdeal).height)
@@ -287,24 +287,24 @@ field extension and let `T = K ⊗_k S` be the base change, presented as a pusho
 `xK ∈ Spec T` be a point, with prime `q_K`, and let `x = comap (algebraMap S T) xK ∈ Spec S` be
 the point of the prime `q = q_K ∩ S` that it lies over. Then `Spec S` has the same dimension at
 `x` as `Spec T` has at `xK`. -/
-@[stacks 00P4 "`dim_x X` is `TopologicalSpace.localKrullDim`, Definition 0055 (4), as in the
+@[stacks 00P4 "`dim_x X` is `topologicalKrullDimAt`, Definition 0055 (4), as in the
 siblings 00P1 and 00P2; the base change `K ⊗_k S` is an arbitrary pushout square of `k`-algebras
 `Algebra.IsPushout k K S T`, as in the sibling 00P3; and `q_K` lying over `q` is expressed by
 taking `x = PrimeSpectrum.comap (algebraMap S T) xK`."]
-public theorem _root_.Algebra.IsPushout.localKrullDim_comap_eq (k K S T : Type*) [Field k] [Field K]
-    [CommRing S] [CommRing T] [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T]
+public theorem _root_.Algebra.IsPushout.topologicalKrullDimAt_comap_eq (k K S T : Type*) [Field k]
+    [Field K] [CommRing S] [CommRing T] [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T]
     [Algebra S T] [IsScalarTower k K T] [IsScalarTower k S T] [Algebra.IsPushout k K S T]
     [Algebra.FiniteType k S] (xK : PrimeSpectrum T) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum S)
+    topologicalKrullDimAt (PrimeSpectrum S)
         (PrimeSpectrum.comap (algebraMap S T) xK) =
-      TopologicalSpace.localKrullDim (PrimeSpectrum T) xK := by
+      topologicalKrullDimAt (PrimeSpectrum T) xK := by
   obtain ⟨n, φ, hφ⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp ‹Algebra.FiniteType k S›
   have : Algebra.FiniteType K (K ⊗[k] MvPolynomial (Fin n) k) :=
     Algebra.FiniteType.equiv inferInstance (MvPolynomial.algebraTensorAlgEquiv k K).symm
   have : IsDomain (K ⊗[k] MvPolynomial (Fin n) k) :=
     MulEquiv.isDomain (MvPolynomial (Fin n) K)
       (MvPolynomial.algebraTensorAlgEquiv k K).toMulEquiv
-  refine localKrullDim_comap_eq_of_presentation k K S T (MvPolynomial (Fin n) k)
+  refine topologicalKrullDimAt_comap_eq_of_presentation k K S T (MvPolynomial (Fin n) k)
     (K ⊗[k] MvPolynomial (Fin n) k) ?_ hφ
     (ψ := (Algebra.IsPushout.equiv k K S T).toAlgHom.comp
       (Algebra.TensorProduct.map (AlgHom.id K K) φ)) ?_ ?_ ?_ xK

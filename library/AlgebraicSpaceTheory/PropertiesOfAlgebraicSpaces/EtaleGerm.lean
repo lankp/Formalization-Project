@@ -42,6 +42,7 @@ which is flat, and quasi-affine for `X` quasi-separated.  The definitions are in
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 
 universe u
 
@@ -111,7 +112,7 @@ theorem isNoetherianSpace_localSpace
 
 /-- The morphism `Spec 𝒪_{U,u} ⟶ X` of an étale germ is flat. -/
 theorem isFlatHom_localHom : IsFlatHom s.localHom :=
-  isFlat_comp B S hS s.localSpace.2 (Space.yonedaSpace B S hS s.U).2 X.2 _ _
+  isFlat_comp B S hS s.localSpace.2 (yonedaSpace B S hS s.U).2 X.2 _ _
     (isFlat_stalkHom s.U s.point) (isFlat_of_isEtale B S hS s.isEtale_hom)
 
 /-- **Remark 5.3**, quasi-affineness: the morphism `Spec 𝒪_{U,u} ⟶ X` of an étale germ of a
@@ -130,8 +131,8 @@ an étale germ factors as an isomorphism onto `Spec 𝒪_{V,v}`, for a point `v`
 `V`, followed by the canonical morphism `Spec 𝒪_{V,v} ⟶ V` and an étale morphism `V ⟶ X`. -/
 theorem exists_isAffine_localHom_eq :
     ∃ (V : BigFppfOver B S hS) (v : (BigFppfOver.toScheme B S hS).obj V)
-      (a : Space.yonedaSpace B S hS V ⟶ X)
-      (e : s.localSpace ≅ Space.yonedaSpace B S hS (stalkObject V v)),
+      (a : yonedaSpace B S hS V ⟶ X)
+      (e : s.localSpace ≅ yonedaSpace B S hS (stalkObject V v)),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧ IsEtale B S hS a.hom ∧
         s.localHom = e.hom ≫ stalkHom V v ≫ a := by
   let U := (BigFppfOver.toScheme B S hS).obj s.U
@@ -154,7 +155,7 @@ theorem exists_isAffine_localHom_eq :
   have : IsIso e := by
     have : IsIso ((BigFppfOver.toScheme B S hS).map e) := hi
     exact isIso_of_reflects_iso e (BigFppfOver.toScheme B S hS)
-  let e' : s.localSpace ≅ Space.yonedaSpace B S hS (stalkObject V v) :=
+  let e' : s.localSpace ≅ yonedaSpace B S hS (stalkObject V v) :=
     (ObjectProperty.isoMk _ (yoneda.mapIso (asIso e))).symm
   refine ⟨V, v, ObjectProperty.homMk (yoneda.map j) ≫ s.hom, e', hW, ?_, ?_⟩
   · exact isEtale_yoneda_map_comp_of_presheafEtale B S hS j (inferInstanceAs (Etale W.ι))

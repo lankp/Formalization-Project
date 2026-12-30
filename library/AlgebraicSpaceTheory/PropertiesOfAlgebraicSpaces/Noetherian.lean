@@ -43,7 +43,7 @@ theorem isNoetherian_yoneda_of_isNoetherian (T : BigFppfOver B S hS)
 /-- The spectrum of the residue field of a point of a scheme is a Noetherian algebraic space. -/
 theorem isNoetherianSpace_residueFieldObject {P : BigFppfOver B S hS}
     (x : (BigFppfOver.toScheme B S hS).obj P) :
-    IsNoetherianSpace (Space.yonedaSpace B S hS (residueFieldObject P x)) :=
+    IsNoetherianSpace (yonedaSpace B S hS (residueFieldObject P x)) :=
   have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj (residueFieldObject P x)) :=
     inferInstanceAs (IsNoetherian (Spec (((BigFppfOver.toScheme B S hS).obj P).residueField x)))
   isNoetherian_yoneda_of_isNoetherian _

@@ -209,6 +209,7 @@ namespace TwistData
 variable {A} (D : TwistData A)
 
 /-- The chart identifications of a `TwistData` preserve the unit in degree zero. -/
+@[stacks 01NR "the unit on affine charts"]
 public theorem chartIso_one (U : S.Opens) (hU : IsAffineOpen U)
     (V : (AlgebraicGeometry.Proj (A.grading U)).Opens) :
     letI := D.chartData.chart_isOpenImmersion U hU

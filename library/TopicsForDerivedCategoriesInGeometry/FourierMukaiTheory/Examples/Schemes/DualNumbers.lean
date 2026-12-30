@@ -68,6 +68,7 @@ extension of `k` is a faithfully flat base change.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.RelativelyPerfect
 open scoped DualNumber
 
@@ -158,7 +159,7 @@ variable {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of
 /-- On `Y = Spec k[ε]` there is an object of `D^b_coh(Y)` that is perfect relative to
 `f : Y ⟶ Spec k` and not perfect. -/
 theorem exists_isRelativelyPerfect_and_not_perf :
-    ∃ E, DbCoh (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))) E ∧
+    ∃ E, DbCoh (yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))) E ∧
       IsQuasiPerfect (overFieldHom hS hk σ (dualNumberHom k)) E ∧
       RelativelyPerfect.IsRelativelyPerfect (overFieldHom hS hk σ (dualNumberHom k)) E ∧
         ¬ Perf _ E := by
@@ -194,9 +195,9 @@ complex on `Spec k[ε]`, which is not regular ([GL26b, Lemma 3.3]). -/
 theorem isDualizingComplexOnSpace_upperShriek_dualNumberHom
     (hX : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ))
     (hY : IsNoetherianSpace
-      (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))))
+      (yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))))
     (c : Duality.Compactification (overFieldHom hS hk σ (dualNumberHom k))) :
-    IsDualizingComplexOnSpace B S hS _ (Space.yonedaSpace B S hS
+    IsDualizingComplexOnSpace B S hS _ (yonedaSpace B S hS
       (overFieldObject hS hk σ (dualNumberHom k))).2 hY.2.2
       ((Duality.upperShriek c hX.1 hX.2.1).obj (IntegralTransform.structureQcObj _)) :=
   have hf := isProperHom_overFieldHom (hS := hS) hk σ (dualNumberHom k)

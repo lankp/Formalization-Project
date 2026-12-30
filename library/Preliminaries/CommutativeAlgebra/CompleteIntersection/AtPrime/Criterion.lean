@@ -82,14 +82,13 @@ theorem PrimeSpectrum.topologicalKrullDim_basicOpen_le_ringKrullDim
   exact e.symm.isInducing.topologicalKrullDim_le
 
 /-- **The dimension of a spectrum at a point is at most that of a standard open through it.** -/
-theorem PrimeSpectrum.localKrullDim_le_ringKrullDim_of_notMem
+theorem PrimeSpectrum.topologicalKrullDimAt_le_ringKrullDim_of_notMem
     {R : Type*} [CommRing R] (x : PrimeSpectrum R) {g : R} (hg : g ∉ x.asIdeal)
     (T : Type*) [CommRing T] [Algebra R T] [IsLocalization.Away g T] :
-    TopologicalSpace.localKrullDim (PrimeSpectrum R) x ≤ ringKrullDim T := by
-  refine le_trans ?_ (PrimeSpectrum.topologicalKrullDim_basicOpen_le_ringKrullDim g T)
-  rw [TopologicalSpace.localKrullDim]
-  exact iInf_le_of_le _ (iInf_le_of_le (PrimeSpectrum.basicOpen g).isOpen
-    (iInf_le _ ((PrimeSpectrum.mem_basicOpen g x).2 hg)))
+    topologicalKrullDimAt (PrimeSpectrum R) x ≤ ringKrullDim T :=
+  (topologicalKrullDimAt_le_of_isOpen (PrimeSpectrum.basicOpen g).isOpen
+    ((PrimeSpectrum.mem_basicOpen g x).2 hg)).trans
+      (PrimeSpectrum.topologicalKrullDim_basicOpen_le_ringKrullDim g T)
 
 /-! ### Conormal modules after base change to a field -/
 
@@ -350,7 +349,7 @@ private theorem spanFinrank_ker_map_le_of_gci_away_fin
       (IsLocalRing.ResidueField A ⊗[Q.Ring] ↥Q.ker) ≤ t := by
     rw [hQker]
     exact finrank_tensor_span_range_le f (IsLocalRing.ResidueField A)
-  have hD := PrimeSpectrum.localKrullDim_add_height_comap_eq_natCard_add_height k
+  have hD := PrimeSpectrum.topologicalKrullDimAt_add_height_comap_eq_natCard_add_height k
     (show MvPolynomial (Fin n) k →ₐ[k] S from IsScalarTower.toAlgHom k P.Ring S) hsurjP
     (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
   have hqq : (PrimeSpectrum.comap
@@ -373,21 +372,21 @@ private theorem spanFinrank_ker_map_le_of_gci_away_fin
     simp at hq'ne
   obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.1 hqne
   rw [← ha] at hD
-  have hDD : TopologicalSpace.localKrullDim (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
+  have hDD : topologicalKrullDimAt (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
       + (c : WithBot ℕ∞) = (n : WithBot ℕ∞) := by
     refine add_right_cancel_coe (c := (a : ℕ∞)) (by simp) ?_
     rw [show (((a : ℕ) : ℕ∞) + (c : ℕ∞) : ℕ∞) = (((a + c : ℕ)) : ℕ∞) by push_cast; ring] at hD
-    calc TopologicalSpace.localKrullDim (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
+    calc topologicalKrullDimAt (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
           + (c : WithBot ℕ∞) + (((a : ℕ) : ℕ∞) : WithBot ℕ∞)
-        = TopologicalSpace.localKrullDim (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
+        = topologicalKrullDimAt (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
             + ((((a + c : ℕ)) : ℕ∞) : WithBot ℕ∞) := by
           push_cast
           ring
       _ = (n : WithBot ℕ∞) + (((a : ℕ) : ℕ∞) : WithBot ℕ∞) := by rw [hD]
   obtain ⟨hcn, hdq⟩ := natCast_le_and_eq_of_add_eq hDD
-  have hlocle : TopologicalSpace.localKrullDim (PrimeSpectrum S)
+  have hlocle : topologicalKrullDimAt (PrimeSpectrum S)
       (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S) ≤ ringKrullDim (Localization.Away g) :=
-    PrimeSpectrum.localKrullDim_le_ringKrullDim_of_notMem _ hgq _
+    PrimeSpectrum.topologicalKrullDimAt_le_ringKrullDim_of_notMem _ hgq _
   rw [hdq, hdimT] at hlocle
   have hnum : n - c ≤ m - t := by exact_mod_cast hlocle
   refine le_trans (spanFinrank_map_le_finrank_residueField_tensor (IsNoetherian.noetherian _) A) ?_

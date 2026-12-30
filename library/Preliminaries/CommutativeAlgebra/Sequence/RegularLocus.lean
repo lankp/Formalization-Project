@@ -182,12 +182,12 @@ common transcendence degree is what the additive form does without subtracting i
 The point `y` is taken as a hypothesis `y.asIdeal = x.asIdeal.comap f` rather than as
 `PrimeSpectrum.comap f x`, so that the point at which the lemma is used may be named on its own
 terms; the two forms are `rfl`-interchangeable. -/
-public theorem localKrullDim_add_height_comm (k : Type*) [Field k] {S' : Type*} {S : Type*}
+public theorem topologicalKrullDimAt_add_height_comm (k : Type*) [Field k] {S' : Type*} {S : Type*}
     [CommRing S'] [CommRing S] [Algebra k S'] [Algebra k S] [Algebra.FiniteType k S']
     (f : S' →ₐ[k] S) (hf : Function.Surjective f) (x : PrimeSpectrum S) (y : PrimeSpectrum S')
     (hy : y.asIdeal = x.asIdeal.comap f.toRingHom) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum S') y + (x.asIdeal.height : WithBot ℕ∞)
-      = TopologicalSpace.localKrullDim (PrimeSpectrum S) x
+    topologicalKrullDimAt (PrimeSpectrum S') y + (x.asIdeal.height : WithBot ℕ∞)
+      = topologicalKrullDimAt (PrimeSpectrum S) x
         + (y.asIdeal.height : WithBot ℕ∞) := by
   have hft : Algebra.FiniteType k S := .of_surjective f hf
   have e : y.asIdeal.ResidueField ≃ₐ[k] x.asIdeal.ResidueField :=
@@ -197,8 +197,8 @@ public theorem localKrullDim_add_height_comm (k : Type*) [Field k] {S' : Type*} 
   have key : Cardinal.toENat (Algebra.trdeg k y.asIdeal.ResidueField)
       = Cardinal.toENat (Algebra.trdeg k x.asIdeal.ResidueField) := by
     simpa using congrArg Cardinal.toENat e.lift_trdeg_eq
-  rw [PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField k y,
-    PrimeSpectrum.localKrullDim_eq_height_add_trdeg_residueField k x, key]
+  rw [PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField k y,
+    PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField k x, key]
   push_cast
   abel
 
@@ -257,12 +257,11 @@ of `Spec S` through `𝔮`, on which the definition takes it, is homeomorphic to
 
 Read together with Lemma 00P1, applied to the fibre — a finite type algebra over the field
 `κ(𝔭)` — this says `dim_𝔮(S/R) = dim(S_𝔮/𝔭S_𝔮) + trdeg_{κ(𝔭)} κ(𝔮)`. -/
-public theorem relativeDimensionAt_eq_localKrullDim_fiber (R : Type*) {S : Type*} [CommRing R]
-    [CommRing S] [Algebra R S] (q : Ideal S) [q.IsPrime] :
-    Algebra.relativeDimensionAt R q = TopologicalSpace.localKrullDim
+public theorem relativeDimensionAt_eq_topologicalKrullDimAt_fiber (R : Type*) {S : Type*}
+    [CommRing R] [CommRing S] [Algebra R S] (q : Ideal S) [q.IsPrime] :
+    Algebra.relativeDimensionAt R q = topologicalKrullDimAt
       (PrimeSpectrum ((q.under R).Fiber S)) (fiberPoint R q) := by
-  rw [Algebra.relativeDimensionAt,
-    ← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
+  rw [Algebra.relativeDimensionAt]
   exact topologicalKrullDimAt_eq_of_homeomorph (PrimeSpectrum.preimageHomeomorphFiber R S _) _
 
 /-- The relative dimension at `𝔮` is at most the dimension of the whole fibre through `𝔮`: the
@@ -273,9 +272,8 @@ public theorem relativeDimensionAt_le_ringKrullDim_fiber (R : Type*) {S : Type*}
     Algebra.relativeDimensionAt R q ≤ ringKrullDim ((q.under R).Fiber S) := by
   rw [Algebra.relativeDimensionAt,
     topologicalKrullDimAt_eq_of_homeomorph (PrimeSpectrum.preimageHomeomorphFiber R S _),
-    topologicalKrullDimAt, ← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
-  exact iInf_le_of_le ⟨Set.univ, Set.mem_univ _, isOpen_univ⟩
-    (IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ _).isHomeomorph).le
+    ← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
+  exact topologicalKrullDimAt_le_topologicalKrullDim _
 
 /-! ### The local ring `S_𝔮/𝔭S_𝔮` of the fibre -/
 
@@ -502,11 +500,11 @@ $$
 $$
 This is the source's `dim_𝔮(S/R) = dim(S_𝔮/𝔭S_𝔮) + trdeg_{κ(𝔭)} κ(𝔮)` (Lemma 00P1) applied at
 both points, the two transcendence degrees being equal; in that additive form it is exactly
-Lemma 00P2 (`localKrullDim_add_height_comm`, deduced from Lemma 00P1 above) for the surjection
-`κ(𝔭) ⊗_R S → κ(𝔭) ⊗_R S̄` of fibres, whose `Spec` carries `Q̄` to
+Lemma 00P2 (`topologicalKrullDimAt_add_height_comm`, deduced from Lemma 00P1 above) for the
+surjection `κ(𝔭) ⊗_R S → κ(𝔭) ⊗_R S̄` of fibres, whose `Spec` carries `Q̄` to
 `q̄` (`comap_fiberMapQuotient_fiberPoint`), since a relative dimension is the local dimension of a
-fibre (`relativeDimensionAt_eq_localKrullDim_fiber`) and the dimension of the local ring of the
-fibre is the height of the point (`ringKrullDim_fiberLocalRing_eq_height`). Writing it this way
+fibre (`relativeDimensionAt_eq_topologicalKrullDimAt_fiber`) and the dimension of the local ring of
+the fibre is the height of the point (`ringKrullDim_fiberLocalRing_eq_height`). Writing it this way
 keeps the transcendence degree out of the statement. -/
 public theorem relativeDimensionAt_add_ringKrullDim_fiberLocalRing_comm (R : Type*) {S : Type*}
     [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S] (I : Ideal S)
@@ -515,12 +513,12 @@ public theorem relativeDimensionAt_add_ringKrullDim_fiberLocalRing_comm (R : Typ
     Algebra.relativeDimensionAt R q + ringKrullDim (fiberLocalRing R Q)
       = Algebra.relativeDimensionAt R Q + ringKrullDim (fiberLocalRing R q) := by
   subst hq
-  have h := localKrullDim_add_height_comm ((Q.under R).ResidueField)
+  have h := topologicalKrullDimAt_add_height_comm ((Q.under R).ResidueField)
     (fiberMapQuotient R (Q.under R) I) (fiberMapQuotient_surjective R (Q.under R) I)
     (fiberPoint R Q) (fiberPoint R (Q.comap (Ideal.Quotient.mk I)))
     (congrArg PrimeSpectrum.asIdeal (comap_fiberMapQuotient_fiberPoint R I Q).symm)
-  rw [relativeDimensionAt_eq_localKrullDim_fiber R (Q.comap (Ideal.Quotient.mk I)),
-    relativeDimensionAt_eq_localKrullDim_fiber R Q,
+  rw [relativeDimensionAt_eq_topologicalKrullDimAt_fiber R (Q.comap (Ideal.Quotient.mk I)),
+    relativeDimensionAt_eq_topologicalKrullDimAt_fiber R Q,
     ringKrullDim_fiberLocalRing_eq_height R (Q.comap (Ideal.Quotient.mk I)),
     ringKrullDim_fiberLocalRing_eq_height R Q]
   exact h
@@ -598,8 +596,9 @@ public theorem isRegular_of_relativeDimensionAt_add_length_le_of_eq (hfib : Fibr
     isMaximalCohenMacaulay_of_ringEquiv (localizationFiberPointEquiv R q)
       ((hfib (q.under R) hnt).1 (fiberPoint R q).asIdeal)
   have hdq : Algebra.relativeDimensionAt R q = (d : WithBot ℕ∞) := by
-    rw [relativeDimensionAt_eq_localKrullDim_fiber R q,
-      DCAG.CohenMacaulay.EquidimensionalCut.localKrullDim_eq_ringKrullDim (q.under R).ResidueField
+    rw [relativeDimensionAt_eq_topologicalKrullDimAt_fiber R q,
+      DCAG.CohenMacaulay.EquidimensionalCut.topologicalKrullDimAt_eq_ringKrullDim
+        (q.under R).ResidueField
         (hfib (q.under R) hnt).2.1
         (fiberPoint R q), (hfib (q.under R) hnt).2.2]
   have hstar := relativeDimensionAt_add_ringKrullDim_fiberLocalRing_comm R (Ideal.ofList f)
@@ -644,10 +643,10 @@ satisfies `dim_𝔮(S̄/R) + i ≤ d`, then `f₁, …, f_i` is a regular sequen
 `A = S_𝔮/𝔭S_𝔮` of the fibre through `𝔮`.
 
 The fibre through `𝔮` is Cohen–Macaulay and equidimensional of dimension `d`, so its local
-dimension at `q̄` is `d` (`DCAG.CohenMacaulay.EquidimensionalCut.localKrullDim_eq_ringKrullDim`),
-which by Lemma 00P1 reads
-`dim A + t = d` with `t` the transcendence degree of `κ(q̄)` over `κ(𝔭)`. The hypothesis reads
-`dim Ā + t + i ≤ d` for the same `t`, so `dim Ā + i ≤ dim A`, and Krull's height theorem gives
+dimension at `q̄` is `d`
+(`DCAG.CohenMacaulay.EquidimensionalCut.topologicalKrullDimAt_eq_ringKrullDim`), which by Lemma
+00P1 reads `dim A + t = d` with `t` the transcendence degree of `κ(q̄)` over `κ(𝔭)`. The hypothesis
+reads `dim Ā + t + i ≤ d` for the same `t`, so `dim Ā + i ≤ dim A`, and Krull's height theorem gives
 the reverse inequality; `f₁, …, f_i` therefore cuts the dimension of the Cohen–Macaulay local
 ring `A` down by exactly `i`, which by Lemma 02JN — the local form of Lemma 00R9 — makes it a
 regular sequence in `A`. -/

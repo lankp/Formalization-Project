@@ -91,7 +91,8 @@ left resolution `F` of `M` by free modules that are finite over `R`, with `F.com
 @[stacks 0CXF "Condition (7) is added to Lemmas 0CXC, 0CXD and 0CXE by stating its equivalence
 with item 1 of 0CXC's `TFAE`. A resolution `0 → F_d → ⋯ → F₀ → M → 0` by finite frees is an
 `ObjectProperty.LeftResolution` for the class of finite free modules (00LQ), the notion 00O7 uses,
-vanishing in degrees `> d`.", ega "0 17.2.2"]
+vanishing in degrees `> d`.", ega "0 17.2.2",
+  ega "0 17.2.1" "partial"]
 public theorem _root_.ModuleCat.hasProjectiveDimensionLE_iff_exists_leftResolution_free_finite
     {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [Small.{v} R]
     (M : ModuleCat.{v} R) [Module.Finite R M] (d : ℕ) :

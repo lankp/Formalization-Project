@@ -133,9 +133,9 @@ variable {L : SheafOfModules.{w} (toRingCat K Psharp) ⥤ SheafOfModules.{w} (to
   {G : SheafOfModules.{w} (toRingCat J Osharp) ⥤ SheafOfModules.{w} (toRingCat K Psharp)}
   (adj : L ⊣ G) [L.Monoidal] [G.LaxMonoidal] [adj.IsMonoidal]
   (hO : Presheaf.IsSheaf J
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Osharp.obj))
+    (DCAG.ringPresheaf Osharp.obj))
   (hP : Presheaf.IsSheaf K
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Psharp.obj))
+    (DCAG.ringPresheaf Psharp.obj))
 
 include hO hP
 

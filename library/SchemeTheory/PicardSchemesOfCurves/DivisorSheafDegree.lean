@@ -40,7 +40,6 @@ homomorphism `AlgebraicGeometry.picardDegree` is onto `𝐙`.
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
-open AlgebraicGeometry.SmallEtale (zariskiStructureIsSheaf)
 open DCAG.Divisors (divisorSheaf divisorSheafGlobalSection canonicalSection' zeroScheme
   IsEffectiveCartierDivisor)
 

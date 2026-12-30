@@ -12,6 +12,7 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpa
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ProjectionFormulaQuasiCoherent
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonAffine
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Composition
+public import SchemeTheory.CohomologyOfSchemes.ProjNoetherian.Basic
 
 /-!
 # The twisted inverse image of `Pⁿ_R → Spec R` on the chart `𝔸ⁿ_R`, for every `K`

@@ -171,6 +171,8 @@ lemma cechEquiv_symm_apply_π (s : ∀ x : Fin (n + 1) → ι, ToType (P.obj (op
 
 /-- The `x`-component of the Čech differential of an element `s` is the alternating sum of the
 restrictions of the components of `s`. -/
+@[stacks 01EE "the Čech differential evaluated on a cochain, for an abelian presheaf on a
+topological space"]
 lemma cech_d_apply (s : ToType (((cechComplexFunctor U).obj P).X n))
     (x : Fin (n + 2) → ι) :
     Limits.Pi.π (cechDeg U P (n + 1)) x (((cechComplexFunctor U).obj P).d n (n + 1) s)

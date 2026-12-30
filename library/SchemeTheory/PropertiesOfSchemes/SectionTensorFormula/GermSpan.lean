@@ -66,6 +66,8 @@ global section.
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory
+open AlgebraicGeometry.Scheme (ringCatIsSheaf)
+open DCAG (ringPresheaf)
 open TopologicalSpace Opposite
 open DCAG.Ample DCAG.SheafOfModules.TensorSheafification
 open DCAG.SectionProduct
@@ -156,27 +158,27 @@ lemma mem_range_germ_tensorSection (F G : X.Modules) [IsInvertibleModule X G] (n
 
 /-- The sectionwise tensor product of the presheaves of modules underlying `F` and `G`. -/
 abbrev preTensor (F G : X.Modules) :
-    PresheafOfModules (structureRingPresheaf X.presheaf) :=
-  (F.val : PresheafOfModules (structureRingPresheaf X.presheaf)) ⊗
-    (G.val : PresheafOfModules (structureRingPresheaf X.presheaf))
+    PresheafOfModules (ringPresheaf X.presheaf) :=
+  (F.val : PresheafOfModules (ringPresheaf X.presheaf)) ⊗
+    (G.val : PresheafOfModules (ringPresheaf X.presheaf))
 
 /-- **The comparison `F.val ⊗ G.val ⟶ (F ⊗ G).val` is surjective on every stalk.** -/
 theorem surjective_pstalkHom_toTensorSection (F G : X.Modules) (x : X) :
     Function.Surjective
-      (pstalkHom (toTensorSection X.presheaf (schemeSheafCondition X) F G) x) := by
+      (pstalkHom (toTensorSection X.presheaf (ringCatIsSheaf X) F G) x) := by
   have hIso : IsIso (C := PresheafOfModulesOfCommRing X.presheaf)
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val :=
+      (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val :=
     ((SheafOfModules.forget _).mapIso
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G)).isIso_hom
+      (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G)).isIso_hom
   intro z
   obtain ⟨y, hy⟩ := (pstalkHom_bijective_of_isIso
-    (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x).2 z
+    (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val x).2 z
   obtain ⟨v, hv⟩ := (pstalkHom_toSheafify_bijective (preTensor F G) x).2 y
   exact ⟨v, (pstalkHom_comp
-    (toSheafify X.presheaf (schemeSheafCondition X) (preTensor F G))
-    (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x v).trans
+    (toSheafify X.presheaf (ringCatIsSheaf X) (preTensor F G))
+    (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val x v).trans
     ((congrArg (pstalkHom
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x) hv).trans hy)⟩
+      (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val x) hv).trans hy)⟩
 
 /-- Every germ of a section of the sectionwise tensor product, read in `F ⊗ G`, lies in the image
 of the stalk map of `mulSec`. -/
@@ -199,7 +201,7 @@ theorem surjStalk_mulSec (F G : X.Modules) [IsInvertibleModule X G] (n : Γ(G, �
   obtain ⟨z', hz'⟩ := surjective_pstalkHom_toTensorSection F G x z
   obtain ⟨U, hxU, w, rfl⟩ := exists_pgerm_eq (preTensor F G) z'
   obtain ⟨v, hv⟩ := mem_range_germ_tensorSectionLinear F G n hx U hxU w
-  exact ⟨v, hv.trans ((pstalkHom_pgerm (toTensorSection X.presheaf (schemeSheafCondition X) F G)
+  exact ⟨v, hv.trans ((pstalkHom_pgerm (toTensorSection X.presheaf (ringCatIsSheaf X) F G)
     x U hxU w).symm.trans hz')⟩
 
 /-! ### The span statement -/

@@ -35,25 +35,12 @@ attribute [local instance] schemeSizeBelow_isClosedUnderIsomorphisms
   BigFppfSite.hasPullbacks_schemes
   Space.preservesLimitsOfShape_walkingCospan_toScheme
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance (priority := high) hasPullbacks_presheaf_surjectiveChart
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
 /-- Small products of presheaves on the big fppf site over `S` (instance search times out
 without this shortcut). -/
 local instance (priority := high) hasProducts_presheaf_surjectiveChart
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
   fun _ => Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_surjectiveChart
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_surjectiveChart B S hS).has_limit _
 
 private theorem pairwise_disjoint_preimage_subtype {P Q : Scheme.{u}} (k : P ⟶ Q)
     {I : Type*} {D : I → Q.Opens} (hD : Pairwise (fun i j ↦ Disjoint (D i) (D j)))

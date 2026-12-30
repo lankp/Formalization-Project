@@ -75,7 +75,8 @@ structure EvaluationHom {S : Scheme.{u}} (G : GroupoidScheme S) {T : Over S}
   target_eq : arrow ≫ G.target = y
 
 /-- Evaluation on a test scheme is a groupoid. -/
-@[implicit_reducible]
+@[implicit_reducible,
+  stacks 0230 "the points of a groupoid scheme over a test scheme form a groupoid"]
 noncomputable def evaluationGroupoid {S : Scheme.{u}} (G : GroupoidScheme S) (T : Over S) :
     Groupoid (G.Evaluation T) where
   Hom := G.EvaluationHom

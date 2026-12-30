@@ -76,6 +76,7 @@ isomorphism the tag asserts, so an attribute here would wrongly mark the whole t
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory HomologicalComplex
+open CochainComplex.KFlatHomotopyTensor (C)
 
 namespace Dualizing
 
@@ -107,7 +108,7 @@ theorem isIso_derivedHomothety_ulift_of_isDualizingComplex [IsNoetherianRing A]
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     IsIso (derivedHomothety
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (Model.Complex (ULift.{v} A))))
+      (DerivedCategory.Q.obj (𝟙_ (C (ULift.{v} A))))
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).tensorUnitLeft
       ((derivedScalarEquivalence.{u, v} A).inverse.obj ω)) :=
   isIso_derivedHomothety_of_restrictScalars_isDualizingComplex
@@ -147,14 +148,14 @@ of the homothety condition of [stacks 0A7B], read at the model-level adjunction 
 ring. -/
 def derivedHomSelfIsoUnit [IsNoetherianRing A]
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
-    DerivedCategory.Q.obj (𝟙_ (Model.Complex (ULift.{v} A))) ≅
+    DerivedCategory.Q.obj (𝟙_ (C (ULift.{v} A))) ≅
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).hom.obj
         (Opposite.op ((derivedScalarEquivalence.{u, v} A).inverse.obj ω),
           (derivedScalarEquivalence.{u, v} A).inverse.obj ω) :=
   have := isIso_derivedHomothety_ulift_of_isDualizingComplex.{u, v} A ω hω
   asIso (derivedHomothety
     (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).toDerivedHomAdjunction
-    (DerivedCategory.Q.obj (𝟙_ (Model.Complex (ULift.{v} A))))
+    (DerivedCategory.Q.obj (𝟙_ (C (ULift.{v} A))))
     (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).tensorUnitLeft
     ((derivedScalarEquivalence.{u, v} A).inverse.obj ω))
 

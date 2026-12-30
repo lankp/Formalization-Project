@@ -586,7 +586,8 @@ theorem isFiniteType_kernel_over_of_isCoherent {M : SheafOfModules.{u} R} [IsCoh
   exact isFiniteType_of_coversTop (kernel f) σ.X σ.coversTop
 
 /-- The kernel of a morphism of coherent sheaves of modules is coherent. -/
-@[stacks 01BY "(3), kernels"]
+@[stacks 01BY "(3), kernels",
+  stacks 01Y0 "kernel"]
 theorem isCoherent_kernel {M N : SheafOfModules.{u} R} [IsCoherent M] [IsCoherent N]
     (φ : M ⟶ N) : IsCoherent (kernel φ) :=
   have : (kernel φ).IsFiniteType := isFiniteType_kernel_of_isCoherent φ
@@ -594,7 +595,8 @@ theorem isCoherent_kernel {M N : SheafOfModules.{u} R} [IsCoherent M] [IsCoheren
 
 /-- The middle term of a short exact sequence of sheaves of modules whose outer terms are coherent
 is coherent. -/
-@[stacks 01BY "(4)", ega "0 5.3.3" "Extension clause"]
+@[stacks 01BY "(4)", ega "0 5.3.3" "Extension clause",
+  stacks 01Y0 "extensions"]
 theorem isCoherent_X₂_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)} (hS : S.ShortExact)
     (h₁ : IsCoherent S.X₁) (h₃ : IsCoherent S.X₃) : IsCoherent S.X₂ := by
   have := h₁
@@ -651,6 +653,7 @@ theorem isCoherent_X₃_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)} 
         (pullback.lift_fst _ _ _) hj))
 
 /-- The coherent sheaves of modules are closed under cokernels. -/
+@[stacks 01Y0 "cokernel"]
 instance coherentModules_isClosedUnderCokernels :
     (coherentModules R).IsClosedUnderCokernels where
   cokernels_le := by

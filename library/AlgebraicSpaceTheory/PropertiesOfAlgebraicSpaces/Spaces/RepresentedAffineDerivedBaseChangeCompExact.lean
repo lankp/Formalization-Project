@@ -11,6 +11,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafOfDif
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
 public import SchemeTheory.LimitsOfSchemes.ExtendScalarsCancel
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsModelComp
+public import Preliminaries.SitesAndSheaves.Sheaf.HasSheafComposeForgetRing
 
 /-!
 # Exact composition of affine base change isomorphisms

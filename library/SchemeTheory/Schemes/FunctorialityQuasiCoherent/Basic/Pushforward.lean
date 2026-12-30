@@ -901,7 +901,8 @@ namespace AlgebraicGeometry
 
 /-- **Stacks Project, Tag 01LC.** Pushforward along a quasi-compact and
 quasi-separated morphism of schemes preserves quasi-coherence. -/
-@[stacks 01LC, ega "III 1.4.10" "q = 0"]
+@[stacks 01LC, ega "III 1.4.10" "q = 0",
+  stacks 03LC "part (3), ordinary pushforward preserves quasi-coherence"]
 public instance pushforward_isQuasicoherent
     {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f]
     (F : X.Modules) [F.IsQuasicoherent] :

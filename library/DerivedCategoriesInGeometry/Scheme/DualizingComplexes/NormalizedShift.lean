@@ -332,6 +332,8 @@ theorem isNormalizedDualizingComplex_congr
 /-- **Some shift of a dualizing complex over a Noetherian local ring is normalized.** By
 [Stacks, Tag 0A7L] the derived Hom from the residue field is `κ[0]⟦m⟧`, and shifting by `-m`
 moves it to `κ[0]`. -/
+@[stacks 0A7M "every dualizing complex over a Noetherian local ring is a shift of a normalized
+one"]
 theorem exists_isNormalizedDualizingComplex_shift
     (K : DerivedCategory (ModuleCat.{max v u} A))
     (hK : IsDualizingComplex K) :
@@ -357,6 +359,7 @@ theorem exists_isNormalizedDualizingComplex_shift
 /-- **The normalizing shift is unique.** Given one shift `m` at which `K` is normalized, a shift
 `n` is normalizing exactly when `n = m`: otherwise `κ[0]` would be isomorphic to its own shift by
 `m - n`. -/
+@[stacks 0A7M "the normalizing shift is unique"]
 theorem isNormalizedDualizingComplex_shift_iff_eq
     (K : DerivedCategory (ModuleCat.{max v u} A))
     (m : ℤ) (hm : IsNormalizedDualizingComplex.{u, v} (K⟦-m⟧))

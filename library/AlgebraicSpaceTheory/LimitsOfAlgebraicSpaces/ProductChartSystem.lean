@@ -6,9 +6,11 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductFlatDescent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductChart
 public import Preliminaries.Categories.Limits.KernelPairBaseChange
 public import Preliminaries.SitesAndSheaves.RelocalizationMorphism
+public import SchemeTheory.MorphismsOfSchemes.Affine.QuasiAffine
+public import SchemeTheory.Descent.BigFppfStructureSheaf
 
 /-!
 # Charts of a system of base changes of an algebraic space

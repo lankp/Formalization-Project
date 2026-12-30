@@ -63,7 +63,7 @@ from `DCAG.AlgebraicGeometry.SectionsBaseChange.baseModule`.
 
 The hypotheses are those of the Chapter 33 decomposition of Tag 0CDX, with Tag 01CS's
 `IsInvertible` and `IsTrivial` read as `AlgebraicGeometry.SheafOfModules.IsInvertible` and
-`AlgebraicGeometry.SheafOfModules.IsTrivial`, and the ringed-space pullback
+`DCAG.SheafOfModules.IsTrivial`, and the ringed-space pullback
 `RingedSpaceModuleAdjunction.modulePullback p.toLRSHom.toShHom` read as
 `AlgebraicGeometry.Scheme.Modules.pullback p`, to which it is equal by `rfl`.
 

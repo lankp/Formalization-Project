@@ -88,7 +88,7 @@ not-necessarily-commutative rings that
 `DCAG.SheafOfModules.TensorSheafification.structureSheaf` indexes by. -/
 theorem siteIsSheaf :
     Presheaf.IsSheaf X.J
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.O.obj) :=
+      (ringPresheaf X.O.obj) :=
   (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O).property
 
 /-- **`(M ⊗_O L)|_U ≅ M|_U ⊗_{O|_U} L|_U`** for restriction to the slice site `C/U`:

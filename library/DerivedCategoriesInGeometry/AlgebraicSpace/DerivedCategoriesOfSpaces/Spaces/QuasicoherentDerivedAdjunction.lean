@@ -105,6 +105,7 @@ theorem ι_map_quasicoherentDerivedModuleAdjunction_homEquiv (f : X ⟶ Y)
 spaces. If the inclusions `D_QCoh(𝒪_X) → D(𝒪_X)` and `D_QCoh(𝒪_Y) → D(𝒪_Y)` have right adjoints
 `DQ_X` and `DQ_Y`, then `Rf_* ∘ DQ_X ≅ DQ_Y ∘ Rf_*`: both are right adjoint to
 `Lf^* : D_QCoh(𝒪_Y) ⥤ D(𝒪_X)`. -/
+@[stacks 0CR5]
 def quasicoherentDerivedPushforwardCompCoheratorIso (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     {DQX : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤

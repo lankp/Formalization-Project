@@ -13,6 +13,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
 public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleRestriction
 public import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.AdjunctionForget
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.LowerShriek
 
 /-!
 # A left adjoint of the pullback of sheaves of modules
@@ -95,6 +96,7 @@ support field notation.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open DCAG.SheafOfModules (inverseImageRing)
 open DCAG.Sheaves.ToposPushforward DCAG.Sheaves.RingedToposModules
 
 namespace SheafOfModules
@@ -128,25 +130,18 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [EssentiallySmall.{ww} C] [LocallySmall.{ww} D]
   [HasWeakSheafify K AddCommGrpCat.{ww}] [K.WEqualsLocallyBijective AddCommGrpCat.{ww}]
 
-/-- The restriction of the sheaf of rings `O` along `G`, as a sheaf of rings on the source site.
-The identity morphism of this sheaf is the structure map that presents restriction of sheaves of
-modules as a pushforward. -/
-@[sga "4 IV 14.1" "partial"]
-abbrev restrictionRingSheaf : Sheaf J RingCat.{ww} :=
-  (G.sheafPushforwardContinuous RingCat.{ww} J K).obj O
-
 /-- **Restriction of sheaves of modules along a continuous functor of sites has a left adjoint**
 as soon as the source site is essentially small in the universe of the sheaf of rings and of the
 module sections. This is the lower shriek for modules over the restricted sheaf of rings. -/
 instance isRightAdjoint_restrictionModules : (restrictionModules J K G O).IsRightAdjoint :=
   have _ : (PresheafOfModules.pushforward.{ww} (F := G) (R := O.obj)
-      (S := (restrictionRingSheaf J K G O).obj)
-      (𝟙 (restrictionRingSheaf J K G O) :
-        restrictionRingSheaf J K G O ⟶ restrictionRingSheaf J K G O).hom).IsRightAdjoint :=
+      (S := (inverseImageRing J K G O).obj)
+      (𝟙 (inverseImageRing J K G O) :
+        inverseImageRing J K G O ⟶ inverseImageRing J K G O).hom).IsRightAdjoint :=
     PresheafOfModules.isRightAdjoint_pushforward_of_essentiallySmall.{ww} _
   (SheafOfModules.PullbackConstruction.adjunction.{ww}
-    (𝟙 (restrictionRingSheaf J K G O) :
-      restrictionRingSheaf J K G O ⟶ restrictionRingSheaf J K G O)).isRightAdjoint
+    (𝟙 (inverseImageRing J K G O) :
+      inverseImageRing J K G O ⟶ inverseImageRing J K G O)).isRightAdjoint
 
 section
 

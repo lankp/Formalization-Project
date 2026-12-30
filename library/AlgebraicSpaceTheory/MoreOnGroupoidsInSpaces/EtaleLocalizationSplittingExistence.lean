@@ -266,20 +266,6 @@ def realizationFinitePart [AlgebraicGeometry.IsSeparated G.source.left]
 
 /-! ### Restated private helpers -/
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for limits of presheaves on the big fppf site is slow
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_EtaleLocalizationSplittingExistence
-    (B : BigFppfSite.{u}) (T : Scheme.{u}) (hT : B.Contains T) :
-    HasPullbacks ((BigFppfOver B T hT)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_EtaleLocalizationSplittingExistence
-    {B : BigFppfSite.{u}} {T : Scheme.{u}} {hT : B.Contains T}
-    {X Y Z : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 attribute [local instance] AlgebraicGeometry.schemeSizeBelow_isClosedUnderIsomorphisms
   AlgebraicGeometry.schemeSizeBelow_isClosedUnderLimitsOfShape_walkingCospan
   AlgebraicGeometry.BigFppfSite.hasPullbacks_schemes

@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Free
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Submodule
 public import Mathlib.RingTheory.Flat.EquationalCriterion
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Flat
 
 /-!
 # The equational criterion for flatness: a flat sheaf of modules satisfies it
@@ -109,8 +110,8 @@ are needed and all are supplied here.
 
 ## Implementation notes
 
-The hypotheses are exactly those under which `DCAG.SheafOfModules.IsFlat` is stated, namely
-`HasWeakSheafify J AddCommGrpCat` and `J.WEqualsLocallyBijective AddCommGrpCat`; no left
+The hypotheses are exactly those under which `AlgebraicGeometry.SheafOfModules.IsFlat` is stated,
+namely `HasWeakSheafify J AddCommGrpCat` and `J.WEqualsLocallyBijective AddCommGrpCat`; no left
 exactness of sheafification is assumed. The step which looks as though it needed it — turning the
 monomorphism `relSubmodule a ↪ freeOn O U` of presheaves of modules into a monomorphism of
 sheaves of modules — is `DCAG.SheafOfModules.mono_shf_map`, and it goes through local
@@ -189,6 +190,7 @@ Tags covered: 08FC (part (1) implies part (2)).
 @[expose] public section
 
 open CategoryTheory Opposite
+open AlgebraicGeometry.SheafOfModules (IsFlat)
 
 universe w v u
 
@@ -830,7 +832,7 @@ morphism is a monomorphism of sheaves.
 This is deduced from `CategoryTheory.Sheaf.mono_of_isLocallyInjective` rather than from
 `PreservesFiniteLimits (PresheafOfModules.sheafification _)`, because the latter is available
 only under `HasSheafify J AddCommGrpCat` while the former needs nothing beyond the hypotheses of
-`DCAG.SheafOfModules.IsFlat`. -/
+`AlgebraicGeometry.SheafOfModules.IsFlat`. -/
 lemma mono_shf_map {P Q : PresheafOfModules.{w} (commRingSheafToRingSheaf O).obj}
     (u : P ⟶ Q) (hu : Mono u) : Mono ((shf O).map u) := by
   have := hu

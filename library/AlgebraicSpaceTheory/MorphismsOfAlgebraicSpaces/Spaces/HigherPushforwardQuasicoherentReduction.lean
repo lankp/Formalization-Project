@@ -9,6 +9,7 @@ module
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardReduction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedEtaleLocal
+public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
 
 /-!
 # Quasi-coherence of the higher direct images: the reduction to an affine base

@@ -441,7 +441,8 @@ the `S`-module `S ⊗_R M` is projective, then `M` is projective. This is the pr
   the one used by `Module.Flat.of_flat_tensorProduct`. The finite case is 058S and the countably
   generated case is 05A6; neither hypothesis appears here.",
   sga "3 VIB 11.8.2",
-  sga "3 VIB 11.8.1" "(ii)"]
+  sga "3 VIB 11.8.1" "(ii)",
+  sga "3 VIB 11.9.1" "(iii) ⇒ (ii), final step"]
 public theorem _root_.Module.Projective.of_projective_tensorProduct {R : Type*} [CommRing R]
     {M : Type*}
     [AddCommGroup M] [Module R M] (S : Type*) [CommRing S] [Algebra R S]

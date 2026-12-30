@@ -38,7 +38,7 @@ whose kernel is the degree-zero Picard group `Pic⁰(X)`.
 ## Implementation notes
 
 `Pic(X)` is `DCAG.SheafOfModules.Picard.PicardGroup X.presheaf
-(AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf X)`, the group of Tag 01CX, which is the
+(AlgebraicGeometry.Scheme.ringCatIsSheaf X)`, the group of Tag 01CX, which is the
 spelling in which Tag 03P8 produces it. Its invertible modules are
 `AlgebraicGeometry.Scheme.Modules` on the nose, so `AlgebraicGeometry.invertibleCurveDegree`
 applies to them with no transport; only the two invertibility predicates of Tag 01CS have to be
@@ -63,63 +63,63 @@ definition itself and `picardDegree_classOf` need only properness and the dimens
 @[expose] public noncomputable section
 
 open CategoryTheory
+open AlgebraicGeometry.Scheme (ringCatIsSheaf)
 
 universe u
 
 namespace AlgebraicGeometry
 
-open AlgebraicGeometry.SmallEtale (zariskiStructureIsSheaf)
 
 attribute [local instance] AlgebraicGeometry.SmallEtale.zariskiPicardAddCommGroup
 
 /-- `Pic(X)`, the Picard group of Tag 01CX of a scheme `X`, in the spelling Tag 03P8 produces. -/
 public abbrev schemePicard (X : Scheme.{u}) : Type u :=
-  DCAG.SheafOfModules.Picard.PicardGroup X.presheaf (zariskiStructureIsSheaf X)
+  DCAG.SheafOfModules.Picard.PicardGroup X.presheaf (ringCatIsSheaf X)
 
 /-- The class in `Pic(X)` of an invertible `𝒪_X`-module. -/
 public abbrev schemePicardClassOf (X : Scheme.{u}) (L : X.Modules)
-    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf (zariskiStructureIsSheaf X) L) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf (ringCatIsSheaf X) L) :
     schemePicard X :=
-  DCAG.SheafOfModules.Picard.classOf X.presheaf (zariskiStructureIsSheaf X) L hL
+  DCAG.SheafOfModules.Picard.classOf X.presheaf (ringCatIsSheaf X) L hL
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
   (hdim : topologicalKrullDim X ≤ 1)
 
 /-- The two invertibility predicates of Tag 01CS, crossed in the direction the degree needs. -/
 public theorem isInvertible_of_stacks_isInvertible (X : Scheme.{u}) (L : X.Modules)
-    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf (zariskiStructureIsSheaf X) L) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf (ringCatIsSheaf X) L) :
     SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
   (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry X.presheaf
-    (zariskiStructureIsSheaf X) L).1 hL
+    (ringCatIsSheaf X) L).1 hL
 
 /-- **The degree of a Picard class on a proper scheme of dimension at most one over a field**:
 the degree of any invertible module in the class, which
 `AlgebraicGeometry.picardDegree_classOf` shows is well defined. -/
 public def picardDegreeFun (x : schemePicard X) : ℤ :=
   letI := isInvertible_of_stacks_isInvertible X
-    (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (zariskiStructureIsSheaf X) x).choose
+    (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (ringCatIsSheaf X) x).choose
     (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf
-      (zariskiStructureIsSheaf X) x).choose_spec.choose
+      (ringCatIsSheaf X) x).choose_spec.choose
   invertibleCurveDegree k f hdim
-    (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (zariskiStructureIsSheaf X) x).choose
+    (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (ringCatIsSheaf X) x).choose
 
 /-- **The degree of the class of an invertible module is the degree of that module.** -/
 public theorem picardDegreeFun_classOf (L : X.Modules)
-    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf (zariskiStructureIsSheaf X) L) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf (ringCatIsSheaf X) L) :
     letI := isInvertible_of_stacks_isInvertible X L hL
     picardDegreeFun k f hdim (schemePicardClassOf X L hL) = invertibleCurveDegree k f hdim L := by
   let := isInvertible_of_stacks_isInvertible X L hL
   set x := schemePicardClassOf X L hL with hx
   obtain ⟨e⟩ := (DCAG.SheafOfModules.Picard.classOf_eq_classOf_iff X.presheaf
-      (zariskiStructureIsSheaf X) _ L
+      (ringCatIsSheaf X) _ L
       (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf
-        (zariskiStructureIsSheaf X) x).choose_spec.choose hL).1
+        (ringCatIsSheaf X) x).choose_spec.choose hL).1
     ((DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf
-      (zariskiStructureIsSheaf X) x).choose_spec.choose_spec.trans hx)
+      (ringCatIsSheaf X) x).choose_spec.choose_spec.trans hx)
   let := isInvertible_of_stacks_isInvertible X
-    (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (zariskiStructureIsSheaf X) x).choose
+    (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (ringCatIsSheaf X) x).choose
     (DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf
-      (zariskiStructureIsSheaf X) x).choose_spec.choose
+      (ringCatIsSheaf X) x).choose_spec.choose
   exact invertibleCurveDegree_eq_of_iso k f hdim e
 
 variable [IsCurve k f]
@@ -150,15 +150,15 @@ public theorem picardDegreeFun_add (x y : schemePicard X) :
     picardDegreeFun k f hdim (x + y) =
       picardDegreeFun k f hdim x + picardDegreeFun k f hdim y := by
   obtain ⟨L, hL, rfl⟩ :=
-    DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (zariskiStructureIsSheaf X) x
+    DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (ringCatIsSheaf X) x
   obtain ⟨N, hN, rfl⟩ :=
-    DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (zariskiStructureIsSheaf X) y
+    DCAG.SheafOfModules.Picard.exists_classOf_eq X.presheaf (ringCatIsSheaf X) y
   have hLN := DCAG.SheafOfModules.isInvertible_tensorSheaf X.presheaf
-    (zariskiStructureIsSheaf X) L N
+    (ringCatIsSheaf X) L N
   let := isInvertible_of_stacks_isInvertible X L hL
   let := isInvertible_of_stacks_isInvertible X N hN
   let := isInvertible_of_stacks_isInvertible X _ hLN
-  rw [DCAG.SheafOfModules.Picard.classOf_tensor X.presheaf (zariskiStructureIsSheaf X) L N
+  rw [DCAG.SheafOfModules.Picard.classOf_tensor X.presheaf (ringCatIsSheaf X) L N
     hL hN hLN, picardDegreeFun_classOf k f hdim _ hLN, picardDegreeFun_classOf k f hdim L hL,
     picardDegreeFun_classOf k f hdim N hN]
   exact invertibleCurveDegree_tensorStalkSheaf_eq_add k f hdim L N
@@ -170,7 +170,7 @@ public def picardDegree : schemePicard X →+ ℤ :=
 /-- **The degree of the class of an invertible module is the degree of that module**, which fixes
 the homomorphism rather than only asserting that one exists. -/
 public theorem picardDegree_classOf (L : X.Modules)
-    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf (zariskiStructureIsSheaf X) L) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf (ringCatIsSheaf X) L) :
     letI := isInvertible_of_stacks_isInvertible X L hL
     picardDegree k f hdim (schemePicardClassOf X L hL) = invertibleCurveDegree k f hdim L :=
   picardDegreeFun_classOf k f hdim L hL

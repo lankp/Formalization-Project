@@ -87,6 +87,7 @@ namespace GroupoidInAlgebraicSpaces
 
 /-- The underlying groupoid in presheaves of a groupoid in algebraic spaces: the same data, with
 the algebraicity of the objects and the morphisms over the base forgotten. -/
+@[stacks 044P "the groupoid data on the fppf site"]
 noncomputable def toGroupoidInFunctors {C : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : C.Contains S} {B : AlgebraicSpaces C S hS}
     (G : GroupoidInAlgebraicSpaces C S hS B) :

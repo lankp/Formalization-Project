@@ -55,7 +55,9 @@ universe u
 namespace DCAG.AlgebraicGeometry.QcohLimits
 
 /-- **A kernel of a morphism of quasi-coherent modules is quasi-coherent.** -/
-@[ega "I 4.1.1" "kernel"]
+@[ega "I 4.1.1" "kernel",
+  stacks 01LB "kernel",
+  stacks 01IC "kernel"]
 instance isQuasicoherent_kernel {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)
     [M.IsQuasicoherent] [N.IsQuasicoherent] : (kernel φ).IsQuasicoherent := by
   refine isQuasicoherent_of_isLocalizedModule_restrictₗ _ fun U hU a ↦ ?_

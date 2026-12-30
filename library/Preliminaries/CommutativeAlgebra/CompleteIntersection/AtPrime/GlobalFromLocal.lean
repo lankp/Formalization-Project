@@ -30,10 +30,10 @@ public import Preliminaries.CommutativeAlgebra.CompleteIntersection.AtPrime.Loca
 # The complete intersection criterion at a prime: from item (2) to item (1)
 
 The local dimension of a spectrum at a point and a standard open attaining it
-(`PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_localKrullDim`), the codimension
-formula for a presented algebra over a field
-(`PrimeSpectrum.localKrullDim_add_height_comap_eq_natCard_add_height`), clearing denominators, and
-the implications (2) ⇒ (1)
+(`PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_topologicalKrullDimAt`), the
+codimension formula for a presented algebra over a field
+(`PrimeSpectrum.topologicalKrullDimAt_add_height_comap_eq_natCard_add_height`), clearing
+denominators, and the implications (2) ⇒ (1)
 (`Algebra.Generators.exists_isGlobalCompleteIntersection_away_of_spanFinrank_ker_map_le`) and
 (5) ⇒ (1) (`Algebra.Generators.exists_isGlobalCompleteIntersection_away_of_exists_isRegular`).
 
@@ -78,10 +78,10 @@ itself an open neighbourhood of `x` this is in fact an equality.
 `WithBot ℕ∞` is well ordered, so among the values `dim D(g)` for `g ∉ 𝔮` there is a least one; and
 it is below `dim U` for every open `U ∋ x`, because the standard opens are a basis and
 `topologicalKrullDim` is monotone. -/
-theorem PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_localKrullDim
+theorem PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_topologicalKrullDimAt
     {R : Type*} [CommRing R] (x : PrimeSpectrum R) :
     ∃ g ∉ x.asIdeal, topologicalKrullDim (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum R)) ≤
-      TopologicalSpace.localKrullDim (PrimeSpectrum R) x := by
+      topologicalKrullDimAt (PrimeSpectrum R) x := by
   classical
   set s : Set (WithBot ℕ∞) :=
     {d | ∃ g : R, g ∉ x.asIdeal ∧
@@ -92,8 +92,8 @@ theorem PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_localKrullD
     (wellFounded_lt (α := WithBot ℕ∞)).has_min s hne
   obtain ⟨g₀, hg₀, hdg₀⟩ := hd₀s
   refine ⟨g₀, hg₀, ?_⟩
-  rw [hdg₀, TopologicalSpace.localKrullDim]
-  refine le_iInf fun U => le_iInf fun hU => le_iInf fun hxU => ?_
+  rw [hdg₀, topologicalKrullDimAt]
+  refine le_iInf fun ⟨U, hxU, hU⟩ ↦ ?_
   obtain ⟨_, hvb, hxv, hvU⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hxU hU
   obtain ⟨g, rfl⟩ := hvb
@@ -105,16 +105,16 @@ theorem PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_localKrullD
 /-- **For a domain of finite type over a field the dimension at a point is the Krull dimension.**
 `Spec A` is irreducible and all its maximal chains of primes have the same length, so the infimum
 of the heights of the maximal ideals containing a given prime is `dim A`. -/
-theorem PrimeSpectrum.localKrullDim_eq_ringKrullDim_of_isDomain
+theorem PrimeSpectrum.topologicalKrullDimAt_eq_ringKrullDim_of_isDomain
     (k : Type*) [Field k] (A : Type*) [CommRing A]
     [IsDomain A] [Algebra k A] [Algebra.FiniteType k A] (x : PrimeSpectrum A) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum A) x = ringKrullDim A := by
+    topologicalKrullDimAt (PrimeSpectrum A) x = ringKrullDim A := by
   have key : ∀ m : Ideal A, m.IsMaximal → (m.height : WithBot ℕ∞) = ringKrullDim A := by
     intro m hm
     have := hm
     exact ((Algebra.FiniteType.ringKrullDim_eq_height_of_isMaximal_and_length_eq_ringKrullDim
       k A).1 m).symm
-  rw [(PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k x).2]
+  rw [(PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height k x).2]
   obtain ⟨m, hm, hle⟩ := x.asIdeal.exists_le_maximal x.isPrime.ne_top
   exact le_antisymm ((iInf₂_le m ⟨hm, hle⟩).trans (key m hm).le)
     (le_iInf₂ fun n hn => (key n hn.1).ge)
@@ -122,16 +122,16 @@ theorem PrimeSpectrum.localKrullDim_eq_ringKrullDim_of_isDomain
 /-- **The codimension formula for a presented finite type algebra over a field.** If
 `S = k[x_i]/I` with finitely many variables and `x ∈ Spec S` corresponds to `x' ∈ Spec k[x_i]`,
 then `dim_x Spec S + height x' = n + height x`, where `n` is the number of variables. -/
-theorem PrimeSpectrum.localKrullDim_add_height_comap_eq_natCard_add_height
+theorem PrimeSpectrum.topologicalKrullDimAt_add_height_comap_eq_natCard_add_height
     (k : Type*) [Field k] {ι : Type*} [Finite ι]
     {S : Type*} [CommRing S] [Algebra k S] (f : MvPolynomial ι k →ₐ[k] S)
     (hf : Function.Surjective f) (x : PrimeSpectrum S) :
-    TopologicalSpace.localKrullDim (PrimeSpectrum S) x
+    topologicalKrullDimAt (PrimeSpectrum S) x
         + ((PrimeSpectrum.comap f.toRingHom x).asIdeal.height : WithBot ℕ∞)
       = (Nat.card ι : WithBot ℕ∞) + (x.asIdeal.height : WithBot ℕ∞) := by
-  have h := (PrimeSpectrum.localKrullDim_comap_add_height_eq_localKrullDim_add_height_comap
+  have h := (PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq
     k f hf x).symm
-  rw [PrimeSpectrum.localKrullDim_eq_ringKrullDim_of_isDomain k (MvPolynomial ι k)] at h
+  rw [PrimeSpectrum.topologicalKrullDimAt_eq_ringKrullDim_of_isDomain k (MvPolynomial ι k)] at h
   rw [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field] at h
   rw [h]
   norm_num
@@ -366,7 +366,7 @@ theorem Algebra.Generators.exists_isGlobalCompleteIntersection_away_of_spanFinra
   obtain ⟨u₁, hu₁mem, hu₁⟩ := exists_mem_mul_mem_of_map_le
     (q.comap (algebraMap P.Ring S)).primeCompl A hJmap.ge
   obtain ⟨g₂, hg₂, hdim₂⟩ :=
-    PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_localKrullDim
+    PrimeSpectrum.exists_notMem_topologicalKrullDim_basicOpen_le_topologicalKrullDimAt
       (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
   obtain ⟨w₂, hw₂⟩ := hsurj g₂
   have hu₁q : algebraMap P.Ring S u₁ ∉ q := hu₁mem
@@ -390,10 +390,10 @@ theorem Algebra.Generators.exists_isGlobalCompleteIntersection_away_of_spanFinra
     intro p hp
     exact hp.2
   have hdimle : ringKrullDim (Localization.Away g) ≤
-      TopologicalSpace.localKrullDim (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S) :=
+      topologicalKrullDimAt (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S) :=
     le_trans (PrimeSpectrum.ringKrullDim_le_topologicalKrullDim_basicOpen g _)
       (le_trans (topologicalKrullDim_le_of_subset hbo) hdim₂)
-  have hD := PrimeSpectrum.localKrullDim_add_height_comap_eq_natCard_add_height k
+  have hD := PrimeSpectrum.topologicalKrullDimAt_add_height_comap_eq_natCard_add_height k
     (show MvPolynomial ι k →ₐ[k] S from IsScalarTower.toAlgHom k P.Ring S) hsurj
     (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
   have hqq : (PrimeSpectrum.comap
@@ -416,13 +416,13 @@ theorem Algebra.Generators.exists_isGlobalCompleteIntersection_away_of_spanFinra
     simp at hq'ne
   obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.1 hqne
   rw [← ha] at hD
-  have hDD : TopologicalSpace.localKrullDim (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
+  have hDD : topologicalKrullDimAt (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
       + (c : WithBot ℕ∞) = (Nat.card ι : WithBot ℕ∞) := by
     refine add_right_cancel_coe (c := (a : ℕ∞)) (by simp) ?_
     rw [show (((a : ℕ) : ℕ∞) + (c : ℕ∞) : ℕ∞) = (((a + c : ℕ)) : ℕ∞) by push_cast; ring] at hD
-    calc TopologicalSpace.localKrullDim (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
+    calc topologicalKrullDimAt (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
           + (c : WithBot ℕ∞) + (((a : ℕ) : ℕ∞) : WithBot ℕ∞)
-        = TopologicalSpace.localKrullDim (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
+        = topologicalKrullDimAt (PrimeSpectrum S) (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum S)
             + ((((a + c : ℕ)) : ℕ∞) : WithBot ℕ∞) := by
           push_cast
           ring

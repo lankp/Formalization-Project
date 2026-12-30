@@ -9,6 +9,7 @@ module
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartCocycle
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTriplePullback
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The classifying morphism of Stacks Tag 01N8 is a chart, and is functorial in the graded ring
@@ -104,6 +105,7 @@ about the glued morphism has no such constraint.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry HomogeneousLocalization HomogeneousIdeal Graded
 open AlgebraicGeometry.Proj (degreeOpen)
 open DCAG.AlgebraicGeometry.MorphismsIntoProj
@@ -117,7 +119,6 @@ open DCAG.AlgebraicGeometry.RelativeProjBridge (SheafGradedAlgebra)
 open DCAG.MorphismToProj (HomogeneousRatios)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.TensorPowerTrivialize (resTop)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 
@@ -145,7 +146,7 @@ at `f`, read in `L ^⊗ 1`; this is that equality as the inequality the gluing o
 as data. -/
 theorem le_nonvanishingOpen_psiSection (ψ : VeroneseSections 𝒜 d L) (g : 𝒜 d) :
     nonvanishingOpen Y L (psiSection 𝒜 ψ g)
-      ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1) :=
+      ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1) :=
   (nonvanishingOpen_psiSection 𝒜 ψ g).le
 
 /-- **The pair the existence half of [Stacks, Tag 01N8] builds is compatible with `ψ`.** The
@@ -175,7 +176,7 @@ theorem isCompatible_glued (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
       Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply,
       alphaGlued_hom_app_top 𝒜 ψ hd hWle hgen ⟨(x : A), by simpa using x.2⟩]
     exact congrArg _ (ψ.toFun_eq_pow (by simpa using x.2) 1 x (pow_one _).symm).symm
-  · have hVle : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.2 1) :=
+  · have hVle : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow f.2 1) :=
       hV.trans (preimage_basicOpen_glued 𝒜 ψ hd hWle hgen f).le
     have hVW : V ≤ nonvanishingOpen Y L (psiSection 𝒜 ψ f) :=
       hVle.trans (nonvanishingOpen_psiSection 𝒜 ψ f).ge
@@ -229,7 +230,7 @@ open presented through a different but equal spelling of the nonvanishing locus.
 theorem homOfLE_toProj_classifyingHom (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) (g : 𝒜 d) {V : Y.Opens}
     (hVW : V ≤ nonvanishingOpen Y L (psiSection 𝒜 ψ g))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1)) :
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1)) :
     V.ι ≫ toProj 𝒜 (classifyingHom 𝒜 hd ψ hgen)
       = (ψ.homogeneousRatios g.2 hV).chartToProj hd := by
   rw [← Y.homOfLE_ι hVW, Category.assoc, ι_toProj_classifyingHom 𝒜 hd ψ hgen g]
@@ -297,8 +298,8 @@ theorem iSup_nonvanishingOpen_psiSection_comapVeronese
 section Chart
 
 variable (hd : 0 < d) {f : A} (hf : f ∈ 𝒜 d) {V : Y.Opens}
-  (hV : V ≤ nonvanishingOpen Y (natTensorPow L 1) ((comapVeronese φ ψ).pow hf 1))
-  (hV' : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow (map_mem φ hf) 1))
+  (hV : V ≤ nonvanishingOpen Y (tensorPow L 1) ((comapVeronese φ ψ).pow hf 1))
+  (hV' : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow (map_mem φ hf) 1))
 
 include hd hV hV'
 
@@ -374,7 +375,7 @@ theorem ι_toProj_classifyingHom_comp_projMap
       = (nonvanishingOpen Y L (psiSection 𝒜 (comapVeronese φ ψ) f)).ι
           ≫ toProj 𝒜 (classifyingHom 𝒜 hd (comapVeronese φ ψ) hgen) := by
   have hVψ : nonvanishingOpen Y L (psiSection 𝒜 (comapVeronese φ ψ) f)
-      ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow (map_mem φ f.2) 1) := by
+      ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow (map_mem φ f.2) 1) := by
     rw [← comapVeronese_pow φ ψ f.2 1]
     exact le_nonvanishingOpen_psiSection 𝒜 (comapVeronese φ ψ) f
   have hVW : nonvanishingOpen Y L (psiSection 𝒜 (comapVeronese φ ψ) f)

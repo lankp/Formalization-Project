@@ -372,6 +372,7 @@ end ConeOctahedron
 object is the class of a differential graded module and every morphism the class of a
 homomorphism, so every composable pair of morphisms is isomorphic to one of the form
 `(α, β)` for which `DifferentialGradedModule.coneOctahedron` supplies the octahedron. -/
+@[stacks 09KJ "the homotopy category is triangulated"]
 instance instIsTriangulatedHomotopyCategory :
     IsTriangulated (HomotopyCategory.{u, v, w} A) := by
   apply IsTriangulated.mk'

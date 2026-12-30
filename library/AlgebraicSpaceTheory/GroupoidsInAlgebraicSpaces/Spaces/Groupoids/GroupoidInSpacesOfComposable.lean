@@ -312,7 +312,10 @@ composable pairs of arrows form a cartesian square with two copies of the source
 composable pair is determined by its second arrow together with its composite, and every arrow
 and composite with matching sources arise from one, the first arrow of the pair being the
 composite preceded by the inverse of the second. -/
-@[stacks 043Z "lower_right"]
+@[stacks 043Z "lower_right",
+  stacks 04P9 "the lower-right square",
+  stacks 0450 "the lower-left square for composition",
+  stacks 0451 "the upper of the two lower left squares is cartesian"]
 theorem isPullback_comp_source {B : AlgebraicSpaces C S hS}
     (G : GroupoidInAlgebraicSpaces C S hS B) :
     IsPullback G.comp
@@ -339,7 +342,8 @@ of arrows and composition form a cartesian square with two copies of the target 
 composable pair is determined by its first arrow together with its composite, and every arrow
 and composite with matching targets arise from one, the second arrow of the pair being the
 composite preceded by the inverse of the first. -/
-@[stacks 043Z "top_square"]
+@[stacks 043Z "top_square",
+  stacks 04P9 "the upper square"]
 theorem isPullback_fst_comp {B : AlgebraicSpaces C S hS}
     (G : GroupoidInAlgebraicSpaces C S hS B) :
     IsPullback

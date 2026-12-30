@@ -187,7 +187,8 @@ lemma Scheme.IsQuasiAffine.of_isQuasiAffineHom {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-- **Stacks Project, Tag 01SN.** A composition of quasi-affine morphisms of schemes is
 quasi-affine. -/
-@[stacks 01SN, ega "II 5.1.10"]
+@[stacks 01SN, ega "II 5.1.10",
+  stacks 02WG "quasi affine"]
 instance isQuasiAffineHom_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition
       (@IsQuasiAffineHom : MorphismProperty Scheme.{u}) where
@@ -203,7 +204,8 @@ instance isQuasiAffineHom_isStableUnderComposition :
 
 /-- **Stacks Project, Tag 01SO.** Quasi-affine morphisms of schemes are stable under arbitrary
 base change. -/
-@[stacks 01SO, ega "IV 2.7.1" "(xiv)"]
+@[stacks 01SO, ega "IV 2.7.1" "(xiv)",
+  stacks 02WF "quasi affine"]
 instance isQuasiAffineHom_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
       (@IsQuasiAffineHom : MorphismProperty Scheme.{u}) :=

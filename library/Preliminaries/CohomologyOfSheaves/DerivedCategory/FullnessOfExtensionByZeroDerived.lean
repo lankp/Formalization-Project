@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.SelfExtOnACollectionOfOpens
 public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
 
 /-!
 # Extension by zero is fully faithful on unbounded derived categories
@@ -92,7 +93,7 @@ def fullyFaithful_mapDerivedCategory_of_isIso_unit (F : C₁ ⥤ C₂) [F.Additi
   have := comp_preservesFiniteLimits F G
   have := comp_preservesFiniteColimits F G
   letI θ : F.mapDerivedCategory ⋙ G.mapDerivedCategory ≅ 𝟭 (DerivedCategory C₁) :=
-    mapDerivedCategoryCompIso F G ≪≫ mapDerivedCategoryCongr (asIso adj.unit).symm ≪≫
+    mapDerivedCategoryCompIso F G ≪≫ Functor.mapDerivedCategoryCongr (asIso adj.unit).symm ≪≫
       DCAG.Homology.mapDerivedCategoryIdIso
   letI := isIso_unit_of_comp_iso (Adjunction.mapDerivedCategory adj) θ
   (Adjunction.mapDerivedCategory adj).fullyFaithfulLOfIsIsoUnit

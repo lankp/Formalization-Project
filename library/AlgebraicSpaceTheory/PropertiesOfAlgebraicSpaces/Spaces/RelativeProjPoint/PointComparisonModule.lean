@@ -43,6 +43,7 @@ statement the kernel check of the equations below exceeds its budget.
 @[expose] public noncomputable section
 
 open CategoryTheory
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.Sheaves.GradedAlgebraEssentiallySmall (gradedPull gradedPush gradedAdj)
 
 universe u

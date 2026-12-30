@@ -129,19 +129,6 @@ theorem flatAt_of_isFlat_germ {A T : Scheme.{u}} (f : A ⟶ T) (a : A)
     exact hcompFlat
   exact (RingHom.Flat.comp_iff_of_bijective_left htopbij).mp hcompRingFlat
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; supply the functor-category instance. -/
-private local instance (priority := high) hasPullbacks_presheaf
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-private local instance (priority := high) hasPullback_presheaf
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf B S hS).has_limit _
-
 end AlgebraicGeometry.Space
 
 end

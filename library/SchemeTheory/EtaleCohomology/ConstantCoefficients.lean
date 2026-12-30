@@ -91,8 +91,8 @@ perfection criterion `AlgebraicGeometry.stalk_isPerfect_of_finite_projective` ne
 be a ring, possibly noncommutative, and are stated that way: that is the generality the trace
 material of Tag 03TX needs, where `Λ` is a finite ring such as the group ring `(ℤ/ℓⁿℤ)[G]` of a
 finite group. Flatness returns to a commutative Noetherian `Λ` — Mathlib's `Module.Flat` is
-available over a commutative ring, and `DCAG.SheafOfModules.IsFlat` is exactness of a tensor
-product of sheaves of modules — so `AlgebraicGeometry.stalk_projective` and
+available over a commutative ring, and `AlgebraicGeometry.SheafOfModules.IsFlat` is exactness of a
+tensor product of sheaves of modules — so `AlgebraicGeometry.stalk_projective` and
 `AlgebraicGeometry.stalk_isPerfect` are the commutative statements. The route to perfection that
 avoids flatness, through local constancy with finite projective values, is
 `AlgebraicGeometry.stalk_isPerfect_of_isConstructibleFlatModuleSheaf` and holds for a general

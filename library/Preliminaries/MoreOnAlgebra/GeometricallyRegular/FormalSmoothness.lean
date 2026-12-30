@@ -835,6 +835,7 @@ private lemma RingHom.FormallySmoothNAdic.exists_lift_of_surjective
   have hx := congrArg e (RingHom.congr_fun hq x)
   simpa [e] using hx
 
+@[stacks 07PL]
 private lemma exists_derivation_extension_of_formallySmoothNAdic
     (p : ℕ) (k : Type u) (A : Type v) [CommRing k]
     [CommRing A] [IsLocalRing A] [Algebra (ZMod p) k] [Algebra k A]

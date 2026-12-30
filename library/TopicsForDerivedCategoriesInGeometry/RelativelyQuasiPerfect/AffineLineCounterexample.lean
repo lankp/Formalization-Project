@@ -51,6 +51,7 @@ of algebraic spaces, `f`-perfect objects need not be `f`-quasi-perfect.
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
   MonoidalCategory Polynomial
+open AlgebraicGeometry (yonedaSpace)
 
 namespace DCAG.RelativelyQuasiPerfect
 
@@ -117,18 +118,18 @@ theorem not_isQuasiPerfect_structureObj_of_not_finite
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)]
     (h : ¬ (representedAffineCommRingCatHom B S hS g₀).hom.Finite) :
     ¬ IsQuasiPerfect (representedSpaceMap B S hS g₀)
-      (IntegralTransform.structureObj (Space.yonedaSpace B S hS U')) := by
+      (IntegralTransform.structureObj (yonedaSpace B S hS U')) := by
   intro hq
   let g := representedSpaceMap B S hS g₀
   let R' := (ModuleCat.restrictScalars (representedAffineCommRingCatHom B S hS g₀).hom).obj
     (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj U', ⊤))
   let N := (DerivedCategory.singleFunctor (ModuleCat _) 0).obj R'
-  have h₁ : Perf (Space.yonedaSpace B S hS U)
+  have h₁ : Perf (yonedaSpace B S hS U)
     ((push g).obj (IntegralTransform.structureObj _)) := by
-    let := Mates.monoidalD (Space.yonedaSpace B S hS U')
+    let := Mates.monoidalD (yonedaSpace B S hS U')
     exact RingedSite.IsPerfect.of_iso _ (hq.perf_push_tensorObj (perf_structureObj _))
-      ((push g).mapIso (λ_ (IntegralTransform.structureObj (Space.yonedaSpace B S hS U'))))
+      ((push g).mapIso (λ_ (IntegralTransform.structureObj (yonedaSpace B S hS U'))))
   have h₂ := isPerfect_representedAffineDerivedSections_obj B S hS U _
     (RingedSite.IsPerfect.of_iso _ h₁ (pushforwardStructureDerivedIso B S hS g₀))
   have h₃ : DCAG.Perfect.IsPerfect N :=
@@ -184,7 +185,7 @@ abbrev affineLineObjectHom : affineLineObject (hS := hS) hk σ ⟶ AlgebraicSpac
 /-- The affine line `𝔸¹_k` over a field `k`, as an algebraic space.
 An abbreviation: the statements on representable spaces apply to it. -/
 abbrev affineLine : AlgebraicSpaces B S hS :=
-  Space.yonedaSpace B S hS (affineLineObject (hS := hS) hk σ)
+  yonedaSpace B S hS (affineLineObject (hS := hS) hk σ)
 
 /-- The structure morphism `𝔸¹_k ⟶ Spec k`, as a morphism of algebraic spaces.
 An abbreviation: the statements on morphisms of representable spaces apply to it. -/

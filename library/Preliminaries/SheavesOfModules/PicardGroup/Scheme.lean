@@ -68,7 +68,7 @@ namespace AlgebraicGeometry.Scheme
 spelling that instance search can see through. -/
 noncomputable abbrev ringCatIsSheaf (X : Scheme.{u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology ↥X)
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf) :=
+      (DCAG.ringPresheaf X.presheaf) :=
   Presheaf.isSheaf_comp_of_isSheaf _ _ (forget₂ CommRingCat RingCat) X.IsSheaf
 
 /-- **Stacks Project, Tag 01CX.** The Picard group `Pic(X)` of a scheme: the abelian group of

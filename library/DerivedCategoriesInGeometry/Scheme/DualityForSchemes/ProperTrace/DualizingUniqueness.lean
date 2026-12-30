@@ -39,6 +39,7 @@ and with the restriction to an open subscheme.
 public section
 
 open AlgebraicGeometry CategoryTheory DCAG.DerivedModel
+open DCAG.Perfect (derivedEquivalence)
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -60,9 +61,9 @@ private noncomputable def modelEquivDerivedPullbackIso {V W : Scheme.{u}} (j : V
     letI := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing W.toRingedSpace))
     letI := HasDerivedCategory.standard (SheafOfModules.{u} (structureSheafRing V.toRingedSpace))
     (Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback j.toLRSHom.toShHom).obj
-        ((modelEquiv (Scheme.Modules.hasDerivedCategory W)
+        ((derivedEquivalence (Scheme.Modules.hasDerivedCategory W)
           (HasDerivedCategory.standard _)).functor.obj K) ≅
-      (modelEquiv (Scheme.Modules.hasDerivedCategory V)
+      (derivedEquivalence (Scheme.Modules.hasDerivedCategory V)
         (HasDerivedCategory.standard _)).functor.obj
         ((derivedPullback j).obj K) :=
   let hLS := Scheme.Modules.hasDerivedCategory
@@ -71,7 +72,7 @@ private noncomputable def modelEquivDerivedPullbackIso {V W : Scheme.{u}} (j : V
       (HasDerivedCategory.standard _) (HasDerivedCategory.standard _)).app K ≪≫
     ((mapDerivedCategoryCompModelEquivIso (Scheme.Modules.restrictFunctor j) (hLS W)
       (hLS _) (HasDerivedCategory.standard _)).app K).symm ≪≫
-    (modelEquiv (hLS V) (HasDerivedCategory.standard V.Modules)).functor.mapIso
+    (derivedEquivalence (hLS V) (HasDerivedCategory.standard V.Modules)).functor.mapIso
       ((derivedRestrictIsoDerivedPullback j).app K)
 
 /-- Two dualizing complexes $\omega$ and $\omega'$ on a Noetherian scheme are locally isomorphic up
@@ -90,9 +91,10 @@ theorem exists_mem_pullbackQCoh_iso_shift {W : Scheme.{u}} [IsNoetherian W]
       (HasDerivedCategory.standard W.Modules) ω'.obj).2 hω') x
   obtain ⟨e⟩ := h _ rfl
   refine ⟨V, hxV, n, ⟨?_⟩⟩
-  let M := (modelEquiv (Scheme.Modules.hasDerivedCategory V.toScheme)
+  let M := (derivedEquivalence (Scheme.Modules.hasDerivedCategory V.toScheme)
     (HasDerivedCategory.standard V.toScheme.Modules)).functor
-  let : M.CommShift ℤ := inferInstanceAs ((modelEquiv (Scheme.Modules.hasDerivedCategory V.toScheme)
+  let : M.CommShift ℤ := inferInstanceAs
+      ((derivedEquivalence (Scheme.Modules.hasDerivedCategory V.toScheme)
     (HasDerivedCategory.standard V.toScheme.Modules)).functor.CommShift ℤ)
   let _ := HasDerivedCategory.standard V.toScheme.Modules
   let a : M.obj ((derivedPullback V.ι).obj ω'.obj) ≅ (M.obj ((derivedPullback V.ι).obj ω.obj))⟦n⟧ :=

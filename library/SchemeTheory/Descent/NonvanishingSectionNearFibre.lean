@@ -79,7 +79,7 @@ theorem exists_isTrivial_modulePullback_fst_ι_of_mem_nonvanishingLocus
     (hσ : ∀ x : P, p.base x = s →
       x ∈ DCAG.SheafOfModules.nonvanishingLocus (X := P.toRingedSpace) L σ) :
     ∃ U : S.Opens, s ∈ U ∧
-      IsTrivial (pullback p U.ι).presheaf
+      DCAG.SheafOfModules.IsTrivial (pullback p U.ι).presheaf
         (Presheaf.isSheaf_comp_of_isSheaf _ _ (forget₂ CommRingCat RingCat)
           (pullback p U.ι).IsSheaf)
         ((modulePullback (pullback.fst p U.ι).toLRSHom.toShHom).obj L) := by

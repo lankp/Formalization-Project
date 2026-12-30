@@ -144,13 +144,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on the big fppf site over `S`, supplied directly: instance search
-for them now times out. -/
-local instance (priority := high) hasLimit_cospan_presheaf_ValuativeCriteria
-    {Z₁ Z₂ Z₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z₁ ⟶ Z₀) (f : Z₂ ⟶ Z₀) :
-    HasLimit (cospan g f) :=
-  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
-
 /-! ### The morphism of site objects attached to a valuative square -/
 
 /-- The morphism of site objects `Spec K ⟶ Spec R` which is the left column of a valuative

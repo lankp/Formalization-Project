@@ -477,7 +477,7 @@ preimage of `ω`. This is `derivedHomothety_transport` at the scalar equivalence
 public theorem isIso_derivedHomothety_overRing (ω : DerivedCategory (ModuleCat.{max u v} A))
     (h : IsIso (derivedHomothety
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (Model.Complex (ULift.{v} A))))
+      (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C (ULift.{v} A))))
       (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := A)).tensorUnitLeft
       ((derivedScalarEquivalence.{u, v} A).inverse.obj ω))) :
     IsIso (derivedHomothety (derivedHomAdjunctionOverRing A) (derivedTensorUnit A)

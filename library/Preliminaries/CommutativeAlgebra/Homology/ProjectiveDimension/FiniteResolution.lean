@@ -195,7 +195,8 @@ finite over `R`, with `F.complex.X i = 0` for `i > d`. -/
 that lemma's `TFAE`. A resolution `0 → P_d → ⋯ → P₀ → M → 0` by finite projectives is an
 `ObjectProperty.LeftResolution` for the class of finite projective modules (00LQ), the notion
 0CXC, 0CXD and 00O7 use, vanishing in degrees `> d`; stated for a not necessarily commutative
-ring.", ega "0 17.2.2"]
+ring.", ega "0 17.2.2",
+  ega "0 17.2.1" "partial"]
 public theorem _root_.ModuleCat.hasProjectiveDimensionLE_iff_exists_leftResolution_projective_finite
     {R : Type u} [Ring R] [IsNoetherianRing R] [Small.{v} R] (M : ModuleCat.{v} R)
     [Module.Finite R M] (d : ℕ) :

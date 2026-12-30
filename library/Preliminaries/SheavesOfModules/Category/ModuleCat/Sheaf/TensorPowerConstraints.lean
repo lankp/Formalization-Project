@@ -41,6 +41,7 @@ with itself is the identity, so that the multiplication isomorphisms
 @[expose] public section
 
 open CategoryTheory Limits Opposite MonoidalCategory
+open DCAG (ringPresheaf)
 
 open scoped TensorProduct
 
@@ -120,7 +121,7 @@ attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPr
 
 section CommRingInstance
 
-variable (hO' : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf O))
+variable (hO' : Presheaf.IsSheaf J (ringPresheaf O))
 
 /-- The sections of `DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO'` form a
 commutative ring. -/
@@ -130,7 +131,7 @@ instance commRingTensorSheafificationStructureSheafObj (X : Cᵒᵖ) :
 
 end CommRingInstance
 
-variable (hO : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf O))
+variable (hO : Presheaf.IsSheaf J (ringPresheaf O))
 
 /-- Sheafifying a morphism of presheaves of modules acts on the sections in the image of the
 sheafification unit by acting on their preimages. -/
@@ -243,8 +244,8 @@ omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrp
 /-- On a covering of any object, a locally surjective pairing of presheaves of modules admits a
 dual basis: finitely many sections of each factor whose pairings sum to `1`. -/
 theorem exists_dualBasis_cover
-    {Lp Np : PresheafOfModules.{w} (TensorSheafification.structureRingPresheaf O)}
-    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureRingPresheaf O)))
+    {Lp Np : PresheafOfModules.{w} (ringPresheaf O)}
+    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
     [PresheafOfModules.IsLocallySurjective J ψ] (U : C) :
     ∃ S : Sieve U, S ∈ J U ∧ ∀ ⦃V : C⦄ (g : V ⟶ U), S g →
       ∃ (n : ℕ) (x : Fin n → Lp.obj (op V)) (y : Fin n → Np.obj (op V)),

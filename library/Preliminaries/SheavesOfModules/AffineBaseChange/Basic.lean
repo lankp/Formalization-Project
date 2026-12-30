@@ -163,6 +163,8 @@ theorem isQuasicoherent_pullback_of_isAffine {Y Z : Scheme.{u}} [IsAffine Y] [Is
 
 /-- **Stacks Project, Tag 01BG.** The inverse image of a quasi-coherent module along an
 arbitrary morphism of schemes is quasi-coherent. -/
+@[stacks 01LA "the section's item (7): the pullback of a quasi-coherent module along a morphism of
+schemes is quasi-coherent"]
 theorem isQuasicoherent_pullback {X S : Scheme.{u}} (f : X ⟶ S) (F : S.Modules)
     [F.IsQuasicoherent] : ((Scheme.Modules.pullback f).obj F).IsQuasicoherent := by
   have hU := X.isBasis_affineOpens.isOpenCover_mem_and_le

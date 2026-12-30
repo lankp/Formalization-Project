@@ -116,6 +116,7 @@ namespace projectiveSpaceOver
 
 /-- Projective `n`-space over a scheme `S` is quasi-compact over `S`, being the base change of
 the integral model, which is quasi-compact over the terminal scheme. -/
+@[stacks 01NH "quasi-compact"]
 public instance quasiCompact (n : ℕ) (S : Scheme.{u}) :
     QuasiCompact (projectiveSpaceOver n S ↘ S) := by
   have h : QuasiCompact (terminal.from (projectiveSpaceAtUniverse.{u} n)) :=

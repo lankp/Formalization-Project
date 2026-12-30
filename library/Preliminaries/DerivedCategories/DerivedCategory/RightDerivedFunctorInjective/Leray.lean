@@ -110,17 +110,6 @@ open Pretriangulated
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
   [HasDerivedCategory C] [HasDerivedCategory D] (F : C ⥤ D) [F.Additive] [EnoughInjectives C]
 
-/-- The commutation of `RF` with the shift induced by the universal property of the right
-derived functor. It is a local instance: [Stacks, Tag 0159] needs it to state the exactness
-of `RF`. -/
-@[instance_reducible]
-public noncomputable def commShiftRightDerivedFunctorPlus :
-    F.rightDerivedFunctorPlus.CommShift ℤ :=
-  Functor.IsRightDerivedFunctor.commShift _ F.rightDerivedFunctorPlusUnith
-    (HomotopyCategory.Plus.quasiIso C) ℤ
-
-attribute [local instance] commShiftRightDerivedFunctorPlus
-
 /-- The unit of `RF` is compatible with the shift. -/
 public lemma natTransCommShiftRightDerivedFunctorPlusUnit :
     NatTrans.CommShift F.rightDerivedFunctorPlusUnith ℤ :=

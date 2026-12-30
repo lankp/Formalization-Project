@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AdmissibleBlowupDominating.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: split in two; reduced to the declarations that this library needs; names of
+modules.
 -/
 module
 
@@ -26,6 +27,7 @@ import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersionFinitePres
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.SupportChartKer
 
 /-!
 # A common dominating admissible blowup of an algebraic space
@@ -123,15 +125,6 @@ theorem isFinitePresentation_ι_sumClosedSubspaces (X : AlgebraicSpaces B S hS)
   exact Scheme.IdealSheafData.IsFiniteType.mul
     ((isFinitePresentation_ι_iff_fg_chartKer X D₁).1 h₁)
     ((isFinitePresentation_ι_iff_fg_chartKer X D₂).1 h₂)
-
-/-- The topological range of the base change of the inclusion of a closed subspace along a
-chart is the support of the chart ideal sheaf. -/
-theorem range_rep_snd_eq_support_chartKer (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.1) :
-    Set.range ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd q)) =
-      ((chartKer B S hS X D q).support : Set ((BigFppfOver.toScheme B S hS).obj A)) :=
-  (DCAG.AffineClosedUnion.support_ker_eq_range
-    ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd q))).symm
 
 /-- **The point set of a sum of two closed subspaces is the union of their point sets.**  On the
 étale scheme chart on which the sum is formed the sum is cut out by the product of the two chart

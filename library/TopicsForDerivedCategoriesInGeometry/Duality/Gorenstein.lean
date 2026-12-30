@@ -48,7 +48,7 @@ structure `DCAG.Mates.monoidalD` of `D(Y)`.
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 namespace DCAG.Duality
 

@@ -90,7 +90,7 @@ relocalization with the restriction to the slice at `V` of `u`.
 This holds by `rfl` — the restriction of a presheaf of modules to a slice has, over an object of
 that slice, the sections of the module over its source — and it is stated generically: at a chart
 the two slices carry the chart data and nothing of the statement does. -/
-theorem homRestr_restrFun_map_comp (M M' N : _root_.PresheafOfModules.{t₁} (Oforget O))
+theorem homRestr_restrFun_map_comp (M M' N : _root_.PresheafOfModules.{t₁} (ringPresheaf O))
     (u : M ⟶ M') {V U : C} (f : V ⟶ U)
     (α : (restrFun O U).obj M' ⟶ (restrFun O U).obj N) :
     homRestr O M N f ((restrFun O U).map u ≫ α) =
@@ -104,7 +104,7 @@ modules, the morphism, the two indices, the object of the slice and the section 
 the ring over which the component is linear is reached here without unfolding any chart datum,
 and a version whose modules are the chart data does not elaborate inside the
 heartbeat budget, in any of the evident spellings. -/
-theorem homRestr_app_eq_of_app_apply_eq (M N : _root_.PresheafOfModules.{t₁} (Oforget O))
+theorem homRestr_app_eq_of_app_apply_eq (M N : _root_.PresheafOfModules.{t₁} (ringPresheaf O))
     {V U : C} (p q : V ⟶ U) (α : (restrFun O U).obj M ⟶ (restrFun O U).obj N) (Z : (Over V)ᵒᵖ)
     (x : ((restrFun O V).obj M).obj Z)
     (h : (α.app (op (Over.mk (Z.unop.hom ≫ p)))).hom x =

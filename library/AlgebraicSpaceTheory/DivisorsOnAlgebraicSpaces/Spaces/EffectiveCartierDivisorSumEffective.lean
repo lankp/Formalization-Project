@@ -79,6 +79,7 @@ which are definitionally but not syntactically equal — `structureRingSheaf` an
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Opposite
+open DCAG (ringPresheaf)
 open DCAG.SheafOfModules.Invertible
 
 namespace CategoryTheory
@@ -200,7 +201,7 @@ open DCAG.SheafOfModules.TensorSheafification
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
@@ -398,7 +399,7 @@ theorem toSheafify_comp_sumIdealHom :
         (structureRingSheaf B S hS X).property).unit.app
         (modulePresheaf B S hS X (idealSheafOfModules B S hS X D₁) ⊗
           modulePresheaf B S hS X (idealSheafOfModules B S hS X D₂) :
-            PresheafOfModules.{u} (Oforget (structureCommRings B S hS X))) ≫
+            PresheafOfModules.{u} (ringPresheaf (structureCommRings B S hS X))) ≫
       (sumIdealHom B S hS X D₁ D₂).val = idealMulToSumPresheaf B S hS X D₁ D₂ :=
   DCAG.SheafOfModules.unit_comp_homEquiv_symm_val _ _ _
 
@@ -412,7 +413,7 @@ theorem toSheafify_comp_tensorProductLeftUnitor
         (structureRingSheaf B S hS X).property).unit.app
         (modulePresheaf B S hS X (SheafOfModules.unit (structureRingSheaf B S hS X)) ⊗
           modulePresheaf B S hS X M :
-            PresheafOfModules.{u} (Oforget (structureCommRings B S hS X))) ≫
+            PresheafOfModules.{u} (ringPresheaf (structureCommRings B S hS X))) ≫
       (tensorProductLeftUnitor (structureCommRings B S hS X)
         (structureRingSheaf B S hS X).property M).hom.val =
       (λ_ (modulePresheaf B S hS X M)).hom := by
@@ -437,7 +438,7 @@ theorem toSheafify_comp_definingIdealTensorMul :
         (structureRingSheaf B S hS X).property).unit.app
         (modulePresheaf B S hS X (idealSheafOfModules B S hS X D₁) ⊗
           modulePresheaf B S hS X (idealSheafOfModules B S hS X D₂) :
-            PresheafOfModules.{u} (Oforget (structureCommRings B S hS X))) ≫
+            PresheafOfModules.{u} (ringPresheaf (structureCommRings B S hS X))) ≫
       (definingIdealTensorMul B S hS X D₁ D₂).val =
       idealMulPresheafHom B S hS X D₁ D₂ := by
   have h1 := ((structureSheafificationAdjunction (structureCommRings B S hS X)

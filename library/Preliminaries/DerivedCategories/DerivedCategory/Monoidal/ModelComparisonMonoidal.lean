@@ -16,7 +16,7 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatComputed
 Let `A` be an abelian monoidal category in which every complex has a K-flat resolution, so that
 `D(A)` carries the derived tensor product `CochainComplex.KFlatMonoidal.derivedMonoidal`. The
 monoidal structure is defined at any chosen model `HasDerivedCategory A`; this file shows that the
-comparison equivalence `DCAG.DerivedModel.modelEquiv h₁ h₂` between two models is a strong
+comparison equivalence `DCAG.Perfect.derivedEquivalence h₁ h₂` between two models is a strong
 monoidal functor for the derived tensor products at the two models.
 
 On K-flat complexes the comparison is the identity — both models are localizations of the
@@ -69,7 +69,8 @@ theorem kFlat_mapHomologicalComplex_id (K : CochainComplex A ℤ)
 the homotopy category at the quasi-isomorphisms, and the comparison equivalence identifies the
 two localization functors (`CategoryTheory.Localization.compUniqFunctor`). -/
 def modelEquivKFlatQIso (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerivedCategory.{w'} A) :
-    @kFlatQ A A A _ _ _ _ _ _ (curriedTensor A) _ _ _ h₁ ⋙ (modelEquiv h₁ h₂).functor ≅
+    @kFlatQ A A A _ _ _ _ _ _ (curriedTensor A) _ _ _ h₁ ⋙
+        (DCAG.Perfect.derivedEquivalence h₁ h₂).functor ≅
       Functor.kFlatLift (𝟭 A) kFlat_mapHomologicalComplex_id ⋙
         @kFlatQ A A A _ _ _ _ _ _ (curriedTensor A) _ _ _ h₂ :=
   Functor.associator _ _ _ ≪≫
@@ -88,7 +89,8 @@ def modelEquivFunctorMonoidal [BraidedCategory (CochainComplex A ℤ)]
       KFlat (curriedTensor A) P ∧ QuasiIso f)
     (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerivedCategory.{w'} A) :
     @Functor.Monoidal _ _ (@derivedMonoidal A _ _ _ _ _ _ _ _ _ _ _ h₁ _ hres) _ _
-      (@derivedMonoidal A _ _ _ _ _ _ _ _ _ _ _ h₂ _ hres) (modelEquiv h₁ h₂).functor :=
+      (@derivedMonoidal A _ _ _ _ _ _ _ _ _ _ _ h₂ _ hres)
+          (DCAG.Perfect.derivedEquivalence h₁ h₂).functor :=
   @Functor.kFlatComputedMonoidal A _ _ _ _ _ _ _ _ _ _ _ A _ _ _ _ _ _ _ _ _ _ _ (𝟭 A) _ _ _
     kFlat_mapHomologicalComplex_id _ _ h₁ h₂ hres hres _ (modelEquivKFlatQIso h₁ h₂)
 

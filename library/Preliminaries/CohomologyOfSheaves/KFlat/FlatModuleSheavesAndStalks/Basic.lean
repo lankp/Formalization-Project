@@ -64,6 +64,7 @@ public import Mathlib.CategoryTheory.Abelian.LeftDerived
 public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
 public import Std.Tactic.BVDecide.Normalize.Prop
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 
 /-!
 # Flat `O_X`-modules: basic definitions and the forward stalk map of the tensor product
@@ -186,16 +187,6 @@ namespace OXModule
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u})
 
-/-- The structure sheaf `O_X` of a ringed space, viewed as a *sheaf* of rings on
-the open-cover (Grothendieck) topology of the underlying space.  Forgetting
-commutativity preserves the sheaf condition (`Presheaf.isSheaf_iff_isSheaf_comp`),
-so this is a genuine `Sheaf _ RingCat`. -/
-@[ega "0 4.1.1"]
-noncomputable def ringSheaf : Sheaf (Opens.grothendieckTopology X.carrier) RingCat.{u} :=
-  ⟨X.presheaf ⋙ forget₂ CommRingCat RingCat,
-    (Presheaf.isSheaf_iff_isSheaf_comp (Opens.grothendieckTopology X.carrier) X.presheaf
-      (forget₂ CommRingCat RingCat)).mp X.IsSheaf⟩
-
 /-- The category `Mod(O_X)` of `O_X`-modules, modelled by Mathlib's genuine
 abelian category `SheafOfModules` over the structure sheaf of rings.  This is
 the abelian category of modules over the *ringed space* `(X, O_X)`. -/
@@ -209,31 +200,31 @@ the abelian category of modules over the *ringed space* `(X, O_X)`. -/
   sga "6 II 2.3.2" "Mod(S), special case",
   sga "6 III 5.1" "special case",
   sga "6 IV 2.1" "partial"]
-abbrev _root_.OXModule := SheafOfModules (ringSheaf X)
+abbrev _root_.OXModule := SheafOfModules (structureSheafRing X)
 
 /-- The presheaf-of-modules tensor product (monoidal structure) on modules over
 the structure presheaf of rings; this exists because the base ring presheaf is
 of the form `O_X ⋙ forget₂ CommRingCat RingCat`. -/
 noncomputable instance monoidalPresheafModules :
-    MonoidalCategory (PresheafOfModules ((ringSheaf X).obj)) :=
+    MonoidalCategory (PresheafOfModules ((structureSheafRing X).obj)) :=
   PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
 
 variable {X}
 
 noncomputable local instance sectionModule
-    (modulePresheaf : PresheafOfModules.{u} (ringSheaf X).obj)
+    (modulePresheaf : PresheafOfModules.{u} (structureSheafRing X).obj)
     (openSet : (TopologicalSpace.Opens X.carrier)ᵒᵖ) :
     Module (X.presheaf.obj openSet) (modulePresheaf.obj openSet) :=
   (modulePresheaf.obj openSet).isModule
 
 noncomputable local instance sectionPresheafModule
-    (modulePresheaf : PresheafOfModules.{u} (ringSheaf X).obj)
+    (modulePresheaf : PresheafOfModules.{u} (structureSheafRing X).obj)
     (openSet : (TopologicalSpace.Opens X.carrier)ᵒᵖ) :
     Module (X.presheaf.obj openSet) ↑(modulePresheaf.presheaf.obj openSet) :=
   (modulePresheaf.obj openSet).isModule
 
 noncomputable local instance stalkModule
-    (modulePresheaf : PresheafOfModules.{u} (ringSheaf X).obj) (point : X.carrier) :
+    (modulePresheaf : PresheafOfModules.{u} (structureSheafRing X).obj) (point : X.carrier) :
     Module (X.presheaf.stalk point) ↑(TopCat.Presheaf.stalk modulePresheaf.presheaf point) :=
   PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
     (R := X.presheaf) modulePresheaf point
@@ -242,8 +233,9 @@ noncomputable local instance stalkModule
 its associated sheaf of `O_X`-modules.  As `O_X` is already a sheaf of rings,
 the comparison map of rings is the identity. -/
 @[sga "4 IV 12.4" "A-module structure on aM"]
-noncomputable def sheafify : PresheafOfModules ((ringSheaf X).obj) ⥤ OXModule X :=
-  PresheafOfModules.sheafification (R₀ := (ringSheaf X).obj) (R := ringSheaf X) (𝟙 _)
+noncomputable def sheafify : PresheafOfModules ((structureSheafRing X).obj) ⥤ OXModule X :=
+  PresheafOfModules.sheafification (R₀ := (structureSheafRing X).obj) (R := structureSheafRing X)
+      (𝟙 _)
 
 /-- **Definition 1, functorial form.**
 The endofunctor `- ⊗_{O_X} F` on `Mod(O_X)`: tensoring on the right by `F`,
@@ -325,25 +317,25 @@ theorem stalkMap_surjective_of_isLocallySurjective
 
 /-- The underlying `AddCommGrp`-valued presheaf morphism of the sheafification
 unit; by `toPresheaf_map_sheafificationAdjunction_unit_app` it is `toSheafify`. -/
-noncomputable def sheafifyUnitPshMap (P : PresheafOfModules.{u} ((ringSheaf X).obj)) :
+noncomputable def sheafifyUnitPshMap (P : PresheafOfModules.{u} ((structureSheafRing X).obj)) :
     P.presheaf ⟶ (sheafify.obj P).val.presheaf :=
   (PresheafOfModules.toPresheaf _).map
     ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).unit.app P)
 
 theorem sheafifyUnitPshMap_eq_toSheafify
-    (P : PresheafOfModules.{u} ((ringSheaf X).obj)) :
+    (P : PresheafOfModules.{u} ((structureSheafRing X).obj)) :
     sheafifyUnitPshMap P =
       CategoryTheory.toSheafify (Opens.grothendieckTopology X.carrier) P.presheaf := by
   exact PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app
-    (𝟙 (ringSheaf X).obj) P
+    (𝟙 (structureSheafRing X).obj) P
 
-instance (P : PresheafOfModules.{u} ((ringSheaf X).obj)) :
+instance (P : PresheafOfModules.{u} ((structureSheafRing X).obj)) :
     Presheaf.IsLocallyInjective (Opens.grothendieckTopology X.carrier)
       (sheafifyUnitPshMap P) := by
   rw [sheafifyUnitPshMap_eq_toSheafify]
   exact ((Opens.grothendieckTopology X.carrier).W_toSheafify P.presheaf).isLocallyInjective
 
-instance (P : PresheafOfModules.{u} ((ringSheaf X).obj)) :
+instance (P : PresheafOfModules.{u} ((structureSheafRing X).obj)) :
     Presheaf.IsLocallySurjective (Opens.grothendieckTopology X.carrier)
       (sheafifyUnitPshMap P) := by
   rw [sheafifyUnitPshMap_eq_toSheafify]
@@ -353,7 +345,7 @@ instance (P : PresheafOfModules.{u} ((ringSheaf X).obj)) :
 `(stalk P)_x ⟶ (stalk (sheafify P).val)_x`.  Linearity is `germ_smul` plus the
 component-level linearity of the unit. -/
 noncomputable def sheafifyStalkFwd (x : X.carrier)
-    (P : PresheafOfModules.{u} ((ringSheaf X).obj)) :
+    (P : PresheafOfModules.{u} ((structureSheafRing X).obj)) :
     ↑(TopCat.Presheaf.stalk P.presheaf x) →ₗ[X.presheaf.stalk x]
       ↑(TopCat.Presheaf.stalk (sheafify.obj P).val.presheaf x) where
   toFun := (ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor _ x).map (sheafifyUnitPshMap P)))
@@ -364,15 +356,16 @@ noncomputable def sheafifyStalkFwd (x : X.carrier)
     let linearMap : ↑(TopCat.Presheaf.stalk P.presheaf x) →ₗ[X.presheaf.stalk x]
         ↑(TopCat.Presheaf.stalk (sheafify.obj P).val.presheaf x) :=
       DCAG.Modules.stalkLinearMap (O := X.presheaf) (z := x) (G := P)
-        (H := (PresheafOfModules.restrictScalars (𝟙 (ringSheaf X).obj)).obj (sheafify.obj P).val)
-        ((PresheafOfModules.sheafificationAdjunction (R := ringSheaf X) (𝟙 _)).unit.app P)
+        (H := (PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).obj
+            (sheafify.obj P).val)
+        ((PresheafOfModules.sheafificationAdjunction (R := structureSheafRing X) (𝟙 _)).unit.app P)
     exact linearMap.map_smul scalar element
 
 /-- The forward stalk map is an `O_{X,x}`-linear isomorphism, since the underlying
 `AddCommGrp` stalk map is bijective (local injectivity + surjectivity of the
 sheafification unit). -/
 noncomputable def sheafifyStalkLinearEquiv (x : X.carrier)
-    (P : PresheafOfModules.{u} ((ringSheaf X).obj)) :
+    (P : PresheafOfModules.{u} ((structureSheafRing X).obj)) :
     ↑(TopCat.Presheaf.stalk P.presheaf x) ≃ₗ[X.presheaf.stalk x]
       ↑(TopCat.Presheaf.stalk (sheafify.obj P).val.presheaf x) :=
   LinearEquiv.ofBijective (sheafifyStalkFwd x P)
@@ -418,8 +411,8 @@ proof of this statement should not be written.** -/
 at `x` (a module over the stalk ring `O_{X,x}`). -/
 abbrev presheafTensorStalkCarrier (M N : OXModule X) (x : X.carrier) : Type u :=
   ↑(TopCat.Presheaf.stalk
-    ((SheafOfModules.forget (ringSheaf X)).obj M ⊗
-      (SheafOfModules.forget (ringSheaf X)).obj N).presheaf x)
+    ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+      (SheafOfModules.forget (structureSheafRing X)).obj N).presheaf x)
 
 noncomputable def ptsFwd_germM (M : OXModule X) (x : X.carrier) (U : TopologicalSpace.Opens
     X.carrier) (hxU : x ∈ U) :
@@ -460,18 +453,21 @@ noncomputable def ptsFwd_phiU (M N : OXModule X) (x : X.carrier) (U : Topologica
 
 noncomputable def ptsFwd_phiUhom (M N : OXModule X) (x : X.carrier) (U : TopologicalSpace.Opens
     X.carrier) (hxU : x ∈ U) :
-    ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         N).presheaf.obj (Opposite.op U)
       ⟶ AddCommGrpCat.of ↑(M.stalk x ⊗ N.stalk x) :=
   AddCommGrpCat.ofHom (ptsFwd_phiU M N x U hxU)
 
 theorem ptsFwd_phiU_compat (M N : OXModule X) (x : X.carrier)
     (U V : TopologicalSpace.Opens X.carrier) (hxU : x ∈ U) (hxV : x ∈ V) (hVU : V ≤ U)
-    (t : ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    (t : ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         N).presheaf.obj (Opposite.op U)) :
     ptsFwd_phiU M N x V hxV
         (ConcreteCategory.hom
-          (((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+          (((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+              (SheafOfModules.forget (structureSheafRing X)).obj
               N).presheaf.map
             (CategoryTheory.homOfLE hVU).op) t)
       = ptsFwd_phiU M N x U hxU t := by
@@ -500,7 +496,8 @@ theorem ptsFwd_phiU_compat (M N : OXModule X) (x : X.carrier)
 noncomputable def ptsFwd_fwdCocone (M N : OXModule X) (x : X.carrier) :
     CategoryTheory.Limits.Cocone
       ((TopologicalSpace.OpenNhds.inclusion x).op ⋙
-        ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+        ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+            (SheafOfModules.forget (structureSheafRing X)).obj
             N).presheaf) where
   pt := AddCommGrpCat.of ↑(M.stalk x ⊗ N.stalk x)
   ι :=
@@ -519,12 +516,14 @@ noncomputable def ptsFwd_presheafTensorStalkFwdAdd (M N : OXModule X) (x : X.car
 
 theorem ptsFwd_fwdAdd_germ (M N : OXModule X) (x : X.carrier) (U : TopologicalSpace.Opens
     X.carrier) (hxU : x ∈ U)
-    (t : ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+    (t : ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+        (SheafOfModules.forget (structureSheafRing X)).obj
         N).presheaf.obj (Opposite.op U)) :
     ptsFwd_presheafTensorStalkFwdAdd M N x
         (ConcreteCategory.hom
           (TopCat.Presheaf.germ
-            ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+            ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                (SheafOfModules.forget (structureSheafRing
                 X)).obj N).presheaf U x hxU) t)
       = ptsFwd_phiU M N x U hxU t := by
   have key := CategoryTheory.Limits.colimit.ι_desc (ptsFwd_fwdCocone M N x) (Opposite.op ⟨U, hxU⟩)
@@ -567,7 +566,8 @@ noncomputable def presheafTensorStalkFwd (M N : OXModule X) (x : X.carrier) :
     simp only [RingHom.id_apply]
     obtain ⟨U, hxU, s, rfl⟩ := TopCat.Presheaf.exists_germ_eq (x := x) X.presheaf r
     obtain ⟨V, hxV, t, rfl⟩ := TopCat.Presheaf.exists_germ_eq (x := x)
-      ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf X)).obj
+      ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+          (SheafOfModules.forget (structureSheafRing X)).obj
           N).presheaf z
     have hxW : x ∈ U ⊓ V := ⟨hxU, hxV⟩
     -- restrict s and t to W = U ⊓ V
@@ -576,14 +576,16 @@ noncomputable def presheafTensorStalkFwd (M N : OXModule X) (x : X.carrier) :
             ((ConcreteCategory.hom (X.presheaf.map (homOfLE inf_le_left).op)) s) := by
       rw [TopCat.Presheaf.germ_res_apply]
     have ht : (ConcreteCategory.hom (TopCat.Presheaf.germ
-            ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+            ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                (SheafOfModules.forget (structureSheafRing
                 X)).obj N).presheaf V x hxV)) t
         = (ConcreteCategory.hom (TopCat.Presheaf.germ
-            ((SheafOfModules.forget (ringSheaf X)).obj M ⊗ (SheafOfModules.forget (ringSheaf
+            ((SheafOfModules.forget (structureSheafRing X)).obj M ⊗
+                (SheafOfModules.forget (structureSheafRing
                 X)).obj N).presheaf (U ⊓ V) x hxW))
             ((ConcreteCategory.hom
-              (((SheafOfModules.forget (ringSheaf X)).obj M
-                ⊗ (SheafOfModules.forget (ringSheaf X)).obj N).presheaf.map
+              (((SheafOfModules.forget (structureSheafRing X)).obj M
+                ⊗ (SheafOfModules.forget (structureSheafRing X)).obj N).presheaf.map
                   (homOfLE inf_le_right).op)) t) := by
       rw [TopCat.Presheaf.germ_res_apply]
     rw [hs, ht]

@@ -84,7 +84,7 @@ namespace DCAG.RingedSpace
 rings: the sheaf condition in the form that the Picard group of Tag 01CX takes. -/
 abbrev structureIsSheaf (X : RingedSpace.{u, u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology X.carrier)
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf) :=
+      (ringPresheaf X.presheaf) :=
   Presheaf.isSheaf_comp_of_isSheaf _ _ (forget₂ CommRingCat RingCat) X.IsSheaf
 
 /-- Tag 0B8L with invertibility of `L` taken as an ordinary hypothesis rather than as an

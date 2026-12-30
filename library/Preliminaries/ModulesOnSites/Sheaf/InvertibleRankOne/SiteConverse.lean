@@ -11,6 +11,7 @@ public import Preliminaries.ModulesOnSites.LocallyRingedSites.Defs
 public import Preliminaries.ModulesOnSites.Sheaf.Invertible
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # An invertible module on a locally ringed site is finite locally free of rank one
@@ -154,6 +155,7 @@ afresh.
 @[expose] public section
 
 open CategoryTheory Limits Opposite MonoidalCategory
+open DCAG (ringPresheaf)
 
 open scoped TensorProduct
 
@@ -280,12 +282,12 @@ section Pairing
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {O : Cᵒᵖ ⥤ CommRingCat.{w}}
-  {Lp Np : PresheafOfModules.{w} (TensorSheafification.structureRingPresheaf O)}
+  {Lp Np : PresheafOfModules.{w} (ringPresheaf O)}
 
 /-- A pairing `Lp ⊗ Np ⟶ 𝒪` of presheaves of modules, read over a single object as an
 `𝒪(U)`-linear map out of the tensor product of the modules of sections. -/
 noncomputable abbrev pairingMap
-    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureRingPresheaf O)))
+    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
     (U : C) :
     TensorProduct (O.obj (op U)) (Lp.obj (op U)) (Np.obj (op U)) →ₗ[O.obj (op U)]
       O.obj (op U) :=
@@ -294,7 +296,7 @@ noncomputable abbrev pairingMap
 /-- A pairing commutes with restriction: it is a morphism of presheaves of modules, and the
 restriction of a pure tensor is the pure tensor of the restrictions. -/
 theorem pairingMap_map
-    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureRingPresheaf O)))
+    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
     {U V : C} (f : V ⟶ U) (s : Lp.obj (op U)) (t : Np.obj (op U)) :
     pairingMap ψ V (Lp.map f.op s ⊗ₜ Np.map f.op t) =
       O.map f.op (pairingMap ψ U (s ⊗ₜ t)) :=
@@ -302,7 +304,7 @@ theorem pairingMap_map
 
 /-- Scalars pull out of the first factor of a pure tensor under a pairing. -/
 private theorem pairingMap_smul_tmul
-    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureRingPresheaf O)))
+    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
     (U : C) (r : O.obj (op U)) (s : Lp.obj (op U)) (t : Np.obj (op U)) :
     pairingMap ψ U ((r • s) ⊗ₜ t) = r * pairingMap ψ U (s ⊗ₜ t) := by
   rw [← TensorProduct.smul_tmul', map_smul, smul_eq_mul]
@@ -329,7 +331,7 @@ restricted pairing still takes the value `1`, so `injective_tmul_of_pairing_eq_o
 and the two sections of `Lp` agree there. They therefore agree on `U`, because `Lp` is a
 separated presheaf. -/
 theorem bijective_smul_of_pairing_eq_one (hLp : Presheaf.IsSheaf J Lp.presheaf)
-    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureRingPresheaf O)))
+    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
     [PresheafOfModules.IsLocallyInjective J ψ]
     (U : C) (s : Lp.obj (op U)) (t : Np.obj (op U))
     (hst : pairingMap ψ U (s ⊗ₜ t) = 1) :
@@ -339,7 +341,7 @@ theorem bijective_smul_of_pairing_eq_one (hLp : Presheaf.IsSheaf J Lp.presheaf)
       congrArg (fun x ↦ pairingMap ψ U (x ⊗ₜ t)) hrq
   · set y := pairingMap ψ U (x ⊗ₜ t) • s
     set ψ' := (PresheafOfModules.toPresheaf
-      (TensorSheafification.structureRingPresheaf O)).map ψ
+      (ringPresheaf O)).map ψ
     have he : ψ'.app (op U) (y ⊗ₜ t) = ψ'.app (op U) (x ⊗ₜ t) := by
       change pairingMap ψ U ((pairingMap ψ U (x ⊗ₜ t) • s) ⊗ₜ t) = pairingMap ψ U (x ⊗ₜ t)
       rw [pairingMap_smul_tmul, hst, mul_one]
@@ -357,7 +359,7 @@ Rescaling the first factor by the inverse of the unit makes the pairing equal to
 identity restricts along every arrow into `U`, so `bijective_smul_of_pairing_eq_one` applies over
 each object of `C/U` at once. -/
 theorem exists_bijective_smul_of_isUnit_pairing (hLp : Presheaf.IsSheaf J Lp.presheaf)
-    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureRingPresheaf O)))
+    (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
     [PresheafOfModules.IsLocallyInjective J ψ]
     (U : C) (s : Lp.obj (op U)) (t : Np.obj (op U))
     (hst : IsUnit (pairingMap ψ U (s ⊗ₜ t))) :
@@ -381,7 +383,7 @@ open AlgebraicGeometry
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (Osh : Sheaf J CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf Osh.obj))
+  (hO : Presheaf.IsSheaf J (ringPresheaf Osh.obj))
   (L : SheafOfModules.{w} (TensorSheafification.structureSheaf Osh.obj hO))
 
 /-- **An invertible module on a site with the local-unit condition is locally trivial over every
@@ -406,7 +408,7 @@ theorem locallyOnCovering_nonempty_over_iso_unit
   have := hinj
   refine DCAG.Sheaves.LocallyRingedSite.LocallyOnCovering.refine _
     (Presheaf.imageSieve ((PresheafOfModules.toPresheaf
-      (TensorSheafification.structureRingPresheaf Osh.obj)).map ψ) (1 : Osh.obj.obj (op U)))
+      (ringPresheaf Osh.obj)).map ψ) (1 : Osh.obj.obj (op U)))
     (Presheaf.imageSieve_mem J _ _) ?_
   rintro V g ⟨z, hz⟩
   have hz1 : pairingMap ψ V z = 1 := by

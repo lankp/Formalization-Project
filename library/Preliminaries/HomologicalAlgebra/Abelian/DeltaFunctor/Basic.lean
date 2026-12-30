@@ -57,7 +57,8 @@ variable (A : Type u) [Category.{v} A] (B : Type u') [Category.{v'} B]
 (`n ≥ 0`) and, for every short exact sequence `0 → X₁ → X₂ → X₃ → 0` of `A`, connecting
 morphisms `δ : Fⁿ(X₃) ⟶ Fⁿ⁺¹(X₁)`, natural in the short exact sequence, such that
 `0 → F⁰(X₁) → F⁰(X₂) → F⁰(X₃) → F¹(X₁) → F¹(X₂) → …` is exact. -/
-@[stacks 010Q "cohomological δ-functor: additive `Fⁿ`, long exact sequence, natural `δ`"]
+@[stacks 010Q "cohomological δ-functor: additive `Fⁿ`, long exact sequence, natural `δ`",
+  sga "7 VII 3.7.5"]
 structure DeltaFunctor [Preadditive A] [Preadditive B] where
   /-- The functors `Fⁿ`, `n ≥ 0`. -/
   functor : ℕ → A ⥤ B

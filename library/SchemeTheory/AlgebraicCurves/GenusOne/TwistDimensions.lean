@@ -36,7 +36,7 @@ the degree of the divisor `n · p`.
 ## Implementation notes
 
 **Tensor powers.** The powers in the statements are the iterated powers
-`DCAG.TensorPowers.natTensorPow`, for the monoidal structure on `X.Modules` used by
+`CategoryTheory.MonoidalCategory.tensorPow`, for the monoidal structure on `X.Modules` used by
 `StacksFrontier/AlgebraicGeometry/Curves/GenusOne/SectionRing.lean`. The library's degree and
 vanishing theorems are stated over the integer powers
 `DCAG.SheafOfModules.Invertible.tensorPower`; the two are compared by
@@ -66,7 +66,6 @@ factorisation is a `k`-point of `D`, which splits `k ⟶ Γ(D, 𝒪_D)`. Multipl
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.SheafOfModules.Invertible (tensorPower tensorPower_isInvertible)
 open DCAG.Divisors
 

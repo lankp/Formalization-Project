@@ -114,7 +114,7 @@ theorem cohomologySupportedOn_iff_supp_subset (X : AlgebraicSpaces B S hS)
 
 /-- The scheme underlying `baseObject B S hS` is `S`, hence affine when `S` is. -/
 instance isAffine_baseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    [IsAffine S] : IsAffine ((BigFppfOver.toScheme B S hS).obj (baseObject B S hS)) :=
+    [IsAffine S] : IsAffine ((BigFppfOver.toScheme B S hS).obj (BigFppfOver.terminalObj B S hS)) :=
   inferInstanceAs (IsAffine S)
 
 instance (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :

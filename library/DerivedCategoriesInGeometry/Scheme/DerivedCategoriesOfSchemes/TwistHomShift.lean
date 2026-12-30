@@ -11,6 +11,7 @@ public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategory
 public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.CohomologyOfSchemes.ProperAmpleCohomology.Basic
 public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.TensorPowCongrIntBidegree
+public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
 
 /-!
 # Extensions between powers of an ample invertible module
@@ -49,7 +50,7 @@ private theorem subsingleton_hom_tensorPowModule_shift_of_isZero {X : Scheme.{u}
     (hz : IsZero (Hgroup X.ringCatSheaf ⊤ n (tensorPowModule X L (c : ℤ)))) : Subsingleton
       ((DerivedCategory.singleFunctor X.Modules 0).obj (tensorPowModule X L a) ⟶
         ((DerivedCategory.singleFunctor X.Modules 0).obj (tensorPowModule X L b))⟦(n : ℤ)⟧) := by
-  let T := Scheme.Modules.tensorRight (tensorPowModule X L (-a))
+  let T := DCAG.Chow.twistFunctor (tensorPowModule X L (-a))
   let F := T.mapDerivedCategory
   have : F.IsEquivalence := DCAG.Injectives.mapDerivedCategory_isEquivalence T
   let S := DerivedCategory.singleFunctor X.Modules 0

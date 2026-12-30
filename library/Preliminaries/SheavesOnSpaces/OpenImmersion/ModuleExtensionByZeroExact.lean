@@ -121,7 +121,8 @@ lemma mono_stalk_jShriek_map {M N : SheafOfModules.{u} (resRing U O)} (g : M ⟶
       ((toAb O).map ((jShriek U O).map g))) := by
   by_cases hx : x ∈ U
   · have := mono_jStar_jShriek_map U O g
-    have h1 : Mono ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (⟨x, hx⟩ : Usp U)).map
+    have h1 : Mono ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
+        (⟨x, hx⟩ : DCAG.Topology.openSubspace U)).map
         (Functor.whiskerLeft (TopCat.Presheaf.imF U).op
           ((toAb O).map ((jShriek U O).map g)))) := by
       rw [← toAb_jStar_map U O ((jShriek U O).map g)]

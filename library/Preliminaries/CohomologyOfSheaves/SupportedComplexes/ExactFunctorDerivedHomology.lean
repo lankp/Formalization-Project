@@ -9,6 +9,7 @@ module
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
 
 /-!
 # An exact functor commutes with the cohomology of derived objects
@@ -47,18 +48,6 @@ universe v₁ v₂ u₁ u₂ w₁ w₂
 
 variable {C : Type u₁} [Category.{v₁} C] [Abelian C] {D : Type u₂} [Category.{v₂} D] [Abelian D]
 
-/-- For an exact functor `F`, applying `F` to a complex degreewise and taking `n`-th homology
-agrees with taking `n`-th homology and then applying `F`. -/
-noncomputable def exactFunctorHomologyIso
-    (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    (n : ℤ) :
-    F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) n ≅
-      HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n ⋙ F :=
-  NatIso.ofComponents (fun K ↦ (K.sc n).mapHomologyIso F) (fun φ ↦
-    ShortComplex.mapHomologyIso_hom_naturality
-      ((HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) n).map φ) F)
-
 /-- **An exact functor commutes with the homology of derived objects.** For an exact functor
 `F`, the induced functor on unbounded derived categories commutes with the cohomology functors:
 `F^D ⋙ Hⁿ ≅ Hⁿ ⋙ F`.
@@ -77,7 +66,7 @@ noncomputable def exactFunctorDerivedHomologyIso
     (Functor.isoWhiskerRight F.mapDerivedCategoryFactors (DerivedCategory.homologyFunctor D n) ≪≫
       Functor.isoWhiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
         (DerivedCategory.homologyFunctorFactors D n) ≪≫
-      exactFunctorHomologyIso F n ≪≫
+      Functor.mapHomologicalComplexHomologyFunctorIso F n ≪≫
       Functor.isoWhiskerRight (DerivedCategory.homologyFunctorFactors C n).symm F)
 
 end DCAG.Cohomology.SupportedComplexes

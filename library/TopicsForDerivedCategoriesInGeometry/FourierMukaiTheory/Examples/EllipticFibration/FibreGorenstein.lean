@@ -51,9 +51,6 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
 
--- the pullbacks of presheaves are those of AxiomMath's statement of Stacks 0E19
-attribute [local instance high] hasPullback_presheaf_GorensteinLocus
-
 /-- **The fibre scheme of a proper Gorenstein morphism is Gorenstein**: for `f : Y ⟶ X` proper and
 Gorenstein with `X` Noetherian, a representative `x : Spec k ⟶ X` and an identification
 `e : W ≅ Y ×_X Spec k` of the projection to `Spec k` with `π : W ⟶ Spec k`, the scheme `W` is

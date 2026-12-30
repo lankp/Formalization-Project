@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Tag 0B8N (b) without any sheafification hypothesis on the slice sites
@@ -88,6 +89,7 @@ moves the check to elaboration, which does see through it, and needs no option.
 @[expose] public section
 
 open CategoryTheory Limits Opposite MonoidalCategory
+open DCAG (ringPresheaf)
 
 open scoped TensorProduct
 
@@ -285,18 +287,18 @@ namespace DCAG.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {O : Cᵒᵖ ⥤ CommRingCat.{w}}
-  {hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)}
+  {hO : Presheaf.IsSheaf J (ringPresheaf O)}
 
 /-- **Stacks Project, Tag 0B8N (b), algebraic core, with no sheafification hypothesis.** This
 is `DCAG.SheafOfModules.isSplitMono_of_dualBasis` with
 `[J.WEqualsLocallyBijective AddCommGrpCat.{w}]` deleted: the retraction comes from
 `DCAG.Sites.homEquivOfIsLocallyBijective`. -/
 theorem isSplitMono_of_dualBasis'
-    {Lp Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    {Lp Np : PresheafOfModules.{w} (ringPresheaf
       O)}
     (hLp : Presheaf.IsSheaf J Lp.presheaf)
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     [PresheafOfModules.IsLocallySurjective J ψ] [PresheafOfModules.IsLocallyInjective J ψ]
     {n : ℕ} (x : Fin n → Lp.sections) (y : Fin n → Np.sections)
     (c : ∀ W : Cᵒᵖ, Fin n → O.obj W)
@@ -337,12 +339,12 @@ theorem isSplitMono_of_dualBasis'
 site.** This is `DCAG.SheafOfModules.exists_isSplitMono_over` with
 `[(J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]` deleted. -/
 theorem exists_isSplitMono_over' (V : C)
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
-    {Lp Np : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    (hO : Presheaf.IsSheaf J (ringPresheaf O))
+    {Lp Np : PresheafOfModules.{w} (ringPresheaf
       O)}
     (hLp : Presheaf.IsSheaf J Lp.presheaf)
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O)))
+      (ringPresheaf O)))
     [PresheafOfModules.IsLocallySurjective J ψ] [PresheafOfModules.IsLocallyInjective J ψ]
     {n : ℕ} (x : Fin n → Lp.obj (op V)) (y : Fin n → Np.obj (op V))
     (hxy : ∑ j, ψ.app (op V) (x j ⊗ₜ y j) = (1 : O.obj (op V))) :
@@ -358,19 +360,19 @@ theorem exists_isSplitMono_over' (V : C)
     (hLp := (Over.forget V).op_comp_isSheaf_of_isSheaf (J.over V) J _ hLp)
     (slicePairing V ψ) (fun j => sliceSection V (x j)) (fun j => sliceSection V (y j))
     (fun W j => (𝟙_ (PresheafOfModules.{w}
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))).map
+      (ringPresheaf O))).map
       (W.unop.hom).op (ψ.app (op V) (x j ⊗ₜ y j)))
     (fun W j => ?_) (fun W => ?_)
   · exact PresheafOfModules.naturality_apply ψ (W.unop.hom).op (x j ⊗ₜ y j)
   · have hs : ∑ j, (𝟙_ (PresheafOfModules.{w}
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))).map
+    (ringPresheaf O))).map
           (W.unop.hom).op (ψ.app (op V) (x j ⊗ₜ y j))
         = (𝟙_ (PresheafOfModules.{w}
-          (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))).map
+          (ringPresheaf O))).map
           (W.unop.hom).op (∑ j, ψ.app (op V) (x j ⊗ₜ y j)) :=
       (map_sum _ _ _).symm
     refine hs.trans ((congrArg (fun z =>
-      (𝟙_ (PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+      (𝟙_ (PresheafOfModules.{w} (ringPresheaf
         O))).map
         (W.unop.hom).op z) hxy).trans ?_)
     exact PresheafOfModules.unit_map_one _ _
@@ -382,7 +384,7 @@ direct summand of a finite free module. The two sheafification hypotheses are us
 `DCAG.SheafOfModules.isLocallyInjective_of_universal`; none is needed on the slice sites. -/
 @[stacks 0B8N "(b), invertible_local_summand"]
 theorem exists_cover_isDirectSummand_finiteFree
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (hO : Presheaf.IsSheaf J (ringPresheaf O))
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
       [IsInvertible O hO L] (U : C) :
     ∃ (I : Type (max u v)) (V : I → C) (f : ∀ i, V i ⟶ U),
@@ -395,7 +397,7 @@ theorem exists_cover_isDirectSummand_finiteFree
             IsSplitMono s := by
   classical
   obtain ⟨Lp, hLp, rfl⟩ : ∃ (Lp : PresheafOfModules.{w}
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (ringPresheaf O))
       (hLp : Presheaf.IsSheaf J Lp.presheaf),
       L = (⟨Lp, hLp⟩ : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf
         O hO)) :=

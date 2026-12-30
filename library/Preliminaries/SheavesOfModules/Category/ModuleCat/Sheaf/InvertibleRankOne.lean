@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Invertible sheaves of modules and dual pairings
@@ -132,13 +133,10 @@ attribute [local instance] monoidalCategoryPresheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
 
 /-- A sheaf of `O`-modules is *trivial* when it is isomorphic, as an `O`-module, to `O` itself. -/
--- NO `stacks 01CS "trivial"` ATTRIBUTE HERE, DELIBERATELY. Tag 01CS's `trivial` note is
--- registered on `AlgebraicGeometry.SheafOfModules.IsTrivial`
--- (`library/Preliminaries/SheavesOfModules/Invertible.lean`:230), which states the same thing over
--- the same structure sheaf; this one does not claim it a second time.
+@[stacks 01CS "trivial"]
 abbrev IsTrivial (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf
   O hO)) : Prop :=
   Nonempty (L ≅ SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf O

@@ -42,6 +42,7 @@ universe u v u₁ v₁
 
 namespace AlgebraicGeometry.Space
 
+@[stacks 0444 "the action groupoid itself"]
 private noncomputable def actionGroupoid
     {S : Scheme.{u}} (U : Over S) (G : Type v) [Group G] [Small.{u} G]
     (a : G →* Aut U)

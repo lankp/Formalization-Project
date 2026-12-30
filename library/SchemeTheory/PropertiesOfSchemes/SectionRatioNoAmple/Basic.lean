@@ -9,6 +9,7 @@ module
 public import SchemeTheory.PropertiesOfSchemes.SectionExtensionNoAmple.Cover
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Consumers
 public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorLargePowersReduction
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Section ratios without ampleness
@@ -40,9 +41,9 @@ replaced by the existence of enough sections.
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open DCAG.Ample DCAG.NonvanishingOpen
 open DCAG.AmpleFiniteAvoidance
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.GradedSections (powSections)
 open DCAG.SectionProduct (globalSection)
 open DCAG.TensorPowerTrivialize (sectionPow powDeg)
@@ -81,12 +82,12 @@ theorem exists_ratio_of_quasiCompact_cover {N : ℕ} (a : powSections L N)
     (hcaff : ∀ i, IsAffineOpen (V i))
     (hqc : ∀ i j, IsCompact ((V i ⊓ V j : X.Opens) : Set X))
     (hcover : (⊤ : X.Opens) ≤ ⨆ i, V i) (g : Γ(X, U)) :
-    ∃ (p : ℕ) (t σ : Γ(natTensorPow L p, ⊤)),
-      U ≤ nonvanishingOpen X (natTensorPow L p) σ ∧ resTop U t = g • resTop U σ := by
+    ∃ (p : ℕ) (t σ : Γ(tensorPow L p, ⊤)),
+      U ≤ nonvanishingOpen X (tensorPow L p) σ ∧ resTop U t = g • resTop U σ := by
   classical
-  have hVle : ∀ i, V i ≤ nonvanishingOpen X (natTensorPow L N) (globalSection X _ (c i)) :=
+  have hVle : ∀ i, V i ≤ nonvanishingOpen X (tensorPow L N) (globalSection X _ (c i)) :=
     fun i => (nvOpen_eq L (c i)) ▸ hV i
-  choose f hf using fun i : ι => exists_resTop_eq_smul (natTensorPow L N)
+  choose f hf using fun i : ι => exists_resTop_eq_smul (tensorPow L N)
     (globalSection X _ (c i)) (globalSection X _ a) (hVle i)
   have hD : ∀ i, U ⊓ V i = X.basicOpen (f i) := fun i => by
     rw [← hU]
@@ -111,7 +112,7 @@ theorem exists_ratio_of_quasiCompact_cover {N : ℕ} (a : powSections L N)
     rw [← map_res_res h (hDV i) (f i ^ (k - e i) * z i)]
     simp only [map_mul, map_pow, h0, map_res_res]
     rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel (hk i)]
-  choose w hw using fun (i j : ι) => exists_resTop_eq_smul (natTensorPow L N)
+  choose w hw using fun (i j : ι) => exists_resTop_eq_smul (tensorPow L N)
     (globalSection X _ (c i)) (globalSection X _ (c j))
     ((inf_le_left : V i ⊓ V j ≤ V i).trans (hVle i))
   obtain ⟨fA, hfA⟩ : ∃ fA : (i j : ι) → Γ(X, V i ⊓ V j), ∀ i j,
@@ -121,11 +122,11 @@ theorem exists_ratio_of_quasiCompact_cover {N : ℕ} (a : powSections L N)
       = X.presheaf.map (homOfLE (inf_le_right : V i ⊓ V j ≤ V j)).op (f j) * w i j := by
     intro i j
     rw [hfA]
-    refine smul_resTop_injective (natTensorPow L N) (globalSection X _ (c i))
+    refine smul_resTop_injective (tensorPow L N) (globalSection X _ (c i))
       ((inf_le_left : V i ⊓ V j ≤ V i).trans (hVle i)) ?_
-    rw [← resTop_eq_smul_of_le (natTensorPow L N) (inf_le_left : V i ⊓ V j ≤ V i) (f i) (hf i),
+    rw [← resTop_eq_smul_of_le (tensorPow L N) (inf_le_left : V i ⊓ V j ≤ V i) (f i) (hf i),
       mul_smul, ← hw i j,
-      ← resTop_eq_smul_of_le (natTensorPow L N) (inf_le_right : V i ⊓ V j ≤ V j) (f j) (hf j)]
+      ← resTop_eq_smul_of_le (tensorPow L N) (inf_le_right : V i ⊓ V j ≤ V j) (f j) (hf j)]
   have hBA : ∀ i j : ι, X.basicOpen (fA i j) ≤ V i ⊓ V j := fun i j => X.basicOpen_le _
   have hBD : ∀ i j : ι, X.basicOpen (fA i j) ≤ X.basicOpen (f i) := fun i j => by
     rw [hfA, X.basicOpen_res]; exact inf_le_right
@@ -193,27 +194,27 @@ theorem exists_ratio_of_quasiCompact_cover {N : ℕ} (a : powSections L N)
     rw [map_mul, map_pow, hcn i le_rfl (hDV i) (hDU i), hK, pow_add]
     ring
   have hcompat0 : ∀ i j : ι,
-      (natTensorPow L (powDeg N K)).presheaf.map
+      (tensorPow L (powDeg N K)).presheaf.map
           (homOfLE (inf_le_left : V i ⊓ V j ≤ V i)).op
           ((f i ^ (q + 1) * cn i) • resTop (V i) (globalSection X _ (sectionPow L (c i) K)))
-        = (natTensorPow L (powDeg N K)).presheaf.map
+        = (tensorPow L (powDeg N K)).presheaf.map
           (homOfLE (inf_le_right : V i ⊓ V j ≤ V j)).op
           ((f j ^ (q + 1) * cn j) • resTop (V j)
             (globalSection X _ (sectionPow L (c j) K))) := by
     intro i j
     rw [Scheme.Modules.map_smul, res_resTop, Scheme.Modules.map_smul, res_resTop, hβ i j,
       smul_smul, hγA i j]
-  have hcompat : TopCat.Presheaf.IsCompatible (natTensorPow L (powDeg N K)).presheaf V
+  have hcompat : TopCat.Presheaf.IsCompatible (tensorPow L (powDeg N K)).presheaf V
       (fun i => (f i ^ (q + 1) * cn i) •
         resTop (V i) (globalSection X _ (sectionPow L (c i) K))) := hcompat0
   obtain ⟨t, ht, -⟩ := TopCat.Sheaf.existsUnique_gluing'
-    (⟨(natTensorPow L (powDeg N K)).presheaf, (natTensorPow L (powDeg N K)).isSheaf⟩ :
+    (⟨(tensorPow L (powDeg N K)).presheaf, (tensorPow L (powDeg N K)).isSheaf⟩ :
       TopCat.Sheaf Ab X) V ⊤ (fun _ => homOfLE le_top) hcover _ hcompat
   refine ⟨powDeg N K, t, globalSection X _ (sectionPow L a K), ?_, ?_⟩
   · rw [← hU]
     exact (DCAG.TensorPowerTrivialize.nonvanishingOpen_sectionPow L a K).ge
   · refine TopCat.Presheaf.IsSheaf.section_ext
-      (natTensorPow L (powDeg N K)).isSheaf (U := op U) fun x hx => ?_
+      (tensorPow L (powDeg N K)).isSheaf (U := op U) fun x hx => ?_
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp
       (hcover (TopologicalSpace.Opens.mem_top x))
     refine ⟨X.basicOpen (f i), hDU i, ?_, ?_⟩
@@ -222,7 +223,7 @@ theorem exists_ratio_of_quasiCompact_cover {N : ℕ} (a : powSections L N)
           resTop (V i) (globalSection X _ (sectionPow L (c i) K)) := ht i
       rw [res_resTop, ← res_resTop t (hDV i), hti, Scheme.Modules.map_smul, res_resTop,
         Scheme.Modules.map_smul, res_resTop,
-        resTop_eq_smul_of_le (natTensorPow L (powDeg N K)) (hDV i) (f i ^ (K + 1)) (hσ i),
+        resTop_eq_smul_of_le (tensorPow L (powDeg N K)) (hDV i) (f i ^ (K + 1)) (hσ i),
         map_pow, smul_smul, hγD i]
 
 end Glue

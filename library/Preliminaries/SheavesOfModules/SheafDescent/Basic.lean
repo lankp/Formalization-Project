@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.SheavesOfModules.InvertibleLocallyFree.Basic
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The inverse of a locally trivial sheaf of modules
@@ -29,7 +30,7 @@ isomorphisms.
   is, a compatible family of `O(W)`-linear isomorphisms `P(W) ≅ O(W)` for `W` lying over `U`.
 * `DCAG.SheafDescent.tensorFun`: the sheafified tensor functor, written with the monoidal
   structure of presheaves of modules over
-  `DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O`; it is isomorphic to the
+  `DCAG.ringPresheaf O`; it is isomorphic to the
   sheaf tensor bifunctor (`DCAG.SheafDescent.tensorFunIso`), and even equal to it
   (`DCAG.SheafDescent.tensorFun_eq`).
 
@@ -79,25 +80,26 @@ Everything is indexed by `structureRingPresheaf O` rather than by
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Limits Opposite DCAG.SheafOfModules.TensorSheafification
+open DCAG (ringPresheaf)
 
 universe v u w
 
 namespace DCAG.SheafDescent
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v w})
-  (P : PresheafOfModules.{max u v w} (structureRingPresheaf O))
+  (P : PresheafOfModules.{max u v w} (ringPresheaf O))
 
 /-- The restriction maps of `O` compose. -/
 theorem ringMap_comp_apply {W W' U : C} (h : W ⟶ U) (h' : W' ⟶ W)
-    (r : (structureRingPresheaf O).obj (op U)) :
-    (structureRingPresheaf O).map (h' ≫ h).op r =
-      (structureRingPresheaf O).map h'.op ((structureRingPresheaf O).map h.op r) := by
+    (r : (ringPresheaf O).obj (op U)) :
+    (ringPresheaf O).map (h' ≫ h).op r =
+      (ringPresheaf O).map h'.op ((ringPresheaf O).map h.op r) := by
   rw [op_comp, CategoryTheory.Functor.map_comp]
   rfl
 
 /-- The restriction map of `O` along an identity is the identity. -/
-theorem ringMap_id_apply {U : C} (r : (structureRingPresheaf O).obj (op U)) :
-    (structureRingPresheaf O).map (𝟙 U).op r = r := by
+theorem ringMap_id_apply {U : C} (r : (ringPresheaf O).obj (op U)) :
+    (ringPresheaf O).map (𝟙 U).op r = r := by
   rw [op_id, CategoryTheory.Functor.map_id]
   rfl
 
@@ -107,11 +109,11 @@ forms on the sections of `P` over the objects `W` lying over `U`, compatible wit
 structure DualSection (U : Cᵒᵖ) where
   /-- The linear form attached to an object `W` lying over `U` by a map `h`. -/
   app (W : C) (h : W ⟶ U.unop) :
-    (P.obj (op W) : Type max u v w) →ₗ[((structureRingPresheaf O).obj (op W) : Type max u v w)]
-      ((structureRingPresheaf O).obj (op W) : Type max u v w)
+    (P.obj (op W) : Type max u v w) →ₗ[((ringPresheaf O).obj (op W) : Type max u v w)]
+      ((ringPresheaf O).obj (op W) : Type max u v w)
   /-- The forms are compatible with the restriction maps of `P` and of `O`. -/
   naturality {W W' : C} (h : W ⟶ U.unop) (h' : W' ⟶ W) (m : P.obj (op W)) :
-    app W' (h' ≫ h) (P.map h'.op m) = (structureRingPresheaf O).map h'.op (app W h m)
+    app W' (h' ≫ h) (P.map h'.op m) = (ringPresheaf O).map h'.op (app W h m)
 
 namespace DualSection
 
@@ -127,8 +129,8 @@ instance : Zero (DualSection O P U) where
   zero :=
     { app := fun _ _ ↦ 0
       naturality := fun {_ _} _ h' _ ↦ by
-        change (0 : ((structureRingPresheaf O).obj (op _) : Type max u v w)) =
-          (structureRingPresheaf O).map h'.op 0
+        change (0 : ((ringPresheaf O).obj (op _) : Type max u v w)) =
+          (ringPresheaf O).map h'.op 0
         rw [map_zero] }
 
 /-- The linear forms of the zero dual section vanish. -/
@@ -141,7 +143,7 @@ instance : Add (DualSection O P U) where
     { app := fun W h ↦ φ.app W h + ψ.app W h
       naturality := fun {_ _} h h' m ↦ by
         change φ.app _ (h' ≫ h) (P.map h'.op m) + ψ.app _ (h' ≫ h) (P.map h'.op m) =
-          (structureRingPresheaf O).map h'.op (φ.app _ h m + ψ.app _ h m)
+          (ringPresheaf O).map h'.op (φ.app _ h m + ψ.app _ h m)
         rw [map_add, φ.naturality, ψ.naturality] }
 
 /-- The linear forms of a sum of dual sections are the sums of the linear forms. -/
@@ -154,7 +156,7 @@ instance : Neg (DualSection O P U) where
     { app := fun W h ↦ -φ.app W h
       naturality := fun {_ _} h h' m ↦ by
         change -φ.app _ (h' ≫ h) (P.map h'.op m) =
-          (structureRingPresheaf O).map h'.op (-φ.app _ h m)
+          (ringPresheaf O).map h'.op (-φ.app _ h m)
         rw [map_neg, φ.naturality] }
 
 /-- The linear forms of the negative of a dual section are the negated linear forms. -/
@@ -173,46 +175,46 @@ instance : AddCommGroup (DualSection O P U) where
 
 /-- A section `r` of `O` over `U` scales a dual section: the form over `h : W ⟶ U` is multiplied
 by the restriction of `r` along `h`. -/
-instance : SMul ((structureRingPresheaf O).obj U : Type max u v w) (DualSection O P U) where
+instance : SMul ((ringPresheaf O).obj U : Type max u v w) (DualSection O P U) where
   smul r φ :=
-    { app := fun W h ↦ (structureRingPresheaf O).map h.op r • φ.app W h
+    { app := fun W h ↦ (ringPresheaf O).map h.op r • φ.app W h
       naturality := fun {_ _} h h' m ↦ by
-        change (structureRingPresheaf O).map (h' ≫ h).op r • φ.app _ (h' ≫ h) (P.map h'.op m) =
-          (structureRingPresheaf O).map h'.op
-            ((structureRingPresheaf O).map h.op r • φ.app _ h m)
+        change (ringPresheaf O).map (h' ≫ h).op r • φ.app _ (h' ≫ h) (P.map h'.op m) =
+          (ringPresheaf O).map h'.op
+            ((ringPresheaf O).map h.op r • φ.app _ h m)
         rw [smul_eq_mul, smul_eq_mul, map_mul, ringMap_comp_apply, φ.naturality] }
 
 /-- The linear forms of `r • φ` are those of `φ` multiplied by the restrictions of `r`. -/
-@[simp] theorem smul_app (r : (structureRingPresheaf O).obj U) (φ : DualSection O P U)
+@[simp] theorem smul_app (r : (ringPresheaf O).obj U) (φ : DualSection O P U)
     (W : C) (g : W ⟶ U.unop) (m : P.obj (op W)) :
-    (r • φ).app W g m = (structureRingPresheaf O).map g.op r • φ.app W g m := rfl
+    (r • φ).app W g m = (ringPresheaf O).map g.op r • φ.app W g m := rfl
 
 /-- The dual sections over `U` form a module over the sections of `O` over `U`. -/
-instance : Module ((structureRingPresheaf O).obj U : Type max u v w) (DualSection O P U) where
+instance : Module ((ringPresheaf O).obj U : Type max u v w) (DualSection O P U) where
   one_smul a := by
     ext W g m
-    change (structureRingPresheaf O).map g.op 1 • a.app W g m = a.app W g m
+    change (ringPresheaf O).map g.op 1 • a.app W g m = a.app W g m
     rw [map_one, one_smul]
   mul_smul r s a := by
     ext W g m
-    change (structureRingPresheaf O).map g.op (r * s) • a.app W g m =
-      (structureRingPresheaf O).map g.op r • (structureRingPresheaf O).map g.op s • a.app W g m
+    change (ringPresheaf O).map g.op (r * s) • a.app W g m =
+      (ringPresheaf O).map g.op r • (ringPresheaf O).map g.op s • a.app W g m
     rw [map_mul, mul_smul]
   smul_zero r := by
     ext W g m
-    exact smul_zero ((structureRingPresheaf O).map g.op r)
+    exact smul_zero ((ringPresheaf O).map g.op r)
   smul_add r a b := by
     ext W g m
-    exact smul_add ((structureRingPresheaf O).map g.op r) (a.app W g m) (b.app W g m)
+    exact smul_add ((ringPresheaf O).map g.op r) (a.app W g m) (b.app W g m)
   add_smul r s a := by
     ext W g m
-    change (structureRingPresheaf O).map g.op (r + s) • a.app W g m =
-      (structureRingPresheaf O).map g.op r • a.app W g m +
-        (structureRingPresheaf O).map g.op s • a.app W g m
+    change (ringPresheaf O).map g.op (r + s) • a.app W g m =
+      (ringPresheaf O).map g.op r • a.app W g m +
+        (ringPresheaf O).map g.op s • a.app W g m
     rw [map_add, add_smul]
   zero_smul a := by
     ext W g m
-    change (structureRingPresheaf O).map g.op 0 • a.app W g m = 0
+    change (ringPresheaf O).map g.op 0 • a.app W g m = 0
     rw [map_zero, zero_smul]
 
 /-- Restriction of a dual section along a morphism of the site. -/
@@ -231,10 +233,10 @@ end DualSection
 
 /-- The dual of a presheaf of modules: over `U` its sections are the `O`-linear forms on the
 sections of `P` over the objects lying over `U`. -/
-noncomputable def dual : PresheafOfModules.{max u v w} (structureRingPresheaf O) where
+noncomputable def dual : PresheafOfModules.{max u v w} (ringPresheaf O) where
   obj U := ModuleCat.of _ (DualSection O P U)
   map {_ U'} f := ModuleCat.ofHom
-      (Y := (ModuleCat.restrictScalars ((structureRingPresheaf O).map f).hom).obj
+      (Y := (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).obj
         (ModuleCat.of _ (DualSection O P U')))
     { toFun := fun φ ↦ φ.restrict f
       map_add' := fun _ _ ↦ rfl
@@ -250,7 +252,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The evaluation morphism from `P` tensored with its dual to the monoidal unit: a section is
 evaluated at the identity of the object over which it lives. -/
 noncomputable def ev :
-    P ⊗ dual O P ⟶ 𝟙_ (PresheafOfModules.{max u v w} (structureRingPresheaf O)) where
+    P ⊗ dual O P ⟶ 𝟙_ (PresheafOfModules.{max u v w} (ringPresheaf O)) where
   app U := ModuleCat.MonoidalCategory.tensorLift
     (fun (m : P.obj U) (φ : DualSection O P U) ↦ φ.app U.unop (𝟙 U.unop) m)
     (fun m m' _ ↦ map_add _ m m') (fun a m _ ↦ map_smul _ a m) (fun _ _ _ ↦ rfl)
@@ -261,7 +263,7 @@ noncomputable def ev :
     have h := φ.naturality (𝟙 U.unop) f.unop m
     rw [Category.comp_id] at h
     change φ.app _ (𝟙 V.unop ≫ f.unop) (P.map f.unop.op m) =
-      (structureRingPresheaf O).map f.unop.op (φ.app _ (𝟙 U.unop) m)
+      (ringPresheaf O).map f.unop.op (φ.app _ (𝟙 U.unop) m)
     rw [Category.id_comp]
     exact h
 
@@ -270,11 +272,11 @@ of `P` to those of `O`, for every object `W` lying over `U`, compatible with res
 structure Trivialization (U : C) where
   /-- The isomorphism on sections over an object `W` lying over `U` by a map `h`. -/
   θ (W : C) (h : W ⟶ U) :
-    (P.obj (op W) : Type max u v w) ≃ₗ[((structureRingPresheaf O).obj (op W) : Type max u v w)]
-      ((structureRingPresheaf O).obj (op W) : Type max u v w)
+    (P.obj (op W) : Type max u v w) ≃ₗ[((ringPresheaf O).obj (op W) : Type max u v w)]
+      ((ringPresheaf O).obj (op W) : Type max u v w)
   /-- The isomorphisms are compatible with the restriction maps of `P` and of `O`. -/
   θ_naturality {W W' : C} (h : W ⟶ U) (h' : W' ⟶ W) (m : P.obj (op W)) :
-    θ W' (h' ≫ h) (P.map h'.op m) = (structureRingPresheaf O).map h'.op (θ W h m)
+    θ W' (h' ≫ h) (P.map h'.op m) = (ringPresheaf O).map h'.op (θ W h m)
 
 namespace Trivialization
 
@@ -314,7 +316,7 @@ theorem θ_basisAt {W : C} (h : W ⟶ U) : t.θ W h (t.basisAt h) = 1 := by
 its value on the local basis element. -/
 theorem naturality_basisAt (φ : DualSection O P (op U)) {W : C} (h : W ⟶ U) :
     φ.app W h (t.basisAt h) =
-      (structureRingPresheaf O).map h.op (φ.app U (𝟙 U) t.basis) := by
+      (ringPresheaf O).map h.op (φ.app U (𝟙 U) t.basis) := by
   simpa [basisAt] using φ.naturality (𝟙 U) h t.basis
 
 /-- Every section of `P` over `W` is its image under the trivialization times the restricted
@@ -337,18 +339,18 @@ theorem dualSection_spec (φ : DualSection O P (op U)) :
 equals `m ⊗ₜ φ`. -/
 theorem evInv_ev_tmul (m : P.obj (op U)) (φ : DualSection O P (op U)) :
     (t.θ U (𝟙 U)).symm (φ.app U (𝟙 U) m)
-        ⊗ₜ[((structureRingPresheaf O).obj (op U) : Type max u v w)] t.dualSection =
-      m ⊗ₜ[((structureRingPresheaf O).obj (op U) : Type max u v w)] φ := by
+        ⊗ₜ[((ringPresheaf O).obj (op U) : Type max u v w)] t.dualSection =
+      m ⊗ₜ[((ringPresheaf O).obj (op U) : Type max u v w)] φ := by
   have hφ := t.dualSection_spec φ
   have hev : φ.app U (𝟙 U) m = φ.app U (𝟙 U) t.basis * t.θ U (𝟙 U) m := by
     conv_lhs => rw [hφ]
     rw [DualSection.smul_app, dualSection_app, ringMap_id_apply, smul_eq_mul]
   have hsym : (t.θ U (𝟙 U)).symm (φ.app U (𝟙 U) m) = φ.app U (𝟙 U) t.basis • m := by
     rw [hev, ← smul_eq_mul, map_smul, LinearEquiv.symm_apply_apply]
-  have hmk : m ⊗ₜ[((structureRingPresheaf O).obj (op U) : Type max u v w)]
+  have hmk : m ⊗ₜ[((ringPresheaf O).obj (op U) : Type max u v w)]
         (φ.app U (𝟙 U) t.basis • t.dualSection) =
       φ.app U (𝟙 U) t.basis •
-        m ⊗ₜ[((structureRingPresheaf O).obj (op U) : Type max u v w)] t.dualSection :=
+        m ⊗ₜ[((ringPresheaf O).obj (op U) : Type max u v w)] t.dualSection :=
     map_smul (TensorProduct.mk _ _ _ m) _ t.dualSection
   rw [hsym, ← TensorProduct.smul_tmul', ← hmk, ← hφ]
 
@@ -357,8 +359,8 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Evaluation on sections over `U` is an isomorphism, as soon as `P` is trivialized over `U`. -/
 noncomputable def evAppEquiv :
     ((P ⊗ dual O P).obj (op U) : Type max u v w)
-      ≃ₗ[((structureRingPresheaf O).obj (op U) : Type max u v w)]
-      ((structureRingPresheaf O).obj (op U) : Type max u v w) :=
+      ≃ₗ[((ringPresheaf O).obj (op U) : Type max u v w)]
+      ((ringPresheaf O).obj (op U) : Type max u v w) :=
   LinearEquiv.ofLinearMap ((ev O P).app (op U)).hom
     { toFun := fun r ↦ (t.θ U (𝟙 U)).symm r ⊗ₜ t.dualSection
       map_add' := fun r s ↦ by rw [map_add]; exact TensorProduct.add_tmul _ _ _
@@ -384,7 +386,7 @@ variable {J : GrothendieckTopology C} {I : Type*} {Y : I → C}
 covering the terminal object. -/
 theorem isLocallySurjective_ev (hY : J.CoversTop Y) (t : ∀ i, Trivialization O P (Y i)) :
     Presheaf.IsLocallySurjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf O)).map (ev O P)) where
+      ((PresheafOfModules.toPresheaf (ringPresheaf O)).map (ev O P)) where
   imageSieve_mem {U} s := by
     refine J.superset_covering ?_ (hY U)
     rintro W g ⟨i, ⟨k⟩⟩
@@ -394,17 +396,17 @@ theorem isLocallySurjective_ev (hY : J.CoversTop Y) (t : ∀ i, Trivialization O
 covering the terminal object. -/
 theorem isLocallyInjective_ev (hY : J.CoversTop Y) (t : ∀ i, Trivialization O P (Y i)) :
     Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (structureRingPresheaf O)).map (ev O P)) where
+      ((PresheafOfModules.toPresheaf (ringPresheaf O)).map (ev O P)) where
   equalizerSieve_mem {V} x y h := by
     refine J.superset_covering ?_ (hY V.unop)
     rintro W g ⟨i, ⟨k⟩⟩
     refine ((t i).comp k).bijective_ev_app.injective ?_
     have key (z : (P ⊗ dual O P).obj V) : (ev O P).app (op W) ((P ⊗ dual O P).map g.op z) =
-        (PresheafOfModules.unit (structureRingPresheaf O)).map g.op ((ev O P).app V z) :=
+        (PresheafOfModules.unit (ringPresheaf O)).map g.op ((ev O P).app V z) :=
       PresheafOfModules.naturality_apply (ev O P) g.op z
     exact (key x).trans (Eq.trans (congrArg _ h) (key y).symm)
 
-variable (hO : Presheaf.IsSheaf J (structureRingPresheaf O))
+variable (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
   [HasWeakSheafify J AddCommGrpCat.{max u v w}]
 
@@ -412,7 +414,7 @@ variable (hO : Presheaf.IsSheaf J (structureRingPresheaf O))
 family of objects covering the terminal object. -/
 theorem isIso_sheafify_map_ev (hY : J.CoversTop Y) (t : ∀ i, Trivialization O P (Y i)) :
     IsIso ((DCAG.SheafOfModules.TensorSheafification.sheafify O hO).map (ev O P)) := by
-  have hW : J.W ((PresheafOfModules.toPresheaf (structureRingPresheaf O)).map (ev O P)) :=
+  have hW : J.W ((PresheafOfModules.toPresheaf (ringPresheaf O)).map (ev O P)) :=
     (J.W_iff_isLocallyBijective _).2
       ⟨isLocallyInjective_ev O P hY t, isLocallySurjective_ev O P hY t⟩
   exact Localization.inverts
@@ -433,7 +435,7 @@ open AlgebraicGeometry.SheafOfModules DCAG.InvertibleLocallyFree
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {J : GrothendieckTopology C}
-  (hO : Presheaf.IsSheaf J (structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
   [HasWeakSheafify J AddCommGrpCat.{max u v w}]
 
@@ -453,7 +455,7 @@ noncomputable def Trivialization.ofIso {X : C}
 
 /-- The sheafified tensor functor, written with the monoidal structure of presheaves of modules
 over `structureRingPresheaf O`, with a presheaf as the fixed tensor factor. -/
-noncomputable abbrev tensorFun (A : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+noncomputable abbrev tensorFun (A : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     SheafOfModules.{max u v w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) ⥤
       SheafOfModules.{max u v w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) :=
   SheafOfModules.forget _ ⋙ tensorLeft A ⋙ DCAG.SheafOfModules.TensorSheafification.sheafify O hO
@@ -473,7 +475,7 @@ noncomputable def tensorFunIso (A : SheafOfModules.{max u v w}
 
 /-- Sheafifying the second factor does not change the sheafification of a tensor product. -/
 noncomputable def sheafifyTensorLeftIso
-    (A B : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (A B : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     (DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj (A ⊗ B) ≅
       (DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj (A ⊗
         ((DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj B).val) :=
@@ -485,7 +487,7 @@ noncomputable def sheafifyTensorLeftIso
 
 /-- Sheafifying the first factor does not change the sheafification of a tensor product. -/
 noncomputable def sheafifyTensorRightIso
-    (A B : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (A B : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     (DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj (A ⊗ B) ≅
       (DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj
         (((DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj A).val ⊗ B) :=
@@ -497,7 +499,7 @@ noncomputable def sheafifyTensorRightIso
 
 /-- The sheafification unit, tensored on the left by `B` and sheafified. -/
 noncomputable def tensorLeftSheafifyUnit
-    (B : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (B : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     tensorLeft B ⋙ DCAG.SheafOfModules.TensorSheafification.sheafify O hO ⟶
       (DCAG.SheafOfModules.TensorSheafification.sheafify O hO ⋙ SheafOfModules.forget _) ⋙
         tensorLeft B ⋙ DCAG.SheafOfModules.TensorSheafification.sheafify O hO :=
@@ -507,7 +509,7 @@ noncomputable def tensorLeftSheafifyUnit
 
 /-- Each component of `tensorLeftSheafifyUnit` is an isomorphism. -/
 theorem isIso_tensorLeftSheafifyUnit_app
-    (B Q : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (B Q : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     IsIso ((tensorLeftSheafifyUnit O hO B).app Q) :=
   DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerLeft O hO B
     (DCAG.SheafOfModules.TensorSheafification.toSheafify O hO Q)
@@ -515,7 +517,7 @@ theorem isIso_tensorLeftSheafifyUnit_app
 
 /-- Tensoring on the left by `B` commutes with sheafification, after sheafification. -/
 noncomputable def tensorLeftSheafifyUnitIso
-    (B : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (B : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     tensorLeft B ⋙ DCAG.SheafOfModules.TensorSheafification.sheafify O hO ≅
       (DCAG.SheafOfModules.TensorSheafification.sheafify O hO ⋙ SheafOfModules.forget _) ⋙
         tensorLeft B ⋙ DCAG.SheafOfModules.TensorSheafification.sheafify O hO :=
@@ -526,18 +528,18 @@ noncomputable def tensorLeftSheafifyUnitIso
 
 /-- The sheafification unit, tensored on the right and sheafified. -/
 noncomputable def tensorRightSheafifyUnit
-    (A : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (A : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     tensorLeft A ⋙ DCAG.SheafOfModules.TensorSheafification.sheafify O hO ⟶
       tensorLeft (((DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj A).val) ⋙
         DCAG.SheafOfModules.TensorSheafification.sheafify O hO :=
   Functor.whiskerRight
-    ((curriedTensor (PresheafOfModules.{max u v w} (structureRingPresheaf O))).map
+    ((curriedTensor (PresheafOfModules.{max u v w} (ringPresheaf O))).map
       (DCAG.SheafOfModules.TensorSheafification.toSheafify O hO A))
         (DCAG.SheafOfModules.TensorSheafification.sheafify O hO)
 
 /-- Each component of `tensorRightSheafifyUnit` is an isomorphism. -/
 theorem isIso_tensorRightSheafifyUnit_app
-    (A Q : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (A Q : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     IsIso ((tensorRightSheafifyUnit O hO A).app Q) :=
   DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight O hO
     (DCAG.SheafOfModules.TensorSheafification.toSheafify O hO A) Q
@@ -546,7 +548,7 @@ theorem isIso_tensorRightSheafifyUnit_app
 /-- Replacing the tensoring object by its sheafification does not change the sheafified tensor
 functor. -/
 noncomputable def tensorRightSheafifyUnitIso
-    (A : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (A : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     tensorLeft A ⋙ DCAG.SheafOfModules.TensorSheafification.sheafify O hO ≅
       tensorLeft (((DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj A).val) ⋙
         DCAG.SheafOfModules.TensorSheafification.sheafify O hO :=
@@ -558,7 +560,7 @@ noncomputable def tensorRightSheafifyUnitIso
 /-- The composite of two sheafified tensor functors is the sheafified tensor functor of the
 sheafified tensor product. -/
 noncomputable def tensorFunComp
-    (A B : PresheafOfModules.{max u v w} (structureRingPresheaf O)) :
+    (A B : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     tensorFun O hO A ⋙ tensorFun O hO B ≅
       tensorFun O hO (((DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj (B ⊗ A)).val)
         :=
@@ -590,7 +592,7 @@ noncomputable def tensorFunComp
 /-- Two tensor functors compose to the identity as soon as the sheafified tensor product of the
 two objects is the structure sheaf. -/
 noncomputable def tensorFunCompUnitIso
-    (A B : PresheafOfModules.{max u v w} (structureRingPresheaf O))
+    (A B : PresheafOfModules.{max u v w} (ringPresheaf O))
     (e : (DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj (B ⊗ A) ≅
       SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
     tensorFun O hO A ⋙ tensorFun O hO B ≅ 𝟭 _ :=

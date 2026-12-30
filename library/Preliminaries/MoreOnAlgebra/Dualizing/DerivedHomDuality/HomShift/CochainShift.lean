@@ -42,6 +42,7 @@ acts only on the source index, so it commutes with the reindexing of the target 
 @[expose] public noncomputable section
 
 open CategoryTheory CochainComplex CochainComplex.HomComplex
+open CochainComplex.KFlatHomotopyTensor (C)
 
 namespace DCAG.DerivedHom.HomShift
 
@@ -76,13 +77,13 @@ variable (R : Type u) [CommRing R]
 
 /-- The Hom complex into a fixed target, as a contravariant functor of the source complex.
 This is `DCAG.DerivedHom.Model.homComplexFunctor` with its covariant variable fixed. -/
-abbrev homComplexInto (I : Model.Complex R) : (Model.Complex R)ᵒᵖ ⥤ Model.Complex R :=
+abbrev homComplexInto (I : C R) : (C R)ᵒᵖ ⥤ C R :=
   (Functor.curry.obj (Model.homComplexFunctor R)).flip.obj I
 
 /-- **Precomposition commutes with shifting the target.** A chain map acts on a cochain by
 composition on the source side, which the target reindexing does not touch. -/
-theorem homComplexTargetShiftIso_naturality {M M' : Model.Complex R} (f : M' ⟶ M)
-    (K : Model.Complex R) (a : ℤ) :
+theorem homComplexTargetShiftIso_naturality {M M' : C R} (f : M' ⟶ M)
+    (K : C R) (a : ℤ) :
     (DCAG.HomComplex.TensorHomMap.precomp R M' M K f)⟦a⟧' ≫ (homComplexTargetShiftIso R M' K
       a).hom =
       (homComplexTargetShiftIso R M K a).hom ≫ DCAG.HomComplex.TensorHomMap.precomp R M' M (K⟦a⟧)
@@ -98,8 +99,8 @@ theorem homComplexTargetShiftIso_naturality {M M' : Model.Complex R} (f : M' ⟶
 
 /-- **Shifting the target of a Hom complex, as an isomorphism of functors of the source
 complex.** -/
-def homComplexIntoShiftIso (K : Model.Complex R) (a : ℤ) :
-    homComplexInto R K ⋙ CategoryTheory.shiftFunctor (Model.Complex R) a ≅
+def homComplexIntoShiftIso (K : C R) (a : ℤ) :
+    homComplexInto R K ⋙ CategoryTheory.shiftFunctor (C R) a ≅
       homComplexInto R (K⟦a⟧) :=
   NatIso.ofComponents (fun M ↦ homComplexTargetShiftIso R M.unop K a) (by
     intro M M' f

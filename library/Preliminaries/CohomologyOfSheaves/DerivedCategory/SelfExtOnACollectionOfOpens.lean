@@ -20,6 +20,7 @@ public import Mathlib.CategoryTheory.Sites.Spaces
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ConnectivityOnABasis
 public import Mathlib.Topology.Sheaves.Functors
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
 
 /-!
 # Negative self-Ext detected on a collection of opens
@@ -96,19 +97,6 @@ def mapDerivedCategoryCompIso (F : C₁ ⥤ C₂) [F.Additive] [PreservesFiniteL
       Functor.isoWhiskerRight
         (Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) (ComplexShape.up ℤ))
         DerivedCategory.Q)
-
-/-- Isomorphic exact functors induce isomorphic functors on unbounded derived categories. -/
-def mapDerivedCategoryCongr {F F' : C₁ ⥤ C₂} [F.Additive] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] [F'.Additive] [PreservesFiniteLimits F']
-    [PreservesFiniteColimits F'] (e : F ≅ F') :
-    F.mapDerivedCategory ≅ F'.mapDerivedCategory :=
-  Localization.liftNatIso DerivedCategory.Q
-    (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
-    (F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-    (F'.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-    F.mapDerivedCategory F'.mapDerivedCategory
-    (Functor.isoWhiskerRight (NatIso.mapHomologicalComplex e (ComplexShape.up ℤ))
-      DerivedCategory.Q)
 
 end Generic
 

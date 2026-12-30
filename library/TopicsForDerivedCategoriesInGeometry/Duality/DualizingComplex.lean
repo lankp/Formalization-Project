@@ -48,7 +48,7 @@ compactification.  Dualizing complexes on algebraic spaces are AxiomMath's
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 namespace DCAG.Duality
 

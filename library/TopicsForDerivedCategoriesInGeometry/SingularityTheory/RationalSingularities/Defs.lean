@@ -92,7 +92,7 @@ That `X` is quasi-excellent, Noetherian and over `ℚ` are hypotheses of the res
 étale cover is a scheme of the site. -/
 @[paper Lan26m "def:rational" "(algebraic spaces)"]
 def HasRationalSingularitiesSpace (X : AlgebraicSpaces B S hS) : Prop :=
-  ∃ (T : BigFppfOver B S hS) (c : Space.yonedaSpace B S hS T ⟶ X),
+  ∃ (T : BigFppfOver B S hS) (c : yonedaSpace B S hS T ⟶ X),
     _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T) ∧
       Space.IsSurjective B S hS c.hom ∧ Space.IsEtale B S hS c.hom ∧
       HasRationalSingularitiesScheme T

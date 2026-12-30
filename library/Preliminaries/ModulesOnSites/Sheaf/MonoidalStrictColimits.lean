@@ -77,7 +77,7 @@ omit [HasWeakSheafify J AddCommGrpCat.{max u v}]
 /-- The structure presheaf of rings of a sheaf of commutative rings is a sheaf, in the spelling
 the strict monoidal structure takes its sheaf condition in. -/
 theorem isSheaf_ringSheaf : Presheaf.IsSheaf J
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf R.obj) :=
+    (ringPresheaf R.obj) :=
   (DCAG.SheafOfModules.Tensor.ringSheaf R).property
 
 /-- Left whiskering in the strict structure is the map of the sheaf tensor bifunctor: both are

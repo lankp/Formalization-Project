@@ -342,7 +342,9 @@ homomorphism of local Noetherian rings. If it is flat and `S` is regular, then `
 @[stacks 00OF "The source's \"local Noetherian and regular\" for `S` is the single class
 `IsRegularLocalRing S` (Definition 00KU), which extends `IsLocalRing` and `IsNoetherianRing`; the
 homomorphism is `algebraMap R S`, flat as `Module.Flat R S` and local as
-`IsLocalHom (algebraMap R S)`, the hypothesis pair of `Module.FaithfullyFlat.of_flat_of_isLocalHom`.", sga "1 I 9.1" "B regular ⇒ A regular"]
+`IsLocalHom (algebraMap R S)`, the hypothesis pair of `Module.FaithfullyFlat.of_flat_of_isLocalHom`.", sga "1 I 9.1" "B regular ⇒ A regular",
+  ega "0 17.3.3",
+  ega "IV 6.5.1"]
 public theorem _root_.IsRegularLocalRing.of_flat_of_isLocalHom {R : Type u} (S : Type v)
     [CommRing R]
     [CommRing S] [IsLocalRing R] [IsNoetherianRing R] [Algebra R S] [Module.Flat R S]

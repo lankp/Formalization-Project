@@ -51,6 +51,7 @@ of `Φ` modulo all but finitely many primes is an autoequivalence.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry.BigFppfOver (terminalObj)
 
 namespace DCAG.Examples.Elliptic
 
@@ -272,7 +273,7 @@ theorem isClosedPt_primeFieldPoint (B : BigFppfSite.{u}) (ℓ : ℕ) [Fact ℓ.P
     rw [show i = terminal.from (Spec (.of (PrimeField.{u} ℓ))) from terminal.hom_ext _ _]
     exact isClosedImmersion_terminal_from_spec_zmod ℓ
   let h := schemePointsHomeomorph B _ B.contains_terminal
-    (AlgebraicSpace.baseObject B _ B.contains_terminal)
+    (terminalObj B _ B.contains_terminal)
   have hr : h '' {primeFieldPoint B ℓ} = Set.range i := by
     have : Subsingleton (Spec (.of (PrimeField.{u} ℓ))) :=
       inferInstanceAs (Subsingleton (PrimeSpectrum (PrimeField.{u} ℓ)))
@@ -286,7 +287,7 @@ geometrically connected curve of genus one.  The prime numbers `ℓ` for which `
 Fourier–Mukai locus of the ideal sheaf of the diagonal are finite in number. -/
 theorem finite_setOf_primeFieldPoint_notMem_FMLocus
     {Y : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
-    (p : Y ⟶ AlgebraicSpace.baseObject B _ B.contains_terminal)
+    (p : Y ⟶ terminalObj B _ B.contains_terminal)
     [IsProper ((BigFppfOver.toScheme B _ B.contains_terminal).map p)]
     [Flat ((BigFppfOver.toScheme B _ B.contains_terminal).map p)]
     {C : Scheme.{u}} {q : C ⟶ (BigFppfOver.toScheme B _ B.contains_terminal).obj Y}
@@ -299,10 +300,10 @@ theorem finite_setOf_primeFieldPoint_notMem_FMLocus
       primeFieldPoint B (ℓ : ℕ) ∉ FMLocus (schemeSpaceMap p) (schemeSpaceMap p)
         (idealSheaf (schemeSpaceMap p))}.Finite := by
   have : IsIntegral ((BigFppfOver.toScheme B _ B.contains_terminal).obj
-    (AlgebraicSpace.baseObject B _ B.contains_terminal)) :=
+    (terminalObj B _ B.contains_terminal)) :=
     isIntegral_terminal
   have : IsNoetherian ((BigFppfOver.toScheme B _ B.contains_terminal).obj
-    (AlgebraicSpace.baseObject B _ B.contains_terminal)) :=
+    (terminalObj B _ B.contains_terminal)) :=
     isNoetherian_terminal
   have h := isOpen_FMLocus_idealSheaf_of_genericFibre p topologicalKrullDim_terminal.le
     hd hg sq
@@ -321,7 +322,7 @@ primes." -/
 @[paper GL26 "ex:generic_elliptic_fibration" "integers"]
 theorem finite_setOf_not_isEquivalenceOn_fibreTransform
     {Y : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
-    (p : Y ⟶ AlgebraicSpace.baseObject B _ B.contains_terminal)
+    (p : Y ⟶ terminalObj B _ B.contains_terminal)
     [IsProper ((BigFppfOver.toScheme B _ B.contains_terminal).map p)]
     [Flat ((BigFppfOver.toScheme B _ B.contains_terminal).map p)]
     {C : Scheme.{u}} {q : C ⟶ (BigFppfOver.toScheme B _ B.contains_terminal).obj Y}
@@ -341,12 +342,12 @@ theorem finite_setOf_not_isEquivalenceOn_fibreTransform
   refine (finite_setOf_primeFieldPoint_notMem_FMLocus p hd hg sq).subset fun ℓ hℓ hmem ↦ hℓ ?_
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
   have : IsNoetherian ((BigFppfOver.toScheme B _ B.contains_terminal).obj
-    (AlgebraicSpace.baseObject B _ B.contains_terminal)) :=
+    (terminalObj B _ B.contains_terminal)) :=
     isNoetherian_terminal
   have hF : IsProperHom F := (isProper_yoneda_map_iff p).2 ‹_›
   have hfl : IsFlatHom F := isFlat_yoneda_map B _ B.contains_terminal p ‹_›
   have hN : IsNoetherianSpace (BaseChange.specIntSpace B) :=
-    AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian (AlgebraicSpace.baseObject B _
+    AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian (terminalObj B _
       B.contains_terminal)
   have hK : DbCoh _ (idealSheaf F) :=
     (DbCoh _).prop_of_iso (nonempty_diagIdeal_iso F hF).some (dbCoh_diagIdeal F hN hF)

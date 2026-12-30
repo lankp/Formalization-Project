@@ -49,7 +49,7 @@ def qObjIsoOfModel (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCategory.
     {E F : CochainComplex C ℤ}
     (e : (@DerivedCategory.Q C _ _ h₁).obj E ≅ (@DerivedCategory.Q C _ _ h₁).obj F) :
     (@DerivedCategory.Q C _ _ h₂).obj E ≅ (@DerivedCategory.Q C _ _ h₂).obj F :=
-  ((modelCompQIso h₁ h₂).app E).symm ≪≫ (modelEquiv h₁ h₂).functor.mapIso e ≪≫
+  ((modelCompQIso h₁ h₂).app E).symm ≪≫ (Perfect.derivedEquivalence h₁ h₂).functor.mapIso e ≪≫
     (modelCompQIso h₁ h₂).app F
 
 /-- Being isomorphic to the class of a fixed cochain complex `F` does not depend on the chosen

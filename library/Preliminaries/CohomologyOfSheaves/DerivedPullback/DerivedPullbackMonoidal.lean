@@ -56,11 +56,7 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasDerivedCategory.{w} (SheafOfModules.{u} (structureSheafRing X))]
   [HasDerivedCategory.{w'} (SheafOfModules.{u} (structureSheafRing Y))]
 
-
-/-- The monoidal structure on sheaves of `𝒪_Z`-modules given by the sheaf tensor product. -/
-@[instance_reducible] local instance monoidalModules (Z : RingedSpace.{u, u}) :
-    MonoidalCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) :=
-  SheafOfModules.monoidalCategorySheafTensor Z.sheaf
+attribute [local instance] DCAG.Cohomology.DerivedPullbackTensor.monoidalModules
 
 /-- The symmetric monoidal structure on sheaves of `𝒪_Z`-modules given by the sheaf tensor
 product. -/
@@ -84,12 +80,7 @@ local instance hasTensorModules (Z : RingedSpace.{u, u}) :
       GradedObject.HasTensor A B :=
   fun _ _ => inferInstance
 
-/-- The monoidal structure on cochain complexes of sheaves of `𝒪_Z`-modules induced by the
-sheaf tensor product. -/
-@[instance_reducible] local instance monoidalComplexes (Z : RingedSpace.{u, u}) :
-    MonoidalCategory
-      (CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :=
-  HomologicalComplex.monoidalCategory _ _
+attribute [local instance] DCAG.Cohomology.DerivedPullbackTensor.monoidalComplexes
 
 /-- The symmetric monoidal structure on cochain complexes of sheaves of `𝒪_Z`-modules induced
 by the sheaf tensor product. -/

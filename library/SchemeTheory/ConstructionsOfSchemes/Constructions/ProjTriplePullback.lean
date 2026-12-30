@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartPullbackCotensorator
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleClassifyingMorphism
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The pullback of a triple along a morphism of schemes
@@ -52,6 +53,7 @@ The graded map of a triple is spelled as
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open DCAG.AlgebraicGeometry.MorphismToProjUniversal (psiSection nonvanishingOpen_psiSection)
 open DCAG.AlgebraicGeometry.ProjChartFromRatios (VeroneseSections mulSections)
@@ -60,7 +62,6 @@ open DCAG.AlgebraicGeometry.ProjChartRatioPullback (pullSection pullbackNatTenso
   nonvanishingOpen_pullSection top_le_preimage_top)
 open DCAG.Ample (IsInvertibleModule)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 
@@ -85,12 +86,12 @@ variable {Y Y' : Scheme.{u}} (L : Y.Modules) [IsInvertibleModule Y L] (h : Y' �
 
 /-- Pulling a global section of `L ^⊗ n` back along `h`, as an additive map. -/
 def pullSectionHom (n : ℕ) :
-    Γ(natTensorPow L n, ⊤) →+ Γ(natTensorPow ((Scheme.Modules.pullback h).obj L) n, ⊤) :=
+    Γ(tensorPow L n, ⊤) →+ Γ(tensorPow ((Scheme.Modules.pullback h).obj L) n, ⊤) :=
   AddMonoidHom.mk' (pullSection h L n) fun x y => by
     simp only [pullSection, map_add]
 
 /-- `pullSectionHom` is `pullSection`. -/
-@[simp] theorem pullSectionHom_apply (n : ℕ) (x : Γ(natTensorPow L n, ⊤)) :
+@[simp] theorem pullSectionHom_apply (n : ℕ) (x : Γ(tensorPow L n, ⊤)) :
     pullSectionHom L h n x = pullSection h L n x := rfl
 
 end Sections

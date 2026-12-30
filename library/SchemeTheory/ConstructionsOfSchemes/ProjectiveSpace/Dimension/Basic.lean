@@ -24,9 +24,9 @@ is the spectrum of a polynomial algebra on `r - 1` variables over `K`
 
 The topological Krull dimension of `ℙ^{r-1}` is `r - 1`. The lower bound is that a chart is a
 subspace. The upper bound is local: the dimension of a space is the supremum of its local
-dimensions (`TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim`), and the local dimension
-at a point is bounded by the dimension of any open neighbourhood of it, so by the dimension of
-whichever chart contains the point.
+dimensions (`TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt`), and the local
+dimension at a point is bounded by the dimension of any open neighbourhood of it, so by the
+dimension of whichever chart contains the point.
 
 `ℙ^{r-1}` is equidimensional. Each chart is irreducible, being the spectrum of a polynomial
 algebra over a field; an irreducible component of the whole space which meets a chart therefore
@@ -158,12 +158,11 @@ is the supremum of the local dimensions, and every point has a chart for a neigh
 theorem topologicalKrullDim_le (K : Type u) [Field K] (σ : Type v) [Finite σ] :
     topologicalKrullDim (Proj (homogeneousSubmodule σ K))
       ≤ ((Nat.card σ - 1 : ℕ) : WithBot ℕ∞) := by
-  rw [topologicalKrullDim_eq_iSup_localKrullDim]
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun x => ?_
   obtain ⟨i, hi⟩ := exists_mem_basicOpen_X (R := K) x
   refine le_trans ?_ (topologicalKrullDim_basicOpen (K := K) i).le
-  exact iInf_le_of_le ((Proj.basicOpen (homogeneousSubmodule σ K) (X i) : Set _))
-    (iInf_le_of_le (Proj.basicOpen (homogeneousSubmodule σ K) (X i)).2 (iInf_le _ hi))
+  exact topologicalKrullDimAt_le_of_isOpen (Proj.basicOpen (homogeneousSubmodule σ K) (X i)).2 hi
 
 /-- Projective space has dimension at least one less than the number of variables: a chart is a
 subspace of it. -/

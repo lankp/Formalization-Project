@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.SheavesOfModules.TensorPowerAssoc.Basic
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The integer addition law is the nonnegative one, in nonnegative degree
@@ -16,7 +17,7 @@ import Preliminaries.Tags.EgaSgaAttribute
 tensor inverse, and `DCAG.TensorPowers.TensorInverse.addIso` is its addition law
 `L ^⊗ n ⊗ L ^⊗ m ≅ L ^⊗ (n + m)`, built by a recursion which crosses zero through the inverse
 isomorphisms. In nonnegative degree the objects agree with those of
-`DCAG.TensorPowers.natTensorPow` by `rfl` — that is
+`CategoryTheory.MonoidalCategory.tensorPow` by `rfl` — that is
 `DCAG.TensorPowers.intTensorPow_natCast` — but the *morphisms* do not: `addIso` carries the
 successor comparisons and the degree transports of the integer recursion, each of which is an
 identity only after `Category.comp_id`.
@@ -64,12 +65,13 @@ rewriting in the same direction.
 universe v u
 
 open CategoryTheory MonoidalCategory BraidedCategory DCAG.GradedSections
+open CategoryTheory.MonoidalCategory (tensorPow)
 
 namespace DCAG.TensorPowers.TensorInverse
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
   DCAG.TensorPowers.intTensorPow
 
 /-- **In nonnegative degree the integer addition law is the nonnegative one.** The two
@@ -79,17 +81,17 @@ only up to the unit laws of the category. -/
 theorem addNatIso_natCast {L : C} (h : TensorInverse L) (a : ℕ) : ∀ k : ℕ,
     h.addNatIso (a : ℤ) k = powAddIso L a k
   | 0 => by
-      rw [show h.addNatIso (a : ℤ) 0 = ρ_ (natTensorPow L a) ≪≫ Iso.refl _ from rfl,
+      rw [show h.addNatIso (a : ℤ) 0 = ρ_ (tensorPow L a) ≪≫ Iso.refl _ from rfl,
         Iso.trans_refl]
       exact (powAddIso_zero_right L a).symm
   | k + 1 => by
       refine Iso.ext ?_
-      change (natTensorPow L a ◁ 𝟙 (natTensorPow L (k + 1))) ≫
-          (α_ (natTensorPow L a) (natTensorPow L k) L).inv ≫
+      change (tensorPow L a ◁ 𝟙 (tensorPow L (k + 1))) ≫
+          (α_ (tensorPow L a) (tensorPow L k) L).inv ≫
             ((h.addNatIso (a : ℤ) k).hom ▷ L) ≫
               𝟙 (intTensorPow L h.inv ((a : ℤ) + (k : ℤ)) ⊗ L) ≫
                 𝟙 (intTensorPow L h.inv ((a : ℤ) + (k : ℤ)) ⊗ L) =
-        (α_ (natTensorPow L a) (natTensorPow L k) L).inv ≫ ((powAddIso L a k).hom ▷ L)
+        (α_ (tensorPow L a) (tensorPow L k) L).inv ≫ ((powAddIso L a k).hom ▷ L)
       rw [whiskerLeft_id, Category.id_comp, Category.comp_id, Category.comp_id,
         addNatIso_natCast h a k]
 
@@ -101,20 +103,20 @@ theorem addIso_natCast {L : C} (h : TensorInverse L) (a k : ℕ) :
 
 /-- The right unit constraint for the integer addition law, in nonnegative degree. -/
 theorem addIso_zero_right_natCast {L : C} (h : TensorInverse L) (a : ℕ) :
-    h.addIso (a : ℤ) ((0 : ℕ) : ℤ) = ρ_ (natTensorPow L a) := by
+    h.addIso (a : ℤ) ((0 : ℕ) : ℤ) = ρ_ (tensorPow L a) := by
   rw [addIso_natCast, powAddIso_zero_right]
 
 /-- The left unit constraint for the integer addition law, in nonnegative degree. -/
 theorem addIso_zero_left_natCast {L : C} (h : TensorInverse L) (k : ℕ) :
     h.addIso ((0 : ℕ) : ℤ) (k : ℤ) ≪≫ powCongrIso L (Nat.zero_add k) =
-      λ_ (natTensorPow L k) := by
+      λ_ (tensorPow L k) := by
   rw [addIso_natCast, powAddIso_zero_left]
 
 /-- **The degree-one normalisation for the integer addition law.** Multiplication by the first
 power is the identification `L ^⊗ 1 ≅ L` whiskered into `L ^⊗ n`, followed by the successor step
 of the iteration, which in nonnegative degree is the identity. -/
 theorem addIso_one_right_natCast {L : C} (h : TensorInverse L) (a : ℕ) :
-    h.addIso (a : ℤ) ((1 : ℕ) : ℤ) = whiskerLeftIso (natTensorPow L a) (λ_ L) := by
+    h.addIso (a : ℤ) ((1 : ℕ) : ℤ) = whiskerLeftIso (tensorPow L a) (λ_ L) := by
   rw [addIso_natCast, powAddIso_one_right]
 
 /-- **The associativity constraint for the integer addition law**, in nonnegative degree. This
@@ -122,10 +124,10 @@ is the constraint Stacks Tag 01CU asserts for the canonical multiplication with 
 omitted, for the integer-indexed family and against the associator of `C`. -/
 @[sga "5 VI 1.3.4" "partial"]
 theorem addIso_assoc_natCast {L : C} (h : TensorInverse L) (a b c : ℕ) :
-    whiskerRightIso (h.addIso (a : ℤ) (b : ℤ)) (natTensorPow L c) ≪≫
+    whiskerRightIso (h.addIso (a : ℤ) (b : ℤ)) (tensorPow L c) ≪≫
         h.addIso ((a + b : ℕ) : ℤ) (c : ℤ) =
-      α_ (natTensorPow L a) (natTensorPow L b) (natTensorPow L c) ≪≫
-        whiskerLeftIso (natTensorPow L a) (h.addIso (b : ℤ) (c : ℤ)) ≪≫
+      α_ (tensorPow L a) (tensorPow L b) (tensorPow L c) ≪≫
+        whiskerLeftIso (tensorPow L a) (h.addIso (b : ℤ) (c : ℤ)) ≪≫
           h.addIso (a : ℤ) ((b + c : ℕ) : ℤ) ≪≫ powCongrIso L (Nat.add_assoc a b c).symm := by
   rw [addIso_natCast, addIso_natCast, addIso_natCast, addIso_natCast]
   exact powAddIso_assoc L a b c

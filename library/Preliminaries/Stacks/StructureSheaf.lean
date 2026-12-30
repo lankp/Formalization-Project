@@ -65,6 +65,7 @@ public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
 public import Preliminaries.Stacks.FiberedCategory.Inertia
 public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
 public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsEpiFullyFaithful
 
 /-!
 # The structure sheaf of a category fibred in groupoids (Stacks 06TV)
@@ -104,16 +105,6 @@ open CategoryTheory AlgebraicGeometry CategoryTheory.Limits
 universe u v w r
 
 namespace AlgebraicGeometry.Stack
-
-/-- The forgetful functor of rings is represented by the free ring on one generator. -/
-noncomputable def ringForgetIsoCoyoneda :
-    coyoneda.obj (Opposite.op (RingCat.of (FreeRing PUnit.{u + 1}))) ≅ forget RingCat.{u} :=
-  NatIso.ofComponents (fun R => Equiv.toIso
-    { toFun := fun f => f.hom (FreeRing.of PUnit.unit)
-      invFun := fun x => RingCat.ofHom (FreeRing.lift (fun _ => x))
-      left_inv := fun _ => RingCat.hom_ext <| FreeRing.hom_ext fun _ => FreeRing.lift_of _ _
-      right_inv := fun x => FreeRing.lift_of _ _ })
-    (by intro R T f; ext x; rfl)
 
 end AlgebraicGeometry.Stack
 

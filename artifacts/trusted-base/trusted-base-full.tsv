@@ -40,7 +40,6 @@ AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representability	def	interface	Algeb
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace	def	interface	AlgebraicGeometry.schemeSpace	03G8	listed
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace	def	interface	AlgebraicGeometry.schemeSpaceFunctor	-	read
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace	def	interface	AlgebraicGeometry.schemeSpaceMap	-	read
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionsOfPullback	def	interface	AlgebraicGeometry.Space.yonedaSpace	-	listed
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated	def	interface	AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated	03BS	listed
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated	def	interior	AlgebraicGeometry.Space.IsQuasiSeparatedOver	02X5	listed
 AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated	def	interior	AlgebraicGeometry.Space.viewOverIntegers	-	read
@@ -235,7 +234,7 @@ AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed	def	int
 AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZeroScheme	def	interface	AlgebraicGeometry.Space.ClosedSubspaces	-	read
 AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZeroScheme	def	interior	AlgebraicGeometry.Space.definingIdealAt	-	read
 AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.AffineCharts	def	library	DCAG.RelativelyPerfect.IsQcqsScheme	-	-
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs	def	library	DCAG.AlgebraicSpace.baseObject	-	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductInclusion	def	library	AlgebraicGeometry.BigFppfOver.terminalObj	-	-
 AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs	def	library	DCAG.AlgebraicSpace.baseSpace	-	-
 AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	library	AlgebraicGeometry.Space.localRingDepth	-	-
 AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	library	DCAG.AlgebraicSpace.IsCohenMacaulay	-	-
@@ -830,7 +829,7 @@ DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.Quas
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedModulePullback	def	interface	AlgebraicGeometry.Space.quasicoherentDerivedModulePullback	-	listed
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedModulePullback	def	interior	AlgebraicGeometry.Space.quasicoherentDerivedModulePullbackCompιIso	-	read
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedMonoidal	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedMonoidal	-	read
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward	def	interface	AlgebraicGeometry.Space.QcohDerived	-	listed
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QcohDerived	def	interface	AlgebraicGeometry.Space.QcohDerived	-	listed
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent	def	interior	AlgebraicGeometry.Space.representedAssociatedModulePullbackFunctorIso	-	read
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent	def	interior	AlgebraicGeometry.Space.representedSchemeRingedTopos	-	read
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedZariskiDerivedEquivalence	def	interface	AlgebraicGeometry.Space.representedZariskiDerivedAdjunction	-	read
@@ -844,7 +843,7 @@ DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.Smal
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedPullbackTensorCoherence	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedTensorAssociator	-	listed
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedBidualIso	-	listed
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedDual	-	listed
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedSheafHom	-	listed
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedSheafHom	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedSheafHom	-	listed
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedTensorRightIso	-	listed
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction	-	listed
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom	def	interface	AlgebraicGeometry.Space.smallEtaleModelDerivedDualIso	-	listed
@@ -1166,7 +1165,7 @@ DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.Resolution
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ResolutionPostnikov	def	interface	AlgebraicGeometry.DiagonalResolution.origTerm	-	listed
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ScalarTwist	def	interface	AlgebraicGeometry.applyThenTwist	-	listed
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ScalarTwist	def	interface	AlgebraicGeometry.perfectTwist	-	listed
-DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ScalarTwist	def	interface	AlgebraicGeometry.perfectUnitSpecField	-	listed
+DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PerfectUnit	def	interface	AlgebraicGeometry.perfectUnitSpecField	-	listed
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ScalarTwist	def	interface	AlgebraicGeometry.twistApplyUnitIso	-	listed
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ScalarTwist	def	interface	AlgebraicGeometry.twistThenApply	-	listed
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ScalarTwist	def	interior	AlgebraicGeometry.perfectTwistMap	-	read
@@ -2616,7 +2615,7 @@ Preliminaries.ModulesOnSites.DoubleDegrees.DoubledPiece	def	library	SheafOfModul
 Preliminaries.ModulesOnSites.DoubleDegrees.DoubledPiece	def	library	SheafOfModules.GradedAlgebra.doubledPiece	-	-
 Preliminaries.ModulesOnSites.DoubleDegrees.DoubledPiece	def	library	SheafOfModules.GradedAlgebra.doubledPieceIso	-	-
 Preliminaries.ModulesOnSites.DoubleDegrees.DoubledPiece	def	library	SheafOfModules.GradedAlgebra.mulOfEq	-	-
-Preliminaries.ModulesOnSites.ExtendScalarsBaseRing	def	interior	ModuleCat.ExtendScalars.objSelfIso	-	read
+Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso	def	interior	RingHom.extendScalarsRingIso	-	read
 Preliminaries.ModulesOnSites.Flat	def	interface	AlgebraicGeometry.SheafOfModules.IsFlat	05ND,03ER,08M5	listed
 Preliminaries.ModulesOnSites.GlobalSectionsTensor	def	interface	DCAG.Cohomology.SiteModules.GlobalFunctionRing	-	read
 Preliminaries.ModulesOnSites.GlobalSectionsTensor	def	interface	DCAG.Cohomology.SiteModules.globalFunctionRingCommRing	-	read
@@ -2657,7 +2656,6 @@ Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.
 Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.unitHom	-	read
 Preliminaries.ModulesOnSites.Presheaf.Closed	def	interior	PresheafOfModules.monoidalClosed	-	read
 Preliminaries.ModulesOnSites.Presheaf.InternalHom	def	interior	ORestr	-	read
-Preliminaries.ModulesOnSites.Presheaf.InternalHom	def	interior	Oforget	-	read
 Preliminaries.ModulesOnSites.Presheaf.InternalHom	def	interior	fRestr	-	read
 Preliminaries.ModulesOnSites.Presheaf.InternalHom	def	interior	homModule	-	read
 Preliminaries.ModulesOnSites.Presheaf.InternalHom	def	interior	homRestr	-	read
@@ -3381,7 +3379,6 @@ Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction	def	interior	DCAG.Deriv
 Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction	def	interior	DCAG.DerivedHom.DerivedHomData.tensorRightUnitComparison	-	read
 Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction	def	interior	DCAG.DerivedHom.DerivedHomData.tensorRightUnitor	-	read
 Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction	def	interior	DCAG.DerivedHom.DerivedHomData.tensorUnitLeft	-	read
-Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction	def	interior	DCAG.DerivedHom.Model.Complex	-	read
 Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction	def	interior	DCAG.DerivedHom.Model.KFlatComplexes	-	read
 Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction	def	interior	DCAG.DerivedHom.Model.KInjectiveComplexes	-	read
 Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction	def	interior	DCAG.DerivedHom.Model.complexSwap	-	read
@@ -3542,7 +3539,7 @@ Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedBifunctorRightIso	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedToDerivedRight	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedToDerivedRightFac	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.homotopyBifunctorIso	-	read
+Preliminaries.MoreOnAlgebra.KFlat.BifunctorComparisonOneVariable	def	interior	CochainComplex.KFlatBifunctor.homotopyComparisonIso	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.homotopyToDerivedRight	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.homotopyToDerivedRightIso	-	read
 Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.totalComplexQhIso	-	read
@@ -3630,7 +3627,7 @@ Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor	def	interface	RingThe
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.DerivedTensorProduct.mk	-	read
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.KoszulBraiding.mk	-	read
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.SymmetricDerivedTensorProduct.mk	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.DObj	-	read
+Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle	def	interface	DCAG.TorAmplitudeTriangle.DerivedCat	-	read
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.DerivedTensorProduct.commShift₂	-	listed
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.DerivedTensorProduct.tensor	-	read
 Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.canonicalDerivedTensorProduct	-	read
@@ -3781,7 +3778,6 @@ Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerConstraints	d
 Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerMultiplication	def	interior	DCAG.SheafOfModules.TensorPower.tensorSheafMapIso	-	read
 Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison	def	interior	DCAG.SheafOfModules.TensorSheafification.sheafify	-	read
 Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison	def	interior	DCAG.SheafOfModules.TensorSheafification.sheafifyAdjunction	-	read
-Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison	def	interior	DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf	-	read
 Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison	def	interior	DCAG.SheafOfModules.TensorSheafification.structureSheaf	-	read
 Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison	def	interior	DCAG.SheafOfModules.TensorSheafification.tensorSheafifyComparison	-	read
 Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison	def	interior	DCAG.SheafOfModules.TensorSheafification.tensorSheafifyIso	05NA	listed
@@ -3812,7 +3808,6 @@ Preliminaries.SheavesOfModules.GradedSectionRing.Preadditive	def	interior	DCAG.S
 Preliminaries.SheavesOfModules.GradedSectionRing.Preadditive	def	interior	DCAG.SheafOfModules.sheafifyFunctor_monoidal._aux_12	-	read
 Preliminaries.SheavesOfModules.GradedSectionRing.Preadditive	def	interior	DCAG.SheafOfModules.sheafifyFunctor_monoidal._aux_3	-	read
 Preliminaries.SheavesOfModules.Invertible	def	interface	AlgebraicGeometry.SheafOfModules.IsInvertible	-	read
-Preliminaries.SheavesOfModules.Invertible	def	interface	AlgebraicGeometry.SheafOfModules.IsTrivial	01CS	listed
 Preliminaries.SheavesOfModules.LocallyFree	constructor	interior	AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.mk	-	read
 Preliminaries.SheavesOfModules.LocallyFree	inductive	interface	AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree	01C6	listed
 Preliminaries.SheavesOfModules.Morphisms.Support.Defs	def	interface	SheafOfModules.supp	-	listed
@@ -3850,9 +3845,9 @@ Preliminaries.SheavesOfModules.TensorPowers.Monoidal	constructor	interior	DCAG.T
 Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	DCAG.TensorPowers.TensorInverse.inv	-	read
 Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	DCAG.TensorPowers.intTensorPow	-	read
 Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	DCAG.TensorPowers.intTensorPow.match_1	-	read
-Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	DCAG.TensorPowers.natTensorPow	-	read
-Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	DCAG.TensorPowers.natTensorPow._f	-	read
-Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	DCAG.TensorPowers.natTensorPow.match_1	-	read
+Preliminaries.Categories.Monoidal.TensorPow	def	interior	CategoryTheory.MonoidalCategory.tensorPow	-	read
+Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	CategoryTheory.MonoidalCategory.tensorPow._f	-	read
+Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	CategoryTheory.MonoidalCategory.tensorPow.match_1	-	read
 Preliminaries.SheavesOfModules.TensorPowers.Monoidal	def	interior	DCAG.TensorPowers.tensorInverseOfTensorLeft	-	read
 Preliminaries.SheavesOfModules.TensorPowers.Monoidal	inductive	interior	DCAG.TensorPowers.TensorInverse	-	read
 Preliminaries.SheavesOnSpaces.Category.ModuleCat.Sheaf.PullbackStalkColimit	def	interface	DCAG.ModuleSkyscraper.modulesStalkFunctor	-	listed
@@ -5039,7 +5034,7 @@ TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Geom
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.GeometricNotationProduct	def	library	DCAG.CompleteIntersection.productPullback	-	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.GeometricNotationProduct	def	library	DCAG.CompleteIntersection.productPullbackPushforwardIso	-	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.GeometricNotationProduct	def	library	DCAG.CompleteIntersection.productSheaf	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.GeometricNotationProduct	def	library	DCAG.CompleteIntersection.structureMorphism	-	-
+DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.RelativeTorAmplitudeAffine	def	library	AlgebraicGeometry.AffineRelativeTorAmplitude.specMap	-	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.HochschildLocalization	def	library	DCAG.CompleteIntersection.diagonalExtendIso	-	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.HochschildLocalization	def	library	DCAG.CompleteIntersection.localizedExt	-	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.HochschildLocalization	def	library	DCAG.CompleteIntersection.localizedExtAddHom	-	-

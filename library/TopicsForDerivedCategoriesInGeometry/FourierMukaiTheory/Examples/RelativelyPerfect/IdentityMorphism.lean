@@ -54,7 +54,8 @@ So Lemmas 4.3, 4.4 (factorized), Propositions 4.5, 4.6, Corollary 4.7 and Theore
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry ZeroObject
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry (yonedaSpace)
+open AlgebraicGeometry.Space
 
 namespace DCAG.Examples
 

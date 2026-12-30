@@ -33,7 +33,7 @@ carries the Stacks Tag 01VT attribute; none is attached here.
   sufficiently high tensor powers of an ample invertible module on a scheme locally of finite
   type over `S` are `𝒪(1)` pulled back along an immersion into `ℙⁿ_S`
   (`DCAG.VeryAmplePowersUniformDegree.immersionTwistGapUniform_iff`). It drives (1) ⟹ (6).
-* `DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine` is the statement that, over an affine base,
+* `DCAG.TwistAmpleOverAffine` is the statement that, over an affine base,
   `𝒪(1)` is an
   invertible ample module on `ℙⁿ_S`. It drives (5) ⟹ (2). It is proved as
   `DCAG.ProjectiveSpace.twistAmpleOverAffine`.
@@ -63,14 +63,14 @@ The cycle is (1) ⟹ (6) ⟹ (5) ⟹ (2) ⟹ (1).
 * `DCAG.TwistAmpleOverAffine.projectiveSpaceHom`: the structure morphism `ℙⁿ_S ⟶ S`, which is the
   morphism
   the clause "over `S`" of conditions (5) and (6) is written against.
-* `DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine`: `𝒪(1)` is invertible and ample on `ℙⁿ_S` for `S`
+* `DCAG.TwistAmpleOverAffine`: `𝒪(1)` is invertible and ample on `ℙⁿ_S` for `S`
   affine.
 
 ## Main results
 
 * `DCAG.TwistAmpleOverAffine.isRelativelyAmple_projectiveSpaceTwistingSheaf`: `𝒪(1)` is ample
   relative to
-  `ℙⁿ_S ⟶ S`, from `DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine` by Tag 01VK.
+  `ℙⁿ_S ⟶ S`, from `DCAG.TwistAmpleOverAffine` by Tag 01VK.
 * `DCAG.TwistAmpleOverAffine.hasRelativeTwistImmersion_of_hasImmersionTwistOver`: an immersion into
   `ℙⁿ_S`
   over `S` is a `HasRelativeTwistImmersion` witness.
@@ -94,7 +94,7 @@ proves the two spellings of the clause equivalent, and
 
 **The invertibility of `𝒪(1)` is part of the hypothesis, not an instance.**
 `HasRelativeTwistImmersion` takes the invertibility of its module as an existentially bound datum,
-so `DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine` supplies it the same way; ampleness cannot be
+so `DCAG.TwistAmpleOverAffine` supplies it the same way; ampleness cannot be
 stated
 without it.
 
@@ -142,14 +142,14 @@ abbrev projectiveSpaceHom (n : ℕ) (S : Scheme.{u}) : projectiveSpaceOver n S �
 /-- **Ampleness of `𝒪(1)` over an affine base, as a named hypothesis**: on projective `n`-space
 over an affine scheme, the hyperplane sheaf `𝒪(1)` is an invertible module and it is ample. It is
 proved as `DCAG.ProjectiveSpace.twistAmpleOverAffine`. -/
-def TwistAmpleOverAffine : Prop :=
+def _root_.DCAG.TwistAmpleOverAffine : Prop :=
   ∀ (n : ℕ) (S : Scheme.{u}) [IsAffine S],
     ∃ hM : IsInvertibleModule (projectiveSpaceOver n S) (projectiveSpaceTwistingSheaf n S),
       letI : IsInvertibleModule (projectiveSpaceOver n S) (projectiveSpaceTwistingSheaf n S) := hM
       IsAmple (projectiveSpaceOver n S) (projectiveSpaceTwistingSheaf n S)
 
 /-- **`𝒪(1)` is ample relative to `ℙⁿ_S ⟶ S` over an affine base**, given
-`DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine`. -/
+`DCAG.TwistAmpleOverAffine`. -/
 theorem isRelativelyAmple_projectiveSpaceTwistingSheaf (h02NN : TwistAmpleOverAffine.{u})
     (n : ℕ) (S : Scheme.{u}) [IsAffine S] :
     ∃ hM : IsInvertibleModule (projectiveSpaceOver n S) (projectiveSpaceTwistingSheaf n S),
@@ -164,7 +164,7 @@ theorem isRelativelyAmple_projectiveSpaceTwistingSheaf (h02NN : TwistAmpleOverAf
 
 /-- **An immersion into `ℙⁿ_S` over `S` carrying `𝒪(1)` to `M` witnesses
 `DCAG.RelativeVeryAmple.HasRelativeTwistImmersion` at `M`**, given
-`DCAG.TwistAmpleOverAffine.TwistAmpleOverAffine`. -/
+`DCAG.TwistAmpleOverAffine`. -/
 theorem hasRelativeTwistImmersion_of_hasImmersionTwistOver (h02NN : TwistAmpleOverAffine.{u})
     {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S) (M : X.Modules) [IsInvertibleModule X M]
     (h : HasImmersionTwistOver f M) :

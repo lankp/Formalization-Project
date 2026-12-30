@@ -349,7 +349,8 @@ and writes (1) as `depth(M/xM) = depth(M) - 1`; the equality with `+ 1` on the l
 sharper form in `ℕ∞`, where subtraction is truncated. -/
 @[stacks 090R "Stated for an arbitrary ideal of a Noetherian ring; `M` nonzero is used only as \
   `I • M ≠ M`, and only by part (2), so both parameters are bound inside the conclusion.",
-  sga "2 III 2.6"]
+  sga "2 III 2.6",
+  stacks 0BUW]
 public theorem _root_.Module.depth_quotSMulTop_succ_eq_depth_and_exists_isRegular_append {R : Type*}
     [CommRing R] [IsNoetherianRing R] (I : Ideal R) (M : Type*)
     [AddCommGroup M] [Module R M] [Module.Finite R M] :

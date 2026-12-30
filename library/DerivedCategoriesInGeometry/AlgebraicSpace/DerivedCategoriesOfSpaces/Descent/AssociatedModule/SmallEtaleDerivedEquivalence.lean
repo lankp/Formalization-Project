@@ -12,6 +12,8 @@ public import SchemeTheory.Descent.AssociatedModule.SmallEtaleQuasicoherentWeakS
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssentialImage
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherent.WeakSerre.DerivedComparison
 import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentFiniteProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentGrothendieck
 
 /-!
 # `ε^* : D_QCoh(𝒪_S) ⟶ D_QCoh(𝒪_étale)` is an equivalence

@@ -61,6 +61,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 let `E ∈ D(𝒪_X)` be perfect. Then `Rf_*E` is perfect, and its formation commutes with arbitrary
 base change: for every cartesian square the base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` is an
 isomorphism. -/
+@[stacks 0CTM "(1)"]
 theorem isPerfect_derivedModulePushforward_and_isIso_baseChange_of_isFlat (f : X ⟶ Y)
     (hfp : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hf : IsFinitePresentation B S hS f.hom)

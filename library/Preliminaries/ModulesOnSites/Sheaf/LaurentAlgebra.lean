@@ -87,7 +87,7 @@ namespace DCAG.SheafOfModules.TensorPower
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
   (L : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
@@ -110,7 +110,7 @@ def mulBilinear (n m : ℤ) :
   PresheafOfModules.toBilinear
     ((Invertible.structureSheafificationAdjunction O hO).unit.app
         ((tensorPower O hO L n).val ⊗ (tensorPower O hO L m).val :
-          PresheafOfModules (TensorSheafification.structureRingPresheaf O)) ≫
+          PresheafOfModules (ringPresheaf O)) ≫
       (coherentMulIso O hO L n m).hom.val)
 
 /-- Multiplication of the Laurent algebra on a pair of local sections is the coherent

@@ -16,6 +16,7 @@ public import Preliminaries.CohomologyOnSites.DerivedPullback.KFlatPullbackCycle
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
 public import Preliminaries.ModulesOnSites.FlatMorphisms.PullbackPreservesFlatness
 public import Preliminaries.CohomologyOfSheaves.KFlat.TensorProduct
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 
 /-!
 # The K-flat complexes with flat terms as a localization, at any universes
@@ -70,7 +71,7 @@ complex receives a quasi-isomorphism from such a complex, by Stacks 06YS, so the
 the class into the homotopy category is a localized equivalence. -/
 theorem flatKFlatModelsQGeneral_isLocalization :
     (flatKFlatModelsQGeneral Y).IsLocalization (flatKFlatModelsWGeneral Y) := by
-  have hres : (LeftDerivedByResolutions.inclusionLocalizerMorphism
+  have hres : (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism
       (HomotopyCategory.quasiIso
         (SheafOfModules.{w₂} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ))
       (IsKFlat (Y := Y))).HasLeftResolutions := fun M => by
@@ -81,7 +82,7 @@ theorem flatKFlatModelsQGeneral_isLocalization :
       (SheafOfModules.{w₂} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ))
     (IsKFlat (Y := Y))
   exact LocalizerMorphism.IsLocalizedEquivalence.isLocalization
-    (LeftDerivedByResolutions.inclusionLocalizerMorphism _ (IsKFlat (Y := Y)))
+    (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism _ (IsKFlat (Y := Y)))
     DerivedCategory.Qh
 
 /-- Pairs of K-flat complexes with flat terms, as a localization of pairs of objects of

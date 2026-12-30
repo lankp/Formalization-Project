@@ -117,7 +117,7 @@ namespace DCAG.SheafOfModules.FiniteDualBasis
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   {F : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)}
   {U : C} [HasWeakSheafify (J.over U) AddCommGrpCat.{max u v}]
   [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{max u v}]

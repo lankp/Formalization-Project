@@ -17,6 +17,7 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.B
 public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
 public import SchemeTheory.CohomologyOfSchemes.SheafOfModulesEnoughInjectives
+public import Preliminaries.HomologicalAlgebra.HigherDirectImage.DimensionShifting
 
 /-!
 # Leray degeneration over an affine base
@@ -201,10 +202,6 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 abbrev hdi (q : ℕ) (F : X.Modules) : Y.Modules :=
   ((Scheme.Modules.pushforward f).rightDerived q).obj F
 
-/-- The long exact sequence of the higher direct images, as a cohomological δ-functor. -/
-abbrev pushDelta : DeltaFunctor X.Modules Y.Modules :=
-  DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives (Scheme.Modules.pushforward f)
-
 /-- The long exact cohomology sequence over the top open of a scheme, as a cohomological
 δ-functor. -/
 abbrev secDelta (Z : Scheme.{u}) :=
@@ -274,19 +271,19 @@ variable {S : ShortComplex X.Modules}
 `Rᑫ⁺¹f_*𝒬 ⟶ Rᑫ⁺²f_*ℱ` is an isomorphism: both neighbours in the long exact sequence are higher
 direct images of `ℐ`, hence zero. -/
 theorem isIso_pushDelta_δ (hS : S.ShortExact) (hinj : Injective S.X₂) (q : ℕ) :
-    IsIso ((pushDelta f).δ hS (q + 1)) := by
-  have := (pushDelta f).mono_δ_of_map_g_eq_zero hS (q + 1)
+    IsIso ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS (q + 1)) := by
+  have := (HigherDirectImage.pushforwardDeltaFunctor f).mono_δ_of_map_g_eq_zero hS (q + 1)
     ((isZero_hdi_injective f q S.X₂ hinj).eq_zero_of_src _)
-  have := (pushDelta f).epi_δ_of_map_f_eq_zero hS (q + 1)
+  have := (HigherDirectImage.pushforwardDeltaFunctor f).epi_δ_of_map_f_eq_zero hS (q + 1)
     ((isZero_hdi_injective f (q + 1) S.X₂ hinj).eq_zero_of_tgt _)
   exact isIso_of_mono_of_epi _
 
 /-- The connecting isomorphism `Rᑫ⁺¹f_*𝒬 ≅ Rᑫ⁺²f_*ℱ` of `isIso_pushDelta_δ`. -/
 def hdiδIso (hS : S.ShortExact) (hinj : Injective S.X₂) (q : ℕ) :
-    ((pushDelta f).functor (q + 1)).obj S.X₃ ≅
-      ((pushDelta f).functor (q + 1 + 1)).obj S.X₁ :=
+    ((HigherDirectImage.pushforwardDeltaFunctor f).functor (q + 1)).obj S.X₃ ≅
+      ((HigherDirectImage.pushforwardDeltaFunctor f).functor (q + 1 + 1)).obj S.X₁ :=
   have := isIso_pushDelta_δ f hS hinj q
-  asIso ((pushDelta f).δ hS (q + 1))
+  asIso ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS (q + 1))
 
 /-- The vanishing bound on the higher direct images drops by one along the dévissage. -/
 theorem isZero_hdi_X₃_of_isZero_hdi_X₁ (hS : S.ShortExact) (hinj : Injective S.X₂) (q : ℕ)
@@ -315,33 +312,38 @@ theorem hasAcyclicDirectImages_X₃ (hS : S.ShortExact) (hinj : Injective S.X₂
       exact isZero_hgroup_of_iso (hdiδIso f hS hinj q) (h₁ (q + 1 + 1) p hp)
   | 0 =>
       -- `u`, `v` and `δ₀` are the first three maps of the four-term sequence.
-      set u := ((pushDelta f).functor 0).map S.f with hu
-      set v := ((pushDelta f).functor 0).map S.g with hv
-      have hmap := (pushDelta f).exact_map hS 0
-      have hδ₁ := (pushDelta f).exact_δ₁ hS 0
-      have hδepi : Epi ((pushDelta f).δ hS 0) :=
-        (pushDelta f).epi_δ_of_map_f_eq_zero hS 0
+      set u := ((HigherDirectImage.pushforwardDeltaFunctor f).functor 0).map S.f with hu
+      set v := ((HigherDirectImage.pushforwardDeltaFunctor f).functor 0).map S.g with hv
+      have hmap := (HigherDirectImage.pushforwardDeltaFunctor f).exact_map hS 0
+      have hδ₁ := (HigherDirectImage.pushforwardDeltaFunctor f).exact_δ₁ hS 0
+      have hδepi : Epi ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) :=
+        (HigherDirectImage.pushforwardDeltaFunctor f).epi_δ_of_map_f_eq_zero hS 0
           ((isZero_hdi_injective f 0 S.X₂ hinj).eq_zero_of_tgt _)
       -- The first short exact sequence, `0 → R⁰f_*ℱ → R⁰f_*ℐ → coker u → 0`.
       have hSC₁ : (ShortComplex.mk u (cokernel.π u) (cokernel.condition u)).ShortExact :=
         { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel u)
-          mono_f := (pushDelta f).mono_map_f hS
+          mono_f := (HigherDirectImage.pushforwardDeltaFunctor f).mono_map_f hS
           epi_g := inferInstance }
       -- The second one, `0 → coker u → R⁰f_*𝒬 → R¹f_*ℱ → 0`.
-      set w := cokernel.desc u v (ShortComplex.map S ((pushDelta f).functor 0)).zero with hw
+      set w := cokernel.desc u v (ShortComplex.map S
+          ((HigherDirectImage.pushforwardDeltaFunctor f).functor 0)).zero with hw
       have hπw : cokernel.π u ≫ w = v := cokernel.π_desc _ _ _
-      have hw0 : w ≫ (pushDelta f).δ hS 0 = 0 := by
+      have hw0 : w ≫ (HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0 = 0 := by
         rw [← cancel_epi (cokernel.π u), comp_zero, ← Category.assoc, hπw]
-        exact (pushDelta f).map_g_δ hS 0
-      have hlift : kernel.lift ((pushDelta f).δ hS 0) v ((pushDelta f).map_g_δ hS 0) =
-          cokernel.π u ≫ kernel.lift ((pushDelta f).δ hS 0) w hw0 := by
-        rw [← cancel_mono (kernel.ι ((pushDelta f).δ hS 0))]
+        exact (HigherDirectImage.pushforwardDeltaFunctor f).map_g_δ hS 0
+      have hlift : kernel.lift ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) v
+          ((HigherDirectImage.pushforwardDeltaFunctor f).map_g_δ hS 0) =
+          cokernel.π u ≫ kernel.lift ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) w hw0 :=
+              by
+        rw [← cancel_mono (kernel.ι ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0))]
         simp only [kernel.lift_ι, Category.assoc]
         exact hπw.symm
-      have hSC₂ : (ShortComplex.mk w ((pushDelta f).δ hS 0) hw0).ShortExact := by
+      have hSC₂ : (ShortComplex.mk w ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0)
+          hw0).ShortExact := by
         refine { exact := ?_, mono_f := hmap.mono_cokernelDesc, epi_g := hδepi }
         rw [ShortComplex.exact_iff_epi_kernel_lift]
-        have : Epi (cokernel.π u ≫ kernel.lift ((pushDelta f).δ hS 0) w hw0) := by
+        have : Epi (cokernel.π u ≫ kernel.lift
+            ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) w hw0) := by
           rw [← hlift]; exact hδ₁.epi_kernelLift
         exact epi_of_epi (cokernel.π u) _
       -- `coker u` is acyclic: both its neighbours in the first sequence are.

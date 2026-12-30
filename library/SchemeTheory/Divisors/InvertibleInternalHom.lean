@@ -74,7 +74,7 @@ open AlgebraicGeometry.SheafOfModules (IsInvertible)
 open DCAG.SheafOfModules.TensorSheafification
 variable {C : Type u} [Category.{w} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
@@ -87,12 +87,12 @@ local instance monoidalCategoryStructureSheaf :
   _root_.PresheafOfModulesOfCommRing.monoidalCategory (R := O)
 
 /-- The underlying presheaf of modules of a sheaf of modules, read over the presheaf of rings
-`Oforget O` that indexes the presheaf-level constructions. -/
+`DCAG.ringPresheaf O` that indexes the presheaf-level constructions. -/
 def valPresheaf (M : _root_.SheafOfModules.{w} (structureSheaf O hO)) :
-    _root_.PresheafOfModules.{w} (Oforget O) := M.val
+    _root_.PresheafOfModules.{w} (ringPresheaf O) := M.val
 
 /-- A morphism of sheaves of modules, read as a morphism of the underlying presheaves of
-modules over `Oforget O`. -/
+modules over `DCAG.ringPresheaf O`. -/
 def valPresheafMap {M N : _root_.SheafOfModules.{w} (structureSheaf O hO)} (φ : M ⟶ N) :
     valPresheaf O hO M ⟶ valPresheaf O hO N := φ.val
 

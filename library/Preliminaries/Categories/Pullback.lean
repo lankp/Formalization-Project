@@ -83,7 +83,8 @@ lemma CategoryTheory.yoneda_relativelyRepresentable_iff_pullback_representable
 /-- **Stacks 03KC**.
 If `a : F ⟶ G` is a representable morphism of presheaves on `𝒞` and the target `G` is itself
 representable, then so is `F`. -/
-@[stacks 03KC]
+@[stacks 03KC,
+  sga "3 XIV 2.15" "more general"]
 lemma CategoryTheory.Functor.isRepresentable_of_relativelyRepresentable_of_target_isRepresentable
     {F G : 𝒞ᵒᵖ ⥤ Type v} (a : F ⟶ G) (ha : yoneda.relativelyRepresentable a)
     [hG : G.IsRepresentable] : F.IsRepresentable := by

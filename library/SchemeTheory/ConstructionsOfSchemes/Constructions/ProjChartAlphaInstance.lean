@@ -11,6 +11,7 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartAlphaGl
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartGluing
 public import SchemeTheory.PropertiesOfSchemes.AmpleProjOpenImmersion
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The geometric input for `α` in Stacks Tag 01N8
@@ -124,12 +125,12 @@ supplies to it is the per-chart trivialization `α`.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open AlgebraicGeometry.Proj (degreeOpen)
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.MorphismsIntoProj
 open DCAG.AlgebraicGeometry.ProjTwistSections
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 
 universe u w
@@ -272,7 +273,7 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 lies inside it; so `m f` is nonvanishing on `W f`. -/
 theorem le_nonvanishingOpen_pullbackDegreeSection_of_glue (hd : 0 < d)
     (ψ : VeroneseSections 𝒜 d L) {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
     (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd) (f : 𝒜 d) :
     W f ≤ nonvanishingOpen Y (pullbackTwist 𝒜 φ (d : ℤ)) (pullbackDegreeSection 𝒜 φ f) :=
@@ -292,11 +293,11 @@ is `le_nonvanishingOpen_pullbackDegreeSection_of_glue`; `hmatch` is the source's
 `α_f` agree because the regular functions `s/s'` and `ψ_{(f')}(f/f')` agree". -/
 def alpha (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
     (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd)
     (hmatch : Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W) :
-    pullbackTwist 𝒜 φ (d : ℤ) ≅ natTensorPow L 1 :=
+    pullbackTwist 𝒜 φ (d : ℤ) ≅ tensorPow L 1 :=
   glueIso (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W
     (le_nonvanishingOpen_pullbackDegreeSection_of_glue 𝒜 hd ψ hWle hcover hglue) hWle hcover
     hmatch
@@ -306,7 +307,7 @@ def alpha (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
 `DCAG.AlgebraicGeometry.ProjSectionsUnique.iso_eq_of_app_eq` consumes. -/
 theorem alpha_hom_app_top (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
     (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd)
     (hmatch : Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W) (f : 𝒜 d) :

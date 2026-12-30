@@ -104,7 +104,7 @@ section Site
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v}}
-  {h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)}
+  {h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪)}
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
   [HasWeakSheafify J AddCommGrpCat.{max u v}]
 

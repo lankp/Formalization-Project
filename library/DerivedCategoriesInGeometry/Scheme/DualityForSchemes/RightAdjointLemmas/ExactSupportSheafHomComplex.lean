@@ -171,7 +171,7 @@ namespace DCAG.PresheafOfModules.InternalHom
 morphism that section is: its component at an object `W ⟶ V` of the slice site over `V` is the
 component of the original at the composite `W ⟶ U`. -/
 theorem internalHom_map_app_apply {C : Type u} [Category.{u} C] (O : Cᵒᵖ ⥤ CommRingCat.{u})
-    (F G : _root_.PresheafOfModules.{u} (_root_.Oforget O)) {V U : C} (f : V ⟶ U)
+    (F G : _root_.PresheafOfModules.{u} (ringPresheaf O)) {V U : C} (f : V ⟶ U)
     (α : (_root_.restrFun O U).obj F ⟶ (_root_.restrFun O U).obj G) (W : Over V)
     (y : ((_root_.restrFun O V).obj F).obj (op W)) :
     _root_.PresheafOfModules.Hom.app ((_root_.internalHom O F G).map f.op α) (op W) y =

@@ -123,7 +123,7 @@ lemma exists_derivedKoszul_pow_factorization {F : DerivedCategory (ModuleCat.{u}
 
 /-- `K(f₁, …, f_r)` detects zero on `D_{V(f₁, …, f_r)}(A)` through its shifts (AxiomMath's
 `DCAG.Koszul.Truncation.isZero_of_forall_hom_derivedKoszul_eq_zero`, stated at its locally small
-model of `D(A)` and carried to Mathlib's standard model along `DCAG.DerivedModel.modelEquiv`;
+model of `D(A)` and carried to Mathlib's standard model along `DCAG.Perfect.derivedEquivalence`;
 [Stacks, Tag 09IR]). -/
 theorem isZeroDetecting_supportedKoszul : IsZeroDetecting (supportedKoszul f) := by
   intro F hF

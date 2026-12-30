@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
 
 /-!
 # Exact functors on derived categories reflect isomorphisms
@@ -19,7 +20,7 @@ as soon as `F` does.
 
 ## Main results
 
-* `CategoryTheory.Functor.mapHomologicalComplexCompHomologyFunctorIso` — cohomology commutes
+* `CategoryTheory.Functor.mapHomologicalComplexHomologyFunctorIso` — cohomology commutes
   with an exact functor on cochain complexes.
 * `CategoryTheory.Functor.mapDerivedCategoryCompHomologyFunctorIso` — the same on the derived
   category.
@@ -43,15 +44,6 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCat
   {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
   (F : C₁ ⥤ C₂) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- Degree-`n` cohomology of cochain complexes commutes with an exact functor. -/
-noncomputable def mapHomologicalComplexCompHomologyFunctorIso (n : ℤ) :
-    F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        HomologicalComplex.homologyFunctor C₂ (ComplexShape.up ℤ) n ≅
-      HomologicalComplex.homologyFunctor C₁ (ComplexShape.up ℤ) n ⋙ F :=
-  NatIso.ofComponents (fun K ↦ (K.sc n).mapHomologyIso F) (fun {_ _} f ↦
-    ShortComplex.mapHomologyIso_hom_naturality
-      ((HomologicalComplex.shortComplexFunctor C₁ (ComplexShape.up ℤ) n).map f) F)
-
 /-- Degree-`n` cohomology on the derived category commutes with the functor induced by an exact
 functor: the isomorphism induced by `mapHomologicalComplexCompHomologyFunctorIso` along the
 localisation `DerivedCategory.Q`. -/
@@ -72,7 +64,7 @@ noncomputable def mapDerivedCategoryCompHomologyFunctorIso (n : ℤ) :
     ⟨associator _ _ _ ≪≫ isoWhiskerRight (DerivedCategory.homologyFunctorFactors C₁ n) _⟩
   exact Localization.liftNatIso DerivedCategory.Q
     (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ)) _ _ _ _
-    (F.mapHomologicalComplexCompHomologyFunctorIso n)
+    (F.mapHomologicalComplexHomologyFunctorIso n)
 
 /-- An exact functor which reflects isomorphisms induces a conservative functor on derived
 categories: a morphism of `DerivedCategory C₁` is invertible as soon as its image is. -/

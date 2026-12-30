@@ -79,8 +79,8 @@ theorem dimension_eq_iSup_localRingDimension (B : BigFppfSite.{u}) (S : Scheme.{
       (topologicalKrullDimAt ((BigFppfOver.toScheme B S hS).obj U))
       fun y ↦ Quot.inductionOn y fun q ↦
         (dimensionAtPoint_eq_of_etale_chart B S hS F hF _ U a ha q rfl).symm]
-    simpa only [topologicalKrullDimAt_eq_localKrullDim] using
-      (topologicalKrullDim_eq_iSup_localKrullDim
+    exact
+      (topologicalKrullDim_eq_iSup_topologicalKrullDimAt
         ((BigFppfOver.toScheme B S hS).obj U)).symm
   have hlocal : (⨆ x : points B S hS F, (localRingDimension B S hS x : WithBot ℕ∞)) =
       topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj U) := by

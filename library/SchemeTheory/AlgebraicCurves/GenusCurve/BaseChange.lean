@@ -108,13 +108,12 @@ theorem topologicalKrullDim_baseChange (k k' : Type u) [Field k] [Field k'] [Alg
         topologicalKrullDimAt_fiberι_over_field k f (g' x')
   have hsurj := surjective_baseChangeOfField k k' g' f' f _ h
   have hlocal' (x' : X') :
-      TopologicalSpace.localKrullDim X' x' =
-        TopologicalSpace.localKrullDim X (g' x') := by
-    rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim,
-      hlocal, TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
-  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim,
-    TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim, iSup_congr hlocal']
-  exact hsurj.surj.iSup_comp (TopologicalSpace.localKrullDim X)
+      topologicalKrullDimAt X' x' =
+        topologicalKrullDimAt X (g' x') := by
+    rw [hlocal]
+  rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt,
+    TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt, iSup_congr hlocal']
+  exact hsurj.surj.iSup_comp (topologicalKrullDimAt X)
 
 /-- If all global regular functions on a proper scheme over `k` are constant, then after extending
 the ground field to `k'` all global regular functions are again constant. -/

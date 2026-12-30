@@ -23,7 +23,7 @@ and the recollement so obtained has weakly approximable outer terms.
 * `DCAG.Examples.exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity_affine`:
   non-vacuity, an instance: at `X = h_{T₀}` with `T₀` affine (`hX`, satisfied by `rfl`), `X` is
   quasi-compact and quasi-separated, so `exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity`
-  applies; such `T₀` exist over `Spec ℤ` (`exists_site_intObject_isAffine_nonempty`).
+  applies; such `T₀` exist over `Spec ℤ` (`exists_bigFppfSite_isAffine_nonempty_terminalObj`).
 
 ## References
 
@@ -209,7 +209,7 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity
 /-- **Non-vacuity, an instance**: at `X = h_{T₀}` with `T₀` affine (`hX`, satisfied by `rfl`),
 `X` is quasi-compact and quasi-separated, so
 `exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity` applies;
-such `T₀` exist over `Spec ℤ` (`exists_site_intObject_isAffine_nonempty`). -/
+such `T₀` exist over `Spec ℤ` (`exists_bigFppfSite_isAffine_nonempty_terminalObj`). -/
 theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (X : AlgebraicSpaces B S hS) (hX : X = Space.representedSpace T₀) :

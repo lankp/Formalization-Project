@@ -11,6 +11,7 @@ public import Mathlib.CategoryTheory.Limits.FullSubcategory
 public import Preliminaries.SetTheory.Cutoff
 public import Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SetTheory.Topologies.Etale
 
 /-!
 # Big pro-étale sites
@@ -43,12 +44,8 @@ universe u v
 
 namespace AlgebraicGeometry.ProEtale
 
-/-- The property cutting out the full subcategory of schemes below `k`. -/
-abbrev boundedSchemeProperty (k : Cardinal.{u}) : ObjectProperty Scheme.{u} :=
-  fun X ↦ X.size < k
-
 /-- Having size below `k` is invariant under isomorphism of schemes. -/
-instance (k : Cardinal.{u}) : (boundedSchemeProperty k).IsClosedUnderIsomorphisms where
+instance (k : Cardinal.{u}) : (schemeSizeBelow k).IsClosedUnderIsomorphisms where
   of_iso {X Y} e h := by
     change X.size < k at h
     change Y.size < k
@@ -56,7 +53,7 @@ instance (k : Cardinal.{u}) : (boundedSchemeProperty k).IsClosedUnderIsomorphism
 
 /-- The schemes of size below `k` are closed under fibre products. -/
 instance (k : Cardinal.{u}) :
-    (boundedSchemeProperty k).IsClosedUnderLimitsOfShape WalkingCospan :=
+    (schemeSizeBelow k).IsClosedUnderLimitsOfShape WalkingCospan :=
   .mk' (by
     rintro _ ⟨F, hF⟩
     change (limit F).size < k

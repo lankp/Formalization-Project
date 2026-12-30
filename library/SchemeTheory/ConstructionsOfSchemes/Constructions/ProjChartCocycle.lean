@@ -8,6 +8,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Gluing
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartGluing
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The cocycle condition for the charts into `Proj`, and the glued morphism
@@ -62,9 +63,9 @@ morphism `φ : Y ⟶ U_d`.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry HomogeneousLocalization
 open AlgebraicGeometry.Proj (degreeOpen)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop trivEquiv)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.AlgebraicGeometry.ProjChartFromRatios
@@ -89,39 +90,39 @@ variable {Y : Scheme.{u}} (L : Y.Modules) [DCAG.Ample.IsInvertibleModule Y L]
 
 /-- The ratio `x / t` of a global section `x` of an invertible module by a global section `t`
 that does not vanish on the open `V`: the unique `c ∈ Γ(Y, V)` with `x|_V = c · t|_V`. -/
-def ratioOf {n : ℕ} {V : Y.Opens} (t : Γ(natTensorPow L n, ⊤))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L n) t) (x : Γ(natTensorPow L n, ⊤)) : Γ(Y, V) :=
-  (trivEquiv (natTensorPow L n) t hV).symm (resTop (natTensorPow L n) x V)
+def ratioOf {n : ℕ} {V : Y.Opens} (t : Γ(tensorPow L n, ⊤))
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L n) t) (x : Γ(tensorPow L n, ⊤)) : Γ(Y, V) :=
+  (trivEquiv (tensorPow L n) t hV).symm (resTop (tensorPow L n) x V)
 
 /-- The ratio by a fixed denominator, as an additive map in the numerator. -/
-def ratioOfHom {n : ℕ} {V : Y.Opens} (t : Γ(natTensorPow L n, ⊤))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L n) t) :
-    Γ(natTensorPow L n, ⊤) →+ Γ(Y, V) :=
-  ((trivEquiv (natTensorPow L n) t hV).symm.toAddMonoidHom).comp (resTopHom (natTensorPow L n) V)
+def ratioOfHom {n : ℕ} {V : Y.Opens} (t : Γ(tensorPow L n, ⊤))
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L n) t) :
+    Γ(tensorPow L n, ⊤) →+ Γ(Y, V) :=
+  ((trivEquiv (tensorPow L n) t hV).symm.toAddMonoidHom).comp (resTopHom (tensorPow L n) V)
 
 /-- `ratioOfHom L t hV` sends `x` to the ratio `x / t`. -/
-@[simp] theorem ratioOfHom_apply {n : ℕ} {V : Y.Opens} (t : Γ(natTensorPow L n, ⊤))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L n) t) (x : Γ(natTensorPow L n, ⊤)) :
+@[simp] theorem ratioOfHom_apply {n : ℕ} {V : Y.Opens} (t : Γ(tensorPow L n, ⊤))
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L n) t) (x : Γ(tensorPow L n, ⊤)) :
     ratioOfHom L t hV x = ratioOf L t hV x := rfl
 
 /-- The ratio satisfies `x|_V = (x / t) · t|_V`. -/
-theorem resTop_eq_ratioOf_smul {n : ℕ} {V : Y.Opens} (t : Γ(natTensorPow L n, ⊤))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L n) t) (x : Γ(natTensorPow L n, ⊤)) :
-    resTop (natTensorPow L n) x V = ratioOf L t hV x • resTop (natTensorPow L n) t V :=
-  (DCAG.TensorPowerTrivialize.trivEquiv_symm_smul (natTensorPow L n) t hV
-    (resTop (natTensorPow L n) x V)).symm
+theorem resTop_eq_ratioOf_smul {n : ℕ} {V : Y.Opens} (t : Γ(tensorPow L n, ⊤))
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L n) t) (x : Γ(tensorPow L n, ⊤)) :
+    resTop (tensorPow L n) x V = ratioOf L t hV x • resTop (tensorPow L n) t V :=
+  (DCAG.TensorPowerTrivialize.trivEquiv_symm_smul (tensorPow L n) t hV
+    (resTop (tensorPow L n) x V)).symm
 
 /-- If `x|_V = c · t|_V`, then the ratio `x / t` is `c`. -/
-theorem ratioOf_eq_of_resTop_eq {n : ℕ} {V : Y.Opens} (t : Γ(natTensorPow L n, ⊤))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L n) t) {x : Γ(natTensorPow L n, ⊤)}
-    {c : Γ(Y, V)} (h : resTop (natTensorPow L n) x V = c • resTop (natTensorPow L n) t V) :
+theorem ratioOf_eq_of_resTop_eq {n : ℕ} {V : Y.Opens} (t : Γ(tensorPow L n, ⊤))
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L n) t) {x : Γ(tensorPow L n, ⊤)}
+    {c : Γ(Y, V)} (h : resTop (tensorPow L n) x V = c • resTop (tensorPow L n) t V) :
     ratioOf L t hV x = c := by
   rw [ratioOf, h]
-  exact (trivEquiv (natTensorPow L n) t hV).symm_apply_apply c
+  exact (trivEquiv (tensorPow L n) t hV).symm_apply_apply c
 
 /-- The ratio of a section by itself is `1`. -/
-@[simp] theorem ratioOf_self {n : ℕ} {V : Y.Opens} (t : Γ(natTensorPow L n, ⊤))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L n) t) : ratioOf L t hV t = 1 :=
+@[simp] theorem ratioOf_self {n : ℕ} {V : Y.Opens} (t : Γ(tensorPow L n, ⊤))
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L n) t) : ratioOf L t hV t = 1 :=
   ratioOf_eq_of_resTop_eq L t hV (by rw [one_smul])
 
 end Ratio
@@ -155,7 +156,7 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 
 /-- The ratio `ψ(x) / ψ(t)` is `1` when `x` and `t` are the same element of `A`. -/
 theorem ratioOf_psi_self {k : ℕ} {t x : A} (ht : t ∈ 𝒜 (k * d)) (hx : x ∈ 𝒜 (k * d))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L k) (ψ.toFun k ⟨t, ht⟩)) (h : x = t) :
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L k) (ψ.toFun k ⟨t, ht⟩)) (h : x = t) :
     ratioOf L (ψ.toFun k ⟨t, ht⟩) hV (ψ.toFun k ⟨x, hx⟩) = 1 := by
   subst h
   exact ratioOf_self L _ hV
@@ -164,8 +165,8 @@ theorem ratioOf_psi_self {k : ℕ} {t x : A} (ht : t ∈ 𝒜 (k * d)) (hx : x �
 index they are read at. -/
 theorem ratioOf_psi_congr {k k' : ℕ} {t x t' x' : A}
     (ht : t ∈ 𝒜 (k * d)) (hx : x ∈ 𝒜 (k * d)) (ht' : t' ∈ 𝒜 (k' * d)) (hx' : x' ∈ 𝒜 (k' * d))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L k) (ψ.toFun k ⟨t, ht⟩))
-    (hV' : V ≤ nonvanishingOpen Y (natTensorPow L k') (ψ.toFun k' ⟨t', ht'⟩))
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L k) (ψ.toFun k ⟨t, ht⟩))
+    (hV' : V ≤ nonvanishingOpen Y (tensorPow L k') (ψ.toFun k' ⟨t', ht'⟩))
     (hk : k = k') (htt : t = t') (hxx : x = x') :
     ratioOf L (ψ.toFun k ⟨t, ht⟩) hV (ψ.toFun k ⟨x, hx⟩)
       = ratioOf L (ψ.toFun k' ⟨t', ht'⟩) hV' (ψ.toFun k' ⟨x', hx'⟩) := by
@@ -175,9 +176,9 @@ theorem ratioOf_psi_congr {k k' : ℕ} {t x t' x' : A}
 /-- A product of values of `ψ` does not vanish where the factors do not. -/
 theorem le_nonvanishingOpen_psi_mul {k l : ℕ} {t u : A} (ht : t ∈ 𝒜 (k * d)) (hu : u ∈ 𝒜 (l * d))
     (htu : t * u ∈ 𝒜 ((k + l) * d))
-    (hVt : V ≤ nonvanishingOpen Y (natTensorPow L k) (ψ.toFun k ⟨t, ht⟩))
-    (hVu : V ≤ nonvanishingOpen Y (natTensorPow L l) (ψ.toFun l ⟨u, hu⟩)) :
-    V ≤ nonvanishingOpen Y (natTensorPow L (k + l)) (ψ.toFun (k + l) ⟨t * u, htu⟩) := by
+    (hVt : V ≤ nonvanishingOpen Y (tensorPow L k) (ψ.toFun k ⟨t, ht⟩))
+    (hVu : V ≤ nonvanishingOpen Y (tensorPow L l) (ψ.toFun l ⟨u, hu⟩)) :
+    V ≤ nonvanishingOpen Y (tensorPow L (k + l)) (ψ.toFun (k + l) ⟨t * u, htu⟩) := by
   rw [ψ.map_mul k l ⟨t, ht⟩ ⟨u, hu⟩ ⟨t * u, htu⟩ rfl, nonvanishingOpen_mulSections]
   exact le_inf hVt hVu
 
@@ -186,9 +187,9 @@ theorem le_nonvanishingOpen_psi_mul {k l : ℕ} {t u : A} (ht : t ∈ 𝒜 (k * 
 theorem ratioOf_psi_mul {k l : ℕ} {t u x y : A}
     (ht : t ∈ 𝒜 (k * d)) (hu : u ∈ 𝒜 (l * d)) (hx : x ∈ 𝒜 (k * d)) (hy : y ∈ 𝒜 (l * d))
     (htu : t * u ∈ 𝒜 ((k + l) * d)) (hxy : x * y ∈ 𝒜 ((k + l) * d))
-    (hVt : V ≤ nonvanishingOpen Y (natTensorPow L k) (ψ.toFun k ⟨t, ht⟩))
-    (hVu : V ≤ nonvanishingOpen Y (natTensorPow L l) (ψ.toFun l ⟨u, hu⟩))
-    (hVtu : V ≤ nonvanishingOpen Y (natTensorPow L (k + l)) (ψ.toFun (k + l) ⟨t * u, htu⟩)) :
+    (hVt : V ≤ nonvanishingOpen Y (tensorPow L k) (ψ.toFun k ⟨t, ht⟩))
+    (hVu : V ≤ nonvanishingOpen Y (tensorPow L l) (ψ.toFun l ⟨u, hu⟩))
+    (hVtu : V ≤ nonvanishingOpen Y (tensorPow L (k + l)) (ψ.toFun (k + l) ⟨t * u, htu⟩)) :
     ratioOf L (ψ.toFun (k + l) ⟨t * u, htu⟩) hVtu (ψ.toFun (k + l) ⟨x * y, hxy⟩)
       = ratioOf L (ψ.toFun k ⟨t, ht⟩) hVt (ψ.toFun k ⟨x, hx⟩)
         * ratioOf L (ψ.toFun l ⟨u, hu⟩) hVu (ψ.toFun l ⟨y, hy⟩) := by
@@ -205,9 +206,9 @@ theorem ratioOf_psi_mul {k l : ℕ} {t u x y : A}
 theorem ratioOf_psi_mul_cancel {k l : ℕ} {t u x : A}
     (ht : t ∈ 𝒜 (k * d)) (hu : u ∈ 𝒜 (l * d)) (hx : x ∈ 𝒜 (k * d))
     (htu : t * u ∈ 𝒜 ((k + l) * d)) (hxu : x * u ∈ 𝒜 ((k + l) * d))
-    (hVt : V ≤ nonvanishingOpen Y (natTensorPow L k) (ψ.toFun k ⟨t, ht⟩))
-    (hVu : V ≤ nonvanishingOpen Y (natTensorPow L l) (ψ.toFun l ⟨u, hu⟩))
-    (hVtu : V ≤ nonvanishingOpen Y (natTensorPow L (k + l)) (ψ.toFun (k + l) ⟨t * u, htu⟩)) :
+    (hVt : V ≤ nonvanishingOpen Y (tensorPow L k) (ψ.toFun k ⟨t, ht⟩))
+    (hVu : V ≤ nonvanishingOpen Y (tensorPow L l) (ψ.toFun l ⟨u, hu⟩))
+    (hVtu : V ≤ nonvanishingOpen Y (tensorPow L (k + l)) (ψ.toFun (k + l) ⟨t * u, htu⟩)) :
     ratioOf L (ψ.toFun (k + l) ⟨t * u, htu⟩) hVtu (ψ.toFun (k + l) ⟨x * u, hxu⟩)
       = ratioOf L (ψ.toFun k ⟨t, ht⟩) hVt (ψ.toFun k ⟨x, hx⟩) := by
   rw [ratioOf_psi_mul ψ ht hu hx hu htu hxu hVt hVu hVtu,
@@ -230,7 +231,7 @@ theorem prodPow_mem (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 d) (n : ℕ) :
     HomogeneousRatios.pow_mem (SetLike.mul_mem_graded hf hg) n
 
 /-- The global section `ψ((f g)^n)` of `L ^⊗ (n + n)`. -/
-def prodPow (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 d) (n : ℕ) : Γ(natTensorPow L (n + n), ⊤) :=
+def prodPow (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 d) (n : ℕ) : Γ(tensorPow L (n + n), ⊤) :=
   ψ.toFun (n + n) ⟨(f * g) ^ n, prodPow_mem hf hg n⟩
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
@@ -245,15 +246,15 @@ variable {V : Y.Opens}
 /-- The section `ψ((f g)^n)` does not vanish on an open inside both `Y_{ψ(f)}` and
 `Y_{ψ(g)}`. -/
 theorem le_nonvanishingOpen_prodPow (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 d)
-    (hVf : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hf 1))
-    (hVg : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hg 1)) (n : ℕ) :
-    V ≤ nonvanishingOpen Y (natTensorPow L (n + n)) (prodPow ψ hf hg n) := by
+    (hVf : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow hf 1))
+    (hVg : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow hg 1)) (n : ℕ) :
+    V ≤ nonvanishingOpen Y (tensorPow L (n + n)) (prodPow ψ hf hg n) := by
   rw [prodPow_eq, nonvanishingOpen_mulSections]
   exact le_inf (ψ.le_nonvanishingOpen hf hVf n) (ψ.le_nonvanishingOpen hg hVg n)
 
 variable (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 d)
-  (hVf : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hf 1))
-  (hVg : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hg 1))
+  (hVf : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow hf 1))
+  (hVg : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow hg 1))
 
 include hVf hVg
 
@@ -267,7 +268,7 @@ def prodFun (n : ℕ) : (𝒜 (n * (d + d))) →+ ↥Γ(Y, V) :=
 `k = n + n`. -/
 theorem prodFun_eq (n : ℕ) (a : 𝒜 (n * (d + d))) {k : ℕ} {t x : A}
     (ht : t ∈ 𝒜 (k * d)) (hx : x ∈ 𝒜 (k * d))
-    (hV : V ≤ nonvanishingOpen Y (natTensorPow L k) (ψ.toFun k ⟨t, ht⟩))
+    (hV : V ≤ nonvanishingOpen Y (tensorPow L k) (ψ.toFun k ⟨t, ht⟩))
     (hk : k = n + n) (hte : t = (f * g) ^ n) (hxe : x = (a : A)) :
     prodFun ψ hf hg hVf hVg n a = ratioOf L (ψ.toFun k ⟨t, ht⟩) hV (ψ.toFun k ⟨x, hx⟩) := by
   subst hte hxe hk
@@ -311,8 +312,8 @@ def prodRatios : HomogeneousRatios 𝒜 (SetLike.mul_mem_graded hf hg) ↥Γ(Y, 
 private theorem prodFun_mul_eq_ratioOf (n : ℕ) {t u x : A} (ht : t ∈ 𝒜 (n * d))
     (hu : u ∈ 𝒜 (n * d)) (hx : x ∈ 𝒜 (n * d)) (hxu : x * u ∈ 𝒜 (n * (d + d)))
     (htu : t * u = (f * g) ^ n)
-    (hVt : V ≤ nonvanishingOpen Y (natTensorPow L n) (ψ.toFun n ⟨t, ht⟩))
-    (hVu : V ≤ nonvanishingOpen Y (natTensorPow L n) (ψ.toFun n ⟨u, hu⟩)) :
+    (hVt : V ≤ nonvanishingOpen Y (tensorPow L n) (ψ.toFun n ⟨t, ht⟩))
+    (hVu : V ≤ nonvanishingOpen Y (tensorPow L n) (ψ.toFun n ⟨u, hu⟩)) :
     prodFun ψ hf hg hVf hVg n ⟨x * u, hxu⟩
       = ratioOf L (ψ.toFun n ⟨t, ht⟩) hVt (ψ.toFun n ⟨x, hx⟩) := by
   have hmem : ∀ {a b : A}, a ∈ 𝒜 (n * d) → b ∈ 𝒜 (n * d) → a * b ∈ 𝒜 ((n + n) * d) :=
@@ -399,7 +400,7 @@ the same morphism into `U_d`. -/
 theorem toDegreeOpen_eq (hd : 0 < d) (hD : 0 < d + d) :
     ψ.toDegreeOpen hf hVf hd = ψ.toDegreeOpen hg hVg hd := by
   have h : ∀ (e : A) (he : e ∈ 𝒜 d) (V' : Y.Opens)
-      (hV : V' ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow he 1)),
+      (hV : V' ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow he 1)),
       ψ.toDegreeOpen he hV hd ≫ (AlgebraicGeometry.Proj.degreeOpen 𝒜 d).ι
         = (ψ.homogeneousRatios he hV).chartToProj hd :=
     fun _ he _ hV ↦ HomogeneousRatios.toProj_toDegreeOpen (ψ.homogeneousRatios he hV) hd
@@ -423,8 +424,8 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 and the chart of `g` over `V'` agree after composing with those two morphisms. -/
 theorem comp_toDegreeOpen_eq {ψ : VeroneseSections 𝒜 d L} {f g : A} (hf : f ∈ 𝒜 d)
     (hg : g ∈ 𝒜 d) {V V' : Y.Opens}
-    (hVf : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hf 1))
-    (hV'g : V' ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow hg 1)) (hd : 0 < d)
+    (hVf : V ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow hf 1))
+    (hV'g : V' ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow hg 1)) (hd : 0 < d)
     (hD : 0 < d + d) {T : Scheme.{u}} (a : T ⟶ V.toScheme) (b : T ⟶ V'.toScheme)
     (hab : a ≫ V.ι = b ≫ V'.ι) :
     a ≫ ψ.toDegreeOpen hf hVf hd = b ≫ ψ.toDegreeOpen hg hV'g hd := by
@@ -462,7 +463,7 @@ omit [CommRing A] [AddSubgroupClass σ A] [GradedRing 𝒜] in
 /-- The morphism `φ : Y ⟶ U_d` glued from the charts over a family of opens `W g ≤ Y_{ψ(g)}`,
 one for each `g ∈ 𝒜 d`, covering `Y`. -/
 def glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) : Y ⟶ (degreeOpen 𝒜 d).toScheme :=
   (opensCover 𝒜 hcover).glueMorphisms (fun g ↦ ψ.toDegreeOpen g.2 (hWle g) hd)
     fun i j ↦ comp_toDegreeOpen_eq 𝒜 i.2 j.2 (hWle i) (hWle j) hd
@@ -471,7 +472,7 @@ def glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
 
 /-- The glued morphism restricts to the chart on each member of the cover. -/
 theorem ι_glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) (g : 𝒜 d) :
     (W g).ι ≫ glued 𝒜 ψ hd hWle hcover = ψ.toDegreeOpen g.2 (hWle g) hd :=
   Scheme.Cover.ι_glueMorphisms (opensCover 𝒜 hcover) _ _ g
@@ -480,10 +481,10 @@ theorem ι_glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y
 open `Y_{ψ(e)}`. -/
 theorem preimage_basicOpen_glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d)
     {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (tensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) (e : 𝒜 d) :
     toProj 𝒜 (glued 𝒜 ψ hd hWle hcover) ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A) =
-      nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1) :=
+      nonvanishingOpen Y (tensorPow L 1) (ψ.pow e.2 1) :=
   ProjChartGluing.preimage_basicOpen_eq_nonvanishingOpen 𝒜 hd ψ hWle hcover
     (ι_glued 𝒜 ψ hd hWle hcover) e
 

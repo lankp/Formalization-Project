@@ -6,9 +6,9 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomSourceTriangulated
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackTriangulated
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedSheafHom
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomSourceTriangulated
 
 /-!
 # The derived internal Hom of an algebraic space is triangulated in its dualized variable

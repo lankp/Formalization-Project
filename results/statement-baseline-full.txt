@@ -375,14 +375,14 @@ DCAG.BaseChange.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigFppfSite) (
                 ((DCAG.WeakApproximability.pushZ (AlgebraicGeometry.Space.edsEtaleHom B S hS hsq) W ⋯ ⋯ hW).obj F) a ∧
               (DCAG.WeakApproximability.standardTStructure X W).IsLE
                 ((DCAG.WeakApproximability.pushZ (AlgebraicGeometry.Space.edsEtaleHom B S hS hsq) W ⋯ ⋯ hW).obj F) b
-DCAG.WeakApproximability.exists_site_intObject_isAffine_nonempty : ∃ B,
+DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj : ∃ B,
   ∃ (hS : B.Contains (AlgebraicGeometry.Spec ↧ℤ)),
     AlgebraicGeometry.IsAffine
         ((AlgebraicGeometry.BigFppfOver.toScheme B (AlgebraicGeometry.Spec ↧ℤ) hS).obj
-          (DCAG.AlgebraicSpace.baseObject B (AlgebraicGeometry.Spec ↧ℤ) hS)) ∧
+          (AlgebraicGeometry.BigFppfOver.terminalObj B (AlgebraicGeometry.Spec ↧ℤ) hS)) ∧
       Nonempty
         ↥((AlgebraicGeometry.BigFppfOver.toScheme B (AlgebraicGeometry.Spec ↧ℤ) hS).obj
-            (DCAG.AlgebraicSpace.baseObject B (AlgebraicGeometry.Spec ↧ℤ) hS))
+            (AlgebraicGeometry.BigFppfOver.terminalObj B (AlgebraicGeometry.Spec ↧ℤ) hS))
 @DCAG.WeakApproximability.satisfiesStandardWA_of_isElementaryDistinguishedSquare : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X : AlgebraicGeometry.AlgebraicSpaces B S hS}
   {V : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1)}
@@ -450,8 +450,9 @@ DCAG.WeakApproximability.exists_site_intObject_isAffine_nonempty : ∃ B,
 DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   ∃ (hS : B.Contains (AlgebraicGeometry.Spec ↧ℤ)),
     ∃ X,
-      AlgebraicGeometry.Space.IsNoetherian B (AlgebraicGeometry.Spec ↧ℤ) hS ⋯ X.obj ∧
-        DCAG.WeakApproximability.IsCoherent (DCAG.AlgebraicSpace.DqcZ X Set.univ)
+      X = DCAG.AlgebraicSpace.baseSpace B (AlgebraicGeometry.Spec ↧ℤ) hS ∧
+        AlgebraicGeometry.Space.IsNoetherian B (AlgebraicGeometry.Spec ↧ℤ) hS ⋯ X.obj ∧
+          DCAG.WeakApproximability.IsCoherent (DCAG.AlgebraicSpace.DqcZ X Set.univ)
 @DCAG.WeakApproximability.inPreferredClass_standardTStructure : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS)
   (T : Set (AlgebraicGeometry.Space.points B S hS X.obj)),
@@ -4238,7 +4239,7 @@ DCAG.Examples.surjective_fSharp_app : ∀ (B : AlgebraicGeometry.BigFppfSite) (S
   {X : AlgebraicGeometry.Scheme} (f : X ⟶ AlgebraicGeometry.Spec ↧k),
   DCAG.Examples.Elliptic.IsGenusOneCurve f →
     ∀ [inst_1 : AlgebraicGeometry.IsProper f] [AlgebraicGeometry.IsGorenstein X],
-      AlgebraicGeometry.SheafOfModules.IsTrivial X.presheaf ⋯ (DCAG.Duality.dualizingSheafOverField f)
+      DCAG.SheafOfModules.IsTrivial X.presheaf ⋯ (DCAG.Duality.dualizingSheafOverField f)
 @DCAG.Examples.Elliptic.isZero_homology_dualizingComplexOverField_of_ne : ∀ {k : Type u_1} [inst : Field k]
   {X : AlgebraicGeometry.Scheme} (f : X ⟶ AlgebraicGeometry.Spec ↧k),
   DCAG.Examples.Elliptic.IsGenusOneCurve f →
@@ -4685,6 +4686,22 @@ DCAG.BaseChange.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : AlgebraicGeomet
             DCAG.AlgebraicSpace.DbCoh Y.obj E.obj →
               DCAG.RelativelyPerfect.IsRelativelyPerfect f.hom E.obj →
                 CategoryTheory.IsIso (DCAG.BaseChange.relativeDualBaseChange sq hθ adjY adjY' E)
+@DCAG.BaseChange.isIso_relativeDualBaseChange_of_isFlat : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X X' Y' : DCAG.Mates.Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X}
+  {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : CategoryTheory.IsPullback g'.hom f'.hom f.hom g.hom)
+  {QY : CategoryTheory.Functor (DCAG.AlgebraicSpace.D B S hS Y.obj) (DCAG.AlgebraicSpace.Dqc Y.obj).FullSubcategory}
+  (adjY : (DCAG.AlgebraicSpace.Dqc Y.obj).ι ⊣ QY)
+  {QY' : CategoryTheory.Functor (DCAG.AlgebraicSpace.D B S hS Y'.obj) (DCAG.AlgebraicSpace.Dqc Y'.obj).FullSubcategory}
+  (adjY' : (DCAG.AlgebraicSpace.Dqc Y'.obj).ι ⊣ QY'),
+  DCAG.AlgebraicSpace.IsNoetherianSpace X.obj →
+    DCAG.AlgebraicSpace.IsNoetherianSpace Y.obj →
+      DCAG.AlgebraicSpace.IsProperHom f.hom →
+        ∀ (hfl : DCAG.AlgebraicSpace.IsFlatHom f.hom),
+          DCAG.AlgebraicSpace.IsQuasiAffineHom g.hom →
+            ∀ (E : (DCAG.AlgebraicSpace.Dqc Y.obj).FullSubcategory),
+              DCAG.AlgebraicSpace.DbCoh Y.obj E.obj →
+                DCAG.RelativelyPerfect.IsRelativelyPerfect f.hom E.obj →
+                  CategoryTheory.IsIso (DCAG.BaseChange.relativeDualBaseChange sq ⋯ adjY adjY' E)
 @DCAG.BaseChange.dbCoh_qcHom_upperTimes_structure : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {W X : AlgebraicGeometry.AlgebraicSpaces B S hS} (p : W ⟶ X),
   DCAG.AlgebraicSpace.IsNoetherianSpace X →
@@ -5004,7 +5021,7 @@ DCAG.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPart
 'DCAG.WeakApproximability.isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'DCAG.WeakApproximability.exists_site_intObject_isAffine_nonempty' depends on axioms: [propext,
+'DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 'DCAG.WeakApproximability.satisfiesStandardWA_of_isElementaryDistinguishedSquare' depends on axioms: [propext,
@@ -5619,6 +5636,7 @@ DCAG.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPart
  Classical.choice,
  Quot.sound]
 'DCAG.BaseChange.isIso_relativeDualBaseChange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.BaseChange.isIso_relativeDualBaseChange_of_isFlat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DCAG.BaseChange.dbCoh_qcHom_upperTimes_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DCAG.Examples.Elliptic.isEquivalenceOn_transformOver_diagIdeal' depends on axioms: [propext,
  Classical.choice,

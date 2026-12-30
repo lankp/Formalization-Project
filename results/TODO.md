@@ -33,7 +33,7 @@ The numbered results and generalizations that are open: 42 items.
 | Lem 9.32 | `lem:vanishing-klt-base-change` | — | the pair is klt, which waits for Lemma 9.14 |
 | Lem 9.33 | `lem:regular-klt` | — | (2), the pair is klt, which waits for Lemma 9.32 |
 | Lem 9.34 | `lem:rational-gorenstein` | — | waits for Theorems 8.7 and 9.22 |
-| Lem 9.37 | `lem:vanishing-quotient-rational` | — | waits for Theorems 8.7 and 9.22 |
+| Lem 9.37 | `lem:vanishing-quotient-rational` | — | (2), which waits for Theorems 8.7 and 9.22 |
 | Lem 9.38 | `lem:vanishing-cyclic-klt` | — | waits for Theorems 8.7 and 9.22 |
 | Prop 9.39 | `prop:cyclic-klt` | — | waits for Theorems 8.7 and 9.22 |
 | Rmk 10.4 | `rem:klt-models-model` | — | (2), the third model is regular, which waits for Lemma 8.8 |

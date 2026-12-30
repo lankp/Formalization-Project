@@ -68,7 +68,7 @@ which the nonvanishing locus of Tag 01CY is — ask for a tensor functor with th
 property, so the datum witnessing one witnesses the other. Transporting it is all this does. -/
 local instance stacksIsInvertible_of_isInvertible {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} (O : Cᵒᵖ ⥤ CommRingCat.{w₁})
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (hO : Presheaf.IsSheaf J (DCAG.ringPresheaf O))
     (L : _root_.SheafOfModules.{w₁} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O
       hO))
     [SheafOfModules.IsInvertible O hO L] :

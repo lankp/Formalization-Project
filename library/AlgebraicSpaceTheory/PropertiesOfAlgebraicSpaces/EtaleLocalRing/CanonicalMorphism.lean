@@ -51,6 +51,7 @@ cohomology sheaves, and by its pullbacks along the morphisms `c`.
 public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing
+open AlgebraicGeometry (yonedaSpace)
 
 open scoped TensorProduct
 
@@ -156,7 +157,7 @@ theorem chartPoint_strictHenselizationIdNeighborhood (x : GeometricPoint B S hS 
 /-- A factorization of a morphism of spectra through a canonical homomorphism to the étale local
 ring at a geometric point is one at every equal geometric point. -/
 theorem exists_isCanonicalStalkHom_of_eq {R : Type u} [CommRing R] {U : BigFppfOver B S hS}
-    {a : Space.yonedaSpace B S hS U ⟶ X} {ha : Space.IsEtale B S hS a.hom}
+    {a : yonedaSpace B S hS U ⟶ X} {ha : Space.IsEtale B S hS a.hom}
     {u : (BigFppfOver.toScheme B S hS).obj U}
     {f : Spec (.of R) ⟶ (BigFppfOver.toScheme B S hS).obj U}
     {y x : GeometricPoint B S hS X.1} (h : y = x)
@@ -174,7 +175,7 @@ morphism, which maps the closed point to `u`.  Then `j` is the composite of the 
 `𝒪_{X,x}` with the ring whose spectrum is the source, the canonical homomorphism
 `𝒪_{U,u} ⟶ 𝒪_{X,x}`, and `Spec 𝒪_{U,u} ⟶ U`. -/
 theorem exists_isCanonicalStalkHom_map_eq (x : GeometricPoint B S hS X.1) {U : BigFppfOver B S hS}
-    {a : Space.yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
+    {a : yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
     (j : strictHenselizationObj X.2 x ⟶ U)
     (hj : yoneda.map j ≫ a.hom = strictHenselizationToSpace X.2 x)
     {u : (BigFppfOver.toScheme B S hS).obj U}
@@ -219,7 +220,7 @@ $$\operatorname{Spec}(\mathcal{O}_{U,u}^{\textrm{sh}}) \to \operatorname{Spec}(\
 \to U \xrightarrow{a} X.$$" -/
 @[paper Lan26m "lem:preliminaries-etale-local-ring-flat" "(construction)"]
 theorem exists_isHenselization_strictHenselizationSpaceHom_eq {U : BigFppfOver B S hS}
-    {a : Space.yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
+    {a : yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
     {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
     [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
@@ -235,7 +236,7 @@ theorem exists_isHenselization_strictHenselizationSpaceHom_eq {U : BigFppfOver B
       (BigFppfOver.toScheme B S hS).map j = Spec.map (CommRingCat.ofHom (e.toRingHom.comp φ)) ≫
         ((BigFppfOver.toScheme B S hS).obj U).fromSpecStalk u ∧
       strictHenselizationSpaceHom X x = (ObjectProperty.homMk (yoneda.map j) :
-        strictHenselizationSpace X x ⟶ Space.yonedaSpace B S hS U) ≫ a := by
+        strictHenselizationSpace X x ⟶ yonedaSpace B S hS U) ≫ a := by
   obtain ⟨p, hp, hpu⟩ := exists_hom_app_eq_and_map_closedPoint_eq ha x hu
   obtain ⟨(j : strictHenselizationObj X.2 x ⟶ U), hjp, hj⟩ :=
     exists_strictHenselizationToSpace_eq x (etaleNeighborhood ha p hp)

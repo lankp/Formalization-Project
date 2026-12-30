@@ -9,6 +9,7 @@ module
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpenRepresents
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleVeroneseRestrict
 public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorPowerTensor
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The morphism to `Proj` classified by a triple
@@ -61,6 +62,7 @@ of a triple in the library have no multiplicative comparison with it.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open AlgebraicGeometry.Proj (degreeOpen)
 open DCAG.AlgebraicGeometry.MorphismsIntoProj
@@ -69,7 +71,6 @@ open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.AlgebraicGeometry.ProjSectionsUnique (Pair)
 open DCAG.AmplePullbackPart1 (natTensorPowCongr)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorPowerTrivialize (resTop)
 
 universe u w
@@ -166,7 +167,7 @@ def classifyingMorphism (t : Triple 𝒜 Y) : Y ⟶ AlgebraicGeometry.Proj 𝒜 
 def veroneseRestrict (t : Triple 𝒜 Y) (k : ℕ) (hk : 0 < k) : Triple 𝒜 Y where
   deg := k * t.deg
   deg_pos := Nat.mul_pos hk t.deg_pos
-  module := natTensorPow t.module k
+  module := tensorPow t.module k
   isInvertible := haveI := t.isInvertible; inferInstance
   psi := ProjVeroneseRestrict.veroneseRestrict 𝒜 t.psi k
   generated := haveI := t.isInvertible
@@ -191,15 +192,16 @@ variable [DCAG.Ample.IsInvertibleModule Y L] [DCAG.Ample.IsInvertibleModule Y L'
 omit [DCAG.Ample.IsInvertibleModule Y L] [DCAG.Ample.IsInvertibleModule Y L'] in
 /-- The degree-one tensor power of an isomorphism is the isomorphism itself, up to the two left
 unitors: `β ∘ (λ_ L) = (λ_ L') ∘ β^{⊗ 1}`. -/
-theorem unitorPow_hom_app_natTensorPowCongr (β : L ≅ L') (x : Γ(natTensorPow L 1, ⊤)) :
+theorem unitorPow_hom_app_natTensorPowCongr (β : L ≅ L') (x : Γ(tensorPow L 1, ⊤)) :
     (unitorPow L').hom.app ⊤ ((natTensorPowCongr β 1).hom.app ⊤ x)
       = β.hom.app ⊤ ((unitorPow L).hom.app ⊤ x) := by
   have h : (natTensorPowCongr β 1).hom ≫ (unitorPow L').hom
       = (unitorPow L).hom ≫ β.hom := by
     change (Iso.refl (𝟙_ Y.Modules) ⊗ᵢ β).hom ≫ (λ_ L').hom = (λ_ L).hom ≫ β.hom
     simp
-  simpa [Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply] using
-    congrArg (fun φ : natTensorPow L 1 ⟶ L' => φ.app ⊤ x) h
+  simpa [Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply,
+    -MonoidalCategory.tensorPow_succ] using
+    congrArg (fun φ : tensorPow L 1 ⟶ L' => φ.app ⊤ x) h
 
 /-- The inverse of an isomorphism of modules undoes it on sections over any open. -/
 private theorem inv_app_hom_app {M N : Y.Modules} (e : M ≅ N) (U : Y.Opens) (z : Γ(M, U)) :
@@ -216,8 +218,8 @@ omit [DCAG.Ample.IsInvertibleModule Y L] [DCAG.Ample.IsInvertibleModule Y L'] in
 compatible with `ψ`. -/
 theorem isCompatible_of_isoFamily {ψ : VeroneseSections 𝒜 d L}
     {ψ' : VeroneseSections 𝒜 d L'} (β : L ≅ L')
-    (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n)
-    (hc₁ : ∀ y : Γ(natTensorPow L 1, ⊤),
+    (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n)
+    (hc₁ : ∀ y : Γ(tensorPow L 1, ⊤),
       (unitorPow L').hom.app ⊤ ((c 1).hom.app ⊤ y) = β.hom.app ⊤ ((unitorPow L).hom.app ⊤ y))
     (hc : ∀ (n : ℕ) (x : 𝒜 (n * d)), (c n).hom.app ⊤ (ψ.toFun n x) = ψ'.toFun n x)
     (p : Pair 𝒜 L' d) (hp : IsCompatible 𝒜 ψ' p) :
@@ -235,9 +237,9 @@ theorem isCompatible_of_isoFamily {ψ : VeroneseSections 𝒜 d L}
     rw [h2, ← hc 1 x, hc₁]
     exact inv_app_hom_app β ⊤ _
   · have h := hp.2 f V hV n y hy a hay
-    have e : ∀ x : Γ(natTensorPow L n, ⊤),
-        resTop (natTensorPow L' n) ((c n).hom.app ⊤ x) V
-          = (c n).hom.app V (resTop (natTensorPow L n) x V) := fun x =>
+    have e : ∀ x : Γ(tensorPow L n, ⊤),
+        resTop (tensorPow L' n) ((c n).hom.app ⊤ x) V
+          = (c n).hom.app V (resTop (tensorPow L n) x V) := fun x =>
       DCAG.TensorPowerTrivialize.resTop_app _ x V
     rw [← hc n a, ← hpow n (f : A) f.2, e, e, ← Scheme.Modules.Hom.app_smul] at h
     simpa only [inv_app_hom_app] using congrArg ((c n).inv.app V) h
@@ -249,8 +251,8 @@ theorem classifyingHom_eq_of_isoFamily (hd : 0 < d) {ψ : VeroneseSections 𝒜 
     {ψ' : VeroneseSections 𝒜 d L'}
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤)
     (hgen' : ⨆ f : 𝒜 d, nonvanishingOpen Y L' (psiSection 𝒜 ψ' f) = ⊤)
-    (β : L ≅ L') (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n)
-    (hc₁ : ∀ y : Γ(natTensorPow L 1, ⊤),
+    (β : L ≅ L') (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n)
+    (hc₁ : ∀ y : Γ(tensorPow L 1, ⊤),
       (unitorPow L').hom.app ⊤ ((c 1).hom.app ⊤ y) = β.hom.app ⊤ ((unitorPow L).hom.app ⊤ y))
     (hc : ∀ (n : ℕ) (x : 𝒜 (n * d)), (c n).hom.app ⊤ (ψ.toFun n x) = ψ'.toFun n x) :
     classifyingHom 𝒜 hd ψ hgen = classifyingHom 𝒜 hd ψ' hgen' := by
@@ -301,8 +303,8 @@ theorem mul_comp_natTensorPowCongr (β : L ≅ L') {p q : ℕ} (s : powSections 
 /-- The tensor powers of an isomorphism are multiplicative for the product
 `DCAG.AlgebraicGeometry.ProjChartFromRatios.mulSections` of global sections of the tensor
 powers. -/
-theorem mulSections_natTensorPowCongr (β : L ≅ L') (p q : ℕ) (s : Γ(natTensorPow L p, ⊤))
-    (t : Γ(natTensorPow L q, ⊤)) :
+theorem mulSections_natTensorPowCongr (β : L ≅ L') (p q : ℕ) (s : Γ(tensorPow L p, ⊤))
+    (t : Γ(tensorPow L q, ⊤)) :
     (natTensorPowCongr β (p + q)).hom.app ⊤ (mulSections L s t)
       = mulSections L' ((natTensorPowCongr β p).hom.app ⊤ s)
           ((natTensorPowCongr β q).hom.app ⊤ t) := by
@@ -311,15 +313,15 @@ theorem mulSections_natTensorPowCongr (β : L ≅ L') (p q : ℕ) (s : Γ(natTen
       ((natTensorPowCongr β p).hom.app ⊤ s) ((natTensorPowCongr β q).hom.app ⊤ t),
     ProjVeroneseRestrict.secOf_app, ProjVeroneseRestrict.secOf_app,
     ← DCAG.SectionProduct.globalSection_comp]
-  exact congrArg (DCAG.SectionProduct.globalSection Y (natTensorPow L' (p + q)))
+  exact congrArg (DCAG.SectionProduct.globalSection Y (tensorPow L' (p + q)))
     (mul_comp_natTensorPowCongr β (secOf L s) (secOf L t))
 
 /-- A family of isomorphisms `L ^⊗ n ≅ L' ^⊗ n`, multiplicative for
 `DCAG.AlgebraicGeometry.ProjChartFromRatios.mulSections`, that matches `ψ(f)^n` and `ψ'(f)^n`
 for `n = 0` and `n = 1` matches them for every `n`. -/
 theorem pow_of_isoFamily {d : ℕ} {ψ : VeroneseSections 𝒜 d L}
-    {ψ' : VeroneseSections 𝒜 d L'} (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n)
-    (hmul : ∀ (p q : ℕ) (s : Γ(natTensorPow L p, ⊤)) (t : Γ(natTensorPow L q, ⊤)),
+    {ψ' : VeroneseSections 𝒜 d L'} (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n)
+    (hmul : ∀ (p q : ℕ) (s : Γ(tensorPow L p, ⊤)) (t : Γ(tensorPow L q, ⊤)),
       (c (p + q)).hom.app ⊤ (mulSections L s t)
         = mulSections L' ((c p).hom.app ⊤ s) ((c q).hom.app ⊤ t))
     {f : A} (hf : f ∈ 𝒜 d)

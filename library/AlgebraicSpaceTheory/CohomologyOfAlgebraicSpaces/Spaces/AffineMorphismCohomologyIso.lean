@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineMorphismCohomologyIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: split in two; names of modules.
 -/
 module
 
@@ -17,6 +17,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveP
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardChartComparison
 public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsInitialForget
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChartsCover
 
 /-!
 # Higher direct images and cohomology along an affine morphism of algebraic spaces
@@ -102,20 +103,6 @@ theorem isZero_rightDerived_modulePushforward_iff_chartwise {X Y : AlgebraicSpac
     (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).obj
     (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).property
   exact (Iso.isZero_iff ((moduleHigherPushforwardChartBaseChangeIso B S hS f hf V n).app F)).symm
-
-/-- The affine étale charts of an algebraic space mapping to an étale chart `V` generate a
-covering sieve of `V`: the affine étale charts form a dense subsite (Stacks 04JS). -/
-theorem generate_isAffineChart_mem_topology (Y : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS Y.obj) :
-    Sieve.generate (fun W (_ : W ⟶ V) => IsAffineChart B S hS Y.obj W) ∈
-      SmallEtale.topology B S hS Y.obj V := by
-  have : (AffineEtale.inclusion B S hS Y.obj).IsCoverDense (SmallEtale.topology B S hS Y.obj) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2.isCoverDense'
-  refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
-    ((AffineEtale.inclusion B S hS Y.obj).is_cover_of_isCoverDense
-      (SmallEtale.topology B S hS Y.obj) V)
-  rintro W g ⟨h⟩
-  exact ⟨_, h.lift, h.map, h.obj.property, h.fac⟩
 
 /-- **Stacks 073H, unconditionally.** Let `f : X ⟶ Y` be an affine morphism of algebraic spaces
 over `S` and `𝓕` a quasi-coherent `𝒪_X`-module.  Then `R^n f_* 𝓕 = 0` for every `n > 0`.

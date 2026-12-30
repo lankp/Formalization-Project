@@ -105,7 +105,7 @@ lemma isIso_stalkMap_iff {Z : TopCat.{u}}
 private lemma isIso_stalk_jStar_map_iff {Z : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology Z) RingCat.{u}) (W : Opens Z)
     {M N : SheafOfModules.{u} O} (φ : M ⟶ N) (z : Z) (hz : z ∈ W) :
-    IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (⟨z, hz⟩ : Usp W)).map
+    IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (⟨z, hz⟩ : Topology.openSubspace W)).map
       ((toAb (resRing W O)).map ((jStar W O).map φ))) ↔
       IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} z).map ((toAb O).map φ)) := by
   rw [toAb_jStar_map W O φ]

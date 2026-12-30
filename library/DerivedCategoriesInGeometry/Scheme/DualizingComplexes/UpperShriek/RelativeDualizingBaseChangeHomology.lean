@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.RelativeDualizingBaseChangeVanishing
+public import Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 
 /-!
 # The base change of a relative dualizing complex, after restriction to the polynomial algebra
@@ -233,7 +234,7 @@ theorem nonempty_restrictScalars_upperShriekFunctor_baseChange_unit_iso [Module.
         ((HomologicalComplex.singleMapHomologicalComplex (ModuleCat.extendScalars.{u, u, u} f)
           (ComplexShape.up ℤ) 0).app (ModuleCat.of P P)) ≪≫
       ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _).symm ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso (extendScalarsUnitIso f)
+      (DerivedCategory.singleFunctor _ 0).mapIso (RingHom.extendScalarsRingIso f)
   exact @nonempty_restrictScalars_upperShriekFunctor_unit_iso _ _ _ _ _ (p.baseChange (R' := R'))
     (E.obj F) 0 hF'LE hF'proj eF' (E.obj J) eJ'
 

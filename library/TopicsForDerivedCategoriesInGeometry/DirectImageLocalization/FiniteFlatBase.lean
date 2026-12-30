@@ -38,6 +38,7 @@ finite flat base change, derived direct image, descent
 public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing AlgebraicGeometry.BigFppfOver
 
 universe u
@@ -58,7 +59,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   [IsNoetherianRing R] [IsNoetherianRing R'] [Module.Flat R R'] [Module.Finite R R']
   {T T' : BigFppfOver B S hS} {c : T' ⟶ T} {e : (toScheme B S hS).obj T ≅ Spec (.of R)}
   {e' : (toScheme B S hS).obj T' ≅ Spec (.of R')} {Y : AlgebraicSpaces B S hS}
-  {f : Y ⟶ Space.yonedaSpace B S hS T}
+  {f : Y ⟶ yonedaSpace B S hS T}
 
 omit [IsLocalRing R] [IsLocalRing R'] [IsNoetherianRing R] [IsNoetherianRing R']
   [Module.Flat R R'] in
@@ -124,7 +125,7 @@ theorem exists_comp_eq_of_pull_fst (hc : (toScheme B S hS).map c ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
     (hR : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R')
     (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
-    {x : Pts (Space.yonedaSpace B S hS T)} {x' : Pts (Space.yonedaSpace B S hS T')}
+    {x : Pts (yonedaSpace B S hS T)} {x' : Pts (yonedaSpace B S hS T')}
     (hx : IsClosedPt x) (hx' : IsClosedPt x')
     {E F : (DbCohSupported Y (ptsMap f ⁻¹' {x})).FullSubcategory} (α : E ⟶ F)
     {C : D B S hS (pullback f (representedSpaceMap B S hS c))}

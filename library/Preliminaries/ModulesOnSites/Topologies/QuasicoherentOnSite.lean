@@ -89,6 +89,7 @@ noncomputable def uliftForPresentation (M : SheafOfModules.{m} R) : SheafOfModul
 /-- A global presentation of a sheaf of modules is a cokernel of a map between coproducts of
 copies of the structure sheaf.  The coproducts and the cokernel are specified by their
 universal properties, so no sheafification instance is needed. -/
+@[stacks 03DE "global presentation"]
 noncomputable def HasGlobalPresentation (M : SheafOfModules.{m} R) : Prop :=
   ∃ (I K : Type (max u v r m))
     (P Q : SheafOfModules.{max u v r m} R)
@@ -101,7 +102,11 @@ noncomputable def HasGlobalPresentation (M : SheafOfModules.{m} R) : Prop :=
 /-- A sheaf of modules on a site is quasi-coherent when every object of the site has a
 covering on whose members the restricted module admits a global presentation, as in
 Stacks 03DL(6).  This predicate requires no sheafification instances. -/
-@[stacks 03DL "quasi_coherent"]
+@[stacks 03DL "quasi_coherent",
+  stacks 03OH,
+  stacks 07IS "part (2): quasi-coherent, on either crystalline site",
+  stacks 07IU "a crystal in quasi-coherent modules on either crystalline site is a quasi-coherent
+sheaf of modules, condition (1) of Stacks 07IT"]
 class IsQuasicoherentOnSite (M : SheafOfModules.{m} R) : Prop where
   /-- Global presentations exist on a covering of each object. -/
   locally_hasGlobalPresentation : ∀ U : C,

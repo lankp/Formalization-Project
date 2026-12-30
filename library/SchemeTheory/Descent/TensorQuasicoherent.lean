@@ -128,6 +128,7 @@ chosen independently of the modules.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
+open DCAG (ringPresheaf)
 
 universe u v r m w
 
@@ -304,22 +305,22 @@ abbrev sliceStructurePresheaf (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}) (Z : 
 
 /-- The restricted structure presheaf is a sheaf for the slice topology. -/
 theorem isSheaf_sliceStructurePresheaf {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}}
-    (h𝒪 : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf 𝒪)) (Z : C) :
+    (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪)) (Z : C) :
     Presheaf.IsSheaf (J.over Z)
-      (TensorSheafification.structureRingPresheaf (sliceStructurePresheaf 𝒪 Z)) :=
+      (ringPresheaf (sliceStructurePresheaf 𝒪 Z)) :=
   ((TensorSheafification.structureSheaf 𝒪 h𝒪).over Z).property
 
 /-- Restriction of presheaves of modules to a slice site. -/
 noncomputable abbrev sliceRestriction (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}) (Z : C) :
-    PresheafOfModules.{max u v w} (TensorSheafification.structureRingPresheaf 𝒪) ⥤
+    PresheafOfModules.{max u v w} (ringPresheaf 𝒪) ⥤
       PresheafOfModules.{max u v w}
-        (TensorSheafification.structureRingPresheaf (sliceStructurePresheaf 𝒪 Z)) :=
+        (ringPresheaf (sliceStructurePresheaf 𝒪 Z)) :=
   PresheafOfModules.pushforward₀OfCommRingCat (Over.forget Z) 𝒪
 
 /-- Restriction to a slice preserves local injectivity: `CategoryTheory.Over.forget` is
 cocontinuous. -/
 theorem isLocallyInjective_sliceRestriction_map {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}} (Z : C)
-    {P Q : PresheafOfModules.{max u v w} (TensorSheafification.structureRingPresheaf 𝒪)}
+    {P Q : PresheafOfModules.{max u v w} (ringPresheaf 𝒪)}
     (φ : P ⟶ Q) [hφ : PresheafOfModules.IsLocallyInjective J φ] :
     PresheafOfModules.IsLocallyInjective (J.over Z) ((sliceRestriction 𝒪 Z).map φ) :=
   Presheaf.isLocallyInjective_whisker (J.over Z) J (Over.forget Z)
@@ -328,7 +329,7 @@ theorem isLocallyInjective_sliceRestriction_map {𝒪 : Cᵒᵖ ⥤ CommRingCat.
 /-- Restriction to a slice preserves local surjectivity: `CategoryTheory.Over.forget` is
 cocontinuous. -/
 theorem isLocallySurjective_sliceRestriction_map {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}} (Z : C)
-    {P Q : PresheafOfModules.{max u v w} (TensorSheafification.structureRingPresheaf 𝒪)}
+    {P Q : PresheafOfModules.{max u v w} (ringPresheaf 𝒪)}
     (φ : P ⟶ Q) [hφ : PresheafOfModules.IsLocallySurjective J φ] :
     PresheafOfModules.IsLocallySurjective (J.over Z) ((sliceRestriction 𝒪 Z).map φ) :=
   Presheaf.isLocallySurjective_whisker (J.over Z) J (Over.forget Z)
@@ -340,7 +341,7 @@ variable [J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v 
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
   [HasWeakSheafify J AddCommGrpCat.{max u v w}]
   {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}}
-  (h𝒪 : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 /-- The restriction to a slice of the unit of the sealed sheafification
 `DCAG.SheafOfModules.Tensor.sheafification` of the objectwise tensor product of two sheaves of
@@ -369,7 +370,7 @@ theorem isLocallyInjective_sliceTensorUnit (Z : C)
     (F G : SheafOfModules.{max u v w} (TensorSheafification.structureSheaf 𝒪 h𝒪)) :
     Presheaf.IsLocallyInjective (J.over Z)
       ((PresheafOfModules.toPresheaf
-        (TensorSheafification.structureRingPresheaf (sliceStructurePresheaf 𝒪 Z))).map
+        (ringPresheaf (sliceStructurePresheaf 𝒪 Z))).map
           (sliceTensorUnit h𝒪 Z F G)) :=
   (isLocallyInjective_sliceRestriction_map Z _
     (hφ := Tensor.isLocallyInjective_sheafificationAdjunction_unit_app
@@ -384,7 +385,7 @@ theorem isLocallySurjective_sliceTensorUnit (Z : C)
     (F G : SheafOfModules.{max u v w} (TensorSheafification.structureSheaf 𝒪 h𝒪)) :
     Presheaf.IsLocallySurjective (J.over Z)
       ((PresheafOfModules.toPresheaf
-        (TensorSheafification.structureRingPresheaf (sliceStructurePresheaf 𝒪 Z))).map
+        (ringPresheaf (sliceStructurePresheaf 𝒪 Z))).map
           (sliceTensorUnit h𝒪 Z F G)) :=
   (isLocallySurjective_sliceRestriction_map Z _
     (hφ := Tensor.isLocallySurjective_sheafificationAdjunction_unit_app
@@ -450,7 +451,7 @@ variable [J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v 
   [HasWeakSheafify J AddCommGrpCat.{max u v w}]
   [HasSheafify J AddCommGrpCat.{max u v w}]
   {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}}
-  (h𝒪 : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})] in
 /-- **The tensor product of two globally presented sheaves of modules is globally presented.**
@@ -556,7 +557,7 @@ variable [J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v 
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
   [HasWeakSheafify J AddCommGrpCat.{max u v w}]
   {𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}}
-  (h𝒪 : Presheaf.IsSheaf J (TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 attribute [local instance] monoidalCategory
 

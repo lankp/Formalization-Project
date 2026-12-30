@@ -19,7 +19,7 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonQuotien
 `HasDerivedCategory.{w} C` is the *choice* of a localization of `CochainComplex C ℤ` at the
 quasi-isomorphisms, with morphisms in `Type w`. Two choices `h₁ h₂` give two categories
 `@DerivedCategory C _ _ h₁` and `@DerivedCategory C _ _ h₂`, compared by the equivalence
-`DCAG.DerivedModel.modelEquiv h₁ h₂` coming from the uniqueness of localizations. This
+`DCAG.Perfect.derivedEquivalence h₁ h₂` coming from the uniqueness of localizations. This
 file shows that this comparison is a triangulated equivalence, that it reflects isomorphisms and
 zero objects in both directions, and compares it with the shrinking comparison of a Grothendieck
 abelian category. For sheaves of modules it specializes the comparison to the standard model
@@ -53,6 +53,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 @[expose] public noncomputable section
 
 open CategoryTheory Category Functor Limits
+open DCAG.Perfect (derivedEquivalence)
 
 universe u v w z
 
@@ -83,7 +84,7 @@ instance commShift_compUniqFunctor_Qh_hom :
       (@DerivedCategory.Qh C _ _ h₂) (HomotopyCategory.subcategoryAcyclic C).trW).hom ℤ :=
   NatTrans.commShift_iso_hom_of_localization (@DerivedCategory.Qh C _ _ h₁)
     (HomotopyCategory.subcategoryAcyclic C).trW ℤ (@DerivedCategory.Qh C _ _ h₂)
-    (modelEquiv h₁ h₂).functor
+    (derivedEquivalence h₁ h₂).functor
 
 /-- The comparison of the two localizations of cochain complexes commutes with the shift. -/
 instance commShift_modelCompQIso_hom : NatTrans.CommShift (modelCompQIso h₁ h₂).hom ℤ := by
@@ -91,19 +92,19 @@ instance commShift_modelCompQIso_hom : NatTrans.CommShift (modelCompQIso h₁ h�
   infer_instance
 
 /-- The inverse of the comparison equivalence commutes with the shift. -/
-instance modelEquivInverseCommShift : (modelEquiv h₁ h₂).inverse.CommShift ℤ :=
-  (modelEquiv h₁ h₂).commShiftInverse ℤ
+instance modelEquivInverseCommShift : (derivedEquivalence h₁ h₂).inverse.CommShift ℤ :=
+  (derivedEquivalence h₁ h₂).commShiftInverse ℤ
 
 /-- The comparison equivalence is compatible with the shift: its unit and counit commute with
 the shift. -/
-instance modelEquiv_commShift : (modelEquiv h₁ h₂).CommShift ℤ :=
-  (modelEquiv h₁ h₂).commShift_of_functor ℤ
+instance modelEquiv_commShift : (derivedEquivalence h₁ h₂).CommShift ℤ :=
+  (derivedEquivalence h₁ h₂).commShift_of_functor ℤ
 
 /-- The comparison equivalence is a triangulated equivalence. -/
 instance modelEquiv_isTriangulated :
     letI := shiftFunctor_additive h₁
     letI := shiftFunctor_additive h₂
-    (modelEquiv h₁ h₂).IsTriangulated :=
+    (derivedEquivalence h₁ h₂).IsTriangulated :=
   letI := shiftFunctor_additive h₁
   letI := shiftFunctor_additive h₂
   Equivalence.IsTriangulated.mk' _ (DCAG.Perfect.derivedEquivalence_isTriangulated h₁ h₂)
@@ -138,13 +139,13 @@ localization functor of `DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbe
 standard one. -/
 def grothendieckModelEquivFunctorIso :
     (DCAG.Injectives.grothendieckModelEquiv.{w} C).functor ≅
-      (modelEquiv (HasDerivedCategory.standard C)
+      (derivedEquivalence (HasDerivedCategory.standard C)
         (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{w} C)).functor :=
   letI : Localization.Lifting (@DerivedCategory.Q C _ _ (HasDerivedCategory.standard C))
       (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
       (@DerivedCategory.Q C _ _
         (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{w} C))
-      (modelEquiv (HasDerivedCategory.standard C)
+      (derivedEquivalence (HasDerivedCategory.standard C)
         (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{w} C)).functor :=
     ⟨modelCompQIso _ _⟩
   Localization.liftNatIso (@DerivedCategory.Q C _ _ (HasDerivedCategory.standard C))
@@ -191,7 +192,7 @@ instance shiftFunctor_additive_derivedCategory (n : ℤ) :
 `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`. -/
 abbrev derivedModelEquiv :
     @DerivedCategory X.Modules _ _ (HasDerivedCategory.standard _) ≌ DerivedCategory X.Modules :=
-  modelEquiv (HasDerivedCategory.standard _) (hasDerivedCategory X)
+  derivedEquivalence (HasDerivedCategory.standard _) (hasDerivedCategory X)
 
 /-- The comparison of the two derived categories of `𝒪_X`-modules identifies their localization
 functors. -/

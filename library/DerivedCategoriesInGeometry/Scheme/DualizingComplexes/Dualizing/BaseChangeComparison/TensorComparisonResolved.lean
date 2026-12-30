@@ -322,7 +322,8 @@ theorem tensorComparisonResolved_source (K : CochainComplex (ModuleCat.{max v uR
     DerivedCategory.Q.map e.hom ≫
       DerivedCategory.Q.map (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
         (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).map
-          (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max (max v uRp) uR uA} R)
+          (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+              (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R)
             (ComplexShape.up ℤ))) ≫
       DerivedCategory.Q.map (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
         (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).map
@@ -509,7 +510,7 @@ theorem tensorComparisonResolved_source (K : CochainComplex (ModuleCat.{max v uR
     rw [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
   have H9 := comparisonR.naturality (extendRestrictComplexIso.{max v uRp} (algebraMap R A) K).inv
   have H10 := comparisonR.naturality (HomologicalComplex.mapBifunctorMap (𝟙 K) p
-    (moduleTensor.{uR, max (max v uRp) uR uA} R) (ComplexShape.up ℤ))
+    (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R) (ComplexShape.up ℤ))
   have H11 : ((DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso.{uR, uRp, max v uA}
         (algebraMap R R') baseChangeR comparisonR K P hK hP).inv ≫
       baseChangeR.map (derivedTensor_comparison.{uR, max (max v uRp) uR uA} R K P hP).hom) ≫
@@ -914,7 +915,8 @@ theorem tensorComparisonCompatibilityOf_resolved_of_chain
     (hchain : e.hom ≫
       ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')).mapHomologicalComplex
           (ComplexShape.up ℤ)).map
-        (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max (max v uRp) uR uA} R)
+        (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+            (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R)
           (ComplexShape.up ℤ) ≫ (extendRestrictComplexIso.{max v uRp} (algebraMap R A) K).inv) ≫
       (NatTrans.mapHomologicalComplex
         (RingTheory.TorIndependence.derivedBaseChangeComparison
@@ -944,7 +946,8 @@ theorem tensorComparisonCompatibilityOf_resolved_of_chain
           (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)).hom =
     HomologicalComplex.mapBifunctorMap (𝟙 _)
         (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA P p)
-      (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ)) :
+      (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+          (ComplexShape.up ℤ)) :
     TensorComparisonCompatibilityOf hTor baseChangeR comparisonR baseChangeA comparisonA
       Ff alphaf Fi alphai
       (resolvedProjectionFormula.{max v uRp} (algebraMap R A) Ff alphaf P hP p)
@@ -1084,7 +1087,8 @@ theorem tensorComparisonCompatibilityOf_resolved_of_inputs
         ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
             (algebraMap R R')).mapHomologicalComplex
             (ComplexShape.up ℤ)).map
-          (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max v uR uA uRp} R)
+          (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+              (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA uRp} R)
             (ComplexShape.up ℤ) ≫ (extendRestrictComplexIso.{max v uRp} (algebraMap R A) K).inv) ≫
         (NatTrans.mapHomologicalComplex
           (RingTheory.TorIndependence.derivedBaseChangeComparison
@@ -1118,7 +1122,8 @@ theorem tensorComparisonCompatibilityOf_resolved_of_inputs
       HomologicalComplex.mapBifunctorMap (𝟙 _)
           (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA
           P p)
-        (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ))
+        (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+            (ComplexShape.up ℤ))
     (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
     (hK : CochainComplex.KFlat.{uR, max v uA uRp} K) :
     TensorComparisonCompatibilityOf hTor baseChangeR comparisonR baseChangeA comparisonA
@@ -1166,7 +1171,8 @@ theorem exists_restrictScalars_map_derivedHomBaseChange_app_eq_of_inputs
           ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
               (algebraMap R R')).mapHomologicalComplex
               (ComplexShape.up ℤ)).map
-            (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max v uR uA uRp} R)
+            (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+                (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA uRp} R)
               (ComplexShape.up ℤ) ≫ (extendRestrictComplexIso.{max v uRp} (algebraMap R A) K).inv) ≫
           (NatTrans.mapHomologicalComplex
             (RingTheory.TorIndependence.derivedBaseChangeComparison
@@ -1200,7 +1206,8 @@ theorem exists_restrictScalars_map_derivedHomBaseChange_app_eq_of_inputs
         HomologicalComplex.mapBifunctorMap (𝟙 _)
             (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA
             P p)
-          (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ))
+          (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+              (ComplexShape.up ℤ))
     (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) :
     ∃ (sIso : _ ≅ baseChangeR.obj
           ((DCAG.DerivedHom.ScalarTransportedInternalHom.hom R).obj
@@ -1252,7 +1259,8 @@ theorem exists_restrictScalars_map_derivedHomBaseChange_app_eq_of_chain
           ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
               (algebraMap R R')).mapHomologicalComplex
               (ComplexShape.up ℤ)).map
-            (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max v uR uA uRp} R)
+            (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+                (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA uRp} R)
               (ComplexShape.up ℤ) ≫ (extendRestrictComplexIso.{max v uRp} (algebraMap R A) K).inv) ≫
           (NatTrans.mapHomologicalComplex
             (RingTheory.TorIndependence.derivedBaseChangeComparison
@@ -1286,7 +1294,8 @@ theorem exists_restrictScalars_map_derivedHomBaseChange_app_eq_of_chain
         HomologicalComplex.mapBifunctorMap (𝟙 _)
             (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA
             P p)
-          (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ))
+          (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
+              (ComplexShape.up ℤ))
     (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) :
     ∃ (sIso : _ ≅ baseChangeR.obj
           ((DCAG.DerivedHom.ScalarTransportedInternalHom.hom R).obj

@@ -114,10 +114,10 @@ public theorem RelativeDimension.comp_isOpenImmersion {U X S : Scheme.{u}} (j : 
     infer_instance
   refine ⟨equidimensional_of_topologicalKrullDimAt_eq (S.residueField s) ((j ≫ f).fiber s)
     ((j ≫ f).fiberToSpecResidueField s) hlocal, ?_⟩
-  rw [topologicalKrullDim_eq_iSup_localKrullDim]
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   have hloc : ∀ w : (j ≫ f).fiber s,
-      localKrullDim ((j ≫ f).fiber s) w = (d : WithBot ℕ∞) := fun w ↦ by
-    rw [← topologicalKrullDimAt_eq_localKrullDim]; exact hlocal w
+      topologicalKrullDimAt ((j ≫ f).fiber s) w = (d : WithBot ℕ∞) := fun w ↦ by
+    exact hlocal w
   simp_rw [hloc]
   have : Nonempty ((j ≫ f).fiber s) := hs
   exact iSup_const

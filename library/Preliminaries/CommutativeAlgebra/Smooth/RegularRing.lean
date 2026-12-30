@@ -59,7 +59,8 @@ so each of its localizations is a regular local ring by Lemma 00TT. -/
 public theorem isRegularRing_of_formallySmooth (K A : Type*) [Field K] [CommRing A] [Algebra K A]
     [Algebra.FiniteType K A] [Algebra.FormallySmooth K A] : IsRegularRing A :=
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing K A
-  ⟨fun q _ => (Algebra.isSmoothAt_tfae_localKrullDim_and_isRegularLocalRing (k := K) (S := A)
+  ⟨fun q _ => (Algebra.isSmoothAt_tfae_topologicalKrullDimAt_and_isRegularLocalRing (k := K)
+    (S := A)
     ⟨q, ‹q.IsPrime›⟩ (Localization.AtPrime q)).2 inferInstance⟩
 
 /-- The fibre ring `S ⊗_R κ(𝔭)` of a formally smooth algebra of finite type is a regular ring: it

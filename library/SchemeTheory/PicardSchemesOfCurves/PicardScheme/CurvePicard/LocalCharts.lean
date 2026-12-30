@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.CurvePicard.SeparablyClosed
+public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.CurvePicard.Representability
 
 /-!
 # Local charts of the Picard scheme of a curve

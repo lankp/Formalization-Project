@@ -11,6 +11,7 @@ public import Preliminaries.MoreOnAlgebra.KunnethDegreeZero
 public import Preliminaries.MoreOnAlgebra.Tor.ProductNaturality
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.FlatResolution
 public import Preliminaries.DerivedCategories.Tor.DerivedTensorBoundedAbove
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # The Künneth formula in the top degree, in canonical form
@@ -64,6 +65,7 @@ model of the derived category.
 @[expose] public noncomputable section
 
 open CategoryTheory Limits MonoidalCategory
+open DCAG.TorAmplitudeTriangle (DerivedCat)
 
 universe u
 
@@ -262,7 +264,7 @@ higher tor groups intervene" of [Stacks, Tag 0G8J]). For objects `K ∈ D^{≤ i
 `Hⁱ(K) ⊗_R Hʲ(L) ⟶ Hⁱ⁺ʲ(K ⊗^𝐋_R L)`
 
 induced by tensoring cocycles is an isomorphism. Neither object is assumed bounded below. -/
-theorem isIso_cohomologyTensorProduct_map_top (K L : CochainComplex.DerivedTensor.DObj R)
+theorem isIso_cohomologyTensorProduct_map_top (K L : DerivedCat R)
     (i j : ℤ) [K.IsLE i] [L.IsLE j] :
     IsIso (RingTheory.TorProducts.cohomologyTensorProduct K L i j).map := by
   obtain ⟨P, hP, hPi, ⟨eK⟩⟩ := DCAG.TorAmplitude.exists_projective_representative_of_isLE
@@ -326,7 +328,7 @@ theorem isIso_cohomologyTensorProduct_map_top (K L : CochainComplex.DerivedTenso
 /-- **The top-degree Künneth isomorphism** `Hⁱ(K) ⊗_R Hʲ(L) ≅ Hⁱ⁺ʲ(K ⊗^𝐋_R L)` for
 `K ∈ D^{≤ i}(R)` and `L ∈ D^{≤ j}(R)`. Its underlying map is the cohomology product of
 [Stacks, Tag 068H]. -/
-def cohomologyTensorProductIsoTop (K L : CochainComplex.DerivedTensor.DObj R) (i j : ℤ)
+def cohomologyTensorProductIsoTop (K L : DerivedCat R) (i j : ℤ)
     [K.IsLE i] [L.IsLE j] :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K ⊗
         (DerivedCategory.homologyFunctor (ModuleCat.{u} R) j).obj L ≅
@@ -338,7 +340,7 @@ def cohomologyTensorProductIsoTop (K L : CochainComplex.DerivedTensor.DObj R) (i
 /-- The forward map of `cohomologyTensorProductIsoTop K L i j` is the cohomology product
 `Hⁱ(K) ⊗_R Hʲ(L) → Hⁱ⁺ʲ(K ⊗^𝐋_R L)`. -/
 @[simp]
-theorem cohomologyTensorProductIsoTop_hom (K L : CochainComplex.DerivedTensor.DObj R)
+theorem cohomologyTensorProductIsoTop_hom (K L : DerivedCat R)
     (i j : ℤ) [K.IsLE i] [L.IsLE j] :
     (cohomologyTensorProductIsoTop K L i j).hom =
       (RingTheory.TorProducts.cohomologyTensorProduct K L i j).map :=

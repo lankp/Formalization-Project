@@ -16,6 +16,7 @@ public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowNatura
 public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
+public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
 
 /-!
 # The base change map of Stacks 0736 as a map of higher direct images

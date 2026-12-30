@@ -291,7 +291,7 @@ local.
 This is also the finite-presentation half of Tag 0B8N (a). -/
 @[stacks 0B8N "(a), the finite-presentation half"]
 theorem isFinitePresentation_of_isInvertible
-    (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+    (hO : Presheaf.IsSheaf J (ringPresheaf O))
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) (hL :
       IsInvertible O hO L) :
     L.IsFinitePresentation := by

@@ -54,15 +54,15 @@ open scoped TensorProduct
 
 /-! ### Bridges from the Stacks presentation to the algebra APIs -/
 
-theorem relativeDimensionAt_eq_localKrullDim_of_field
+theorem relativeDimensionAt_eq_topologicalKrullDimAt_of_field
     (k : Type*) {S : Type*} [Field k] [CommRing S] [Algebra k S]
     (q : Ideal S) [q.IsPrime] :
     Algebra.relativeDimensionAt k q =
-      TopologicalSpace.localKrullDim (PrimeSpectrum S) ⟨q, ‹_›⟩ := by
+      topologicalKrullDimAt (PrimeSpectrum S) ⟨q, ‹_›⟩ := by
   have hset : PrimeSpectrum.comap (algebraMap k S) ⁻¹'
       {PrimeSpectrum.comap (algebraMap k S) (⟨q, ‹_›⟩ : PrimeSpectrum S)} = Set.univ :=
     Set.eq_univ_iff_forall.mpr fun _ ↦ Subsingleton.elim _ _
-  rw [Algebra.relativeDimensionAt, ← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
+  rw [Algebra.relativeDimensionAt]
   exact topologicalKrullDimAt_eq_of_homeomorph
     ((Homeomorph.setCongr hset).trans (Homeomorph.Set.univ (PrimeSpectrum S))) _
 

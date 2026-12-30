@@ -65,8 +65,8 @@ prime of `S` associated to `N / 𝔭N`, for `𝔭` an associated prime of `M` ov
   `Ass(M' × M'') = Ass(M') ∪ Ass(M'')`, for `Ass = assStacks` (Stacks 00LA).
 * `DCAG.AssociatedPrimes.FlatBaseChange.associatedPrimes_tensorProduct_subset_of_flat`: for `P`
   flat over a Noetherian ring `R` and `M` a finite `R`-module, `Ass_R(P ⊗_R M) ⊆ Ass_R(M)`.
-* `associatedPrimes.tensorProduct_of_flat` and `associatedPrimes.tensorProduct_of_flat`:
-  the inclusion and, over a Noetherian ring, the equality above.
+* `associatedPrimes.tensorProduct_of_flat`: the inclusion and, over a Noetherian ring, the equality
+  above.
 
 ## References
 
@@ -88,12 +88,6 @@ section AssStacks
 variable {S : Type*} [CommRing S] {X Y Z : Type*} [AddCommGroup X] [Module S X] [AddCommGroup Y]
   [Module S Y] [AddCommGroup Z] [Module S Z]
 
-/-- The set of associated primes of an `S`-module: the primes of `S` that *are* the annihilator of
-an element, with no radical taken. -/
-private def assStacks (S : Type*) [CommRing S] (X : Type*) [AddCommGroup X] [Module S X] :
-    Set (Ideal S) :=
-  {q : Ideal S | q.IsPrime ∧ ∃ w : X, (⊥ : Submodule S X).colon {w} = q}
-
 /-- The annihilator of an element, spelled as a colon ideal. -/
 private theorem mem_colon_bot_singleton {w : X} {s : S} :
     s ∈ (⊥ : Submodule S X).colon {w} ↔ s • w = 0 := by
@@ -114,20 +108,10 @@ private theorem colon_singleton_smul {q : Ideal S} (hq : q.IsPrime) {w : Y}
   rw [mem_colon_bot_singleton, smul_smul, ← mem_colon_bot_singleton, hw]
   exact ⟨fun h => (hq.mem_or_mem h).resolve_right hs, fun h => Ideal.mul_mem_right _ _ h⟩
 
-/-- Membership in `assStacks`, with the annihilator of an element written as a colon ideal
-against a singleton set. -/
-theorem _root_.mem_assStacks_iff_colon_singleton {q : Ideal S} :
-    q ∈ _root_.assStacks S X ↔ q.IsPrime ∧ ∃ w : X, (⊥ : Submodule S X).colon {w} = q := by
-  simp only [mem_assStacks_iff, Submodule.colon_span]
-
-/-- The local spelling `assStacks` of this file is the set `_root_.assStacks` of Stacks 00LA. -/
-private theorem assStacks_eq_assStacks : assStacks S X = _root_.assStacks S X :=
-  Set.ext fun _ => mem_assStacks_iff_colon_singleton.symm
-
 /-- An injective linear map `X → Y` gives `Ass(X) ⊆ Ass(Y)`, for `Ass` in the sense of Stacks 00LA
 over an arbitrary commutative ring. -/
 theorem _root_.assStacks_subset_of_injective {f : X →ₗ[S] Y} (hf : Function.Injective f) :
-    _root_.assStacks S X ⊆ _root_.assStacks S Y := by
+    assStacks S X ⊆ assStacks S Y := by
   intro q hq
   obtain ⟨hq, w, hw⟩ := mem_assStacks_iff_colon_singleton.mp hq
   exact mem_assStacks_iff_colon_singleton.mpr ⟨hq, f w, (colon_singleton_apply hf w).trans hw⟩
@@ -136,7 +120,7 @@ theorem _root_.assStacks_subset_of_injective {f : X →ₗ[S] Y} (hf : Function.
 middle term of a left exact sequence `0 → X → Y → Z` are associated primes of one of the ends. -/
 theorem _root_.assStacks_subset_union_of_exact {f : X →ₗ[S] Y} {g : Y →ₗ[S] Z}
     (hf : Function.Injective f) (h : Function.Exact f g) :
-    _root_.assStacks S Y ⊆ _root_.assStacks S X ∪ _root_.assStacks S Z := by
+    assStacks S Y ⊆ assStacks S X ∪ assStacks S Z := by
   intro q hq
   obtain ⟨hq, w, hw⟩ := mem_assStacks_iff_colon_singleton.mp hq
   rw [Set.mem_union, mem_assStacks_iff_colon_singleton, mem_assStacks_iff_colon_singleton]
@@ -155,24 +139,15 @@ theorem _root_.assStacks_subset_union_of_exact {f : X →ₗ[S] Y} {g : Y →ₗ
       exact mem_colon_bot_singleton.mpr (hcase t ((h (t • w)).mp ht))
     · rw [show t • w = 0 from mem_colon_bot_singleton.mp (by rw [hw]; exact ht), map_zero]
 
-private theorem assStacks_subset_of_injective {f : X →ₗ[S] Y} (hf : Function.Injective f) :
-    assStacks S X ⊆ assStacks S Y := by
-  simpa only [assStacks_eq_assStacks] using _root_.assStacks_subset_of_injective hf
-
 private theorem assStacks_congr (e : X ≃ₗ[S] Y) : assStacks S X = assStacks S Y :=
   (assStacks_subset_of_injective e.injective).antisymm
     (assStacks_subset_of_injective e.symm.injective)
 
-private theorem assStacks_eq_empty [Subsingleton X] : assStacks S X = ∅ :=
-  Set.eq_empty_of_forall_notMem fun _ ⟨hq, w, hw⟩ => hq.ne_top (hw.symm.trans (eq_top_iff.mpr
+private theorem assStacks_eq_empty [Subsingleton X] : assStacks S X = ∅ := by
+  refine Set.eq_empty_of_forall_notMem fun q hq => ?_
+  obtain ⟨hq, w, hw⟩ := mem_assStacks_iff_colon_singleton.mp hq
+  exact hq.ne_top (hw.symm.trans (eq_top_iff.mpr
     fun _ _ => mem_colon_bot_singleton.mpr (by rw [Subsingleton.elim w 0, smul_zero])))
-
-/-- Associated primes of the middle term of a left exact sequence are associated primes of one of
-the ends. -/
-private theorem assStacks_subset_union_of_exact {f : X →ₗ[S] Y} {g : Y →ₗ[S] Z}
-    (hf : Function.Injective f) (h : Function.Exact f g) :
-    assStacks S Y ⊆ assStacks S X ∪ assStacks S Z := by
-  simpa only [assStacks_eq_assStacks] using _root_.assStacks_subset_union_of_exact hf h
 
 end AssStacks
 
@@ -244,9 +219,9 @@ theorem exists_fg_mem_range (z : N ⊗[R] M) :
 private theorem exists_finite_submodule_mem_assStacks [Module.Flat R N] {q : Ideal S}
     (hq : q ∈ assStacks S (N ⊗[R] M)) :
     ∃ M₀ : Submodule R M, Module.Finite R ↥M₀ ∧ q ∈ assStacks S (N ⊗[R] ↥M₀) := by
-  obtain ⟨hqp, z, hz⟩ := hq
+  obtain ⟨hqp, z, hz⟩ := mem_assStacks_iff_colon_singleton.mp hq
   obtain ⟨M₀, hM₀, w, hw⟩ := exists_fg_mem_range (S := S) z
-  refine ⟨M₀, Module.Finite.iff_fg.mpr hM₀, hqp, w, ?_⟩
+  refine ⟨M₀, Module.Finite.iff_fg.mpr hM₀, mem_assStacks_iff_colon_singleton.mpr ⟨hqp, w, ?_⟩⟩
   rw [← hz, ← hw]
   exact (colon_singleton_apply (injective_map_id (S := S) (Submodule.injective_subtype M₀)) w).symm
 
@@ -341,11 +316,11 @@ private theorem exists_injective_of_colon_eq {p : Ideal R} {m : M}
 /-- For `N` flat over `R`, every prime of `S` associated to `N / 𝔭N`, for `𝔭` a prime that is the
 annihilator of an element of `M`, is associated to `N ⊗_R M`. -/
 private theorem iUnion_assStacks_subset [Module.Flat R N] :
-    (⋃ p ∈ {p : Ideal R | p.IsPrime ∧ ∃ m : M, (⊥ : Submodule R M).colon {m} = p},
+    (⋃ p ∈ assStacks R M,
       assStacks S (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))) ⊆
       assStacks S (N ⊗[R] M) := by
   refine Set.iUnion₂_subset fun p hp => ?_
-  obtain ⟨-, m, hm⟩ := hp
+  obtain ⟨-, m, hm⟩ := mem_assStacks_iff_colon_singleton.mp hp
   obtain ⟨φ, hφ⟩ := exists_injective_of_colon_eq hm
   exact assStacks_quotSMul_subset_of_injective p hφ
 
@@ -365,7 +340,7 @@ associated prime of the same module over `R`. -/
 private theorem comap_mem_associatedPrimes {X : Type*} [AddCommGroup X] [Module S X] [Module R X]
     [IsScalarTower R S X] {q : Ideal S} (hq : q ∈ assStacks S X) :
     q.comap (algebraMap R S) ∈ associatedPrimes R X := by
-  obtain ⟨hqp, z, hz⟩ := hq
+  obtain ⟨hqp, z, hz⟩ := mem_assStacks_iff_colon_singleton.mp hq
   refine ⟨hqp.comap _, z, ?_⟩
   rw [← hz]
   have hcolon : (⊥ : Submodule R X).colon {z} = ((⊥ : Submodule S X).colon {z}).comap
@@ -493,27 +468,19 @@ private theorem subset_iUnion_of_isNoetherianRing [Module.Flat R N] (h : IsNoeth
 
 /-- Let `R → S` be a ring map, let `M` be an `R`-module and let `N` be an `S`-module which is flat
 as an `R`-module. Then `Ass_S(N ⊗_R M) ⊇ ⋃_{𝔭 ∈ Ass_R(M)} Ass_S(N / 𝔭N)`, and if `R` is
-Noetherian this inclusion is an equality. Here `Ass` is the set of primes that *are* the
-annihilator of an element, written out as such, and the index set of the equality is
-`associatedPrimes R M`. -/
+Noetherian this inclusion is an equality. Here `Ass` is `assStacks`, and the index set of the
+equality is Mathlib's `associatedPrimes R M`, which is `assStacks R M` over a Noetherian ring. -/
 @[stacks 0312]
 public theorem _root_.associatedPrimes.tensorProduct_of_flat {R S M N : Type*} [CommRing R]
     [CommRing S]
     [Algebra R S] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N] [Module R N]
     [IsScalarTower R S N] [Module.Flat R N] :
-    (⋃ p ∈ {p : Ideal R | p.IsPrime ∧ ∃ m : M, (⊥ : Submodule R M).colon {m} = p},
-        {q : Ideal S | q.IsPrime ∧
-          ∃ w : N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)),
-            (⊥ : Submodule S (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))).colon {w} =
-              q}) ⊆
-      {q : Ideal S | q.IsPrime ∧ ∃ w : N ⊗[R] M, (⊥ : Submodule S (N ⊗[R] M)).colon {w} = q} ∧
+    (⋃ p ∈ assStacks R M, assStacks S (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))) ⊆
+      assStacks S (N ⊗[R] M) ∧
     (IsNoetherianRing R →
-      {q : Ideal S | q.IsPrime ∧ ∃ w : N ⊗[R] M, (⊥ : Submodule S (N ⊗[R] M)).colon {w} = q} =
+      assStacks S (N ⊗[R] M) =
         ⋃ p ∈ associatedPrimes R M,
-          {q : Ideal S | q.IsPrime ∧
-            ∃ w : N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)),
-              (⊥ : Submodule S (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))).colon {w} =
-                q}) :=
+          assStacks S (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))) :=
   ⟨iUnion_assStacks_subset, fun h => (subset_iUnion_of_isNoetherianRing h).antisymm
     (iUnion_subset_of_isNoetherianRing h)⟩
 

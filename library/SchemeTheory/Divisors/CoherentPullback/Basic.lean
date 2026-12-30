@@ -50,7 +50,9 @@ namespace AlgebraicGeometry
 
 /-- **Stacks Project, Tag 0EBF.** The pullback of a coherent module along a morphism of schemes
 with locally Noetherian source is coherent. -/
-@[stacks 0EBF "coherence of the pullback"]
+@[stacks 0EBF "coherence of the pullback",
+  stacks 0FVI "part (2): coherence of the base change",
+  stacks 02RE "part (2): pullback coherence"]
 public theorem isCoherent_pullback
     {X Y : Scheme.{u}} [IsLocallyNoetherian X]
     (f : X ⟶ Y) (G : Y.Modules) [G.IsCoherent] :

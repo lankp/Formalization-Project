@@ -36,6 +36,7 @@ the regular locus of `X`.  For the cuspidal cubic it is neither empty nor everyt
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open scoped ZeroObject
 open DCAG.RelativelyPerfect
 
@@ -103,10 +104,10 @@ theorem equivalenceLocus_id_eq_regularLocus (hX : IsNoetherianSpace X)
 neither empty nor everything. -/
 theorem equivalenceLocus_cuspObject_nonempty_and_ne_univ {k : Type u} [Field k]
     (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
-    (hX : IsNoetherianSpace (Space.yonedaSpace B S hS (cuspObject hS hk σ)))
-    (hf : IsProperHom (𝟙 (Space.yonedaSpace B S hS (cuspObject hS hk σ))))
-    (hfl : IsFlatHom (𝟙 (Space.yonedaSpace B S hS (cuspObject hS hk σ)))) :
-    let f := 𝟙 (Space.yonedaSpace B S hS (cuspObject hS hk σ))
+    (hX : IsNoetherianSpace (yonedaSpace B S hS (cuspObject hS hk σ)))
+    (hf : IsProperHom (𝟙 (yonedaSpace B S hS (cuspObject hS hk σ))))
+    (hfl : IsFlatHom (𝟙 (yonedaSpace B S hS (cuspObject hS hk σ)))) :
+    let f := 𝟙 (yonedaSpace B S hS (cuspObject hS hk σ))
     let L := equivalenceLocus f f (0 : D B S hS (pullback f f))
     L.Nonempty ∧ L ≠ Set.univ := by
   intro f L

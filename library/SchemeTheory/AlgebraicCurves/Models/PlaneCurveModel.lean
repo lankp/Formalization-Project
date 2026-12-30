@@ -7,8 +7,9 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Mathlib.RingTheory.Polynomial.UniqueFactorization
+public import Preliminaries.CommutativeAlgebra.Etale.FilteredColimit.Basic
 public import SchemeTheory.AlgebraicCurves.ProjectiveChart.HypersurfaceFinitePresentation
-public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.ProjToSpec
 public import SchemeTheory.Divisors.ProjIdealSheaf.Basic
 public import SchemeTheory.Divisors.ProjSaturation.VPlus
 

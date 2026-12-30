@@ -137,7 +137,8 @@ end FiniteType
 
 /-- **Stacks Project, Tag 0B5Q.** The projective spectrum of a Noetherian graded ring is a
 Noetherian scheme. -/
-@[stacks 0B5Q "proj_noetherian", ega "II 2.7.1" "(i)"]
+@[stacks 0B5Q "proj_noetherian", ega "II 2.7.1" "(i)",
+  stacks 0AG6 "proj noetherian"]
 public instance isNoetherian_proj
     {A : Type u} {σ : Type v} [CommRing A] [IsNoetherianRing A]
     [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜] :

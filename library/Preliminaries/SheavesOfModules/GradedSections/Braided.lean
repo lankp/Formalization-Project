@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.SheavesOfModules.GradedSections.Monoidal
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Commutativity of the graded ring of sections
@@ -61,7 +62,7 @@ arbitrary morphisms and proved by the `monoidal` tactic — `coherence_rightUnit
 `coherence_leftUnitor`, `coherence_rightUnitor_swap`, `coherence_powSwap_step`,
 `coherence_leftUnitor_mulMap` and `coherence_mulMap_step` below. None of them mentions a tensor
 power, which is essential: the
-`monoidal` tactic does **not** see through `DCAG.TensorPowers.natTensorPow`, so it cannot
+`monoidal` tactic does **not** see through `CategoryTheory.MonoidalCategory.tensorPow`, so it cannot
 recognise `L ^⊗ 0` as the unit nor `L ^⊗ (n + 1)` as `L ^⊗ n ⊗ L`, whatever the transparency
 setting. Those identifications are made instead by `exact` and by `have` statements written in
 the spelling the next step needs, both of which unify at default transparency. This is the
@@ -103,6 +104,7 @@ constructed.
 universe v u
 
 open CategoryTheory MonoidalCategory BraidedCategory DCAG.TensorPowers
+open CategoryTheory.MonoidalCategory (tensorPow)
 
 open scoped DirectSum
 
@@ -156,12 +158,12 @@ end Coherence
 
 section Add
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 /-- Transport of a tensor power along an equality of exponents. It depends only on the two
 exponents, equality proofs being definitionally irrelevant. -/
-abbrev powCongr (L : C) {n m : ℕ} (h : n = m) : natTensorPow L n ⟶ natTensorPow L m :=
-  eqToHom (congrArg (natTensorPow L) h)
+abbrev powCongr (L : C) {n m : ℕ} (h : n = m) : tensorPow L n ⟶ tensorPow L m :=
+  eqToHom (congrArg (tensorPow L) h)
 
 /-- Transport along `n = n` is the identity. -/
 @[simp]
@@ -179,23 +181,23 @@ theorem powCongr_trans (L : C) {n m k : ℕ} (h : n = m) (h' : m = k) (h'' : n =
 /-- **The addition morphism on tensor powers**, `L ^⊗ n ⊗ L ^⊗ m ⟶ L ^⊗ (n + m)`, by recursion
 on `m`. Only the right unitor and the associator are used; in particular no braiding and no
 transport appear, because `natTensorPow L (n + m)` recurses on `m` just as this does. -/
-def powAdd (L : C) : (n m : ℕ) → (natTensorPow L n ⊗ natTensorPow L m ⟶ natTensorPow L (n + m))
+def powAdd (L : C) : (n m : ℕ) → (tensorPow L n ⊗ tensorPow L m ⟶ tensorPow L (n + m))
   | _, 0 => (ρ_ _).hom
   | n, m + 1 => (α_ _ _ _).inv ≫ (powAdd L n m ▷ L)
 
 /-- In degree `m = 0`, the addition morphism is the right unitor. -/
-theorem powAdd_zero (L : C) (n : ℕ) : powAdd L n 0 = (ρ_ (natTensorPow L n)).hom := rfl
+theorem powAdd_zero (L : C) (n : ℕ) : powAdd L n 0 = (ρ_ (tensorPow L n)).hom := rfl
 
 /-- The addition morphism in degree `m + 1` is the inverse associator followed by the addition
 morphism in degree `m` whiskered on the right by `L`. -/
 theorem powAdd_succ (L : C) (n m : ℕ) :
     powAdd L n (m + 1) =
-      (α_ (natTensorPow L n) (natTensorPow L m) L).inv ≫ (powAdd L n m ▷ L) := rfl
+      (α_ (tensorPow L n) (tensorPow L m) L).inv ≫ (powAdd L n m ▷ L) := rfl
 
 /-- **The structural crossing morphism** `L ⊗ L ^⊗ m ⟶ L ^⊗ m ⊗ L`, by recursion on `m` from
 associators and unitors only. Under `HasTrivialSelfBraiding` it is the braiding
 (`braiding_eq_powSwap`), which is what makes the commutativity constraint provable. -/
-def powSwap (L : C) : (m : ℕ) → (L ⊗ natTensorPow L m ⟶ natTensorPow L m ⊗ L)
+def powSwap (L : C) : (m : ℕ) → (L ⊗ tensorPow L m ⟶ tensorPow L m ⊗ L)
   | 0 => (ρ_ L).hom ≫ (λ_ L).inv
   | m + 1 => (α_ _ _ _).inv ≫ (powSwap L m ▷ L)
 
@@ -205,11 +207,11 @@ theorem powSwap_zero (L : C) : powSwap L 0 = (ρ_ L).hom ≫ (λ_ L).inv := rfl
 /-- The structural crossing morphism in degree `m + 1` is the inverse associator followed by the
 structural crossing morphism in degree `m` whiskered on the right by `L`. -/
 theorem powSwap_succ (L : C) (m : ℕ) :
-    powSwap L (m + 1) = (α_ L (natTensorPow L m) L).inv ≫ (powSwap L m ▷ L) := rfl
+    powSwap L (m + 1) = (α_ L (tensorPow L m) L).inv ≫ (powSwap L m ▷ L) := rfl
 
 /-- Adding on the left in degree `0` is the left unitor. -/
 theorem powAdd_zero_left (L : C) (m : ℕ) :
-    powAdd L 0 m ≫ powCongr L (Nat.zero_add m) = (λ_ (natTensorPow L m)).hom := by
+    powAdd L 0 m ≫ powCongr L (Nat.zero_add m) = (λ_ (tensorPow L m)).hom := by
   induction m with
   | zero =>
     rw [powAdd_zero, powCongr_rfl, Category.comp_id]
@@ -225,8 +227,8 @@ morphism. This is the identity that `powAdd`'s recursion on the right exponent d
 and the reason `powSwap` exists. -/
 theorem powAdd_succ_left (L : C) (n : ℕ) : ∀ m : ℕ,
     powAdd L (n + 1) m =
-      (α_ (natTensorPow L n) L (natTensorPow L m)).hom ≫ (natTensorPow L n ◁ powSwap L m) ≫
-        (α_ (natTensorPow L n) (natTensorPow L m) L).inv ≫ (powAdd L n m ▷ L) ≫
+      (α_ (tensorPow L n) L (tensorPow L m)).hom ≫ (tensorPow L n ◁ powSwap L m) ≫
+        (α_ (tensorPow L n) (tensorPow L m) L).inv ≫ (powAdd L n m ▷ L) ≫
           powCongr L (Nat.succ_add n m).symm
   | 0 => by
       rw [powAdd_zero, powAdd_zero, powSwap_zero, powCongr_rfl]
@@ -253,23 +255,23 @@ class HasTrivialSelfBraiding (L : C) : Prop where
 
 section
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 variable (L : C)
 
 /-- **Under a trivial self-braiding, the braiding of `L` past a power of `L` is structural.**
 This is the one use of the hypothesis, through the forward hexagon. -/
 theorem braiding_eq_powSwap [HasTrivialSelfBraiding L] : ∀ m : ℕ,
-    (β_ L (natTensorPow L m)).hom = powSwap L m
+    (β_ L (tensorPow L m)).hom = powSwap L m
   | 0 => by
       rw [powSwap_zero, Iso.eq_comp_inv]
       exact braiding_leftUnitor L
   | m + 1 => by
-      have h := hexagon_forward L (natTensorPow L m) L
+      have h := hexagon_forward L (tensorPow L m) L
       rw [HasTrivialSelfBraiding.braiding_self, whiskerLeft_id, Category.comp_id,
         ← Category.assoc] at h
-      have h' : (α_ L (natTensorPow L m) L).hom ≫ (β_ L (natTensorPow L (m + 1))).hom =
-          (β_ L (natTensorPow L m)).hom ▷ L := (cancel_mono _).mp h
+      have h' : (α_ L (tensorPow L m) L).hom ≫ (β_ L (tensorPow L (m + 1))).hom =
+          (β_ L (tensorPow L m)).hom ▷ L := (cancel_mono _).mp h
       rw [powSwap_succ, ← braiding_eq_powSwap m, ← h', Iso.inv_hom_id_assoc]
 
 /-- **The commutativity constraint on the addition morphisms**, which Stacks Tag 01CU states
@@ -277,20 +279,20 @@ with the formulation omitted: braiding the two powers and then adding is adding 
 reindexing. The induction is on the left exponent; the step is the reverse hexagon together with
 `powAdd_succ_left` and `braiding_eq_powSwap`. -/
 theorem braiding_comp_powAdd [HasTrivialSelfBraiding L] : ∀ (n m : ℕ),
-    (β_ (natTensorPow L n) (natTensorPow L m)).hom ≫ powAdd L m n =
+    (β_ (tensorPow L n) (tensorPow L m)).hom ≫ powAdd L m n =
       powAdd L n m ≫ powCongr L (Nat.add_comm n m)
   | 0, m => by
       rw [powAdd_zero]
-      exact (braiding_rightUnitor (natTensorPow L m)).trans (powAdd_zero_left L m).symm
+      exact (braiding_rightUnitor (tensorPow L m)).trans (powAdd_zero_left L m).symm
   | n + 1, m => by
-      have hex : (β_ (natTensorPow L (n + 1)) (natTensorPow L m)).hom ≫
-            (α_ (natTensorPow L m) (natTensorPow L n) L).inv =
-          (α_ (natTensorPow L n) L (natTensorPow L m)).hom ≫
-            ((natTensorPow L n ◁ (β_ L (natTensorPow L m)).hom) ≫
-              (α_ (natTensorPow L n) (natTensorPow L m) L).inv ≫
-                ((β_ (natTensorPow L n) (natTensorPow L m)).hom ▷ L)) :=
-        (Iso.inv_comp_eq _).mp (hexagon_reverse (natTensorPow L n) L (natTensorPow L m))
-      have key : ((β_ (natTensorPow L n) (natTensorPow L m)).hom ▷ L) ≫ (powAdd L m n ▷ L) =
+      have hex : (β_ (tensorPow L (n + 1)) (tensorPow L m)).hom ≫
+            (α_ (tensorPow L m) (tensorPow L n) L).inv =
+          (α_ (tensorPow L n) L (tensorPow L m)).hom ≫
+            ((tensorPow L n ◁ (β_ L (tensorPow L m)).hom) ≫
+              (α_ (tensorPow L n) (tensorPow L m) L).inv ≫
+                ((β_ (tensorPow L n) (tensorPow L m)).hom ▷ L)) :=
+        (Iso.inv_comp_eq _).mp (hexagon_reverse (tensorPow L n) L (tensorPow L m))
+      have key : ((β_ (tensorPow L n) (tensorPow L m)).hom ▷ L) ≫ (powAdd L m n ▷ L) =
           (powAdd L n m ▷ L) ≫ powCongr L (Nat.succ_add n m).symm ≫
             powCongr L (Nat.add_comm (n + 1) m) := by
         rw [← comp_whiskerRight, braiding_comp_powAdd n m, comp_whiskerRight,
@@ -307,14 +309,14 @@ end Braided
 
 section CommRing
 
-attribute [local implicit_reducible] DCAG.TensorPowers.natTensorPow
+attribute [local implicit_reducible] tensorPow
 
 variable {L : C}
 
 /-- **The bridge to `powAdd`.** Multiplication by a section, which the sibling file defines
 without any coherence, is the section tensored in and then added. -/
 theorem mulMap_eq {n : ℕ} (s : powSections L n) : ∀ m : ℕ,
-    mulMap s m = (λ_ (natTensorPow L m)).inv ≫ (s ▷ natTensorPow L m) ≫ powAdd L n m
+    mulMap s m = (λ_ (tensorPow L m)).inv ≫ (s ▷ tensorPow L m) ≫ powAdd L n m
   | 0 => by
       rw [mulMap_zero, powAdd_zero]
       exact (coherence_leftUnitor_mulMap s).symm
@@ -333,7 +335,7 @@ variable [BraidedCategory C] [HasTrivialSelfBraiding L]
 /-- **The product of sections is commutative**, up to the transport that the grading forces. -/
 theorem mul_comm' {n m : ℕ} (s : powSections L n) (t : powSections L m) :
     mul s t ≫ powCongr L (Nat.add_comm n m) = mul t s := by
-  have hts : (t ⊗ₘ s) = (s ⊗ₘ t) ≫ (β_ (natTensorPow L n) (natTensorPow L m)).hom := by
+  have hts : (t ⊗ₘ s) = (s ⊗ₘ t) ≫ (β_ (tensorPow L n) (tensorPow L m)).hom := by
     rw [braiding_naturality s t, braiding_tensorUnit_self, Category.id_comp]
   rw [mul_eq s t, mul_eq t s, hts]
   simp only [Category.assoc]

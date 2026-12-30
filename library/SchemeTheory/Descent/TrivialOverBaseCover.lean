@@ -55,6 +55,7 @@ No invertibility of `L` is used.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
+open DCAG.SheafOfModules (IsTrivial)
 open DCAG.Cohomology.HigherDirectImage DCAG.AffineProjectionFormula DCAG.RingedSpace
 
 universe u

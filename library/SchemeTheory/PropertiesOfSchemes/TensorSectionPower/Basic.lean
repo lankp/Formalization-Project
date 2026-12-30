@@ -71,7 +71,7 @@ arbitrary trivialization, which every invertible module has around every point b
 elsewhere; `powObj` is a bracketing of iterated tensor products chosen to make a recursion
 transport-free, not a new mathematical object.
 
-**`powObj M k` is not identified with `DCAG.TensorPowers.natTensorPow M (k+1)` or with
+**`powObj M k` is not identified with `CategoryTheory.MonoidalCategory.tensorPow M (k+1)` or with
 `DCAG.Ample.tensorPowModule X M (k+1)`.** They are isomorphic — `natTensorPow` differs by the
 unit factor in its zeroth entry and `tensorPowModule` by the general addition law
 `DCAG.TensorPowerAssoc.powAdd` — but they are different terms, and transporting a statement

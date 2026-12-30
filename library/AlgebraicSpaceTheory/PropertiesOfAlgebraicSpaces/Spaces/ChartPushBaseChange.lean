@@ -98,7 +98,7 @@ theorem ofArrows_openChartInclusion_mem_topology (A : SmallEtale B S hS F) {ι :
 
 /-! ### Naturality of the chart transport in the chart -/
 
-variable (M N : PresheafOfModules.{u} (Oforget (smallEtaleStructurePresheaf B S hS F hF)))
+variable (M N : PresheafOfModules.{u} (DCAG.ringPresheaf (smallEtaleStructurePresheaf B S hS F hF)))
 
 /-! ### The étale base-change comparison on sections -/
 

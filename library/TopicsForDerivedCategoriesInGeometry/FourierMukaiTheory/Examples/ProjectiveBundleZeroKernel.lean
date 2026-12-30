@@ -41,6 +41,7 @@ singularity category, projective bundle, zero kernel, fibre
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open AlgebraicGeometry (yonedaSpace)
 open DCAG.SingularityCategory
 open DCAG.AlgebraicSpace
 open DCAG.RelativeProj
@@ -59,7 +60,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppf
 
 /-- The morphism `Spec κ(y) ⟶ T` to a Noetherian scheme `T` is quasi-affine. -/
 theorem isQuasiAffineHom_residueFieldHom
-    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
+    (hT : IsNoetherianSpace (yonedaSpace B S hS T))
     (y : (BigFppfOver.toScheme B S hS).obj T) :
     AlgebraicSpace.IsQuasiAffineHom (AlgebraicSpace.residueFieldHom T y) :=
   AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hT.2.1
@@ -87,10 +88,10 @@ include hℰ in
 theorem not_isRegularSpace_projectiveBundleObject
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (hT : ¬ AlgebraicGeometry.IsRegular ((BigFppfOver.toScheme B S hS).obj T)) :
-    ¬ IsRegularSpace (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)) := fun h ↦
+    ¬ IsRegularSpace (yonedaSpace B S hS (projectiveBundleObject T ℰ)) := fun h ↦
   hT ((isRegularSpace_yonedaSpace_iff T).1
     (hasEtaleLocalProperty_isRegular_of_isSurjective_of_isFlat B S hS
-      (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)).2 (Space.yonedaSpace B S hS T).2
+      (yonedaSpace B S hS (projectiveBundleObject T ℰ)).2 (yonedaSpace B S hS T).2
       (projectiveBundleHom T ℰ).hom (isFlatHom_projectiveBundleHom T ℰ hℰ)
       (isSurjective_yoneda_map B S hS (projectiveBundleSiteHom T ℰ)
         (surjective_projectiveBundleToBase ℰ hℰ))
@@ -129,12 +130,12 @@ theorem not_isEquivalence_and_isEquivalence_fibreTransformSg
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (hT : ¬ AlgebraicGeometry.IsRegular ((BigFppfOver.toScheme B S hS).obj T)) :
     let f := projectiveBundleHom T ℰ
-    let hN : IsNoetherianSpace (Space.yonedaSpace B S hS T) :=
+    let hN : IsNoetherianSpace (yonedaSpace B S hS T) :=
       AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian T
     let hf : IsProperHom f := isProperHom_projectiveBundleHom T ℰ
     let hfl : IsFlatHom f := isFlatHom_projectiveBundleHom T ℰ hℰ
     let h₀ := isZero_zero (D B S hS (Limits.pullback f f))
-    (¬ IsRegularSpace (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)) ∧
+    (¬ IsRegularSpace (yonedaSpace B S hS (projectiveBundleObject T ℰ)) ∧
       ¬ (transformSg f f hN hf hf (DbCoh_of_isZero h₀) (isRelativelyPerfect_of_isZero _ h₀)
         (isRelativelyPerfect_of_isZero _ h₀)).IsEquivalence) ∧
     ∀ y : (BigFppfOver.toScheme B S hS).obj T,

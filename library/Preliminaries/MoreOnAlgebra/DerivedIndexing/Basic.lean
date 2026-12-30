@@ -95,15 +95,14 @@ For the same reason `ι_map_singleδPlus` opens with
 `dsimp only [singleδPlus]`: `Functor.map_preimage` cannot be rewritten under the semireducible
 wrapper.
 
-**Local instances.** `commShiftRightDerivedFunctorPlus`,
-`natTransCommShiftRightDerivedFunctorPlusUnit` and `isTriangulated_rightDerivedFunctorPlus` are
-re-exported from
+**Local instances.** `natTransCommShiftRightDerivedFunctorPlusUnit` and
+`isTriangulated_rightDerivedFunctorPlus` are re-exported from
 `StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective.lean` and made
 local instances, in a section
 containing only the declarations that consume them.
 Mathlib supplies the commutation with the shift for a `totalRightDerived` as an
 instance, but `Functor.rightDerivedFunctorPlus` is a definition that instance search does not
-unfold, which is why the three wrappers exist.
+unfold, which is why the two wrappers exist.
 
 **Indexing arithmetic.** `((n : ℕ) : ℤ) + 1` and `((n + 1 : ℕ) : ℤ)` are equal by `rfl`, so the
 degree shift in the connecting morphisms needs no cast lemma.
@@ -573,11 +572,11 @@ end Acyclic
 
 section DerivedDelta
 
-export CategoryTheory.Functor (commShiftRightDerivedFunctorPlus
-  natTransCommShiftRightDerivedFunctorPlusUnit isTriangulated_rightDerivedFunctorPlus)
+export CategoryTheory.Functor (natTransCommShiftRightDerivedFunctorPlusUnit
+  isTriangulated_rightDerivedFunctorPlus)
 
-attribute [local instance] commShiftRightDerivedFunctorPlus
-  natTransCommShiftRightDerivedFunctorPlusUnit isTriangulated_rightDerivedFunctorPlus
+attribute [local instance] natTransCommShiftRightDerivedFunctorPlusUnit
+  isTriangulated_rightDerivedFunctorPlus
 
 /-- **The `δ`-functor structure on `A ↦ RF(A[0]) : 𝒜 ⥤ D⁺(ℬ)`** ([Stacks, Tag 0151] part (1)
 applied to `singleDeltaFunctorStructure` and the exact functor `RF`). This is the input that

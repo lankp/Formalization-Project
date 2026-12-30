@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import SchemeTheory.PropertiesOfSchemes.AmpleFiniteAvoidance.FromAmple
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Two homogeneous sections of a common degree
@@ -72,6 +73,7 @@ product of inhomogeneous elements is needed.
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open DCAG.Ample DCAG.GradedSections DCAG.SectionProduct DCAG.AmpleFiniteAvoidance
 
 universe u
@@ -94,10 +96,10 @@ omit [IsInvertibleModule X L] in
 /-- Transporting a homogeneous element along an equality of degrees leaves its nonvanishing
 locus alone. -/
 theorem nvLocus_comp_eqToHom {n m : ℕ} (h : n = m) (s : powSections L n) :
-    nvLocus L (s ≫ eqToHom (congrArg (DCAG.TensorPowers.natTensorPow L) h)) = nvLocus L s := by
+    nvLocus L (s ≫ eqToHom (congrArg (tensorPow L) h)) = nvLocus L s := by
   rw [nvLocus, globalSection_comp]
   exact nonvanishingLocus_congr
-    (eqToIso (congrArg (DCAG.TensorPowers.natTensorPow L) h)) _
+    (eqToIso (congrArg (tensorPow L) h)) _
 
 /-- **The powers of a homogeneous element have its nonvanishing locus.** -/
 theorem exists_pow_succ {n : ℕ} (s : powSections L n) (k : ℕ) :
@@ -105,7 +107,7 @@ theorem exists_pow_succ {n : ℕ} (s : powSections L n) (k : ℕ) :
   induction k with
   | zero =>
       have h : n = n * (0 + 1) := by omega
-      exact ⟨s ≫ eqToHom (congrArg (DCAG.TensorPowers.natTensorPow L) h),
+      exact ⟨s ≫ eqToHom (congrArg (tensorPow L) h),
         nvLocus_comp_eqToHom L h s⟩
   | succ k ih =>
       obtain ⟨t, ht⟩ := ih

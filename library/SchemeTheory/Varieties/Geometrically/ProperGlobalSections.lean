@@ -87,7 +87,8 @@ proper scheme over that field is an isomorphism. -/
 sections are k. The equality A = k is stated canonically, as the induced homomorphism from k to \
 the global sections being an isomorphism. The source deduces this clause from clause (7): a \
 geometrically integral morphism is geometrically reduced, and geometrically connected because \
-every base change of it has an integral, hence irreducible, hence connected, underlying space."]
+every base change of it has an integral, hence irreducible, hence connected, underlying space.",
+  stacks 04L2 "part (4)"]
 theorem isIso_globalSections_of_geometricallyIntegral
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [GeometricallyIntegral f] [IsProper f] :

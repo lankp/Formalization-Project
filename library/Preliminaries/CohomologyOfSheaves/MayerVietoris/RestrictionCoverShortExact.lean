@@ -129,7 +129,7 @@ public noncomputable def openIntersectionRingMap (U : Opens X) :
   toPushRing U O ≫
     ((Opens.map U.inclusion').sheafPushforwardContinuous RingCat.{u}
       (Opens.grothendieckTopology X)
-      (Opens.grothendieckTopology (Usp U))).map (𝟙 (resRing U O))
+      (Opens.grothendieckTopology (Topology.openSubspace U))).map (𝟙 (resRing U O))
 
 /-- `restrictPush O U` is a single pushforward, along the functor `W ↦ W ⊓ U`.  This is the
 spelling in which its transition maps are available and computable on sections. -/

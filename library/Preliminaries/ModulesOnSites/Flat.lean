@@ -203,11 +203,9 @@ variable {J : GrothendieckTopology C}
 endofunctor on sheaves of modules.
 
 This is part (3) of tag 03ER for the native tensor bifunctor, and part (4) just below
-is stated in terms of it. `DCAG.SheafOfModules.IsFlat` uses the same native tensor
-functor. -/
+is stated in terms of it. -/
 @[stacks 05ND "the definition: F is flat when G ↦ G ⊗_{O_X} F is exact",
-  stacks 03ER "part (3), over DCAG.SheafOfModules.Tensor.ringSheaf; \
-    cf. DCAG.SheafOfModules.IsFlat",
+  stacks 03ER "part (3), over DCAG.SheafOfModules.Tensor.ringSheaf",
   stacks 08M5 "flatness over a morphism of ringed topoi: this predicate for the pullback ring",
   sga "4 V 1.1" "commutative case"]
 abbrev IsFlat {O : Sheaf J CommRingCat.{w}}

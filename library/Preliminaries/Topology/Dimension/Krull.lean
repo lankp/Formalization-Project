@@ -51,7 +51,8 @@ theorem topologicalKrullDim_eq_bot_iff_isEmpty :
 /-- **Stacks 0055 (4).** The Krull dimension of `X` at a point `x`: the infimum of the Krull
 dimensions of the open neighbourhoods of `x`. It is a minimum, by
 `topologicalKrullDimAt_isLeast`. -/
-@[stacks 0055 "(4)", ega "0 14.1.2" "dim_x formula", sga "3 VIB 1.5", sga "7 XV 1.2"]
+@[stacks 0055 "(4)", ega "0 14.1.2" "dim_x formula", sga "1 II 5.9", sga "3 VIB 1.5",
+  sga "7 XV 1.2"]
 noncomputable def topologicalKrullDimAt (x : X) : WithBot ℕ∞ :=
   ⨅ U : {U : Set X // x ∈ U ∧ IsOpen U}, topologicalKrullDim (↥U.val)
 
@@ -85,6 +86,12 @@ theorem topologicalKrullDimAt_isLeast (x : X) :
   refine ⟨⟨i.val, i.prop.1, i.prop.2, by simpa [topologicalKrullDimAt, f] using hi.symm⟩, ?_⟩
   rintro d ⟨U, hxU, hU, rfl⟩
   exact iInf_le f ⟨U, hxU, hU⟩
+
+/-- The dimension of a space at a point is at most the dimension of any open subset that contains
+the point. -/
+theorem topologicalKrullDimAt_le_of_isOpen {X : Type*} [TopologicalSpace X] {U : Set X}
+    (hU : IsOpen U) {x : X} (hx : x ∈ U) : topologicalKrullDimAt X x ≤ topologicalKrullDim U :=
+  (topologicalKrullDimAt_isLeast X x).2 ⟨U, hx, hU, rfl⟩
 
 section NeBot
 

@@ -13,6 +13,7 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMa
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import Preliminaries.Categories.Localization.Monoidal
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The monoidal structure on sheaves of modules
@@ -147,17 +148,17 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 local isomorphisms, i.e. the morphisms which are locally injective and locally surjective. This
 is the localizing class of the sheafification functor. -/
 abbrev localIso : MorphismProperty (PresheafOfModules.{w}
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)) :=
+  (ringPresheaf 𝒪)) :=
   J.W.inverseImage (PresheafOfModules.toPresheaf
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+    (ringPresheaf 𝒪))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasWeakSheafify J AddCommGrpCat.{w}] in
 /-- The local isomorphisms are stable under tensoring on the left. This is Tag 05NA's
 `W_whiskerRight` moved across the braiding of presheaves of modules. -/
 theorem localIso_whiskerLeft
-    (X : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
-    {A B : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    (X : PresheafOfModules.{w} (ringPresheaf 𝒪))
+    {A B : PresheafOfModules.{w} (ringPresheaf
       𝒪)} (f : A ⟶ B)
     (hf : localIso (J := J) 𝒪 f) :
     localIso (J := J) 𝒪 (X ◁ f) :=
@@ -281,20 +282,20 @@ namespace DCAG.SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
 /-- Sheafification of presheaves of modules, with its source spelled over the ring presheaf
-`DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf` rather than over
+`DCAG.ringPresheaf` rather than over
   `(DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj`. The
 two are definitionally equal, but Mathlib's monoidal structure on presheaves of modules is
 indexed by a ring presheaf of the shape `𝒪 ⋙ forget₂ CommRingCat RingCat`, and instance search
 does not unfold the structure sheaf to see that shape. -/
 @[sga "4 IV 12.4" "A-module structure on aM"]
 noncomputable abbrev sheafifyFunctor :
-    PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪) ⥤
+    PresheafOfModules.{w} (ringPresheaf 𝒪) ⥤
       SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪) :=
   DCAG.SheafOfModules.TensorSheafification.sheafify 𝒪 h𝒪
 
@@ -322,7 +323,7 @@ The presheaf tensor unit is the structure sheaf viewed as a module over itself, 
 a sheaf, so this is an instance of `sheafifyValIso`. -/
 noncomputable def sheafifyUnitIso :
     (sheafifyFunctor 𝒪 h𝒪).obj
-        (𝟙_ (PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+        (𝟙_ (PresheafOfModules.{w} (ringPresheaf
           𝒪))) ≅
       SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪) :=
   sheafifyValIso 𝒪 h𝒪 (SheafOfModules.unit
@@ -344,7 +345,7 @@ attribute [local instance] monoidalCategory
 /-- Sheafification is compatible with the tensor products: the tensor product of two sheafified
 presheaves of modules is the sheafification of their presheaf tensor product. -/
 noncomputable def sheafifyTensorIso
-    (P Q : PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf
+    (P Q : PresheafOfModules.{w} (ringPresheaf
       𝒪)) :
     (sheafifyFunctor 𝒪 h𝒪).obj P ⊗ (sheafifyFunctor 𝒪 h𝒪).obj Q ≅
       (sheafifyFunctor 𝒪 h𝒪).obj (P ⊗ Q) :=

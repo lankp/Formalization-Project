@@ -168,6 +168,7 @@ module are passed explicitly.
 @[expose] public noncomputable section
 
 open CategoryTheory Limits Opposite
+open AlgebraicGeometry.Scheme (ringCatIsSheaf)
 
 universe u
 
@@ -183,7 +184,7 @@ def representedAssociatedModuleUnitIso :
     DCAG.SheafOfModules.Picard.UnitIso.{u, u, u, u + 1, u}
       (J₂ := SmallEtale.topology B S hS (yoneda.obj U))
           ((BigFppfOver.toScheme B S hS).obj U).presheaf
-      (_root_.AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf _)
+      (ringCatIsSheaf _)
       (structurePresheaf B S hS (yoneda.obj U))
       (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).O).property
@@ -202,7 +203,7 @@ def representedAssociatedModuleTensorIso :
     DCAG.SheafOfModules.Picard.TensorIso.{u, u, u, u + 1, u}
       (J₂ := SmallEtale.topology B S hS (yoneda.obj U))
           ((BigFppfOver.toScheme B S hS).obj U).presheaf
-      (_root_.AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf _)
+      (ringCatIsSheaf _)
       (structurePresheaf B S hS (yoneda.obj U))
       (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).O).property
@@ -218,7 +219,7 @@ def representedAssociatedModuleTensorIso :
 theorem isInvertible_representedSmallEtaleModuleEquivalence_functor_obj_associatedModule
     (L : ((BigFppfOver.toScheme B S hS).obj U).Modules)
     (hL : DCAG.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj U).presheaf
-      (_root_.AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf _) L) :
+      (ringCatIsSheaf _) L) :
     DCAG.SheafOfModules.IsInvertible (structurePresheaf B S hS (yoneda.obj U))
       (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).O).property

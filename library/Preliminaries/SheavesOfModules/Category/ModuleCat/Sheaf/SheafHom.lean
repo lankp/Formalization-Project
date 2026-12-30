@@ -13,6 +13,7 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Invertible
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The sheaf-hom of two sheaves of modules, the dual sheaf, and the evaluation pairing
@@ -154,6 +155,7 @@ default transparency.
 @[expose] public section
 
 open CategoryTheory MonoidalCategory Opposite
+open DCAG (ringPresheaf)
 
 universe v u
 
@@ -162,7 +164,7 @@ namespace DCAG.SheafOfModules
 section Presheaf
 
 variable {C : Type u} [Category.{v} C] (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
-  (F G : PresheafOfModules.{max u v} (Oforget 𝒪))
+  (F G : PresheafOfModules.{max u v} (ringPresheaf 𝒪))
 
 /-- The restriction map of the internal hom, read off on components: restricting a section
 `α` of `internalHom 𝒪 F G` along `i` and taking the component at an object `W` of the slice
@@ -175,7 +177,7 @@ lemma internalHom_map_app_apply {X Y : Cᵒᵖ} (i : X ⟶ Y) (α : (internalHom
 /-- The module structure of the internal hom, read off on components: the action of a section
 `a` of `𝒪` over `U` on `α` multiplies the component of `α` at `W` by the restriction of `a`
 to `W`. -/
-lemma internalHom_smul_app_apply (U : C) (a : (Oforget 𝒪).obj (op U))
+lemma internalHom_smul_app_apply (U : C) (a : (ringPresheaf 𝒪).obj (op U))
     (α : (internalHom 𝒪 F G).obj (op U)) (W : (Over U)ᵒᵖ)
     (x : ((restrFun 𝒪 U).obj F).obj W) :
     ((((a • α : (internalHom 𝒪 F G).obj (op U))).app W).hom x) =
@@ -197,17 +199,17 @@ lemma evalSection_add_right (U : Cᵒᵖ) (α : (internalHom 𝒪 F G).obj U) (x
       evalSection 𝒪 F G U α x + evalSection 𝒪 F G U α y :=
   map_add _ _ _
 
-lemma evalSection_smul_right (U : Cᵒᵖ) (a : (Oforget 𝒪).obj U)
+lemma evalSection_smul_right (U : Cᵒᵖ) (a : (ringPresheaf 𝒪).obj U)
     (α : (internalHom 𝒪 F G).obj U) (x : F.obj U) :
     evalSection 𝒪 F G U α (a • x) = a • evalSection 𝒪 F G U α x :=
   (α.app (op (Over.mk (𝟙 U.unop)))).hom.map_smul a x
 
-lemma evalSection_smul_left (U : Cᵒᵖ) (a : (Oforget 𝒪).obj U)
+lemma evalSection_smul_left (U : Cᵒᵖ) (a : (ringPresheaf 𝒪).obj U)
     (α : (internalHom 𝒪 F G).obj U) (x : F.obj U) :
     evalSection 𝒪 F G U (a • α) x = a • evalSection 𝒪 F G U α x := by
-  have h : ((Oforget 𝒪).map (𝟙 U)).hom a = a := by
+  have h : ((ringPresheaf 𝒪).map (𝟙 U)).hom a = a := by
     rw [CategoryTheory.Functor.map_id]; rfl
-  exact congrArg (fun r : (Oforget 𝒪).obj U => r • evalSection 𝒪 F G U α x) h
+  exact congrArg (fun r : (ringPresheaf 𝒪).obj U => r • evalSection 𝒪 F G U α x) h
 
 /-- **The evaluation pairing commutes with the restriction maps.**
 
@@ -243,7 +245,7 @@ section Sheaf
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
-  (h𝒪 : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪))
+  (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
 /-- **The sheaf-hom of two sheaves of modules.** `SheafHom(F, G)` is the sheaf of
 `𝒪`-modules whose sections over `U` are the `𝒪|_U`-linear maps `F|_U ⟶ G|_U`. Its underlying
@@ -332,7 +334,7 @@ lemma evalPresheaf_tmul
       h𝒪)) (U : Cᵒᵖ)
     (α : (sheafHom 𝒪 h𝒪 F G).val.obj U) (x : F.val.obj U) :
     ((evalPresheaf 𝒪 h𝒪 F G).app U).hom
-        (α ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj U] x) =
+        (α ⊗ₜ[(ringPresheaf 𝒪).obj U] x) =
       evalSection 𝒪 F.val G.val U α x := rfl
 
 /-- **The evaluation pairing of a sheaf of modules with its dual**, `F^∨ ⊗ F ⟶ 𝒪`, as a
@@ -352,7 +354,7 @@ lemma evaluationPresheaf_tmul
       (U : Cᵒᵖ)
     (α : (dualSheaf 𝒪 h𝒪 F).val.obj U) (x : F.val.obj U) :
     ((evaluationPresheaf 𝒪 h𝒪 F).app U).hom
-        (α ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪).obj U] x) =
+        (α ⊗ₜ[(ringPresheaf 𝒪).obj U] x) =
       evalSection 𝒪 F.val
         (SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)).val U
           α x := rfl

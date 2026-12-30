@@ -78,14 +78,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_affinePullbackSystem
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Discrete limits of presheaves of types (instance search times out without this shortcut). -/
 private instance (priority := high) hasLimitsOfShape_discrete_presheaf_affinePullbackSystem
     {C : Type*} [Category C] {J : Type} :

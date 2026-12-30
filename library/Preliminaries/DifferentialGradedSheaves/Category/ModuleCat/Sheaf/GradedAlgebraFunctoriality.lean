@@ -109,6 +109,7 @@ exists only in that form, and `SheafOfModules.GradedAlgebra.ofMorphismData` cons
 @[expose] public section
 
 open CategoryTheory MonoidalCategory CategoryTheory.Sheaf PresheafOfModules
+open DCAG (ringPresheaf)
 
 open scoped TensorProduct
 
@@ -152,7 +153,7 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
 attribute [local instance] monoidalCategory
 
 variable (hO : Presheaf.IsSheaf J
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Osharp.obj)) (V : Cᵒᵖ)
+    (ringPresheaf Osharp.obj)) (V : Cᵒᵖ)
 
 include hO
 
@@ -188,7 +189,7 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
 attribute [local instance] DCAG.TensorSheafWorld.monoidalCategory
 
 variable (hO : Presheaf.IsSheaf J
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Osharp.obj))
+    (ringPresheaf Osharp.obj))
   (piece : ℤ → SheafOfModules.{w} (toRingCat J Osharp))
   (mul : ∀ i j : ℤ, piece i ⊗ piece j ⟶ piece (i + j))
   (one : 𝟙_ (SheafOfModules.{w} (toRingCat J Osharp)) ⟶ piece 0)
@@ -231,7 +232,7 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
 attribute [local instance] DCAG.TensorSheafWorld.monoidalCategory
 
 variable (hO : Presheaf.IsSheaf J
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Osharp.obj))
+    (ringPresheaf Osharp.obj))
   (A B : GradedAlgebra.{w, w} (toRingCat J Osharp))
   (φ : ∀ n : ℤ, A.piece n ⟶ B.piece n) (i j : ℤ)
 
@@ -298,7 +299,7 @@ noncomputable def transportedOne :
   DCAG.MonoidalGraded.mapOne F (X := A.piece 0) (oneHom A)
 
 variable (hO : Presheaf.IsSheaf J
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Osharp.obj))
+  (ringPresheaf Osharp.obj))
 
 include hO
 
@@ -335,7 +336,7 @@ theorem transportedMul_one (i : ℤ) :
   rw [eqToHom_map]
 
 variable (hP : Presheaf.IsSheaf K
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Psharp.obj))
+  (ringPresheaf Psharp.obj))
 
 include hP
 
@@ -382,9 +383,9 @@ attribute [local instance] DCAG.TensorSheafWorld.monoidalCategory
 variable (F : SheafOfModules.{w} (toRingCat J Osharp) ⥤ SheafOfModules.{w} (toRingCat K Psharp))
   [F.LaxMonoidal]
   (hO : Presheaf.IsSheaf J
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Osharp.obj))
+    (ringPresheaf Osharp.obj))
   (hP : Presheaf.IsSheaf K
-    (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf Psharp.obj))
+    (ringPresheaf Psharp.obj))
 
 include hO
 

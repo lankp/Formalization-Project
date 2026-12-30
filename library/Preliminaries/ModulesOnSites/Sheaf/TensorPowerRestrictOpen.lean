@@ -51,7 +51,7 @@ namespace DCAG.SheafOfModules.TensorPower
 is a sheaf. -/
 theorem ringedSpaceIsSheaf (X : RingedSpace.{u, u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology (X : TopCat))
-      (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf) :=
+      (ringPresheaf X.presheaf) :=
   (_root_.structureSheaf X.sheaf).property
 
 /-- The open-image functor `Opens U ⥤ Opens X` of an open subset is continuous. -/

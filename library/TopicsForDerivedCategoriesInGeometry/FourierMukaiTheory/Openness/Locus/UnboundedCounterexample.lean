@@ -328,7 +328,7 @@ theorem fmLocus_primeSkyscraperKernel (hp : Function.Injective p) :
 
 /-- The homeomorphism between `|Spec ℤ|` and the prime spectrum of `ℤ`. -/
 def ptsSpecIntHomeomorph : Pts (BaseChange.specIntSpace B) ≃ₜ PrimeSpectrum (ULift.{u} ℤ) :=
-  (schemePointsHomeomorph B _ B.contains_terminal (AlgebraicSpace.baseObject B _
+  (schemePointsHomeomorph B _ B.contains_terminal (BigFppfOver.terminalObj B _
     B.contains_terminal)).trans
     (Scheme.homeoOfIso Scheme.specULiftIntIsoTerminal.symm)
 

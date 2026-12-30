@@ -12,6 +12,7 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorTrian
 public import Preliminaries.DerivedCategories.OrthogonalResolutions
 public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 
 /-! # The derived tensor product with a differential graded bimodule is exact
 
@@ -197,7 +198,7 @@ triangulated subcategory is a triangulated subcategory, and the comparison
 `CategoryTheory.Functor.isTriangulated_of_rightExtension`. -/
 instance derivedTensorFunctor_isTriangulated (N : Bimodule A B) :
     (derivedTensorFunctor N).IsTriangulated := by
-  have : (LeftDerivedByResolutions.inclusionLocalizerMorphism (quasiIsomorphisms' A)
+  have : (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism (quasiIsomorphisms' A)
       (acyclic' A).leftOrthogonal).HasLeftResolutions := fun M => by
     obtain ⟨P, hP, s, hs⟩ := exists_quasiIso_leftOrthogonal_acyclic_homotopy A M
     exact ⟨{ X₁ := ⟨P, hP⟩, w := s, hw := hs }⟩
@@ -208,7 +209,7 @@ instance derivedTensorFunctor_isTriangulated (N : Bimodule A B) :
   have : ((acyclic' A).leftOrthogonal.ι ⋙ (quasiIsomorphisms' A).Q).IsLocalization
       ((quasiIsomorphisms' A).inverseImage (acyclic' A).leftOrthogonal.ι) :=
     LocalizerMorphism.IsLocalizedEquivalence.isLocalization
-      (LeftDerivedByResolutions.inclusionLocalizerMorphism (quasiIsomorphisms' A)
+      (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism (quasiIsomorphisms' A)
         (acyclic' A).leftOrthogonal) (quasiIsomorphisms' A).Q
   have := Localization.essSurj_mapArrow_of_hasRightCalculusOfFractions
     ((acyclic' A).leftOrthogonal.ι ⋙ (quasiIsomorphisms' A).Q)

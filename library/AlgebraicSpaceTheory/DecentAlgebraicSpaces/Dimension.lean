@@ -98,7 +98,9 @@ dimension of the space at that point, as defined by étale scheme charts.
 
 This equality is what makes conditions (1) and (4) of Stacks 0AC9 — vanishing of the two
 dimensions at the point — equivalent for a decent space. -/
-@[stacks 0A4J "part (1)", stacks 0AC9 "conditions (1) and (4) for decent spaces"]
+@[stacks 0A4J "part (1)", stacks 0AC9 "conditions (1) and (4) for decent spaces",
+  stacks 0DRF "the remark's last assertion: for a decent space the two dimensions do coincide at
+every point"]
 theorem topologicalKrullDimAt_points_eq_dimensionAtPoint_of_isDecentSpace
     (hX : IsAlgebraicSpace B S hS X) (hdec : IsDecentSpace B S hS X) (x : points B S hS X) :
     topologicalKrullDimAt (points B S hS X) x = dimensionAtPoint B S hS X hX x := by
@@ -139,8 +141,7 @@ space over `S` agrees with the dimension of the space, as defined by étale sche
 theorem topologicalKrullDim_points_eq_dimension_of_isDecentSpace
     (hX : IsAlgebraicSpace B S hS X) (hdec : IsDecentSpace B S hS X) :
     topologicalKrullDim (points B S hS X) = dimension B S hS X hX := by
-  rw [topologicalKrullDim_eq_iSup_localKrullDim, dimension]
-  simp_rw [← topologicalKrullDimAt_eq_localKrullDim]
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt, dimension]
   exact iSup_congr fun x ↦
     topologicalKrullDimAt_points_eq_dimensionAtPoint_of_isDecentSpace B S hS hX hdec x
 

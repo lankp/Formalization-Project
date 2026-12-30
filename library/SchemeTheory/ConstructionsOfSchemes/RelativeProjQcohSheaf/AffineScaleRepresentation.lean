@@ -13,6 +13,7 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQu
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.DegreeOpenCover
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.GluedRepresentsFunctor
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.PowerTransitionDescent
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The transitions `F_d → F_{a d}` classify the same morphism over an affine base
@@ -68,13 +69,13 @@ are not type-correct and instance search for the invertibility of `natTensorPow 
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open DCAG.RingedSpace
 open DCAG.AlgebraicGeometry.CoherentMulSections (powCompare powCompare_hom_app_inv_app)
 open DCAG.AlgebraicGeometry.MorphismToProjUniversal (psiSection unitorPow)
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 
@@ -100,7 +101,7 @@ theorem classifyingHom_eq_of_family (hd : 0 < d)
     {ψ' : DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections 𝒜 d L'}
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤)
     (hgen' : ⨆ f : 𝒜 d, nonvanishingOpen Y L' (psiSection 𝒜 ψ' f) = ⊤)
-    (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n)
+    (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n)
     (hc : ∀ (n : ℕ) (x : 𝒜 (n * d)), (c n).hom.app ⊤ (ψ.toFun n x) = ψ'.toFun n x) :
     classifyingHom 𝒜 hd ψ hgen = classifyingHom 𝒜 hd ψ' hgen' := by
   refine classifyingHom_eq_of_isoFamily 𝒜 hd hgen hgen'
@@ -221,7 +222,7 @@ theorem scaleDeg (a n : ℕ) : ((a * n : ℕ) : ℤ) = (n : ℤ) * (a : ℤ) := 
 `L` and the `n`-th iterated tensor power of the integral power `L^{⊗ a}`, assembled from
 `...CoherentMulSections.powCompare` and `...RelativeProjQcohSheaf.powPairIso`. -/
 def scaleCompare (L : T.Modules) [DCAG.Ample.IsInvertibleModule T L] (a n : ℕ) :
-    natTensorPow L (a * n) ≅ natTensorPow (powModule L (a : ℤ)) n :=
+    tensorPow L (a * n) ≅ tensorPow (powModule L (a : ℤ)) n :=
   powCompare L (a * n) ≪≫ powPairIso L (a : ℤ) (scaleDeg a n) ≪≫
     (powCompare (powModule L (a : ℤ)) n).symm
 

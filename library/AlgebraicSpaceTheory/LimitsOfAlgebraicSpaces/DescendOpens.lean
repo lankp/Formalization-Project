@@ -10,8 +10,8 @@ public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DirectedComapNhds
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.PointTopology
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineLimitExistence
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.OpenSubspaces
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CompactRange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocallyCompactPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
 public import Preliminaries.Tags.StacksAttribute
 
 /-!

@@ -1638,7 +1638,6 @@ public import Mathlib.RingTheory.TensorProduct.Finite
 public import Mathlib.RingTheory.Unramified.Dedekind
 public import Mathlib.RingTheory.Unramified.LocalRing
 public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
-public import Mathlib.NumberTheory.RamificationInertia.Basic
 public import Mathlib.RingTheory.Polynomial.Eisenstein.IsIntegral
 public import Mathlib.RingTheory.Norm.Basic
 public import Mathlib.FieldTheory.Galois.Infinite

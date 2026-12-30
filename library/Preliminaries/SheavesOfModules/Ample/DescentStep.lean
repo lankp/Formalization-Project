@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.SheavesOfModules.Invertible
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # Invertible sheaves of modules have tensor inverses
@@ -51,7 +52,7 @@ which is exactly `DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_wh
   sheafification unit. These are the
 only inputs besides the monoidal and symmetric structures on presheaves of modules, both of
 which are transported from `PresheafOfModules
-  (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf 𝒪)` — the same
+  (DCAG.ringPresheaf 𝒪)` — the same
 category as
   `PresheafOfModules (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj` — by
   `local instance`s.
@@ -79,7 +80,7 @@ namespace DCAG.SheafOfModules.Invertible
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
-  (hO : Presheaf.IsSheaf J (DCAG.SheafOfModules.TensorSheafification.structureRingPresheaf O))
+  (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 

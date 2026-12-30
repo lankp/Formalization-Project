@@ -2,8 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesAlgebra/Projective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules; with one lemma of
-StacksFrontier/AlgebraicGeometry/SheafSymmetricAlgebra/GeneratedInDegreeOne.lean.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -66,17 +65,6 @@ universe u
 namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
-
-/-- The two spellings of generation in degree one agree: the one for a sheaf of graded algebras
-and the one for the relative Proj datum it converts to. -/
-theorem _root_.DCAG.SymGraded.isGeneratedInDegreeOneAt_toSheafGradedAlgebra {S : Scheme.{u}}
-    (A : SheafOfModules.GradedAlgebra.{u, u} S.ringCatSheaf)
-    (hcomm : DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.IsCommutative A)
-    (hneg : DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.VanishesInNegativeDegrees A)
-    (hq : ∀ n : ℤ, ((A.piece n : S.Modules)).IsQuasicoherent) (U : S.Opens)
-    (h : A.IsGeneratedInDegreeOne (op U)) :
-    (DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra
-      A hcomm hneg hq).IsGeneratedInDegreeOneAt U := h
 
 /-- **The Rees algebra of a quasi-coherent ideal sheaf is generated in degree one**, in the
 adjoin form: over every affine open of the base the graded ring of homogeneous sections is

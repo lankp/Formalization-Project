@@ -48,6 +48,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S` which is locally of finite type,
 with `X` and `Y` quasi-compact and quasi-separated. Then there are a morphism of finite
 presentation `f' : X' ⟶ Y` and a closed immersion `i : X ⟶ X'` with `i ≫ f' = f`. -/
+@[stacks 0872 "a morphism of algebraic spaces over `S`, locally of finite type, with source and
+target quasi-compact and quasi-separated, is a closed immersion `i : X ⟶ X'` followed by a
+morphism of finite presentation `f' : X' ⟶ Y` with `i ≫ f' = f`"]
 theorem exists_isClosedImmersion_isFinitePresentation_of_isLocallyOfFiniteType
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)

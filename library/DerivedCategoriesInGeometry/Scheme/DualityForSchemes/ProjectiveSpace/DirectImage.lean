@@ -9,12 +9,13 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedDirectSums
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
+public import Preliminaries.CommutativeAlgebra.Etale.FilteredColimit.Basic
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
 public import SchemeTheory.CohomologyOfSchemes.GlobalFunctions
 public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.AffineBaseSectionsNatIndexed
 public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.Qcqs
-public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.ProjToSpec
 public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyMonomial
 public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartQcoh
 

@@ -58,6 +58,7 @@ flat base change, local ring, completion, derived direct image, support
 public section
 
 open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing
 
 universe u
@@ -158,9 +159,9 @@ theorem ptsMap_representedSpaceMap_eq_iff [IsLocalRing R] [IsLocalRing R']
     (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
     (hR : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R')
-    {x : Pts (Space.yonedaSpace B S hS T)} (hx : IsClosedPt x)
-    {x' : Pts (Space.yonedaSpace B S hS T')} (hx' : IsClosedPt x')
-    (s : Pts (Space.yonedaSpace B S hS T')) :
+    {x : Pts (yonedaSpace B S hS T)} (hx : IsClosedPt x)
+    {x' : Pts (yonedaSpace B S hS T')} (hx' : IsClosedPt x')
+    (s : Pts (yonedaSpace B S hS T')) :
     ptsMap (representedSpaceMap B S hS c) s = x ↔ s = x' := by
   have h : e.hom (pointsToScheme B S hS T (ptsMap (representedSpaceMap B S hS c) s)) =
       PrimeSpectrum.comap (algebraMap R R') (e'.hom (pointsToScheme B S hS T' s)) :=
@@ -173,8 +174,8 @@ theorem ptsMap_representedSpaceMap_eq_iff [IsLocalRing R] [IsLocalRing R']
 
 end Spec
 
-variable {Y : AlgebraicSpaces B S hS} {f : Y ⟶ Space.yonedaSpace B S hS T}
-  {x : Pts (Space.yonedaSpace B S hS T)} {x' : Pts (Space.yonedaSpace B S hS T')}
+variable {Y : AlgebraicSpaces B S hS} {f : Y ⟶ yonedaSpace B S hS T}
+  {x : Pts (yonedaSpace B S hS T)} {x' : Pts (yonedaSpace B S hS T')}
 
 /-! ### The projections -/
 

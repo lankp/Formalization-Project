@@ -70,8 +70,8 @@ field.  Then $\mathcal{O}_U$ is dualizing for every object of $D_{qc}(U)$. -/
 theorem isHomDualizing_structureObj_yonedaSpace (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     [IsSemisimpleRing Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)]
-    {K : D B S hS (Space.yonedaSpace B S hS U)} (hK : Dqc _ K) :
-    IsHomDualizing (IntegralTransform.structureObj (Space.yonedaSpace B S hS U)) K := by
+    {K : D B S hS (yonedaSpace B S hS U)} (hK : Dqc _ K) :
+    IsHomDualizing (IntegralTransform.structureObj (yonedaSpace B S hS U)) K := by
   let F := representedAffineDerivedAssociated B S hS U
   have := (representedAffineDerivedAssociatedFullyFaithful B S hS U).full
   have := (representedAffineDerivedAssociatedFullyFaithful B S hS U).faithful

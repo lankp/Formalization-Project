@@ -120,18 +120,6 @@ namespace Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasPullbacks` of presheaves on the big fppf site
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-instance hasPullbacks_presheaf_baseChangeLimits :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-instance (priority := high) hasPullback_presheaf_baseChangeLimits
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for pullbacks of presheaves on the big fppf site
 /-- **The convention passes along an identification of diagrams of base changes.** If the
 slice over `i` is equivalent to the slice over `i'` by `e`, and the diagram of base changes of

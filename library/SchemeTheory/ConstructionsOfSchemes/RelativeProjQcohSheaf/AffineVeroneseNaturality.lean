@@ -11,6 +11,7 @@ public import SchemeTheory.PropertiesOfSchemes.SectionRingProjTheta.PowerCompare
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQuadrupleRoundTrip
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.QuadruplePullback
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionFunctor
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Naturality in `T` of the Veronese family of a quadruple: the two halves
@@ -118,6 +119,7 @@ transparency, where they are immediate.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry DCAG.RingedSpace
 open DCAG.AlgebraicGeometry.CoherentMulSections (powCompare hStruct)
 open DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator (pullbackCotensorator
@@ -125,7 +127,6 @@ open DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator (pullbackCotensorator
   tensorModulesMap)
 open DCAG.AlgebraicGeometry.ProjChartRatioPullback (pullbackNatTensorPowIso)
 open DCAG.AmplePullbackPart1 (tensorIsoTensorModules)
-open DCAG.TensorPowers (natTensorPow)
 open DCAG.TensorSheafSpellingIso (pullbackCotensorator_comp_tensorIso
   tensorIsoTensorModules_naturality tensorSheafMap_id_right_eq_whiskerRight)
 open RingedSpaceModuleAdjunction (opensMap)
@@ -231,14 +232,14 @@ variable {T' T : Scheme.{u}} (g : T' ⟶ T) (L : T.Modules)
 
 /-- The left-hand family of the square: pull the iterated power back, then compare. -/
 def pullPowCompare (n : ℕ) :
-    (Scheme.Modules.pullback g).obj (natTensorPow L n) ⟶
+    (Scheme.Modules.pullback g).obj (tensorPow L n) ⟶
       (laurent (LaurentPullback.pullbackModule g L)).piece (n : ℤ) :=
   (pullbackNatTensorPowIso g L n).inv ≫
     (powCompare (LaurentPullback.pullbackModule g L) n).hom
 
 /-- The right-hand family of the square: compare, then pull Tag 01CU's power back. -/
 def powComparePull (n : ℕ) :
-    (Scheme.Modules.pullback g).obj (natTensorPow L n) ⟶
+    (Scheme.Modules.pullback g).obj (tensorPow L n) ⟶
       (laurent (LaurentPullback.pullbackModule g L)).piece (n : ℤ) :=
   (Scheme.Modules.pullback g).map (powCompare L n).hom ≫ laurentPullback g L (n : ℤ)
 
@@ -248,7 +249,7 @@ whiskered by one more copy of `g^*L`, then Tag 01CU's successor comparison downs
 first factor is `pullbackNatTensorPowIso_inv_succ` and the second `powCompare_succ`. -/
 theorem pullPowCompare_succ (n : ℕ) :
     pullPowCompare g L (n + 1)
-      = pullbackCotensorator g (natTensorPow L n) L ≫
+      = pullbackCotensorator g (tensorPow L n) L ≫
         (pullPowCompare g L n ▷ LaurentPullback.pullbackModule g L) ≫
         ((tensorIsoTensorModules T'
             ((laurent (LaurentPullback.pullbackModule g L)).piece (n : ℤ))
@@ -257,7 +258,7 @@ theorem pullPowCompare_succ (n : ℕ) :
   refine Eq.trans ?_ (comp_whiskerRight_step _ _ _ _ _)
   exact (congrArg (fun z => z ≫ (powCompare (LaurentPullback.pullbackModule g L) (n + 1)).hom)
       (pullbackNatTensorPowIso_inv_succ g L n)).trans
-    (congrArg (fun z => (pullbackCotensorator g (natTensorPow L n) L ≫
+    (congrArg (fun z => (pullbackCotensorator g (tensorPow L n) L ≫
         ((pullbackNatTensorPowIso g L n).inv ▷ LaurentPullback.pullbackModule g L)) ≫ z)
       (powCompare_succ (LaurentPullback.pullbackModule g L) n))
 
@@ -273,7 +274,7 @@ the naturality `tensorIsoTensorModules_naturality` of the comparison of the two 
 variable. -/
 theorem powComparePull_succ (n : ℕ) :
     powComparePull g L (n + 1)
-      = pullbackCotensorator g (natTensorPow L n) L ≫
+      = pullbackCotensorator g (tensorPow L n) L ≫
         (powComparePull g L n ▷ LaurentPullback.pullbackModule g L) ≫
         ((tensorIsoTensorModules T'
             ((laurent (LaurentPullback.pullbackModule g L)).piece (n : ℤ))
@@ -350,7 +351,7 @@ either order. The induction is `eq_of_whiskerRight_rec` on the two successor law
 theorem pullPowCompare_eq_powComparePull (n : ℕ) :
     pullPowCompare g L n = powComparePull g L n :=
   eq_of_whiskerRight_rec (pullPowCompare g L) (powComparePull g L)
-    (fun n => pullbackCotensorator g (natTensorPow L n) L)
+    (fun n => pullbackCotensorator g (tensorPow L n) L)
     (fun n => (tensorIsoTensorModules T'
         ((laurent (LaurentPullback.pullbackModule g L)).piece (n : ℤ))
         (LaurentPullback.pullbackModule g L)).hom ≫

@@ -45,13 +45,14 @@ of the dimension of `𝒪_{U,u}`.
 public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing
+open AlgebraicGeometry (yonedaSpace)
 
 universe u v
 
 namespace DCAG.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
+  {U : BigFppfOver B S hS} {a : yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
   {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
   (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)
   (k : Type v) [Field k]
@@ -65,7 +66,7 @@ theorem exists_hom_app_eq_and_map_closedPoint_eq : ∃ p : x.val.siteObject ⟶ 
     a.hom.app (.op x.val.siteObject) p = x.val.value ∧
       (BigFppfOver.toScheme B S hS).map p (closedPoint x.val.carrier) = u := by
   obtain ⟨xU, hxu, hxU⟩ := exists_geometricPoint_lift_of_isEtale B S hS
-    (Space.yonedaSpace B S hS U).2 X.2 a.hom ha x _ hu
+    (yonedaSpace B S hS U).2 X.2 a.hom ha x _ hu
   obtain ⟨x, hx⟩ := x
   obtain rfl : FieldValuedPoint.map B S hS _ a.hom xU.val = x := hxU
   exact ⟨xU.val.value, rfl, (pointsToScheme_class_eq B S hS U xU.val _).symm.trans
@@ -193,7 +194,7 @@ Source statement: "If $X$ is over $\mathbb{Q}$, then $k$ is algebraically closed
 
 It holds for every morphism `U ⟶ X`, étale or not. -/
 @[paper Lan26m "lem:preliminaries-etale-local-ring-sh" "(characteristic zero)"]
-theorem isAlgClosed_of_isOverRat (hX : IsOverRat X) (a : Space.yonedaSpace B S hS U ⟶ X) :
+theorem isAlgClosed_of_isOverRat (hX : IsOverRat X) (a : yonedaSpace B S hS U ⟶ X) :
     IsAlgClosed k := by
   obtain ⟨q⟩ := hX.nonempty_hom a
   exact isAlgClosed_of_isSepClosure_residueField q u k

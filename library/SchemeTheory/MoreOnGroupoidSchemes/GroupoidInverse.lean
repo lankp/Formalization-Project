@@ -81,6 +81,7 @@ theorem groupoidInverse_involutive {S : Scheme.{u}} (G : GroupoidScheme S) :
   simp
 
 /-- The inverse morphism of a groupoid scheme is an isomorphism of the underlying schemes. -/
+@[stacks 0230 "the inverse morphism of a groupoid scheme is an isomorphism"]
 theorem groupoidInverse_left_isIso {S : Scheme.{u}} (G : GroupoidScheme S) :
     IsIso G.inverse.left := by
   have h := congrArg Over.Hom.left (groupoidInverse_involutive G)
@@ -88,6 +89,7 @@ theorem groupoidInverse_left_isIso {S : Scheme.{u}} (G : GroupoidScheme S) :
 
 /-- A morphism of groupoid schemes intertwines the inverse morphisms of its source and
 target. -/
+@[stacks 0230 "a morphism of groupoid schemes is compatible with the inverses"]
 theorem groupoidHom_map_inverse {S : Scheme.{u}} {G₁ G₂ : GroupoidScheme S}
     (F : GroupoidScheme.Hom G₁ G₂) :
     F.mapArrows ≫ G₂.inverse = G₁.inverse ≫ F.mapArrows := by

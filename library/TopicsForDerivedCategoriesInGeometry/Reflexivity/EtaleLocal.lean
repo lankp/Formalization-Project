@@ -41,7 +41,7 @@ The proof uses AxiomMath's `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtal
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 namespace DCAG.Reflexivity
 

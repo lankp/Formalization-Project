@@ -8,6 +8,7 @@ module
 public import Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange
 public import Preliminaries.ModulesOnSites.ExtendScalarsBaseRing
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.RestrictTensorRetract
+public import Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 
 /-!
 # Base change of a ring in degree zero
@@ -47,7 +48,7 @@ def extendRetractModuleIso :
         (ModuleCat.of B B)) ≅
       (ModuleCat.restrictScalars.{u, u, u} m).obj (ModuleCat.of E E) :=
   (extendScalarsBaseChangeIso ρ i g m hsq).app (ModuleCat.of B B) ≪≫
-    (ModuleCat.restrictScalars.{u, u, u} m).mapIso (ModuleCat.ExtendScalars.objSelfIso g)
+    (ModuleCat.restrictScalars.{u, u, u} m).mapIso (RingHom.extendScalarsRingIso g)
 
 /-- The isomorphism `D ⊗_A B ≅ E` sends `1 ⊗ b` to the image of `b`. -/
 lemma extendRetractModuleIso_hom_mk (b : B) :
@@ -56,7 +57,7 @@ lemma extendRetractModuleIso_hom_mk (b : B) :
         (show E from g b) := by
   have h₁ := extendScalarsBaseChangeIso_hom_app_mk ρ i g m hsq (ModuleCat.of B B) 1 b
   have h₂ := ModuleCat.ExtendScalars.objSelfIso_hom_tmul g (m 1) b
-  exact (congrArg (ModuleCat.ExtendScalars.objSelfIso g).hom h₁).trans (h₂.trans (by
+  exact (congrArg (RingHom.extendScalarsRingIso g).hom h₁).trans (h₂.trans (by
     rw [map_one, one_mul]))
 
 /-- The isomorphism `D ⊗_A B[0] ≅ E[0]` of complexes of `D`-modules for a pushout `E`. -/

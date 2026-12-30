@@ -83,7 +83,9 @@ sequence `0 → A → Z_n → Z_{n - 1} → ⋯ → Z_0 → B → 0` in `𝒜`. 
 maps `f : A ⟶ Z.left = Z_n` and `g : Z.right = Z_0 ⟶ B`, and by the exactness of the sequence
 at each of `A`, `Z_n, …, Z_0` and `B`. For `n = 0` this is a short exact sequence
 `0 → A → Z_0 → B → 0`. -/
-@[stacks 06XT]
+@[stacks 06XT,
+  stacks 08MB,
+  stacks 08L4 "the short exact sequence"]
 public structure YonedaExtension (B A : 𝒜) (n : ℕ) where
   /-- The middle terms `Z_n → Z_{n - 1} → ⋯ → Z_0` of the extension. -/
   Z : ComposableArrows 𝒜 n

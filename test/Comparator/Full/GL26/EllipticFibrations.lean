@@ -132,7 +132,7 @@ theorem lem_ideal_sheaf_relatively_perfect {X Y : AlgebraicSpaces B S hS} (f : Y
 theorem ex_elliptic_fibrations {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
     (σ : Spec (.of k) ⟶ S) {Y : Scheme.{u}} (f : Y ⟶ Spec (.of k)) [IsProper f]
     (hf : IsGenusOneCurve f)
-    (hω : AlgebraicGeometry.SheafOfModules.IsTrivial Y.presheaf Y.ringCatSheaf.2
+    (hω : DCAG.SheafOfModules.IsTrivial Y.presheaf Y.ringCatSheaf.2
       (DCAG.Duality.dualizingSheafOverField f)) :
     IsEllipticFibration (pullback.snd (Examples.overFieldHom hS hk σ f)
       (Examples.overFieldHom hS hk σ f)) :=
@@ -144,13 +144,13 @@ theorem ex_elliptic_fibrations {k : Type u} [Field k] (hk : B.Contains (Spec (.o
 `DCAG.Examples.Elliptic.IsGenusOneCurve.fibre_pullback_snd`. -/
 theorem ex_elliptic_fibrations_fibres {k : Type u} [Field k] {Y : Scheme.{u}}
     (f : Y ⟶ Spec (.of k)) [IsProper f] (hf : IsGenusOneCurve f)
-    (hω : AlgebraicGeometry.SheafOfModules.IsTrivial Y.presheaf Y.ringCatSheaf.2
+    (hω : DCAG.SheafOfModules.IsTrivial Y.presheaf Y.ringCatSheaf.2
       (DCAG.Duality.dualizingSheafOverField f)) {L : Type u} [Field L] {y : Spec (.of L) ⟶ Y}
     {W : Scheme.{u}} {q : W ⟶ Limits.pullback f f} {ρ : W ⟶ Spec (.of L)}
     (sq : IsPullback q ρ (pullback.snd f f) y) :
     ∃ _ : IsProper ρ, IsIso ((Scheme.ΓSpecIso (.of L)).inv ≫ ρ.appTop) ∧
       AlgebraicGeometry.IsGorenstein W ∧ IsProjectiveMorphism ρ ∧ IsGenusOneCurve ρ ∧
-        AlgebraicGeometry.SheafOfModules.IsTrivial W.presheaf W.ringCatSheaf.2
+        DCAG.SheafOfModules.IsTrivial W.presheaf W.ringCatSheaf.2
           (DCAG.Duality.dualizingSheafOverField ρ) :=
   hf.fibre_pullback_snd hω sq
 

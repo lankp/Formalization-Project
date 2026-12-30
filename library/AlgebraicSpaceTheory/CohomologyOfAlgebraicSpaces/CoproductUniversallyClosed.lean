@@ -67,13 +67,6 @@ attribute [local instance] pointTopology AlgebraicGeometry.BigFppfOver.hasSheafi
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_coproductUniversallyClosed
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for `HasPullbacks` of sheaves on the big fppf site is heavy
 /-- Pullbacks of sheaves on the big fppf site (instance search times out without this

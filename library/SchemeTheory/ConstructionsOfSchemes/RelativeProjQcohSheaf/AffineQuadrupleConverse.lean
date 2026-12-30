@@ -10,6 +10,7 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleMorphismConverse
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQuadrupleRoundTrip
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentAlgebraCongr
+public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Strict equivalence of quadruples from one morphism into `U_d`
@@ -116,6 +117,7 @@ carries an attribute claiming the composite, the bijection, or the representabil
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry DCAG.RingedSpace
 open AlgebraicGeometry.Proj (degreeOpen)
 open DCAG.AlgebraicGeometry.CoherentMulSections
@@ -126,7 +128,6 @@ open DCAG.AlgebraicGeometry.ProjTripleStructureMorphism (unitGlobal)
 open DCAG.AlgebraicGeometry.ProjTripleMorphismConverse
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.NonvanishingOpen (nonvanishingOpen)
-open DCAG.TensorPowers (natTensorPow)
 
 universe u w
 
@@ -149,7 +150,7 @@ variable {T : Scheme.{u}} {M N : T.Modules}
 /-- **The degreewise comparison of the induced triples attached to an isomorphism of the Laurent
 algebras is multiplicative for the product of honest global sections.** -/
 theorem mulSections_comparisonFamily (γ : laurent M ≅ laurent N) (p q : ℕ)
-    (s : Γ(natTensorPow M p, ⊤)) (t : Γ(natTensorPow M q, ⊤)) :
+    (s : Γ(tensorPow M p, ⊤)) (t : Γ(tensorPow M q, ⊤)) :
     (comparisonFamily γ (p + q)).hom.app ⊤ (mulSections M s t)
       = mulSections N ((comparisonFamily γ p).hom.app ⊤ s)
           ((comparisonFamily γ q).hom.app ⊤ t) := by
@@ -215,7 +216,7 @@ component of the comparison of the Laurent algebras is `β` itself, read through
 identification `L^{⊗ 1} ≅ L` of [Stacks, Tag 01CU]
 (`...LaurentAlgebraCongr.laurentCongrIso_app_one`). -/
 theorem unitorPow_comparisonFamily_laurentCongrIso_one (β : M ≅ N)
-    (y : Γ(natTensorPow M 1, ⊤)) :
+    (y : Γ(tensorPow M 1, ⊤)) :
     (unitorPow N).hom.app ⊤ ((comparisonFamily (laurentCongrIso β) 1).hom.app ⊤ y)
       = β.hom.app ⊤ ((unitorPow M).hom.app ⊤ y) :=
   unitorPow_comparisonFamily_one β (laurentCongrIso β)

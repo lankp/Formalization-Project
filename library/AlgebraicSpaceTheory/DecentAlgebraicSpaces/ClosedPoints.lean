@@ -103,7 +103,6 @@ theorem isQuasiAffineHom_of_isAffineHom {X Y : AlgebraicSpaces B S hS} (f : X �
   obtain ⟨W, p, q, hpb⟩ := hf Z g
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj W)) :=
     W.property
-  have : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
   have : HasPullback g f.hom := HasLimitsOfShape.has_limit _
   exact ⟨_, inferInstance, ⟨hpb.flip.isoPullback⟩⟩
 

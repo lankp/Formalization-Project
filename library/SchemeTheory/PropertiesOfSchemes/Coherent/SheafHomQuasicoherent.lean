@@ -229,6 +229,8 @@ sums of copies of `H` on the slice site, by `hasLocalKernelPresentationHom`.  Pu
 kernel forward to the open subscheme identifies the restriction of `SheafHom_{𝒪_X}(F, H)` with
 a kernel of a morphism of quasi-coherent modules there, hence a quasi-coherent module; and
 quasi-coherence is local on the base. -/
+@[stacks 01LA "the section's item (10): the internal hom from a module of finite presentation into
+a quasi-coherent module is quasi-coherent"]
 public theorem isQuasicoherent_sheafHomModules (F H : X.Modules)
     (hF : F.IsFinitePresentation) [H.IsQuasicoherent] :
     (sheafHomModules F H).IsQuasicoherent := by

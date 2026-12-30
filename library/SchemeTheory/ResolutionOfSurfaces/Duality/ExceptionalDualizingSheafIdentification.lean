@@ -540,8 +540,9 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits RingedSpaceModuleAdjunction
+open DCAG.Perfect (derivedEquivalence)
 open DCAG.Duality (singleQuasiCoherent)
-open DCAG.DerivedModel (modelEquiv modelHomologyFunctorIso rightDerivedModelIso)
+open DCAG.DerivedModel (modelHomologyFunctorIso rightDerivedModelIso)
 
 universe w z u v
 
@@ -553,7 +554,7 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
 is the comparison of the two localizations `Qh` themselves, so this is
 `CategoryTheory.Localization.compUniqFunctor`. -/
 def modelCompQhIso (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerivedCategory.{z} A) :
-    @DerivedCategory.Qh A _ _ h₁ ⋙ (modelEquiv h₁ h₂).functor ≅
+    @DerivedCategory.Qh A _ _ h₁ ⋙ (derivedEquivalence h₁ h₂).functor ≅
       @DerivedCategory.Qh A _ _ h₂ :=
   Localization.compUniqFunctor _ _ _
 
@@ -562,10 +563,10 @@ placed in degree `n`, read in one model and carried over by the comparison, is t
 placed in degree `n` in the other model. -/
 def modelSingleFunctorIso (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerivedCategory.{z} A)
     (n : ℤ) :
-    @DerivedCategory.singleFunctor A _ _ h₁ n ⋙ (modelEquiv h₁ h₂).functor ≅
+    @DerivedCategory.singleFunctor A _ _ h₁ n ⋙ (derivedEquivalence h₁ h₂).functor ≅
       @DerivedCategory.singleFunctor A _ _ h₂ n :=
   Functor.associator (CochainComplex.singleFunctor A n) (@DerivedCategory.Q A _ _ h₁)
-      (modelEquiv h₁ h₂).functor ≪≫
+      (derivedEquivalence h₁ h₂).functor ≪≫
     Functor.isoWhiskerLeft (CochainComplex.singleFunctor A n) (modelCompQIso h₁ h₂)
 
 end DCAG.DerivedModel
@@ -584,8 +585,8 @@ def derivedSheafHomExactSupportModelIso
     (hZ₁ : HasDerivedCategory.{w} (SheafOfModules.{u} (structureSheafRing S.Z)))
     (hX₂ : HasDerivedCategory.{z} (SheafOfModules.{u} (structureSheafRing S.X)))
     (hZ₂ : HasDerivedCategory.{z} (SheafOfModules.{u} (structureSheafRing S.Z))) :
-    @derivedSheafHomExactSupport S hX₁ hZ₁ ⋙ (modelEquiv hZ₁ hZ₂).functor ≅
-      (modelEquiv hX₁ hX₂).functor ⋙ @derivedSheafHomExactSupport S hX₂ hZ₂ :=
+    @derivedSheafHomExactSupport S hX₁ hZ₁ ⋙ (derivedEquivalence hZ₁ hZ₂).functor ≅
+      (derivedEquivalence hX₁ hX₂).functor ⋙ @derivedSheafHomExactSupport S hX₂ hZ₂ :=
   rightDerivedModelIso
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing S.X))
       (ComplexShape.up ℤ))
